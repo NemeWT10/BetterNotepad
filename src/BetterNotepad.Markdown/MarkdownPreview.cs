@@ -58,6 +58,7 @@ public sealed class MarkdownPreview : UserControl, IDisposable
 
         _viewer.SizeChanged += OnViewerSizeChanged;
         _viewer.MouseDoubleClick += OnDoubleClick;
+        _viewer.PreviewMouseWheel += OnPreviewWheel;
         IsVisibleChanged += OnVisibleChanged;
         System.ComponentModel.DependencyPropertyDescriptor.FromProperty(FlowDocumentScrollViewer.ZoomProperty, typeof(FlowDocumentScrollViewer))
             .AddValueChanged(_viewer, OnZoomChanged);
@@ -413,6 +414,28 @@ public sealed class MarkdownPreview : UserControl, IDisposable
         offset = Math.Clamp(offset, 0, Math.Max(0, _scroll.ScrollableHeight));
         if (Math.Abs(offset - _scroll.VerticalOffset) < 0.5) return;
         _expectedOffset = offset;
+        _scroll.ScrollToVerticalOffset(offset);
+    }
+
+    /// <summary>Screen pixels per wheel line: a notch of three lines moves 100 px, as a browser does.</summary>
+    private const double WheelLine = 100.0 / 3;
+
+    /// <summary>
+    /// The viewer itself moves 16 px per notch over text (one "line" of its scroller) - far too slow for a rendered page.
+    /// Ctrl+wheel (zoom) and other modifiers stay with the viewer.
+    /// </summary>
+    private void OnPreviewWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Handled || Keyboard.Modifiers != ModifierKeys.None) return;
+        EnsureScrollViewer();
+        if (_scroll is null || _scroll.ScrollableHeight <= 0) return;
+        e.Handled = true;
+        var lines = SystemParameters.WheelScrollLines;
+        // offsets are in document units: screen pixels divided by the zoom
+        var notch = lines < 0 ? Math.Max(WheelLine, _scroll.ViewportHeight - WheelLine) : lines * WheelLine / ZoomFactor;
+        var offset = Math.Clamp(_scroll.VerticalOffset - notch * e.Delta / 120.0, 0, _scroll.ScrollableHeight);
+        if (Math.Abs(offset - _scroll.VerticalOffset) < 0.01) return;
+        _expectedOffset = double.NaN; // the user's own scroll: the editor follows
         _scroll.ScrollToVerticalOffset(offset);
     }
 

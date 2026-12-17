@@ -16,7 +16,7 @@ namespace BetterNotepad.Core;
 /// Test-mode memory / CPU probe for the tray budget (≤ 50 MB, 0 % CPU while idle). <c>BETTERNOTEPAD_PERF=&lt;report file&gt;</c>
 /// with <c>--test-mode</c> runs one scenario (<c>BETTERNOTEPAD_PERF_SCENARIO</c>), appends the numbers to the report and quits:
 /// <c>fresh</c> = start → hide to the tray → idle → restore; <c>files</c> = 10 code files + Markdown + PDF used first; <c>code</c> = 10 code files only;
-/// <c>hidden</c> = autostart straight into the tray, shown later. Timeline in the tray: +5 s, +30 s (all trims done), then an idle
+/// <c>hidden</c> = autostart straight into the tray, shown later; <c>scroll</c> = wheel distance and cost per notch (PerfProbe.Scroll.cs). Timeline in the tray: +5 s, +30 s (all trims done), then an idle
 /// window of <c>BETTERNOTEPAD_PERF_IDLE</c> seconds (30) with CPU time and dispatcher operations, then restore.
 /// </summary>
 internal static partial class PerfProbe
@@ -60,6 +60,11 @@ internal static partial class PerfProbe
         Line(Mem.Header);
 
         await Settle(w, 2000);
+        if (Scenario == "scroll")
+        {
+            await RunScroll(w);
+            return;
+        }
         Record(Scenario == "hidden" ? "start (hidden)" : "start (visible)");
         if (Scenario is "files" or "code")
         {

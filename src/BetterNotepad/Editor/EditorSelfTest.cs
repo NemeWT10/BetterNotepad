@@ -58,6 +58,7 @@ internal static class EditorSelfTest
             w.Model.ActiveGroup.Remove(doc);
             DocumentManager.I.Close(doc);
         }
+        await Wheel(w, failures);
     }
 
     private static string T(CodeEditor ed) => ed.Document.Text.Replace("\r\n", "\n");
@@ -306,6 +307,56 @@ internal static class EditorSelfTest
         "        }\n" +
         "    }\n" +
         "}\n";
+
+    /// <summary>Wheel over wrapped text: a notch is three lines on screen (also into lines not measured yet), a part of a notch is that part.</summary>
+    private static async Task Wheel(MainWindow w, List<string> failures)
+    {
+        var paragraph = string.Join(" ", Enumerable.Repeat("Long wrapped paragraph that takes several rows in the window.", 12));
+        var doc = w.NewTab(content: string.Join("\n", Enumerable.Repeat(paragraph, 400)), languageId: "text");
+        await Idle(w);
+        try
+        {
+            if (w.ActiveView?.Editor is not { } ed)
+            {
+                failures.Add("editor: no editor for the wheel test");
+                return;
+            }
+            ed.WordWrap = true;
+            await Idle(w);
+            var view = ed.TextArea.TextView;
+            var notch = SystemParameters.WheelScrollLines * view.DefaultLineHeight;
+            if (notch <= 0) return; // "one screen per notch" is set in Windows
+
+            async Task Turn(int delta)
+            {
+                view.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, delta) { RoutedEvent = UIElement.PreviewMouseWheelEvent });
+                await Idle(w);
+            }
+
+            await Turn(-120);
+            Check(failures, Math.Abs(view.VerticalOffset - notch) < 0.5, $"a notch down moved {view.VerticalOffset:0.#} px, not {notch:0.#}");
+            Check(failures, Math.Abs(ed.VerticalOffset - view.VerticalOffset) < 0.5, $"the scrollbar did not follow the wheel ({ed.VerticalOffset:0.#} vs {view.VerticalOffset:0.#})");
+            await Turn(-30);
+            Check(failures, Math.Abs(view.VerticalOffset - notch - Math.Truncate(notch / 4)) < 0.5, $"a quarter of a notch moved to {view.VerticalOffset:0.#}");
+
+            // far down nothing above the view has been measured: scrolling up must still move the text by exactly one step
+            ed.ScrollToLine(200);
+            await Idle(w);
+            view.EnsureVisualLines();
+            var top = view.VisualLines[0];
+            var line = top.FirstDocumentLine.LineNumber;
+            var y = top.VisualTop - view.VerticalOffset;
+            await Turn(120);
+            view.EnsureVisualLines();
+            var moved = view.GetVisualTopByDocumentLine(line) - view.VerticalOffset - y;
+            Check(failures, Math.Abs(moved - notch) < 1, $"a notch up over wrapped text moved the text {moved:0.#} px, not {notch:0.#}");
+        }
+        finally
+        {
+            w.Model.ActiveGroup.Remove(doc);
+            DocumentManager.I.Close(doc);
+        }
+    }
 
     private static async Task Snapshots(MainWindow w, CodeEditor ed, TextDocument doc, string dir, List<string> failures)
     {

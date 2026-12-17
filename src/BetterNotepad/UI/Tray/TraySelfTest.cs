@@ -167,6 +167,17 @@ internal static class TraySelfTest
         Check(w.IsVisible && w.ActiveDocument is { FilePath: { } p } && FileUtil.PathEquals(p, late), "file opened while in the tray is not the active tab");
         Check(w.ActiveView?.Editor?.Document.Text.StartsWith("opened while in the tray", StringComparison.Ordinal) == true, "file opened while in the tray has no content");
 
+        // ── hidden again, the program is started once more without a file: the window comes back as it was, no new tab ──
+        w.HideToTray();
+        await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        var tabsBefore = w.Model.AllDocuments.Count();
+        var activeBefore = w.ActiveDocument;
+        App.Current.OnSecondInstance(new InstanceMessage([], dir));
+        await Idle(w, 200);
+        Check(w.IsVisible, "starting the program again did not show the window");
+        Check(w.Model.AllDocuments.Count() == tabsBefore && ReferenceEquals(w.ActiveDocument, activeBefore),
+            $"starting the program again added a tab ({tabsBefore} → {w.Model.AllDocuments.Count()})");
+
         // ── clean up ──
         w.Unsplit();
         await Idle(w, 100);

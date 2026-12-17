@@ -74,6 +74,29 @@ internal static class MarkdownSelfTest
             pv.ToggleToc();
         }
 
+        // the wheel over the preview: 100 px per notch of three lines (the viewer alone moves 16), and the editor follows
+        if (pv is not null && System.Windows.SystemParameters.WheelScrollLines > 0)
+        {
+            group.Active = doc; // the link above left the other file in front
+            await Idle(w, 200);
+            doc.Buffer.Insert(doc.Buffer.TextLength, "\n" + string.Join("\n\n", Enumerable.Range(1, 200).Select(i => $"Paragraph {i} of a long page.")) + "\n");
+            await Idle(w, 400);
+            pv.Preview.FlushPending();
+            await Idle(w, 200);
+            var scroller = FindScroller(pv.Preview);
+            Check(scroller is { ScrollableHeight: > 400 }, "the long preview does not scroll");
+            if (scroller is { ScrollableHeight: > 400 })
+            {
+                var editorBefore = w.ActiveView?.Editor?.VerticalOffset ?? 0;
+                scroller.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount, -120) { RoutedEvent = System.Windows.UIElement.PreviewMouseWheelEvent });
+                await Idle(w, 200);
+                var expected = System.Windows.SystemParameters.WheelScrollLines * 100.0 / 3;
+                Check(Math.Abs(scroller.VerticalOffset - expected) < 1, $"a notch over the preview moved {scroller.VerticalOffset:0.#} px, not {expected:0.#}");
+                Check((w.ActiveView?.Editor?.VerticalOffset ?? 0) > editorBefore, "the editor did not follow the preview's wheel");
+            }
+            doc.Buffer.UndoStack.Undo(); // the long page
+        }
+
         // fenced code is colored by the editor's definitions
         var runs = CodeHighlighter.Highlight("csharp", "var x = 1; // one")?.OfType<Run>().ToList() ?? [];
         Check(runs.Count >= 3 && runs.Any(r => r.ReadLocalValue(TextElement.ForegroundProperty) != System.Windows.DependencyProperty.UnsetValue),
@@ -83,6 +106,17 @@ internal static class MarkdownSelfTest
         foreach (var d in new[] { other, path }.Select(p => DocumentManager.I.FindByPath(p)).OfType<Document>().ToList())
             if (Workspace.I.Locate(d) is { } where) await w.CloseTabAsync(where.Group, d);
         await Idle(w, 100);
+    }
+
+    private static System.Windows.Controls.ScrollViewer? FindScroller(System.Windows.DependencyObject root)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.ScrollViewer s) return s;
+            if (FindScroller(child) is { } found) return found;
+        }
+        return null;
     }
 
     private static async Task Idle(MainWindow w, int ms)

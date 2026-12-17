@@ -148,7 +148,7 @@ public partial class App : Application
         }
     }
 
-    private void OnSecondInstance(InstanceMessage msg)
+    internal void OnSecondInstance(InstanceMessage msg)
     {
         if (msg.Args.Contains("--quit", StringComparer.OrdinalIgnoreCase))
         {
@@ -159,7 +159,8 @@ public partial class App : Application
         if (window is null) return;
         var files = msg.Args.Select(a => Path.IsPathRooted(a) ? a : Path.GetFullPath(Path.Combine(msg.WorkingDirectory, a))).ToList();
         OpenFiles(files, window);
-        if (files.Count == 0 && window.IsVisible == false) window.NewTab();
+        // started again without a file: only show what is already open (a tab is made only when nothing is)
+        if (files.Count == 0 && !Workspace.I.Windows.SelectMany(m => m.AllDocuments).Any()) window.NewTab();
         window.BringToFront();
     }
 

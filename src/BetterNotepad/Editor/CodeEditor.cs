@@ -21,6 +21,9 @@ public class CodeEditor : TextEditor
 {
     private TextDocument? _model;
 
+    /// <summary>Width of the vertical scrollbar that lies over the right edge of the text area (Base.xaml).</summary>
+    private const double ScrollBarRoom = 14;
+
     public CodeEditor()
     {
         var o = Options;
@@ -42,7 +45,7 @@ public class CodeEditor : TextEditor
         TextArea.SelectionCornerRadius = 3;
         TextArea.SelectionBorder = null;
         TextArea.SelectionForeground = null;
-        TextArea.TextView.Margin = new Thickness(6, 0, 0, 0);
+        TextArea.TextView.Margin = new Thickness(6, 0, ScrollBarRoom, 0); // text never runs under the overlaid scrollbar
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         TextOptions.SetTextRenderingMode(this, TextRenderingMode.ClearType);
         SnapsToDevicePixels = true;
@@ -187,12 +190,69 @@ public class CodeEditor : TextEditor
         Features.ApplyLanguage();
     }
 
-    /// <summary>Ctrl+wheel zooms (persisted for all editors).</summary>
+    /// <summary>Ctrl+wheel zooms (persisted for all editors); a plain wheel scrolls by the size of the notch.</summary>
     private void OnPreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (e.Handled) return;
+        if (Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            Zoom(e.Delta > 0 ? 0.1 : -0.1);
+            return;
+        }
+        // nothing to scroll (e.g. the small preview in the settings): leave the wheel to whoever is around
+        if (Keyboard.Modifiers != ModifierKeys.None || Document is null || (ExtentHeight <= ViewportHeight && VerticalOffset <= 0)) return;
         e.Handled = true;
-        Zoom(e.Delta > 0 ? 0.1 : -0.1);
+        ScrollByWheel(e.Delta);
+    }
+
+    private double _wheelCarry;
+
+    /// <summary>
+    /// One notch = the system's wheel lines; a touchpad or a free-spinning wheel sends fractions of a notch and moves that fraction
+    /// (AvalonEdit alone scrolls a full step for every event, however small).
+    /// </summary>
+    private void ScrollByWheel(int delta)
+    {
+        var view = TextArea.TextView;
+        var lines = SystemParameters.WheelScrollLines;
+        var notch = lines < 0 ? Math.Max(view.DefaultLineHeight, ViewportHeight - view.DefaultLineHeight) : lines * view.DefaultLineHeight;
+        var step = notch * delta / 120.0; // > 0 = up
+        if (delta % 120 == 0) _wheelCarry = 0;
+        else
+        {
+            // whole pixels keep the text crisp; the rest waits for the next event
+            _wheelCarry += step;
+            step = Math.Truncate(_wheelCarry);
+            _wheelCarry -= step;
+            if (step == 0) return;
+        }
+        var target = step > 0 && WordWrap ? OffsetAbove(view, step) : view.VerticalOffset - step;
+        var scroll = (System.Windows.Controls.Primitives.IScrollInfo)view;
+        scroll.SetVerticalOffset(Math.Max(0, target));
+        scroll.ScrollOwner?.InvalidateScrollInfo(); // the scrollbar reads the new position (the view does not report a set offset itself)
+    }
+
+    /// <summary>
+    /// Offset that really shows <paramref name="step"/> pixels more above the view. With word wrap the lines above are only
+    /// estimated at one row until they are built; scrolling into them by the estimate made the text jump by whole paragraphs.
+    /// </summary>
+    private static double OffsetAbove(TextView view, double step)
+    {
+        view.EnsureVisualLines();
+        if (view.VisualLines.Count == 0) return view.VerticalOffset - step;
+        var first = view.VisualLines[0];
+        var anchor = first.FirstDocumentLine;
+        var clipped = view.VerticalOffset - first.VisualTop;
+        var missing = step - clipped;
+        var line = anchor.PreviousLine;
+        for (var i = 0; i < 400 && missing > 0 && line is not null; i++)
+        {
+            var built = view.GetOrConstructVisualLine(line); // measures it: the height tree now knows its real height
+            missing -= built.Height;
+            line = built.FirstDocumentLine.PreviousLine;
+        }
+        return view.GetVisualTopByDocumentLine(anchor.LineNumber) + clipped - step;
     }
 
     public static void Zoom(double delta)
