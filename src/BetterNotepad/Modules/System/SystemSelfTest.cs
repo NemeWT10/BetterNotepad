@@ -52,6 +52,7 @@ internal static class SystemSelfTest
             Autostarts(failures, sys);
             Associations(failures, w);
             await InstallFlow(failures, sys);
+            await InstalledUpdate(failures, w, sys);
             await Updates(failures, w);
             await QuickNotes(failures, w);
             await Visuals(w, failures);
@@ -495,6 +496,43 @@ internal static class SystemSelfTest
         }
     }
 
+    // ───────────── a newer copy next to an older installed one ─────────────
+
+    private static async Task InstalledUpdate(List<string> failures, MainWindow w, SystemSettings sys)
+    {
+        var (older, mine, newer) = (new Version(0, 7, 3), new Version(0, 7, 4), new Version(0, 8, 0));
+        Check(failures, Installer.ShouldOfferInstalledUpdate(older, mine, ""), "an older installed copy must be offered an update");
+        Check(failures, !Installer.ShouldOfferInstalledUpdate(null, mine, ""), "nothing installed: nothing to update");
+        Check(failures, !Installer.ShouldOfferInstalledUpdate(mine, mine, "") && !Installer.ShouldOfferInstalledUpdate(newer, mine, ""), "the same or a newer installed copy must be left alone");
+        Check(failures, !Installer.ShouldOfferInstalledUpdate(older, mine, "0.7.4") && Installer.ShouldOfferInstalledUpdate(older, newer, "0.7.4"), "\"not now\" holds for that version only");
+        Check(failures, !Installer.ShouldOfferInstalledUpdate(sys), "a test instance (dev build, nothing installed) must not offer an update of the installed copy");
+
+        // the note a running copy leaves for copies started later
+        var note = InstanceInfo.Parse(InstanceInfo.Format(new Version(0, 7, 4, 0), 4242, 133800000000000000));
+        Check(failures, note is { ProcessId: 4242, StartedFileTime: 133800000000000000 } && note.Value.Version == mine, "instance note round trip");
+        Check(failures, InstanceInfo.Parse("") is null && InstanceInfo.Parse("BetterNotepad instance 1\nversion=0.7.4\n") is null && InstanceInfo.Parse("something else\nversion=0.7.4\npid=1\nstarted=1\n") is null, "an incomplete instance note must be refused");
+        Check(failures, InstanceInfo.IsOlder(null, mine) && InstanceInfo.IsOlder(older, mine) && !InstanceInfo.IsOlder(mine, mine) && !InstanceInfo.IsOlder(newer, mine), "which running copy counts as older");
+        Check(failures, InstanceInfo.RunningVersion() == InstanceInfo.Mine && !InstanceInfo.RunningIsOlder(), $"this copy's own note is missing or wrong ({InstanceInfo.RunningVersion()} / {InstanceInfo.Mine})");
+        Check(failures, InstanceInfo.Mine == AppInfo.SemVer, $"assembly version {InstanceInfo.Mine} differs from the product version {AppInfo.SemVer}");
+
+        // the dialog: "not now" is remembered for this version
+        var declined = sys.InstalledUpdateDeclined;
+        try
+        {
+            SystemModule.ShowInstalledUpdateDialog(w);
+            await Settle(w, 300);
+            Check(failures, w.DialogLayer.IsOpen, "the update-installed-copy dialog did not open");
+            ClickDialogButton(w, Loc.T("install.update.later"));
+            for (var i = 0; i < 20 && w.DialogLayer.IsOpen; i++) await Settle(w, 100); // the card fades out first
+            Check(failures, !w.DialogLayer.IsOpen, "the update-installed-copy dialog did not close");
+            Check(failures, sys.InstalledUpdateDeclined == AppInfo.Version, $"\"not now\" was not remembered ({sys.InstalledUpdateDeclined})");
+        }
+        finally
+        {
+            sys.InstalledUpdateDeclined = declined;
+        }
+    }
+
     // ───────────── renders for review ─────────────
 
     private static async Task Settle(MainWindow w, int ms = 120)
@@ -540,6 +578,13 @@ internal static class SystemSelfTest
             Render(w, Path.Combine(shots, $"sys-install-dialog-{tag}.png"));
             ClickDialogButton(w, Loc.T("install.skip"));
             await Settle(w, 120);
+
+            SystemModule.ShowInstalledUpdateDialog(w);
+            await Settle(w, 350);
+            Render(w, Path.Combine(shots, $"sys-installed-update-dialog-{tag}.png"));
+            ClickDialogButton(w, Loc.T("install.update.later"));
+            await Settle(w, 120);
+            SettingsService.I.Get<SystemSettings>().InstalledUpdateDeclined = "";
 
             var offer = UpdateFlow.OfferAsync(w, release);
             await Settle(w, 350);

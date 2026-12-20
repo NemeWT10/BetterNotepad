@@ -80,6 +80,45 @@ public class TrayModeTests
         Assert.Equal("ask", s.UpdateMode);
     }
 
+    // ───────────── the note of the running copy ─────────────
+
+    [Fact]
+    public void Instance_note_round_trips()
+    {
+        var text = InstanceInfo.Format(new Version(0, 7, 4, 0), 4242, 133800000000000000);
+        var note = InstanceInfo.Parse(text);
+        Assert.NotNull(note);
+        Assert.Equal(new Version(0, 7, 4), note!.Value.Version);
+        Assert.Equal(4242, note.Value.ProcessId);
+        Assert.Equal(133800000000000000, note.Value.StartedFileTime);
+        using (new CultureScope("ar-SA")) Assert.Equal(text, InstanceInfo.Format(new Version(0, 7, 4), 4242, 133800000000000000));
+        Assert.Equal(new Version(1, 2, 0), InstanceInfo.Parse(InstanceInfo.Format(new Version(1, 2), 7, 9))!.Value.Version); // always three parts
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("version=0.7.4\npid=1\nstarted=1\n")] // no header
+    [InlineData("BetterNotepad instance 2\nversion=0.7.4\npid=1\nstarted=1\n")] // another format
+    [InlineData("BetterNotepad instance 1\npid=1\nstarted=1\n")]
+    [InlineData("BetterNotepad instance 1\nversion=0.7.4\nstarted=1\n")]
+    [InlineData("BetterNotepad instance 1\nversion=0.7.4\npid=1\n")]
+    [InlineData("BetterNotepad instance 1\nversion=new\npid=1\nstarted=1\n")]
+    [InlineData("BetterNotepad instance 1\nversion=0.7.4\npid=-3\nstarted=1\n")]
+    public void Instance_note_that_is_not_complete_is_refused(string? text) => Assert.Null(InstanceInfo.Parse(text));
+
+    [Fact]
+    public void Running_copy_is_older()
+    {
+        var mine = new Version(0, 7, 4);
+        Assert.True(InstanceInfo.IsOlder(null, mine)); // no note: a version from before notes existed
+        Assert.True(InstanceInfo.IsOlder(new Version(0, 7, 3), mine));
+        Assert.True(InstanceInfo.IsOlder(new Version(0, 6, 9), mine));
+        Assert.False(InstanceInfo.IsOlder(new Version(0, 7, 4), mine)); // the same version hands over as always
+        Assert.False(InstanceInfo.IsOlder(new Version(0, 8, 0), mine));
+        Assert.False(InstanceInfo.IsOlder(new Version(1, 0, 0), mine));
+    }
+
     // ───────────── update schedule ─────────────
 
     [Fact]

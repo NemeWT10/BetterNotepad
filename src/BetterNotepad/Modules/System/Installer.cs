@@ -31,6 +31,34 @@ internal static class Installer
 #endif
     }
 
+    /// <summary>Version of the installed copy (from the exe's version resource), or null when there is none or it cannot be read.</summary>
+    public static Version? InstalledVersion
+    {
+        get
+        {
+            try
+            {
+                var exe = SysEnv.InstalledExe;
+                return File.Exists(exe) ? AppInfo.TryParseSemVer(FileVersionInfo.GetVersionInfo(exe).ProductVersion) : null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A newer copy runs from somewhere else (a download, a USB stick) while an older one is installed: shortcuts and
+    /// autostart would keep opening the old one, so the user is asked whether to update the installed copy — once per
+    /// version of the running copy.
+    /// </summary>
+    public static bool ShouldOfferInstalledUpdate(SystemSettings s)
+        => CanInstall && ShouldOfferInstalledUpdate(InstalledVersion, AppInfo.SemVer, s.InstalledUpdateDeclined);
+
+    internal static bool ShouldOfferInstalledUpdate(Version? installed, Version running, string? declinedFor)
+        => installed is not null && installed < running && AppInfo.TryParseSemVer(declinedFor) != running;
+
     /// <summary>Copies <paramref name="sourceExe"/> into the install folder and registers it. Synchronous; call off the UI thread.</summary>
     public static InstallResult Install(string sourceExe)
     {

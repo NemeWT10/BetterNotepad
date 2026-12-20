@@ -124,6 +124,7 @@ public sealed class SystemSettings : SettingsSection, ISettingsSection
     private string _globalHotkey = "Win+Shift+N";
     private string _ghostHotkey = "Win+Shift+G";
     private bool _installPromptShown;
+    private string _installedUpdateDeclined = "";
 
     public bool Autostart { get => _autostart; set => Set(ref _autostart, value); }
     public bool TrayEnabled { get => _trayEnabled; set => Set(ref _trayEnabled, value); }
@@ -133,6 +134,9 @@ public sealed class SystemSettings : SettingsSection, ISettingsSection
     public string GlobalHotkey { get => _globalHotkey; set => Set(ref _globalHotkey, value); }
     public string GhostHotkey { get => _ghostHotkey; set => Set(ref _ghostHotkey, value); }
     public bool InstallPromptShown { get => _installPromptShown; set => Set(ref _installPromptShown, value); }
+
+    /// <summary>Version of a copy run from elsewhere for which "update the installed copy?" was answered "not now" (asked once per version).</summary>
+    public string InstalledUpdateDeclined { get => _installedUpdateDeclined; set => Set(ref _installedUpdateDeclined, value); }
 }
 
 public sealed class UpdateSettings : SettingsSection, ISettingsSection

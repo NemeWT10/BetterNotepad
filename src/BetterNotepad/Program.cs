@@ -39,19 +39,45 @@ public static class Program
         Instance = new SingleInstance(AppEnv.InstanceKey);
         if (!Instance.IsPrimary)
         {
+            // an older version is running (e.g. still in the tray after the exe was replaced by hand): it must not keep
+            // answering for the new one — it is asked to quit, which keeps its session, and this copy takes its place
+            if (InstanceInfo.RunningIsOlder() && TakeOver())
+            {
+                Log.Info($"took over from an older running version (this is {InstanceInfo.Mine})");
+            }
             // second launch: hand the files to the running app and exit before loading any UI
-            if (Instance.SendToPrimary(Args)) return 0;
+            else if (Instance.SendToPrimary(Args)) return 0;
         }
+        if (Instance.IsPrimary) InstanceInfo.Write();
 
         UnpackedFiles.LookAfter();
 
         // autostart with Windows: wait in the tray without loading the program; it starts here when it is first needed
         if (Modules.Sys.TrayStub.ShouldRun(args) && !Modules.Sys.TrayStub.Run())
         {
+            InstanceInfo.Clear();
             Instance.Dispose();
             return 0;
         }
         return RunApp();
+    }
+
+    /// <summary>
+    /// Asks the running copy to quit and waits until this process can be the one instance. False: it did not go away in
+    /// time (<see cref="Instance"/> is then a second instance again and hands over as usual).
+    /// </summary>
+    private static bool TakeOver()
+    {
+        if (!Instance!.SendToPrimary(["--quit"])) return false;
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        while (true)
+        {
+            Instance.Dispose(); // an open handle would keep the other copy's lock alive
+            Thread.Sleep(200);
+            Instance = new SingleInstance(AppEnv.InstanceKey);
+            if (Instance.IsPrimary) return true;
+            if (DateTime.UtcNow > deadline) return false;
+        }
     }
 
     private static int RunApp()

@@ -177,6 +177,7 @@ public partial class App : Application
         FileStateStore.I.Flush();
         RecentFiles.I.Flush();
         foreach (var w in _windows.Values.ToList()) w.CloseForShutdown();
+        InstanceInfo.Clear();
         Program.Instance?.Dispose();
         Shutdown();
     }

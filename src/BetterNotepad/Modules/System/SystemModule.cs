@@ -115,6 +115,7 @@ internal static class SystemModule
             // autostart straight into the tray: lean from the start (trimmed once the startup work is done)
             if (!w.IsVisible && (TrayService.IsAvailable || PerfProbe.StartHidden || TrayStub.Ran)) TrayRest.Settle();
             if (Installer.ShouldOfferInstall(s) && w.IsVisible) _ = OfferInstallLater(w);
+            else if (Installer.ShouldOfferInstalledUpdate(s) && !AppEnv.TestMode) _ = OfferInstalledUpdateLater(w);
         }
     }
 
@@ -289,6 +290,40 @@ internal static class SystemModule
     {
         await Task.Delay(1200);
         if (w.IsVisible && !Prefs.InstallPromptShown) ShowInstallDialog(w, remember: true);
+    }
+
+    /// <summary>Asks a moment after the main window is on screen (the program may have started in the tray).</summary>
+    private static async Task OfferInstalledUpdateLater(MainWindow w)
+    {
+        await Task.Delay(1200);
+        if (!w.IsVisible)
+        {
+            var shown = new TaskCompletionSource();
+            void OnVisible(object sender, DependencyPropertyChangedEventArgs e)
+            {
+                if (w.IsVisible) shown.TrySetResult();
+            }
+            w.IsVisibleChanged += OnVisible;
+            await shown.Task;
+            w.IsVisibleChanged -= OnVisible;
+            await Task.Delay(1200);
+        }
+        if (w.IsVisible && Installer.ShouldOfferInstalledUpdate(Prefs)) ShowInstalledUpdateDialog(w);
+    }
+
+    /// <summary>"The installed copy is older than this one — update it?" Yes installs this copy over it and continues there.</summary>
+    public static async void ShowInstalledUpdateDialog(MainWindow w)
+    {
+        var installed = Installer.InstalledVersion;
+        var answer = await w.DialogLayer.Show(
+            Loc.T("install.update.title"), Loc.T("install.update.text", installed?.ToString() ?? "?", AppInfo.Version),
+            [
+                new DialogButton("later", Loc.T("install.update.later"), DialogButtonKind.Ghost, IsCancel: true),
+                new DialogButton("update", Loc.T("install.update.now"), DialogButtonKind.Primary, IsDefault: true),
+            ],
+            glyph: Glyphs.Download);
+        if (answer == "update") await InstallNow(w, registerTypes: false);
+        else Prefs.InstalledUpdateDeclined = AppInfo.Version;
     }
 
     /// <summary>"Install / Run without installing" (first start) or the explicit install command.</summary>

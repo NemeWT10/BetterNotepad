@@ -19,6 +19,11 @@ public sealed partial class SettingsPage
     /// <summary>Changelog per version, newest first; each item is a localization key.</summary>
     private static readonly (string Version, string[] Items)[] WhatsNew =
     [
+        ("0.7.4",
+        [
+            "settings.about.news.074.takeOver",
+            "settings.about.news.074.installedUpdate",
+        ]),
         ("0.7.3",
         [
             "settings.about.news.073.lightTray",

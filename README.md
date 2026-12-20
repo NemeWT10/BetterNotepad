@@ -11,6 +11,8 @@ The executable is not code-signed, so Windows SmartScreen may show a warning. Ch
 
 At its first start, and after each update, the exe unpacks its libraries once into `%TEMP%\.net\BetterNotepad` (about 160 MB) and runs from there.
 
+Installed copies update themselves from Settings → Updates. To update by hand, download the new exe and run it: it takes the place of an older version that is still running and offers to update the installed copy.
+
 ## Features
 
 - **Tabs and sessions:** tabs with pinning and reordering; the whole session, including unsaved changes and untitled tabs, is restored after a restart.

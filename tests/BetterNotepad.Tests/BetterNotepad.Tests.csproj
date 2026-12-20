@@ -9,6 +9,8 @@
     <IsTestProject>true</IsTestProject>
     <RootNamespace>BetterNotepad.Tests</RootNamespace>
     <AssemblyName>BetterNotepad.Tests</AssemblyName>
+    <!-- linked sources declare Win32 imports (LibraryImport generates unsafe marshalling code) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -36,6 +38,7 @@
     <Compile Include="..\..\src\BetterNotepad\Core\AppEnv.cs" Link="Linked\AppEnv.cs" />
     <Compile Include="..\..\src\BetterNotepad\Core\Log.cs" Link="Linked\Log.cs" />
     <Compile Include="..\..\src\BetterNotepad\Core\UnpackedFiles.cs" Link="Linked\UnpackedFiles.cs" />
+    <Compile Include="..\..\src\BetterNotepad\Core\InstanceInfo.cs" Link="Linked\InstanceInfo.cs" />
     <Compile Include="..\..\src\BetterNotepad\Modules\System\TrayState.cs" Link="Linked\TrayState.cs" />
     <!-- Languages may be split into several partial files by the syntax-definition work. -->
     <Compile Include="..\..\src\BetterNotepad\Editor\Highlighting\Languages*.cs" Link="Linked\%(Filename)%(Extension)" />
