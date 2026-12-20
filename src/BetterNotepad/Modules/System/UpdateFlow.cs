@@ -58,14 +58,7 @@ internal static class UpdateFlow
 
     /// <summary>How long to wait before the next automatic check (at least 20 s after start, at most a day).</summary>
     internal static TimeSpan NextDelay(DateTime? lastCheckUtc, DateTime nowUtc, DateTime notBeforeUtc)
-    {
-        var due = (lastCheckUtc ?? DateTime.MinValue) + UpdateService.CheckInterval;
-        if (notBeforeUtc > due) due = notBeforeUtc;
-        var wait = due - nowUtc;
-        if (wait < TimeSpan.FromSeconds(20)) wait = TimeSpan.FromSeconds(20);
-        if (wait > UpdateService.CheckInterval) wait = UpdateService.CheckInterval;
-        return wait;
-    }
+        => UpdateSchedule.NextDelay(lastCheckUtc, nowUtc, notBeforeUtc);
 
     private static async Task ScheduleLoop(CancellationToken ct)
     {

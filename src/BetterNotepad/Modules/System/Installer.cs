@@ -137,7 +137,9 @@ internal static class Installer
         {
             var psi = new ProcessStartInfo("cmd.exe") { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden };
             psi.ArgumentList.Add("/c");
-            psi.ArgumentList.Add($"ping 127.0.0.1 -n 4 >nul & rmdir /s /q \"{dir}\"");
+            // the libraries this exe unpacked for itself go too (Core\UnpackedFiles.cs)
+            var unpacked = UnpackedFiles.Root is { } root ? $" & rmdir /s /q \"{root}\"" : "";
+            psi.ArgumentList.Add($"ping 127.0.0.1 -n 4 >nul & rmdir /s /q \"{dir}\"{unpacked}");
             Process.Start(psi)?.Dispose();
         }
         catch (Exception ex)

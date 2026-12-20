@@ -30,6 +30,9 @@ public static class Program
         AppEnv.Init(testMode, home);
         Args = files.Select(f => Path.IsPathRooted(f) ? f : Path.GetFullPath(f)).ToArray();
 
+        // the daily update check of the light tray mode: ask, answer with the exit code, no UI, no single-instance
+        if (args.Contains(Modules.Sys.UpdateService.CheckFlag, StringComparer.OrdinalIgnoreCase)) return Modules.Sys.UpdateService.CheckInOwnProcess();
+
         // system module: --restarted-from <pid> (wait for the old process), --uninstall, --quit
         if (Modules.Sys.SystemModule.HandleStartupFlags(args, out var exitCode)) return exitCode;
 
@@ -40,6 +43,14 @@ public static class Program
             if (Instance.SendToPrimary(Args)) return 0;
         }
 
+        UnpackedFiles.LookAfter();
+
+        // autostart with Windows: wait in the tray without loading the program; it starts here when it is first needed
+        if (Modules.Sys.TrayStub.ShouldRun(args) && !Modules.Sys.TrayStub.Run())
+        {
+            Instance.Dispose();
+            return 0;
+        }
         return RunApp();
     }
 

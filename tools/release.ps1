@@ -187,7 +187,7 @@ try {
     }
     Invoke-Native 'dotnet publish' 'dotnet' @(
         'publish', 'src\BetterNotepad', '-c', 'Release', '-r', 'win-x64', '--self-contained',
-        '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:EnableCompressionInSingleFile=true',
+        '-p:PublishSingleFile=true', # compressed, unpacks itself once at the first start: see BetterNotepad.csproj
         '-o', $publishOut, '--nologo', '-v', 'q')
 } finally {
     Pop-Location
@@ -244,8 +244,15 @@ if (-not $SkipSmoke) {
     New-Item -ItemType Directory -Force $smokeData | Out-Null
     $sample = Join-Path $smokeRoot 'sample.txt'
     Write-Utf8NoBom $sample "BetterNotepad smoke test`n"
-    & $runner --timeout 15 -- $exe --test-mode --data-dir $smokeData $sample
-    $code = $LASTEXITCODE
+    # the exe unpacks its libraries at the first start: into the smoke folder, not into the user's %TEMP%
+    $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $smokeRoot 'extract'
+    try {
+        & $runner --timeout 15 -- $exe --test-mode --data-dir $smokeData $sample
+        $code = $LASTEXITCODE
+    }
+    finally {
+        Remove-Item Env:\DOTNET_BUNDLE_EXTRACT_BASE_DIR -ErrorAction SilentlyContinue
+    }
     # 124 = the runner's timeout: the app was still running after 15 s, which is what we want.
     if ($code -ne 124) { throw "Smoke test: the app exited early (exit code $code)." }
     # The app logs only problems, so no app.log means no errors. Proof of life: the opened file is in the saved session.

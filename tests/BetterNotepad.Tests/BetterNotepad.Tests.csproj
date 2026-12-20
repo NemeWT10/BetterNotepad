@@ -32,6 +32,11 @@
     <Compile Include="..\..\src\BetterNotepad\Editor\Export\RichCode.cs" Link="Linked\RichCode.cs" />
     <Compile Include="..\..\src\BetterNotepad\Editor\Export\CodeWrap.cs" Link="Linked\CodeWrap.cs" />
     <Compile Include="..\..\src\BetterNotepad\Modules\Explorer\ExplorerRules.cs" Link="Linked\ExplorerRules.cs" />
+    <!-- tray: the unpack folder of the single-file exe and the facts of the light tray mode (no UI types) -->
+    <Compile Include="..\..\src\BetterNotepad\Core\AppEnv.cs" Link="Linked\AppEnv.cs" />
+    <Compile Include="..\..\src\BetterNotepad\Core\Log.cs" Link="Linked\Log.cs" />
+    <Compile Include="..\..\src\BetterNotepad\Core\UnpackedFiles.cs" Link="Linked\UnpackedFiles.cs" />
+    <Compile Include="..\..\src\BetterNotepad\Modules\System\TrayState.cs" Link="Linked\TrayState.cs" />
     <!-- Languages may be split into several partial files by the syntax-definition work. -->
     <Compile Include="..\..\src\BetterNotepad\Editor\Highlighting\Languages*.cs" Link="Linked\%(Filename)%(Extension)" />
     <!-- CSV / TSV engine (no UI) + the table's dialect override (plain data, no WPF types) -->

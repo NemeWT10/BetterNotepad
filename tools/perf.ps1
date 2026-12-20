@@ -5,7 +5,9 @@
 .DESCRIPTION
   Runs BetterNotepad.exe --test-mode on the hidden desktop (tools\HiddenDesktopRunner) once per scenario with a fresh
   data folder under tests\output\perf. The app drives itself (Core\PerfProbe.cs): fresh = start -> hide to the tray
-  -> idle -> restore; files = 10 code files + Markdown + PDF used first; hidden = autostart straight into the tray.
+  -> idle -> restore; files = 10 code files + Markdown + PDF used first; hidden = autostart straight into the tray;
+  cycle = files, then three rounds of tray -> back -> work (the numbers must not grow from round to round).
+  The light tray mode after an autostart is measured by tools\stub-test.ps1 (from outside the process).
   Numbers (private working set = Task Manager "Memory", working set, private bytes, GC heap, threads, handles, CPU
   in the idle window, dispatcher operations, restore latency, private-WS breakdown) go to tests\output\perf\report.md.
 

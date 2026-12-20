@@ -69,10 +69,16 @@ internal static class SysEnv
     /// <summary>True for the real BetterNotepad.exe (not dotnet.exe or a test host).</summary>
     public static bool IsOwnExe(string? exe) => exe is not null && string.Equals(Path.GetFileName(exe), AppId + ".exe", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The release build is one self-contained file; a dev build is an apphost next to its dlls and cannot be copied alone.</summary>
-#pragma warning disable IL3000 // intended: an empty Location is exactly how a single-file app is recognized
-    public static bool IsSingleFile => string.IsNullOrEmpty(typeof(SysEnv).Assembly.Location);
+    /// <summary>
+    /// The release build is one self-contained file; a dev build is an apphost next to its dlls and cannot be copied alone.
+    /// The single file either keeps its libraries inside (no location) or has unpacked them somewhere else — never next to the exe.
+    /// </summary>
+#pragma warning disable IL3000 // intended: an empty Location is how a single-file app that runs from memory is recognized
+    public static bool IsSingleFile => IsSingleFileLayout(typeof(SysEnv).Assembly.Location, CurrentExe);
 #pragma warning restore IL3000
+
+    internal static bool IsSingleFileLayout(string? assemblyLocation, string? exe)
+        => string.IsNullOrEmpty(assemblyLocation) || (exe is not null && !SamePath(Path.GetDirectoryName(assemblyLocation), Path.GetDirectoryName(exe)));
 
     // ───────────── registry helpers (guarded in test mode) ─────────────
 

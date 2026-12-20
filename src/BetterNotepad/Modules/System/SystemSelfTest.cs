@@ -151,6 +151,9 @@ internal static class SystemSelfTest
         Environment_SetUpdateUrl(null);
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern nint SendMessageW(nint hwnd, int msg, nint wParam, nint lParam);
+
     // ───────────── hotkeys ─────────────
 
     private static void Hotkeys(List<string> failures, SystemSettings sys)
@@ -176,16 +179,44 @@ internal static class SystemSelfTest
         Check(failures, HotkeyService.StateOf(HotkeyService.Summon) == HotkeyState.Invalid, "an AltGr chord in the settings file is refused");
         sys.GlobalHotkey = "Win+Shift+N";
         sys.TrayEnabled = false;
+        Check(failures, TrayState.Load() is { TrayEnabled: false }, "tray state: tray off not written");
         sys.TrayEnabled = true;
         Check(failures, SystemTray.Active is null && !MessageWindow.Exists, "tray appeared in test mode after a settings change");
+
+        // what the light tray mode reads at the next autostart follows the settings (MOD_SHIFT | MOD_WIN = 12, 'N' = 0x4E, 'G' = 0x47)
+        var state = TrayState.Load();
+        Check(failures, state is { TrayEnabled: true, Windows: >= 1, SummonModifiers: 12, SummonKey: 0x4E, SummonText: "Win+Shift+N", GhostKey: 0x47 } && state.UpdateMode == SettingsService.I.Get<UpdateSettings>().Mode,
+            "tray state does not follow the settings: " + state?.Format().Replace('\n', ' '));
+        sys.GlobalHotkeyEnabled = false;
+        Check(failures, TrayState.Load() is { SummonKey: 0, SummonText: "" }, "tray state keeps a hotkey that is turned off");
+        sys.GlobalHotkeyEnabled = true;
+        Check(failures, !TrayStub.Ran && !TrayStub.ShouldRun(["--minimized"]), "the light tray mode must not run in a test instance unless asked");
 
         // native plumbing that only runs for real outside test mode: struct layout and the hidden window (no icon, no hotkey)
         Check(failures, System.Runtime.InteropServices.Marshal.SizeOf<SysNative.NOTIFYICONDATA>() == 976, "NOTIFYICONDATA size is " + System.Runtime.InteropServices.Marshal.SizeOf<SysNative.NOTIFYICONDATA>());
         var hwnd = MessageWindow.Handle;
         var style = (long)Native.GetWindowLongPtr(hwnd, Native.GWL_STYLE);
         Check(failures, hwnd != 0 && (style & 0x80000000L) != 0 && (style & 0x10000000L) == 0, "the tray window must be an invisible top-level popup (style " + style.ToString("X") + ")");
+        // its hooks: called in order until one handles the message; a removed hook is gone
+        var seen = 0;
+        MessageHook hook = (nint _, int msg, nint _, nint _, ref bool handled) =>
+        {
+            if (msg != SysNative.WM_APP + 77) return 0;
+            seen++;
+            handled = true;
+            return 42;
+        };
+        MessageWindow.AddHook(hook);
+        Check(failures, SendMessageW(hwnd, SysNative.WM_APP + 77, 0, 0) == 42 && seen == 1, "message window hook not called");
+        Check(failures, SendMessageW(hwnd, SysNative.WM_APP + 78, 0, 0) == 0 && seen == 1, "message window hook took a message that is not its own");
+        MessageWindow.RemoveHook(hook);
+        Check(failures, SendMessageW(hwnd, SysNative.WM_APP + 77, 0, 0) == 0 && seen == 1, "removed message window hook still called");
         MessageWindow.Dispose();
         Check(failures, !MessageWindow.Exists, "message window dispose");
+
+        // the release exe keeps its libraries inside or unpacks them elsewhere; a dev build has them next to the exe
+        Check(failures, SysEnv.IsSingleFileLayout("", @"C:\a\BetterNotepad.exe") && SysEnv.IsSingleFileLayout(@"C:\Temp\.net\BetterNotepad\id\BetterNotepad.dll", @"C:\a\BetterNotepad.exe"), "single-file layouts not recognized");
+        Check(failures, !SysEnv.IsSingleFileLayout(@"C:\a\BetterNotepad.dll", @"C:\a\BetterNotepad.exe"), "a dev build taken for a single file");
     }
 
     // ───────────── autostart ─────────────

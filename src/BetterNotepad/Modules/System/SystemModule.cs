@@ -79,6 +79,7 @@ internal static class SystemModule
     public static StartupMode ModeFor(WindowModel model)
     {
         if (model.IsMain && PerfProbe.StartHidden) return StartupMode.Hidden; // test probe: autostart into the tray
+        if (model.IsMain && TrayStub.Ran && AppEnv.TestMode) return StartupMode.Hidden; // test of the light tray mode: what ended it shows the window
         if (!model.IsMain || !StartMinimizedRequested || AppEnv.TestMode) return StartupMode.Normal;
         return Prefs.TrayEnabled ? StartupMode.Hidden : StartupMode.Minimized;
     }
@@ -93,12 +94,18 @@ internal static class SystemModule
         if (FileAssociations.IsRegistered && !SysEnv.SamePath(FileAssociations.RegisteredExe, SysEnv.EffectiveExe)) FileAssociations.Refresh();
 
         ApplyTray(s);
+        TrayStub.DropIcon(); // the light tray mode's icon, when the tray icon above did not take it over
         ApplyHotkey(s);
         ApplyGhostHotkey(s);
         SettingsService.I.Changed += OnSettingsChanged;
         Loc.LanguageChanged += FileAssociations.Refresh;
 
+        // the light tray mode checks for updates too and notes the time in its own file
+        var updates = SettingsService.I.Get<UpdateSettings>();
+        if (TrayState.Load() is { LastCheckUtc: { } checkedUtc } && checkedUtc > (updates.LastCheckUtc ?? DateTime.MinValue)) updates.LastCheckUtc = checkedUtc;
         UpdateFlow.Reschedule();
+        SyncTrayState();
+        Workspace.I.Windows.CollectionChanged += (_, _) => SyncTrayState();
         if (Main is { } w)
         {
             w.IsVisibleChanged += (_, _) =>
@@ -106,13 +113,14 @@ internal static class SystemModule
                 if (w.IsVisible) UpdateFlow.OnMainShown();
             };
             // autostart straight into the tray: lean from the start (trimmed once the startup work is done)
-            if (!w.IsVisible && (TrayService.IsAvailable || PerfProbe.StartHidden)) TrayRest.Settle();
+            if (!w.IsVisible && (TrayService.IsAvailable || PerfProbe.StartHidden || TrayStub.Ran)) TrayRest.Settle();
             if (Installer.ShouldOfferInstall(s) && w.IsVisible) _ = OfferInstallLater(w);
         }
     }
 
     public static void Shutdown()
     {
+        SyncTrayState();
         UpdateFlow.Stop();
         HotkeyService.ReleaseAll();
         SystemTray.Stop();
@@ -132,7 +140,82 @@ internal static class SystemModule
             case UpdateSettings:
                 if (property is null or nameof(UpdateSettings.Mode)) UpdateFlow.Reschedule();
                 break;
+            default:
+                return;
         }
+        SyncTrayState();
+    }
+
+    // ───────────── light tray mode ─────────────
+
+    /// <summary>
+    /// Keeps the facts of the light tray mode current (<see cref="TrayState"/>: tray on, windows in the session, hotkeys as
+    /// key codes, update mode and last check). Written only when something changed; read at the next autostart.
+    /// </summary>
+    internal static void SyncTrayState()
+    {
+        try
+        {
+            var s = Prefs;
+            var u = SettingsService.I.Get<UpdateSettings>();
+            var state = new TrayState
+            {
+                TrayEnabled = s.TrayEnabled,
+                Windows = Workspace.I.Windows.Count,
+                UpdateMode = u.Mode,
+                LastCheckUtc = u.LastCheckUtc,
+            };
+            if (s.GlobalHotkeyEnabled && Chord(s.GlobalHotkey) is { } summon)
+            {
+                state.SummonModifiers = (uint)summon.Modifiers; // WPF and Win32 share the modifier bit values
+                state.SummonKey = (uint)System.Windows.Input.KeyInterop.VirtualKeyFromKey(summon.Key);
+                state.SummonText = summon.ToString();
+            }
+            if (Chord(s.GhostHotkey) is { } ghost)
+            {
+                state.GhostModifiers = (uint)ghost.Modifiers;
+                state.GhostKey = (uint)System.Windows.Input.KeyInterop.VirtualKeyFromKey(ghost.Key);
+            }
+            state.Save();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("tray state: " + ex.Message);
+        }
+
+        static KeyChord? Chord(string? text)
+            => !string.IsNullOrWhiteSpace(text) && KeyChord.Parse(text) is { } chord && HotkeyService.IsUsable(chord) ? chord : null;
+    }
+
+    /// <summary>
+    /// The light tray mode (<see cref="TrayStub"/>) ended and the program is up, its main window still hidden: do what
+    /// ended it, then what second starts asked for in the meantime.
+    /// </summary>
+    public static void AfterLightTray(App app)
+    {
+        if (!TrayStub.Ran) return;
+        var reason = TrayStub.Reason;
+        app.Dispatcher.BeginInvoke(() =>
+        {
+            switch (reason)
+            {
+                case TrayWake.Show:
+                    Main?.BringToFront();
+                    break;
+                case TrayWake.Menu:
+                    SystemTray.Active?.OpenMenu();
+                    break;
+                case TrayWake.Summon:
+                    QuickNote();
+                    break;
+                case TrayWake.Ghost:
+                    PinnedWindows.ToggleGhostGlobal();
+                    break;
+                // Update: the schedule started above runs the check again in a moment and reports it the usual way
+            }
+            foreach (var message in TrayStub.TakeMessages()) app.OnSecondInstance(message);
+            Log.Info($"tray: the program took over ({reason}); main window visible: {Main?.IsVisible}");
+        });
     }
 
     private static void ApplyTray(SystemSettings s)

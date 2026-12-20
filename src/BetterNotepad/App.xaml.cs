@@ -47,6 +47,7 @@ public partial class App : Application
         else if (PerfProbe.Requested && Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST") != "1") PerfProbe.Start();
 
         Program.Instance?.Listen(msg => Dispatcher.BeginInvoke(() => OnSecondInstance(msg)));
+        Modules.Sys.SystemModule.AfterLightTray(this); // what ended the light tray mode: show the window, open a file…
     }
 
     /// <summary>Settings, language, theme, modules, session — everything before the first window.</summary>

@@ -1,40 +1,9 @@
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Interop;
 using BetterNotepad.Core;
 using BetterNotepad.Core.Commands;
 
 namespace BetterNotepad.Modules.Sys;
-
-/// <summary>
-/// Invisible top-level window shared by the tray icon and the global hotkeys (created on first use, never in test mode).
-/// It is a real (never shown) window, not a message-only one: only top-level windows receive the "TaskbarCreated"
-/// broadcast that tells the tray icon to re-add itself after Explorer restarted.
-/// </summary>
-internal static class MessageWindow
-{
-    private static HwndSource? _source;
-
-    public static HwndSource Source => _source ??= new HwndSource(new HwndSourceParameters("BetterNotepad.Messages")
-    {
-        ParentWindow = 0,
-        WindowStyle = unchecked((int)0x80000000), // WS_POPUP, not WS_VISIBLE: never shown
-        ExtendedWindowStyle = 0x00000080, // WS_EX_TOOLWINDOW: no taskbar button
-        Width = 0,
-        Height = 0,
-    });
-
-    public static nint Handle => Source.Handle;
-
-    /// <summary>False until something needs it (a test instance never creates it).</summary>
-    public static bool Exists => _source is not null;
-
-    public static void Dispose()
-    {
-        _source?.Dispose();
-        _source = null;
-    }
-}
 
 internal enum HotkeyState
 {
@@ -145,7 +114,7 @@ internal static class HotkeyService
     {
         if (_hooked) return;
         _hooked = true;
-        MessageWindow.Source.AddHook(Hook);
+        MessageWindow.AddHook(Hook);
     }
 
     private static nint Hook(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)

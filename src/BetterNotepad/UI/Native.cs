@@ -129,6 +129,28 @@ internal static partial class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool EmptyWorkingSet(nint process);
 
+    [LibraryImport("kernel32.dll")]
+    private static partial nint GetProcessHeap();
+
+    [LibraryImport("kernel32.dll")]
+    private static partial nuint HeapCompact(nint heap, uint flags);
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static unsafe partial bool HeapSetInformation(nint heap, int infoClass, void* info, nuint length);
+
+    /// <summary>
+    /// Native heaps give back what they only keep for speed: every heap drops its caches (HeapOptimizeResources) and the
+    /// process heap — where WPF, the text engine and the C runtime allocate — merges its free blocks and decommits them.
+    /// Blocks in use are not touched.
+    /// </summary>
+    public static unsafe void ReleaseFreeHeapMemory()
+    {
+        var optimize = stackalloc uint[2] { 1 /* HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION */, 0 };
+        HeapSetInformation(0, 3 /* HeapOptimizeResources */, optimize, 8);
+        HeapCompact(GetProcessHeap(), 0);
+    }
+
     /// <summary>Pseudo handle of this process (GetCurrentProcess): nothing to open or close.</summary>
     public static nint CurrentProcess => -1;
 

@@ -7,12 +7,14 @@ using BetterNotepad.UI.Windows;
 namespace BetterNotepad.UI.Tray;
 
 /// <summary>
-/// What the app does while it waits in the tray (budget ≤ 50 MB, 0 % CPU). On the way in: the session and unsaved buffers
-/// are written, hidden windows drop what their views rebuild by themselves (PDF pages, Markdown previews), toasts go.
-/// Then the memory goes back to Windows: a compacting full GC and a working-set trim once the dispatcher is idle, and again
-/// after the work started by hiding has settled (the render thread and the PDF engine freeing their buffers, ~4 s) and
-/// after idle thread-pool threads have retired (~20 s, their exit touches memory). After that nothing runs — no timer,
-/// no polling — until a window shows up again.
+/// What the app does while it waits in the tray (0 % CPU, as little memory as possible — counted as commit, what Windows
+/// has to keep for the process somewhere, not only as the working set). On the way in: the session and unsaved buffers
+/// are written, hidden windows drop what their views rebuild by themselves (PDF pages, Markdown previews), toasts go, and
+/// the hidden windows let go of the graphics device (<see cref="MainWindow.ReleaseForTray"/>).
+/// Then the memory goes back to Windows: a compacting full GC, the native heaps' free blocks and a working-set trim once
+/// the dispatcher is idle, and again after the work started by hiding has settled (the render thread freeing the device,
+/// the PDF engine its buffers, ~4 s) and after idle thread-pool threads have retired (~20 s, their exit touches memory).
+/// After that nothing runs — no timer, no polling — until a window shows up again.
 /// </summary>
 internal static class TrayRest
 {
@@ -92,7 +94,10 @@ internal static class TrayRest
         Trim(gc);
     }
 
-    /// <summary>Compacting full GC (large objects too) with finalizers, then the working set goes back to Windows.</summary>
+    /// <summary>
+    /// Compacting full GC (large objects too) with finalizers, the native heaps decommit their free blocks, then the working
+    /// set goes back to Windows.
+    /// </summary>
     private static void Trim(bool gc)
     {
         if (gc)
@@ -102,6 +107,7 @@ internal static class TrayRest
             GC.WaitForPendingFinalizers();
             GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         }
+        Native.ReleaseFreeHeapMemory();
         Native.EmptyWorkingSet(Native.CurrentProcess);
         Trims++;
     }

@@ -462,7 +462,11 @@ public partial class MainWindow : Window
 
     public void BringToFront()
     {
-        if (!IsVisible) Show();
+        if (!IsVisible)
+        {
+            UseGraphicsDevice(true); // before the window shows: its first frame is drawn the usual way
+            Show();
+        }
         if (WindowState == WindowState.Minimized) WindowState = Model.Maximized ? WindowState.Maximized : WindowState.Normal;
         if (AppEnv.TestMode) return; // test instances never take the focus away from the user
         Activate();
@@ -635,7 +639,10 @@ public partial class MainWindow : Window
         Tray.TrayRest.Enter(this);
     }
 
-    /// <summary>Hidden in the tray: views drop what they rebuild by themselves (<see cref="TabGroupView.ReleaseRendering"/>), toasts go.</summary>
+    /// <summary>
+    /// Hidden in the tray: views drop what they rebuild by themselves (<see cref="TabGroupView.ReleaseRendering"/>), toasts go,
+    /// and the window lets go of the graphics device.
+    /// </summary>
     internal void ReleaseForTray()
     {
         CaptureViewState();
@@ -643,12 +650,27 @@ public partial class MainWindow : Window
         Toasts.Clear();
         // no blinking caret in a hidden window; BringToFront focuses the active view again
         if (IsKeyboardFocusWithin) Keyboard.ClearFocus();
+        UseGraphicsDevice(false);
+    }
+
+    /// <summary>
+    /// A hidden window is switched to software rendering: with no window left that draws through the graphics card, WPF frees
+    /// the device — its textures and the driver's buffers, tens of MB that a hidden window would only hold. Nothing is drawn
+    /// while hidden; the device comes back with the first frame after <see cref="BringToFront"/> (measured: +50 ms once).
+    /// </summary>
+    private void UseGraphicsDevice(bool use)
+    {
+        if (PresentationSource.FromVisual(this) is not HwndSource { CompositionTarget: { } target }) return;
+        var mode = use ? RenderMode.Default : RenderMode.SoftwareOnly;
+        if (target.RenderMode != mode) target.RenderMode = mode;
     }
 
     /// <summary>Shown again (tray icon, hotkey, a file from Explorer…): no more trims while the main window is up.</summary>
     private void OnVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (IsVisible && Model.IsMain) Tray.TrayRest.Leave();
+        if (!IsVisible) return;
+        UseGraphicsDevice(true); // shown some other way than BringToFront
+        if (Model.IsMain) Tray.TrayRest.Leave();
     }
 
     public void CloseForShutdown()

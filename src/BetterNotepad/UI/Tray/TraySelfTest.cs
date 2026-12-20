@@ -103,6 +103,7 @@ internal static class TraySelfTest
         Check(pv.IsHibernated && pv.LivePageCount == 0, $"PDF pages kept while hidden ({pv.LivePageCount})");
         Check(mdView is { IsReleased: true }, "markdown preview kept its document while hidden");
         Check(w.Toasts.Children.Count == 0, "toasts left in the hidden window");
+        Check(RenderModeOf(w) == System.Windows.Interop.RenderMode.SoftwareOnly, "the hidden window keeps the graphics device");
         await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         Check(TrayRest.Trims > trims, "no memory trim after hiding");
@@ -133,6 +134,7 @@ internal static class TraySelfTest
         w.BringToFront();
         await Idle(w, 200);
         Check(w.IsVisible, "window not visible after restore");
+        Check(RenderModeOf(w) == System.Windows.Interop.RenderMode.Default, "the window did not go back to the graphics device");
         Check(!TrayRest.Pending, "trims still scheduled while the window is up");
         Check(w.Model.Groups.Count == 2 && w.Model.Groups[0] == a && w.Model.Groups[1] == b && w.Model.SplitOrientation == Orientation.Horizontal, "split layout changed");
         Check(w.Model.ActiveGroup == a && a.Active == codeDoc && b.Active == activeB, "active group / tabs changed");
@@ -157,6 +159,13 @@ internal static class TraySelfTest
         File.AppendAllText(code, "\n// changed by another program\n");
         await Until(() => codeDoc.External == ExternalChange.Modified);
         Check(codeDoc.External == ExternalChange.Modified, "the watcher missed an external change of an open file");
+
+        // ── hidden again and shown without BringToFront: the graphics device comes back as well ──
+        w.HideToTray();
+        await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+        w.Show();
+        await Idle(w, 100);
+        Check(w.IsVisible && RenderModeOf(w) == System.Windows.Interop.RenderMode.Default, "a window shown directly stays on software rendering");
 
         // ── hidden again, a file arrives from Explorer (second instance → App.OpenFiles + BringToFront) ──
         w.HideToTray();
@@ -189,6 +198,9 @@ internal static class TraySelfTest
             }
         await Idle(w, 100);
     }
+
+    private static System.Windows.Interop.RenderMode? RenderModeOf(MainWindow w)
+        => (System.Windows.PresentationSource.FromVisual(w) as System.Windows.Interop.HwndSource)?.CompositionTarget?.RenderMode;
 
     private static async Task Idle(MainWindow w, int ms)
     {

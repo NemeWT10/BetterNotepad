@@ -17,6 +17,7 @@ public sealed class SingleInstance : IDisposable
     private readonly Mutex _mutex;
     private readonly string _pipeName;
     private CancellationTokenSource? _cts;
+    private volatile Action<InstanceMessage>? _onMessage;
 
     public bool IsPrimary { get; }
 
@@ -49,9 +50,14 @@ public sealed class SingleInstance : IDisposable
         }
     }
 
-    /// <summary>Listens for messages; <paramref name="onMessage"/> runs on a pool thread.</summary>
+    /// <summary>
+    /// Listens for messages; <paramref name="onMessage"/> runs on a pool thread. Called again, only the receiver changes
+    /// (the light tray mode listens first, the full program takes over).
+    /// </summary>
     public void Listen(Action<InstanceMessage> onMessage)
     {
+        _onMessage = onMessage;
+        if (_cts is not null) return;
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         Task.Run(async () =>
@@ -65,8 +71,7 @@ public sealed class SingleInstance : IDisposable
                     await server.WaitForConnectionAsync(token);
                     using var ms = new MemoryStream();
                     await server.CopyToAsync(ms, token);
-                    var msg = JsonSerializer.Deserialize<InstanceMessage>(ms.ToArray());
-                    if (msg is not null) onMessage(msg);
+                    if (Read(ms.ToArray()) is { } msg) _onMessage?.Invoke(msg);
                 }
                 catch (OperationCanceledException)
                 {
@@ -80,6 +85,10 @@ public sealed class SingleInstance : IDisposable
             }
         }, token);
     }
+
+    /// <summary>On its own, so the JSON library is loaded when a message arrives and not when the listener starts (light tray mode).</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static InstanceMessage? Read(byte[] utf8) => JsonSerializer.Deserialize<InstanceMessage>(utf8);
 
     public void Dispose()
     {

@@ -16,7 +16,7 @@ namespace BetterNotepad.Core;
 /// Test-mode memory / CPU probe for the tray budget (≤ 50 MB, 0 % CPU while idle). <c>BETTERNOTEPAD_PERF=&lt;report file&gt;</c>
 /// with <c>--test-mode</c> runs one scenario (<c>BETTERNOTEPAD_PERF_SCENARIO</c>), appends the numbers to the report and quits:
 /// <c>fresh</c> = start → hide to the tray → idle → restore; <c>files</c> = 10 code files + Markdown + PDF used first; <c>code</c> = 10 code files only;
-/// <c>hidden</c> = autostart straight into the tray, shown later; <c>scroll</c> = wheel distance and cost per notch (PerfProbe.Scroll.cs). Timeline in the tray: +5 s, +30 s (all trims done), then an idle
+/// <c>hidden</c> = autostart straight into the tray, shown later; <c>cycle</c> = files, then tray → back → work, three rounds; <c>scroll</c> = wheel distance and cost per notch (PerfProbe.Scroll.cs). Timeline in the tray: +5 s, +30 s (all trims done), then an idle
 /// window of <c>BETTERNOTEPAD_PERF_IDLE</c> seconds (30) with CPU time and dispatcher operations, then restore.
 /// </summary>
 internal static partial class PerfProbe
@@ -66,6 +66,11 @@ internal static partial class PerfProbe
             return;
         }
         Record(Scenario == "hidden" ? "start (hidden)" : "start (visible)");
+        if (Scenario == "cycle")
+        {
+            await RunCycles(w);
+            return;
+        }
         if (Scenario is "files" or "code")
         {
             await UseFiles(w, extras: Scenario == "files");
@@ -77,21 +82,69 @@ internal static partial class PerfProbe
 
         await Wait(5000);
         Record("tray +5 s");
+        AllocationStep("tray +5 s");
         var kept = LiveViews(w);
         var leaked = views.Where(v => v.Ref.Target is { } t && !kept.Any(k => ReferenceEquals(k, t))).Select(v => v.Name).ToList();
         Line($"views: {views.Count} before the tray, {kept.Count} kept; closed but still alive after the trim GC: {leaked.Count} {string.Join(", ", leaked)}");
         Line(Breakdown(top: 6));
-        await Wait(25000); // the last trim runs 25 s after hiding
+        // private bytes once a second until the last trim (25 s after hiding) has run
+        var timeline = new List<string>();
+        for (var i = 0; i < 25; i++)
+        {
+            await Wait(1000);
+            timeline.Add((Mem.Counters().PrivateUsage / 1048576.0).ToString("0"));
+        }
+        Line("private bytes, +6 s … +30 s: " + string.Join(" ", timeline));
         Record("tray +30 s");
         await Idle(w);
         Record($"tray +{30 + IdleSeconds} s");
         Line(Breakdown());
+        Line(CommitBreakdown());
+        Line(HeapHistogram());
 
         await Restore(w);
         await Settle(w, 1500);
         Record("restored +1.5 s");
         var after = ViewState(w);
         Line($"view state before/after: {before} / {after} → {(before == after ? "same" : "DIFFERENT")}");
+    }
+
+    /// <summary>
+    /// The everyday pattern: work, hide to the tray, come back, work, hide again… Each round records the tray once all
+    /// trims are done and the window after it came back; the numbers must not grow from round to round and the view must
+    /// come back as it was left.
+    /// </summary>
+    private static async Task RunCycles(MainWindow w)
+    {
+        await UseFiles(w, extras: true);
+        Record("files used");
+        var rounds = int.TryParse(Environment.GetEnvironmentVariable("BETTERNOTEPAD_PERF_ROUNDS"), out var n) ? n : 3;
+        for (var round = 1; round <= rounds; round++)
+        {
+            var before = ViewState(w);
+            EnterTrayLikeTheApp(w, startedHidden: false);
+            await Wait(30000); // the last trim runs 25 s after hiding
+            Record($"round {round}: tray +30 s");
+            if (round == rounds)
+            {
+                await Idle(w);
+                Line(CommitBreakdown());
+            }
+            await Restore(w);
+            await Settle(w, 1500);
+            var after = ViewState(w);
+            Record($"round {round}: back +1.5 s");
+            Line($"round {round}: view state {(before == after ? "same" : $"DIFFERENT: {before} / {after}")}");
+            // work a little: every tab once, some typing
+            foreach (var doc in w.Model.AllDocuments.ToList())
+            {
+                w.Model.ActiveGroup.Active = doc;
+                await Settle(w, 120);
+            }
+            if (w.ActiveView?.Editor is { } ed) ed.Document.Insert(ed.CaretOffset, $"// round {round}\n");
+            await Settle(w, 1000);
+            Record($"round {round}: worked");
+        }
     }
 
     private static string BuildFlavor()
@@ -101,7 +154,7 @@ internal static partial class PerfProbe
 #else
         const string config = "Release";
 #endif
-        var single = File.Exists(Path.Combine(AppContext.BaseDirectory, "BetterNotepad.dll")) ? "" : " single-file";
+        var single = !Modules.Sys.SysEnv.IsSingleFile ? "" : UnpackedFiles.Folder is null ? " single-file" : " single-file (unpacked)";
         return config + single;
     }
 
@@ -127,8 +180,27 @@ internal static partial class PerfProbe
         await Task.WhenAny(rendered.Task, Wait(5000));
         CompositionTarget.Rendering -= OnRendering;
         var frame = sw.Elapsed;
+        var presented = CompleteRender(w.Dispatcher) ? sw.Elapsed : TimeSpan.Zero; // the render thread has drawn the window (a device it had to create included)
         await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
-        Line($"restore: show {sync.TotalMilliseconds:0} ms, first frame {frame.TotalMilliseconds:0} ms, idle {sw.Elapsed.TotalMilliseconds:0} ms, active view {(w.ActiveView is null ? "MISSING" : w.ActiveView.GetType().Name)}");
+        Line($"restore: show {sync.TotalMilliseconds:0} ms, first frame {frame.TotalMilliseconds:0} ms, on screen {presented.TotalMilliseconds:0} ms, idle {sw.Elapsed.TotalMilliseconds:0} ms, active view {(w.ActiveView is null ? "MISSING" : w.ActiveView.GetType().Name)}");
+    }
+
+    /// <summary>Blocks until the render thread has processed everything sent so far and composed the frame (WPF does the same on WM_PAINT).</summary>
+    private static bool CompleteRender(Dispatcher dispatcher)
+    {
+        try
+        {
+            var type = typeof(Visual).Assembly.GetType("System.Windows.Media.MediaContext");
+            var context = type?.GetMethod("From", BindingFlags.Static | BindingFlags.NonPublic, [typeof(Dispatcher)])?.Invoke(null, [dispatcher]);
+            var complete = type?.GetMethod("CompleteRender", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (context is null || complete is null) return false;
+            complete.Invoke(context, null);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     /// <summary>Idle window in the tray: CPU time and every dispatcher operation that ran (should be none).</summary>
@@ -307,6 +379,7 @@ internal static partial class PerfProbe
             files.Add(pdf);
         }
 
+        AllocationStep("start");
         foreach (var f in files)
         {
             w.OpenFile(f);
@@ -324,12 +397,14 @@ internal static partial class PerfProbe
                 ed.CaretOffset = ed.Document.GetLineByNumber(ed.Document.LineCount / 2).Offset;
                 await Settle(w, Path.GetExtension(f) == ".md" ? 600 : 150);
             }
+            AllocationStep(Path.GetFileName(f));
         }
         // back to the first file and type into it: an unsaved change that must survive everything
         w.OpenFile(files[0]);
         await Settle(w, 200);
         if (w.ActiveView?.Editor is { } first) first.Document.Insert(first.CaretOffset, "// perf probe edit\n");
         await Settle(w, 2000);
+        AllocationStep("edit + 2 s");
     }
 
     private static string Fixture(string name) => SnapshotFixtures.All.First(f => f.Name == name).Text;
@@ -358,9 +433,9 @@ internal static partial class PerfProbe
         }
     }
 
-    private readonly record struct Mem(string Label, double PrivateWs, double Ws, double PrivateBytes, double GcHeap, double GcCommitted, int Threads, int Handles, int Gdi, int User, double CpuMs, uint Faults)
+    private readonly record struct Mem(string Label, double PrivateWs, double Ws, double PrivateBytes, double SharedCommit, double GcHeap, double GcCommitted, int Threads, int Handles, int Gdi, int User, double CpuMs, uint Faults)
     {
-        public const string Header = "| state | private WS | WS | private bytes | GC heap | GC committed | threads | handles | GDI | USER | CPU ms | faults |\n|---|---|---|---|---|---|---|---|---|---|---|---|";
+        public const string Header = "| state | private WS | WS | private bytes | section commit | GC heap | GC committed | threads | handles | GDI | USER | CPU ms | faults |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|";
 
         /// <summary>Memory first (nothing allocated before it is read), then the cheap native counters.</summary>
         public static Mem Take(string label)
@@ -368,7 +443,7 @@ internal static partial class PerfProbe
             var c = Counters();
             var gc = GC.GetGCMemoryInfo(GCKind.Any);
             GetProcessHandleCount(GetCurrentProcess(), out var handles);
-            return new Mem(label, Mb(c.PrivateWorkingSetSize), Mb(c.WorkingSetSize), Mb(c.PrivateUsage), Mb((nuint)gc.HeapSizeBytes), Mb((nuint)gc.TotalCommittedBytes),
+            return new Mem(label, Mb(c.PrivateWorkingSetSize), Mb(c.WorkingSetSize), Mb(c.PrivateUsage), Mb((nuint)c.SharedCommitUsage), Mb((nuint)gc.HeapSizeBytes), Mb((nuint)gc.TotalCommittedBytes),
                 ThreadTimes().Count, (int)handles, (int)GetGuiResources(GetCurrentProcess(), 0), (int)GetGuiResources(GetCurrentProcess(), 1), PerfProbe.CpuMs(), c.PageFaultCount);
         }
 
@@ -382,7 +457,7 @@ internal static partial class PerfProbe
         private static double Mb(nuint bytes) => bytes / 1048576.0;
 
         public override string ToString() =>
-            $"| {Label} | **{PrivateWs:0.0}** | {Ws:0.0} | {PrivateBytes:0.0} | {GcHeap:0.0} | {GcCommitted:0.0} | {Threads} | {Handles} | {Gdi} | {User} | {CpuMs:0} | {Faults} |";
+            $"| {Label} | **{PrivateWs:0.0}** | {Ws:0.0} | **{PrivateBytes:0.0}** | {SharedCommit:0.0} | {GcHeap:0.0} | {GcCommitted:0.0} | {Threads} | {Handles} | {Gdi} | {User} | {CpuMs:0} | {Faults} |";
     }
 
     /// <summary>Where the private working set lives: pages in the working set that are not shared, grouped by region kind.</summary>

@@ -37,7 +37,29 @@ internal static class UpdateService
 {
     public const string ExeAsset = "BetterNotepad.exe";
 
-    public static readonly TimeSpan CheckInterval = TimeSpan.FromHours(24);
+    public static readonly TimeSpan CheckInterval = UpdateSchedule.CheckInterval;
+
+    /// <summary>"BetterNotepad.exe --check-update": one check in a process of its own (the light tray mode starts it).</summary>
+    public const string CheckFlag = "--check-update";
+
+    /// <summary>Runs one check and answers with the exit code (<see cref="TrayStub.CheckUpToDate"/> …). Stores nothing.</summary>
+    public static int CheckInOwnProcess()
+    {
+        try
+        {
+            return CheckAsync().GetAwaiter().GetResult().Status switch
+            {
+                UpdateStatus.UpToDate => TrayStub.CheckUpToDate,
+                UpdateStatus.Available => TrayStub.CheckAvailable,
+                UpdateStatus.Disabled => TrayStub.CheckDisabled,
+                _ => TrayStub.CheckFailed,
+            };
+        }
+        catch
+        {
+            return TrayStub.CheckFailed;
+        }
+    }
 
     private static HttpClient? _http;
 

@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Interop;
 using BetterNotepad.Core;
 using BetterNotepad.Core.Localization;
 using BetterNotepad.UI.Tray;
@@ -22,6 +21,7 @@ internal sealed unsafe class SystemTray : TrayService
     private bool _iconOwned;
     private bool _added;
     private TrayMenu? _menu;
+    private MessageHook? _hook;
 
     public static SystemTray? Active { get; private set; }
 
@@ -32,7 +32,14 @@ internal sealed unsafe class SystemTray : TrayService
         var tray = new SystemTray();
         Active = tray;
         I = tray;
-        MessageWindow.Source.AddHook(tray.Hook);
+        // after the light tray mode its icon is continued (same window, same id) instead of adding a second one
+        if (TrayStub.TakeIcon(out var icon, out var owned))
+        {
+            tray._icon = icon;
+            tray._iconOwned = owned;
+        }
+        tray._hook = tray.Hook;
+        MessageWindow.AddHook(tray._hook);
         HotkeyService.StatusChanged += tray.UpdateTip;
         tray.AddIcon();
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Stop();
@@ -45,7 +52,7 @@ internal sealed unsafe class SystemTray : TrayService
         Active = null;
         if (I == tray) I = null;
         HotkeyService.StatusChanged -= tray.UpdateTip;
-        try { MessageWindow.Source.RemoveHook(tray.Hook); } catch { /* window already gone */ }
+        if (tray._hook is { } hook) MessageWindow.RemoveHook(hook);
         tray.RemoveIcon();
         tray._menu?.CloseMenu();
     }
@@ -71,7 +78,8 @@ internal sealed unsafe class SystemTray : TrayService
         if (_icon == 0) _icon = SysNative.LoadSmallAppIcon(SysEnv.CurrentExe, out _iconOwned);
         var d = Data(SysNative.NIF_MESSAGE | SysNative.NIF_ICON | SysNative.NIF_TIP);
         SysNative.CopyTo(d.szTip, Tip(), 128);
-        _added = SysNative.Shell_NotifyIcon(SysNative.NIM_ADD, ref d);
+        // NIM_MODIFY: the icon is already there when the light tray mode added it
+        _added = SysNative.Shell_NotifyIcon(SysNative.NIM_ADD, ref d) || SysNative.Shell_NotifyIcon(SysNative.NIM_MODIFY, ref d);
         if (!_added) Log.Warn("tray: icon not added yet (taskbar not ready); will retry on TaskbarCreated");
     }
 
@@ -140,7 +148,7 @@ internal sealed unsafe class SystemTray : TrayService
         else w.BringToFront();
     }
 
-    private void OpenMenu()
+    internal void OpenMenu()
     {
         _menu?.CloseMenu();
         _menu = new TrayMenu();

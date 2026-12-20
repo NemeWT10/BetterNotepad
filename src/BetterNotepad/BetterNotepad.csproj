@@ -20,6 +20,15 @@
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
+  <!-- The published exe is one compressed file. At its first start the host unpacks it once into
+       %TEMP%\.net\BetterNotepad\<build id> and runs it from there, so the libraries are mapped from disk (shared, free to
+       drop) instead of being unpacked into private memory on every start: measured (tools\perf.ps1) ~130 MB less committed
+       memory and a faster start, at the same exe size. Core\UnpackedFiles.cs looks after that folder. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
     <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />

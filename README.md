@@ -9,6 +9,8 @@ BetterNotepad is a fast, light notepad and code editor for Windows 11. It rememb
 
 The executable is not code-signed, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway**.
 
+At its first start, and after each update, the exe unpacks its libraries once into `%TEMP%\.net\BetterNotepad` (about 160 MB) and runs from there.
+
 ## Features
 
 - **Tabs and sessions:** tabs with pinning and reordering; the whole session, including unsaved changes and untitled tabs, is restored after a restart.
@@ -27,7 +29,7 @@ The executable is not code-signed, so Windows SmartScreen may show a warning. Ch
 - **Hex view:** read-only hex view for binary files.
 - **File info:** size, dates, SHA-256 and MD5 checksums, and metadata viewing and cleaning for images, PDF and Office files.
 - **Themes:** Aurora, Graphite, Daylight, Neon and Sunset, or follow the system setting.
-- **System integration:** tray icon, global hotkey (Win+Shift+N by default), start with Windows, single instance, and file associations with an "Open in BetterNotepad" context-menu entry.
+- **System integration:** tray icon, global hotkey (Win+Shift+N by default), start with Windows in a light tray mode that loads the program only when it is first used, single instance, and file associations with an "Open in BetterNotepad" context-menu entry.
 - **Updates:** optional automatic update from GitHub Releases, with SHA-256 verification.
 - **Languages:** Polish and English interface.
 
@@ -39,8 +41,7 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download) on Windows.
 dotnet build BetterNotepad.sln
 dotnet test tests\BetterNotepad.Tests
 dotnet publish src\BetterNotepad -c Release -r win-x64 --self-contained `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
-  -p:EnableCompressionInSingleFile=true -o artifacts\publish
+  -p:PublishSingleFile=true -o artifacts\publish
 ```
 
 ## License
