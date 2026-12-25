@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes the documents, workbooks and presentations of a folder as PDF and measures what came out: how each page differs from our own drawing of it,
+       time, memory and size. Not part of the app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>PrintCheck</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Word.Wpf\BetterNotepad.Word.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Sheet.Wpf\BetterNotepad.Sheet.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Pdf\BetterNotepad.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

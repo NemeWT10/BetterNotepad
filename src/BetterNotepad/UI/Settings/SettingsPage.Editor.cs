@@ -188,6 +188,7 @@ internal sealed class FontPicker : Grid
 {
     private static Task<(List<string> Mono, HashSet<string> All)>? _fonts;
 
+    private readonly bool _monospace;
     private readonly Func<string> _get;
     private readonly Action<string> _set;
     private readonly TextBox _box;
@@ -196,8 +197,10 @@ internal sealed class FontPicker : Grid
     private readonly ListBox _list = new();
     private bool _committing;
 
-    public FontPicker(string id, Func<string> get, Action<string> set)
+    /// <param name="monospace">Offer fonts for code only, or every installed one (documents).</param>
+    public FontPicker(string id, Func<string> get, Action<string> set, bool monospace = true)
     {
+        _monospace = monospace;
         _get = get;
         _set = set;
         Width = 240;
@@ -318,6 +321,12 @@ internal sealed class FontPicker : Grid
         return (mono, all);
     });
 
+    private async Task<List<string>> NamesAsync()
+    {
+        var (mono, all) = await LoadFonts();
+        return _monospace ? mono : [.. all.Order(StringComparer.CurrentCultureIgnoreCase)];
+    }
+
     private async Task CheckInstalledAsync()
     {
         try
@@ -338,8 +347,7 @@ internal sealed class FontPicker : Grid
             _drop.IsChecked = false;
             return;
         }
-        var (mono, _) = await LoadFonts();
-        Fill(mono);
+        Fill(await NamesAsync());
         _popup.MinWidth = ActualWidth;
         _popup.IsOpen = true;
         if (_list.SelectedItem is ListBoxItem selected) _list.ScrollIntoView(selected);
@@ -363,7 +371,7 @@ internal sealed class FontPicker : Grid
 
     private async void Filter(string text)
     {
-        var (mono, _) = await LoadFonts();
+        var mono = await NamesAsync();
         var q = text.Trim();
         var matches = q.Length == 0 || mono.Any(m => string.Equals(m, q, StringComparison.OrdinalIgnoreCase))
             ? mono

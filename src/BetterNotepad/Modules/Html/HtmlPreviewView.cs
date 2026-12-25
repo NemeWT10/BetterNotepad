@@ -43,7 +43,7 @@ internal sealed class HtmlPreviewView : IPreviewView, IReleasableView
     private bool _released;
     private bool _disposed;
     private MainWindow? _window;
-    private bool _coverWanted;
+    private bool _coverWanted, _coverHard;
     private bool _softCover;
     private bool _softDismissed;
 
@@ -171,7 +171,7 @@ internal sealed class HtmlPreviewView : IPreviewView, IReleasableView
     {
         if (_disposed || _root.IsVisible || _released) return;
         _web.ReleaseWebView();
-        _coverWanted = false;
+        _coverWanted = _coverHard = false;
         _softCover = false;
         _bufferStale = true;
         _released = true;
@@ -204,7 +204,9 @@ internal sealed class HtmlPreviewView : IPreviewView, IReleasableView
         if (_window == w) return;
         if (_window is not null) _window.AirspaceChanged -= EvaluateAirspace;
         _window = w;
-        if (w is not null) w.AirspaceChanged += EvaluateAirspace;
+        if (w is null) return;
+        w.AirspaceChanged += EvaluateAirspace;
+        EvaluateAirspace(); // a dialog may be open already
     }
 
     private void OnLanguageChanged() => ApplyTexts();
@@ -221,14 +223,14 @@ internal sealed class HtmlPreviewView : IPreviewView, IReleasableView
 
     /// <summary>
     /// A native WebView window lies above every WPF element: while the palette, settings, the tab switcher or a dialog is
-    /// open the page becomes a still picture of itself (hard cover). A toast over the page covers it softly: the first click
+    /// open the page becomes a still picture of itself (hard cover, at once). A toast over the page covers it softly: the first click
     /// or wheel on the page brings the live page back (the toast then sinks behind it).
     /// </summary>
     internal void EvaluateAirspace()
     {
         if (_disposed) return;
         var w = _window;
-        if (w is null || !_web.NeedsCover || !_root.IsVisible)
+        if (w is null || !_root.IsVisible)
         {
             _softCover = false;
             if (_coverWanted || _web.IsCovered) ApplyCover(false);
@@ -239,13 +241,14 @@ internal sealed class HtmlPreviewView : IPreviewView, IReleasableView
         if (!toast) _softDismissed = false;
         _softCover = toast;
         var want = hard || (toast && !_softDismissed);
-        if (want != _coverWanted || (!want && _web.IsCovered)) ApplyCover(want);
+        if (want != _coverWanted || (!want && _web.IsCovered) || (hard && !_coverHard)) ApplyCover(want, hard);
     }
 
-    private void ApplyCover(bool want)
+    /// <param name="hard">Something the user has to see: nothing waits for a picture of the page.</param>
+    private void ApplyCover(bool want, bool hard = false)
     {
-        _coverWanted = want;
-        _ = _web.SetCoveredAsync(want);
+        (_coverWanted, _coverHard) = (want, want && hard);
+        _ = _web.SetCoveredAsync(want, atOnce: hard);
     }
 
     private void DropSoftCover()

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the Word and Excel views share on the WPF side: fonts with exact metrics, drawing of shapes, pictures and charts,
+       equations, the ribbon. Colors come from the app through DynamicResource keys, texts through label objects. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BetterNotepad.Office.Wpf</RootNamespace>
+    <AssemblyName>BetterNotepad.Office.Wpf</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Sheet.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.Word.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.Slides.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad" />
+    <InternalsVisibleTo Include="BetterNotepad.Ui.Sample" />
+    <InternalsVisibleTo Include="OfficeCompare" />
+    <InternalsVisibleTo Include="SlidesPictures" />
+    <InternalsVisibleTo Include="PrintCheck" />
+  </ItemGroup>
+
+</Project>

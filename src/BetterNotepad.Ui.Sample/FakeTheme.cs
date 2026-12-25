@@ -21,7 +21,7 @@ internal static class FakeTheme
 
     public static ResourceDictionary Aurora() => Build(true, new()
     {
-        ["Accent"] = "#7C5CFF", ["Accent2"] = "#22D3EE", ["Glow"] = "#8B6CFF", ["Shadow"] = "#000000",
+        ["Accent"] = "#7C5CFF", ["AccentOnPaper"] = "#7C5CFF", ["Accent2"] = "#22D3EE", ["Glow"] = "#8B6CFF", ["Shadow"] = "#000000",
         ["AccentSoft"] = "#2E7C5CFF", ["AccentGlow"] = "#667C5CFF", ["OnAccent"] = "#FFFFFF", ["AccentText"] = "#B39DFF",
         ["G0"] = "#8B5CFF", ["G1"] = "#5B7BFF", ["G2"] = "#22D3EE",
         ["Bg"] = "#0F1117", ["BgAlt"] = "#0B0D12", ["Surface"] = "#161922", ["SurfaceHover"] = "#1E2230", ["SurfacePressed"] = "#262B3B",
@@ -35,7 +35,7 @@ internal static class FakeTheme
 
     public static ResourceDictionary Daylight() => Build(false, new()
     {
-        ["Accent"] = "#4F46E5", ["Accent2"] = "#06B6D4", ["Glow"] = "#6366F1", ["Shadow"] = "#1E2340",
+        ["Accent"] = "#4F46E5", ["AccentOnPaper"] = "#4F46E5", ["Accent2"] = "#06B6D4", ["Glow"] = "#6366F1", ["Shadow"] = "#1E2340",
         ["AccentSoft"] = "#1F4F46E5", ["AccentGlow"] = "#554F46E5", ["OnAccent"] = "#FFFFFF", ["AccentText"] = "#4F46E5",
         ["G0"] = "#6D5AF7", ["G1"] = "#4F6BF0", ["G2"] = "#0EA5E9",
         ["Bg"] = "#F5F6FA", ["BgAlt"] = "#ECEEF5", ["Surface"] = "#FFFFFF", ["SurfaceHover"] = "#F1F3F9", ["SurfacePressed"] = "#E6E9F2",

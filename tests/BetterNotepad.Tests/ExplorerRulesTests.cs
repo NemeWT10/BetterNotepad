@@ -244,6 +244,8 @@ public sealed class ExplorerRulesTests
     [InlineData("logo.png", false, FileIconKind.Image)]
     [InlineData("manual.pdf", false, FileIconKind.Pdf)]
     [InlineData("report.docx", false, FileIconKind.Document)]
+    [InlineData("talk.pptx", false, FileIconKind.Slides)]
+    [InlineData("talk.ppsx", false, FileIconKind.Slides)]
     [InlineData("release.zip", false, FileIconKind.Archive)]
     [InlineData("app.exe", false, FileIconKind.Binary)]
     [InlineData("song.mp3", false, FileIconKind.Audio)]

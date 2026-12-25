@@ -17,5 +17,6 @@ public static class ModuleLoader
         Html.HtmlModule.Register(); // HTML / SVG live preview (WebView2, lazy)
         Imaging.ImagingModule.Register(); // image viewer + simple editing
         Csv.CsvModule.Register(); // CSV / TSV as a table
+        Office.OfficeModule.Register(); // Word, Excel and PowerPoint tabs: files, saving, working copies, commands (engines load with the first such tab)
     }
 }

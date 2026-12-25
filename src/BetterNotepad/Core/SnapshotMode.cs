@@ -218,7 +218,7 @@ internal static partial class SnapshotMode
                 await Settle(w);
             });
 
-        // 7. binary file as hex and a non-viewable file (docx) as the Info tab with hashes and metadata
+        // 7. binary file as hex and a non-viewable file (pptx) as the Info tab with hashes and metadata
         if (Want("16"))
         await Guard("hex/info", async () =>
         {
@@ -228,8 +228,8 @@ internal static partial class SnapshotMode
             for (var i = 0; i < bytes.Length; i++) bytes[i] = (byte)(i * 7 % 256);
             Encoding.ASCII.GetBytes("BetterNotepad hex view - read only").CopyTo(bytes, 64);
             File.WriteAllBytes(bin, bytes);
-            var docx = Path.Combine(dir, "report.docx");
-            WriteDocx(docx);
+            var deck = Path.Combine(dir, "report.pptx");
+            WriteDocx(deck); // the same kind of package: enough for its properties
             w.OpenFile(bin);
             await Settle(w, 200);
             foreach (var id in new[] { "aurora", "daylight" })
@@ -238,7 +238,7 @@ internal static partial class SnapshotMode
                 await Settle(w, 120);
                 await Save(w, $"16_hex_{id}_en");
             }
-            w.OpenFile(docx);
+            w.OpenFile(deck);
             await Settle(w, 200);
             if (w.ActiveView is Modules.Info.InfoView info)
             {
@@ -412,6 +412,12 @@ internal static partial class SnapshotMode
             await Guard("images", async () => await ImageShots(w));
         if (Want("25"))
             await Guard("csv", async () => await CsvShots(w));
+        if (Want("26"))
+            await Guard("office", async () => await OfficeShots(w));
+        if (Want("27"))
+            await Guard("text boxes", async () => await TextBoxShots(w));
+        if (Want("28"))
+            await Guard("slides", async () => await SlidesShots(w));
 
         // reference sheets of icon glyphs (picking icons without guessing)
         await Guard("glyphs", async () =>

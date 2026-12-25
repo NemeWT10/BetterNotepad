@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compares our layout of slide text with PowerPoint's own (its lines as lines.json, words of its PDF, pictures of its slides).
+       Not part of the app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SlidesCompare</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>

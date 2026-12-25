@@ -25,6 +25,9 @@ public partial class App : Application
 
     public MainWindow? MainAppWindow => _windows.Values.FirstOrDefault(w => w.Model.IsMain);
 
+    /// <summary>Assemblies something asked for and nobody had (none, or a feature is broken): the self test looks at it.</summary>
+    internal static System.Collections.Concurrent.ConcurrentBag<string> MissingAssemblies { get; } = [];
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -33,6 +36,17 @@ public partial class App : Application
         {
             Log.Error("fatal", ex.ExceptionObject as Exception);
             try { SessionService.I.Flush(); } catch { /* last resort */ }
+        };
+
+        // the published exe leaves out what it does not use of the runtime (UnusedRuntime.props): should something be asked for all the same,
+        // the log says what is missing
+        AppDomain.CurrentDomain.AssemblyResolve += (_, a) =>
+        {
+            // texts of a library in another language, and WebView2's bridge to WinRT: never part of the program, and nobody minds
+            if (a.Name.Contains(".resources,", StringComparison.Ordinal) || a.Name.StartsWith("Microsoft.Windows.SDK.NET", StringComparison.Ordinal)) return null;
+            MissingAssemblies.Add(a.Name);
+            Log.Error($"assembly not found: {a.Name}, asked for by {a.RequestingAssembly?.GetName().Name}");
+            return null;
         };
 
         Bootstrap();
@@ -196,6 +210,6 @@ public partial class App : Application
         Log.Error("unhandled", e.Exception);
         try { SessionService.I.Flush(); } catch { /* keep going */ }
         e.Handled = true;
-        MainAppWindow?.Toasts.Show(Loc.T("error.unexpected", e.Exception.Message), ToastKind.Error);
+        MainAppWindow?.Toasts.Show(e.Exception is NotImplementedException ? Loc.T("error.notYet") : Loc.T("error.unexpected", e.Exception.Message), ToastKind.Error);
     }
 }

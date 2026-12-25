@@ -22,7 +22,7 @@ internal static class Program
         _out = Path.Combine(root, "tests", "output", "markdown");
         Directory.CreateDirectory(Path.Combine(_out, "assets"));
         Directory.CreateDirectory(Path.Combine(_out, "slices"));
-        MakeAssets(Path.Combine(_out, "assets"));
+        if (args is not ["debug", ..]) MakeAssets(Path.Combine(_out, "assets"));
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var only = args.Length > 0 ? args[0] : "";
@@ -36,8 +36,9 @@ internal static class Program
         if (only == "debug")
         {
             app.Resources.MergedDictionaries.Add(FakeTheme.Aurora());
-            var file = Path.Combine(_out, "debug", args[1]);
-            Snapshot("debug-" + Path.GetFileNameWithoutExtension(file) + ".png", double.Parse(Environment.GetEnvironmentVariable("MD_WIDTH") ?? "900"), File.ReadAllText(file));
+            foreach (var file in args.Skip(1).Select(a => Path.Combine(_out, "debug", a)))
+            foreach (var width in (Environment.GetEnvironmentVariable("MD_WIDTH") ?? "900").Split(','))
+                Snapshot($"debug-{Path.GetFileNameWithoutExtension(file)}-{width}.png", double.Parse(width), File.ReadAllText(file));
             return 0;
         }
 
@@ -80,6 +81,7 @@ internal static class Program
             Preview = new MarkdownPreview(options);
             Root = new Border { Width = width, Height = height, Child = Preview };
             Root.SetResourceReference(Border.BackgroundProperty, "Brush.Bg");
+            if (Environment.GetEnvironmentVariable("MD_DISPLAY") == "1") TextOptions.SetTextFormattingMode(Root, TextFormattingMode.Display); // as in the app's window
             Source.RootVisual = Root;
             Layout();
         }

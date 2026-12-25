@@ -19,6 +19,21 @@ public sealed partial class SettingsPage
     /// <summary>Changelog per version, newest first; each item is a localization key.</summary>
     private static readonly (string Version, string[] Items)[] WhatsNew =
     [
+        ("0.8.2",
+        [
+            "settings.about.news.082.word",
+            "settings.about.news.082.excel",
+            "settings.about.news.082.slides",
+            "settings.about.news.082.show",
+            "settings.about.news.082.saving",
+            "settings.about.news.082.print",
+            "settings.about.news.082.easier",
+            "settings.about.news.082.pictures",
+            "settings.about.news.082.fresh",
+            "settings.about.news.082.tables",
+            "settings.about.news.082.htmlDialogs",
+            "settings.about.news.082.lean",
+        ]),
         ("0.7.4",
         [
             "settings.about.news.074.takeOver",
@@ -83,8 +98,9 @@ public sealed partial class SettingsPage
         (".NET", "MIT", "settings.about.lic.dotnet"),
         ("Markdig", "BSD-2-Clause", "settings.about.lic.markdig"),
         ("PDFium", "BSD-3-Clause / Apache-2.0", "settings.about.lic.pdfium"),
-        ("DocumentFormat.OpenXml", "MIT", "settings.about.lic.openxml"),
         ("Microsoft Edge WebView2 SDK", "BSD-3-Clause", "settings.about.lic.webview2"),
+        ("TeX hyph-utf8: hyph-pl", "MIT", "settings.about.lic.hyphPl"),
+        ("TeX hyph-utf8: hyph-en-us", "© Kuiken", "settings.about.lic.hyphEn"),
     ];
 
     private static ImageSource? _largeIcon;
@@ -94,7 +110,7 @@ public sealed partial class SettingsPage
         panel.Children.Add(AboutHero());
 
         var news = Group(panel, Loc.T("settings.about.whatsNew"));
-        foreach (var (version, items) in WhatsNew) news.Add(NewsEntry(version, items));
+        foreach (var (version, items) in WhatsNew.Where(n => IsOut(n.Version))) news.Add(NewsEntry(version, items));
 
         var data = Group(panel, Loc.T("settings.about.dataGroup"));
         foreach (var (titleKey, dir) in new[]
@@ -124,6 +140,9 @@ public sealed partial class SettingsPage
         foot.Margin = new Thickness(0, 10, 0, 0);
         panel.Children.Add(foot);
     }
+
+    /// <summary>News of a version that is still being made are not shown in the versions before it.</summary>
+    private static bool IsOut(string version) => typeof(SettingsPage).Assembly.GetName().Version is not { } mine || Version.Parse(version + ".0") <= mine;
 
     private FrameworkElement AboutHero()
     {

@@ -21,6 +21,20 @@ internal static class RendererChecks
         IncrementalEquality("no footnotes / no references", plain, outDir, 250, 7);
         IncrementalEquality("with footnotes + references", SampleText.Document, outDir, 60, 11);
         LineMapping(outDir);
+        BigTable();
+    }
+
+    private static void BigTable()
+    {
+        var text = "| No. | Name | Type | Size | Author | Created | Status | Remarks |\n|---|---|---|---|---|---|---|---|\n"
+            + string.Concat(Enumerable.Range(1, 3000).Select(i => $"| {i} | file-{i}.docx | `kind_{i % 7}` | {i * 17} KB | John Smith | 2026-01-02 | **open** | Some longer remark about row {i} |\n"));
+        for (var round = 0; round < 3; round++)
+        {
+            using var renderer = new MarkdownRenderer();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            renderer.Render(text);
+            Console.WriteLine($"  table of 3000 x 8 cells built in {watch.ElapsedMilliseconds} ms");
+        }
     }
 
     private static string Fingerprint(MarkdownRenderer r)

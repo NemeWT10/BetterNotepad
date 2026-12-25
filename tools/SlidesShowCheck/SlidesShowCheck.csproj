@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Plays slide shows in real windows on a desktop nobody sees and measures them: times between pictures, memory, what is left afterwards.
+       Runs only through HiddenDesktopRunner. Not part of the app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>SlidesShowCheck</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>

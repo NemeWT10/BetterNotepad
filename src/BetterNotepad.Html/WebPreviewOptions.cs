@@ -166,7 +166,7 @@ public static class WebViewRuntime
                 IsCustomCrashReportingEnabled = true, // keeps crash dumps local instead of sending them to Microsoft
             };
             var env = await CoreWebView2Environment.CreateAsync(null, o.UserDataFolder, options);
-            _running = true;
+            _running = _views > 0; // (let go of meanwhile: no page, so no browser process, and none that could end)
             env.BrowserProcessExited += (_, e) =>
             {
                 _running = false;

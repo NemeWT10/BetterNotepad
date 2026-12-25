@@ -22,6 +22,8 @@ public sealed class StatusBarView : Grid
     private readonly Button _encoding = Item();
     private readonly Button _eol = Item();
     private readonly Button _language = Item();
+    private readonly StackPanel _slotsLeft = new() { Orientation = Orientation.Horizontal };
+    private readonly StackPanel _slotsRight = new() { Orientation = Orientation.Horizontal };
     private IDocumentView? _view;
     private Document? _doc;
 
@@ -35,10 +37,12 @@ public sealed class StatusBarView : Grid
 
         var left = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0) };
         left.Children.Add(_position);
+        left.Children.Add(_slotsLeft);
         left.Children.Add(_lock);
         left.Children.Add(_tail);
         left.Children.Add(_large);
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 8, 0) };
+        right.Children.Add(_slotsRight);
         right.Children.Add(_zoom);
         right.Children.Add(_indent);
         right.Children.Add(_encoding);
@@ -103,6 +107,29 @@ public sealed class StatusBarView : Grid
         b.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>The texts a view brings itself: as many buttons as it has texts, reused between updates (the caret moves often).</summary>
+    private static void SetSlots(StackPanel host, IReadOnlyList<StatusSlot>? slots)
+    {
+        var count = slots?.Count ?? 0;
+        while (host.Children.Count > count) host.Children.RemoveAt(host.Children.Count - 1);
+        for (var i = 0; i < count; i++)
+        {
+            if (i == host.Children.Count)
+            {
+                var b = Item();
+                b.Click += (_, _) => (b.Tag as Action)?.Invoke();
+                host.Children.Add(b);
+            }
+            var slot = (Button)host.Children[i];
+            slot.Tag = slots![i].Click;
+            slot.IsHitTestVisible = slots[i].Click is not null || slots[i].Tip is not null;
+            SetText(slot, slots[i].Text, slots[i].Tip);
+        }
+    }
+
+    /// <summary>What is written in the slots now (tests).</summary>
+    internal IReadOnlyList<string> SlotTexts => [.. _slotsLeft.Children.Cast<Button>().Concat(_slotsRight.Children.Cast<Button>()).Select(b => ((StackPanel)b.Content).Children.OfType<TextBlock>().Last().Text)];
+
     public void Bind(IDocumentView? view)
     {
         if (_view is TextDocumentView oldText) oldText.CaretMoved -= Refresh;
@@ -144,6 +171,8 @@ public sealed class StatusBarView : Grid
         {
             SetText(_position, null);
         }
+        SetSlots(_slotsLeft, (_view as IStatusSlotsView)?.StatusLeft);
+        SetSlots(_slotsRight, (_view as IStatusSlotsView)?.StatusRight);
 
         SetText(_lock, _doc?.IsLocked == true ? Loc.T("status.readOnly") : null, Loc.T("status.unlockTip"));
         SetText(_tail, text?.TailMode == true ? Loc.T("status.tail") : null, Loc.T("status.tailTip"));

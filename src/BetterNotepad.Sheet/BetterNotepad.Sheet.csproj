@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Excel workbooks without any UI: compact cell storage, styles and number formats, formulas with recalculation,
+       editing with undo, writing back only what changed. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Sheet</RootNamespace>
+    <AssemblyName>BetterNotepad.Sheet</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Tabular\BetterNotepad.Tabular.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Formulas\Catalog\functions.txt" LogicalName="BetterNotepad.Sheet.functions.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Sheet.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+  </ItemGroup>
+
+</Project>

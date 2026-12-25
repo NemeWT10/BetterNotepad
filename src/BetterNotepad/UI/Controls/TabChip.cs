@@ -169,17 +169,17 @@ public sealed class TabChip : Border
         }
         else if (dirty)
         {
-            _state.Glyph = Glyphs.Save;
+            _state.Glyph = Glyphs.ForKind(Document.Kind) ?? Glyphs.Save;
             _state.SetResourceReference(TextBlock.ForegroundProperty, "Brush.AccentText");
         }
         else if (Document.IsUntitled)
         {
-            _state.Glyph = Glyphs.Page;
+            _state.Glyph = Glyphs.ForKind(Document.Kind) ?? Glyphs.Page;
             _state.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextFaint");
         }
         else
         {
-            _state.Glyph = Glyphs.Save;
+            _state.Glyph = Glyphs.ForKind(Document.Kind) ?? Glyphs.Save;
             _state.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextFaint");
         }
 

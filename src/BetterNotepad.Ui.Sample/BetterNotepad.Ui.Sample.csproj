@@ -13,6 +13,16 @@
     <ProjectReference Include="..\BetterNotepad.Html\BetterNotepad.Html.csproj" />
     <ProjectReference Include="..\BetterNotepad.Imaging\BetterNotepad.Imaging.csproj" />
     <ProjectReference Include="..\BetterNotepad.Tabular.Wpf\BetterNotepad.Tabular.Wpf.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Office.Wpf\BetterNotepad.Office.Wpf.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Sheet.Wpf\BetterNotepad.Sheet.Wpf.csproj" />
+  </ItemGroup>
+
+  <!-- the real palettes of the app, for pictures in all five themes -->
+  <ItemGroup>
+    <Compile Include="..\BetterNotepad\UI\Themes\ThemePalette.cs" Link="Themes\ThemePalette.cs" />
+    <Compile Include="..\BetterNotepad\UI\Themes\Palettes.cs" Link="Themes\Palettes.cs" />
+    <Compile Include="..\BetterNotepad\Core\Localization\Loc.cs" Link="Localization\Loc.cs" />
+    <Compile Include="..\BetterNotepad\Core\Localization\Strings.Math.cs" Link="Localization\Strings.Math.cs" />
   </ItemGroup>
 
 </Project>

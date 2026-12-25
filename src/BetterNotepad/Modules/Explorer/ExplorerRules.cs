@@ -20,6 +20,7 @@ public enum FileIconKind
     Image,
     Pdf,
     Document,
+    Slides,
     Archive,
     Binary,
     Audio,
@@ -270,7 +271,9 @@ public static class ExplorerRules
         Add(FileIconKind.Text, "txt text log nfo diff patch srt");
         Add(FileIconKind.Image, "png jpg jpeg jfif gif bmp ico cur tif tiff webp avif heic svg psd");
         Add(FileIconKind.Pdf, "pdf");
-        Add(FileIconKind.Document, "doc docx docm dot dotx odt rtf xls xlsx xlsm ods ppt pptx pptm odp epub");
+        Add(FileIconKind.Document, "doc docx docm dot dotx dotm odt rtf epub");
+        Add(FileIconKind.Slides, "ppt pps pptx pptm potx potm ppsx ppsm odp");
+        Add(FileIconKind.Table, "xls xlsx xlsm xltx xltm xlsb ods");
         Add(FileIconKind.Archive, "zip 7z rar tar gz tgz bz2 xz zst cab iso nupkg jar war apk vsix whl");
         Add(FileIconKind.Binary, "exe dll bin obj o so dylib pdb lib a class pyc wasm dat db sqlite msi sys hex elf img");
         Add(FileIconKind.Audio, "mp3 wav flac ogg oga m4a aac wma mid midi opus");

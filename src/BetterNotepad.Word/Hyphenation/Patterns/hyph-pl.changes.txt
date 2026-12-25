@@ -1,0 +1,15 @@
+# What is changed in hyph-pl.pat.txt so that words part where Word parts them. "-" leaves a pattern out, everything else is added.
+
+# A vowel right behind another one may stand at the end of a line as well as at the beginning: na-u-czyciel, aktu-a-lizacja.
+-aa2 -ae2 -ai2 -ao2 -ea2 -ee2 -ei2 -eo2 -oa2 -oe2 -oi2 -oo2 -ou2 -ua2 -ue2 -ui2 -uo2 -uu2 -ya2 -ye2 -yi2 -yo2 -yu2
+-.aeroa2 -.aeroe2 -.aeroi2 -.aeroo2 -.aerou2 -.antya2 -.antye2 -.antyi2 -.antyo2 -.antyu2 -.arcya2 -.arcye2 -.arcyi2 -.arcyo2 -.arcyu2 -.autoa2
+-.autoe2 -.autoi2 -.autoo2 -.autou2 -.bezo2 -.deza2 -.dezo2 -.dyzu2 -.egoa2 -.egoe2 -.egoi2 -.egoo2 -.egou2 -.elektroa2 -.elektroe2 -.elektroi2
+-.elektroo2 -.elektrou2 -.hipera2 -.hipere2 -.izoa2 -.izoe2 -.izoi2 -.izoo2 -.izou2 -.kilkuseto2 -.kontro2 -.kontru2 .na3u .nad3i .nad3u .naj3i .naj3o
+.naj3u .nie3u -.nieo2 .nieprzed3i .nieprzed3u .od3i -.póło2 .po4st3i .poza3u .prze3u -.przeciwa2 .przed3i .przed3o .przed3u -.rozi2 -.rozo2 -.stereoa2
+-.stereoe2 -.stereoi2 -.stereoo2 -.stereou2 -.supere2 -.transa2 -.transo2 -.współi2 -.współu2 -.wszecho2 .za3u
+
+# Words that begin with o and a group of consonants part inside the group too: op-cja, ok-nem.
+-.oć2 -.oś2 -.oź2 -.oż2 -.o2b2 -.o2d2 -.oc2 -.och2 -.ocz2 -.odź2 -.of2 -.og2 -.oh2 -.ok2 -.okr2 -.om2 -.op2 -.os2 -.osz2 -.ot2 -.ow2 -.oz2
+
+# Single words.
+.ob3o3wią .od3ł2

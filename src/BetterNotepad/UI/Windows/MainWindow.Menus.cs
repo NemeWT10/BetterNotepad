@@ -17,7 +17,7 @@ namespace BetterNotepad.UI.Windows;
 public partial class MainWindow
 {
     /// <summary>What a menu item needs refreshed each time its menu opens.</summary>
-    private sealed record MenuTag(string? CommandId = null, Func<bool>? Checked = null);
+    private sealed record MenuTag(string? CommandId = null, Func<bool>? Checked = null, Func<bool>? Shown = null);
 
     private static AppearanceSettings Appearance => SettingsService.I.Get<AppearanceSettings>();
 
@@ -32,11 +32,18 @@ public partial class MainWindow
         TopMenu.Items.Add(TopItem("menu.view", ViewMenu()));
         TopMenu.Items.Add(TopItem("menu.tools", ToolsMenu()));
 
-        // the pill's shortcut text lives inside its template
-        PalettePill.ApplyTemplate();
-        if (PalettePill.Template.FindName("PillKeys", PalettePill) is TextBlock keys)
-            keys.Text = Keymap.GestureText("palette.files");
+        ShowPaletteKeys();
         _explorer?.RefreshTexts(); // its tooltips and key chips name the toggle's shortcut
+    }
+
+    /// <summary>The shortcut in the search box: the one for files, or for commands where that key means something else (Ctrl+P prints Word, Excel and PowerPoint tabs).</summary>
+    private void ShowPaletteKeys()
+    {
+        PalettePill.ApplyTemplate(); // the text lives inside its template
+        if (PalettePill.Template.FindName("PillKeys", PalettePill) is not TextBlock keys) return;
+        var office = ActiveDocument is { } d && FileTypes.IsOffice(d.Kind);
+        var taken = office && Keymap.GestureFor("palette.files") is { } files && files == Keymap.GestureFor("office.print");
+        keys.Text = Keymap.GestureText(taken ? "palette.commands" : "palette.files");
     }
 
     /// <summary>Called by settings after shortcuts changed.</summary>
@@ -61,6 +68,13 @@ public partial class MainWindow
         {
             if (item.Tag is MenuTag tag)
             {
+                if (tag.CommandId is "view.zoomIn" or "view.zoomOut" or "view.zoomReset")
+                {
+                    // on a page or in a grid these keys are Word's, Excel's and PowerPoint's: the wheel zooms there
+                    var office = ctx.Document is { } shown && FileTypes.IsOffice(shown.Kind);
+                    item.InputGestureText = !office ? Keymap.GestureText(tag.CommandId) : tag.CommandId == "view.zoomReset" ? "" : Loc.T("office.zoomKeys");
+                }
+                if (tag.Shown is not null) item.Visibility = tag.Shown() ? Visibility.Visible : Visibility.Collapsed;
                 if (tag.CommandId is not null && CommandRegistry.Get(tag.CommandId) is { } cmd)
                     item.IsEnabled = cmd.CanExecute?.Invoke(ctx) ?? true;
                 if (tag.Checked is not null) item.IsChecked = tag.Checked();
@@ -69,14 +83,14 @@ public partial class MainWindow
         }
     }
 
-    private MenuItem Cmd(string id, string? glyph = null, string? gesture = null, Func<bool>? isChecked = null)
+    private MenuItem Cmd(string id, string? glyph = null, string? gesture = null, Func<bool>? isChecked = null, Func<bool>? shown = null)
     {
         var cmd = CommandRegistry.Get(id);
         var item = new MenuItem
         {
             Header = cmd?.Title ?? id,
             InputGestureText = gesture ?? Keymap.GestureText(id),
-            Tag = new MenuTag(id, isChecked),
+            Tag = new MenuTag(id, isChecked, shown),
         };
         if (glyph is not null) item.Icon = new Icon { Glyph = glyph, FontSize = glyph == Glyphs.Close ? 10 : 13 }; // the X glyph fills its box
         item.Click += (_, _) => RunCommand(id);
@@ -101,6 +115,9 @@ public partial class MainWindow
     private IEnumerable<Control> FileMenu()
     {
         yield return Cmd("file.new", Glyphs.Add);
+        yield return Cmd("office.newWord", Glyphs.Word);
+        yield return Cmd("office.newSheet", Glyphs.Sheet);
+        yield return Cmd("office.newSlides", Glyphs.Slides);
         yield return Cmd("file.open", Glyphs.OpenFolder);
         yield return Cmd("file.openFolder", Modules.Explorer.ExplorerLook.OpenFolderGlyph);
         yield return RecentMenu();
@@ -108,6 +125,12 @@ public partial class MainWindow
         yield return Cmd("file.save", Glyphs.Save);
         yield return Cmd("file.saveAs", Glyphs.SaveAs);
         yield return Cmd("file.saveAll", Glyphs.SaveAll);
+        // Word, Excel and PowerPoint tabs only: other kinds have no such commands
+        bool OfficeTab() => ActiveDocument is { } d && FileTypes.IsOffice(d.Kind);
+        yield return Cmd("office.exportPdf", Glyphs.Pdf, shown: OfficeTab);
+        yield return Cmd("office.exportPictures", Glyphs.Image, shown: () => ActiveDocument is { Kind: DocumentKind.Slides });
+        yield return Cmd("office.print", Glyphs.Print, shown: OfficeTab);
+        yield return Cmd("office.info", Glyphs.Info, shown: OfficeTab);
         yield return new Separator();
         yield return Cmd("file.rename", Glyphs.Rename);
         yield return Cmd("file.toggleLock", Glyphs.Lock);
@@ -160,6 +183,8 @@ public partial class MainWindow
     private IEnumerable<Control> ViewMenu()
     {
         yield return Cmd("view.toggleExplorer", Modules.Explorer.ExplorerLook.PanelGlyph, isChecked: () => ExplorerShown);
+        yield return Cmd("slides.showFromStart", Glyphs.Slides, shown: () => ActiveDocument is { Kind: DocumentKind.Slides });
+        yield return Cmd("slides.showFromHere", Glyphs.Slides, shown: () => ActiveDocument is { Kind: DocumentKind.Slides });
         yield return new Separator();
         yield return Cmd("view.splitRight", Glyphs.SplitRight);
         yield return Cmd("view.splitDown", Glyphs.SplitDown);
@@ -292,6 +317,23 @@ public partial class MainWindow
         RefreshMenuState(menu);
     }
 
+    /// <summary>The menu of the arrow next to "+": a text tab, a Word document, an Excel sheet, a presentation, a file.</summary>
+    public ContextMenu BuildNewTabMenu(TabGroup group)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(Item(Loc.T("cmd.file.new"), Glyphs.Text, () => NewTab(group), gesture: Keymap.GestureText("file.new")));
+        menu.Items.Add(Item(Loc.T("cmd.office.newWord"), Glyphs.Word, () => NewOfficeTab(DocumentKind.Word, group), gesture: Keymap.GestureText("office.newWord")));
+        menu.Items.Add(Item(Loc.T("cmd.office.newSheet"), Glyphs.Sheet, () => NewOfficeTab(DocumentKind.Sheet, group), gesture: Keymap.GestureText("office.newSheet")));
+        menu.Items.Add(Item(Loc.T("cmd.office.newSlides"), Glyphs.Slides, () => NewOfficeTab(DocumentKind.Slides, group), gesture: Keymap.GestureText("office.newSlides")));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item(Loc.T("cmd.file.open"), Glyphs.OpenFolder, () =>
+        {
+            Model.ActiveGroup = group;
+            OpenDialog();
+        }, gesture: Keymap.GestureText("file.open")));
+        return menu;
+    }
+
     public ContextMenu BuildTabMenu(TabGroup group, Document doc)
     {
         var menu = new ContextMenu();
@@ -318,6 +360,20 @@ public partial class MainWindow
         menu.Items.Add(Item(Loc.T("tabmenu.copyPath"), Glyphs.Copy, () => CopyPath(doc, nameOnly: false), enabled: hasPath));
         menu.Items.Add(Item(Loc.T("tabmenu.copyName"), Glyphs.Text, () => CopyPath(doc, nameOnly: true)));
         menu.Items.Add(Item(Loc.T("tabmenu.reveal"), Glyphs.Folder, () => RevealInExplorer(doc), enabled: hasPath && File.Exists(doc.FilePath)));
+        if (FileTypes.IsOffice(doc.Kind))
+        {
+            menu.Items.Add(Item(Loc.T("info.openWith"), Glyphs.OpenWith, () => OpenInOtherProgram(doc.FilePath!), enabled: hasPath && File.Exists(doc.FilePath)));
+            menu.Items.Add(new Separator());
+            foreach (var (id, glyph) in new[] { ("office.info", Glyphs.Info), ("office.exportPdf", Glyphs.Pdf), ("office.print", Glyphs.Print) })
+            {
+                var command = CommandRegistry.Get(id);
+                menu.Items.Add(Item(command?.Title ?? id, glyph, () =>
+                {
+                    group.Active = doc; // the command works on the tab in front
+                    RunCommand(id);
+                }, enabled: group.Active == doc && command?.CanExecute?.Invoke(PaletteContext()) == true, gesture: Keymap.GestureText(id)));
+            }
+        }
         menu.Items.Add(new Separator());
 
         if (Model.Groups.Count < 2)

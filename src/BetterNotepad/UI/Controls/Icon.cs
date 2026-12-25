@@ -19,6 +19,13 @@ public class Icon : TextBlock
 /// <summary>Segoe Fluent Icons code points used across the app.</summary>
 public static class Glyphs
 {
+    public const string Word = "\uF000"; // KnowledgeArticle: a page with lines of text
+    public const string Sheet = "\uE80A"; // GridView
+    public const string Slides = "\uE786"; // Slideshow
+
+    /// <summary>The icon of a kind of document that shows it on its tab (Word, Excel, PowerPoint); null for all others: they show the disk.</summary>
+    public static string? ForKind(Documents.DocumentKind kind) => kind switch { Documents.DocumentKind.Word => Word, Documents.DocumentKind.Sheet => Sheet, Documents.DocumentKind.Slides => Slides, _ => null };
+
     public const string Add = "";
     public const string Close = "";
     public const string ChromeClose = "";

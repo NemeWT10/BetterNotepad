@@ -1,0 +1,23 @@
+# What is added to hyph-en-us.pat.txt so that words part where Word parts them ("-" would leave a pattern out).
+
+# Endings: port-a-ble, us-a-bly, larg-est, exist-ence, real-i-za-tion.
+7a7ble. 7a7bles. 7a7bly. 7a7bled. n8t7a7ble. .ta8ble 8b7table .sta8ble .u8n7sta8ble b8bab8le. .ca8ble
+w7est. d7est. l8l7est. 8n7n7est. w8n7est. k7est. h7est. i7est. .for8est
+d7ency. d7encies. st7ence. al7i7za is7i7za iz7able
+or7dered. or7dering.
+
+# Beginnings that stay whole.
+.re7a8l7loc .re7b8 .re7c8omp .re7com8m .re7d8i7r .re7d8raw .re7f8il .re7m8ap .re7num .re7or7d .re7s8tart .re7s8ta8r .re7s8tor .re7sched .re7siz .re7use .re7w8r
+.un7ch .un7e8d .un7e8sc .un7in7st .un7o7p .un7u8s .dis7a7b .en7a7b .sub7to7t .ou8t7er7 .an8y7w .no7wh .pop7o7v .left7o .meta7f .up7d
+.sem7i7 .mon7o7 .pol7y7 .mil7li7 .cen7ti7m .meg7a7 .hex7a7d .di7a7l .an7ti7a .kil7o7
+
+# Doubled consonants part before an ending, unless the word itself ends with them: put-ting, but pull-ing.
+b7bing. d7ding. g7ging. m7ming. n7ning. p7ping. r7ring. t7ting. d7ded. t7ted. g7gest. d7dings. t7tings. .ad8d7ing s8s7ing. f8f7ing. z8z7ing.
+
+# Groups of words.
+.meas7u .in7i7ti .var7i7a .in7var7i7a .vis7u .pro7gr .pro7c8e .pre7sent. .op7er7a .ma7te7ri8al max7im7iz .co7l8on .co7si .co7se .ge7om7e .ex7e7cut dic7tion7a
+par7a7g .proj8ect. .pro7ject al7ias. li7brar col7um .mi7nu .la7ser .de7let .driv7e8n .driv7er pipe7l .us7er .rul7er .di7vid dri8v7 knowl8edge .an7y7t .an7y7w
+.eve7ry7 .cre7a7tor .cop7y7 .cop7ie pend7en7c pend7ent .mon7o7 li8ons .hand8out8s am7big7u7 7ab7lish .con7ve8n7ien .con7tr8ib7ut
+
+# Left whole by the exceptions because their division depends on the meaning.
+-present -presents -project -projects

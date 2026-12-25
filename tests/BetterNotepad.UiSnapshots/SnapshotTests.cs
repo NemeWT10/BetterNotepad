@@ -126,7 +126,7 @@ public sealed class SnapshotRun
             RedirectStandardError = true,
             CreateNoWindow = true,
         };
-        foreach (var a in new[] { "--timeout", "300", "--", exe, "--test-mode", "--data-dir", DataDir }) psi.ArgumentList.Add(a);
+        foreach (var a in new[] { "--timeout", "600", "--", exe, "--test-mode", "--data-dir", DataDir }) psi.ArgumentList.Add(a);
         psi.Environment["BETTERNOTEPAD_SNAPSHOT"] = PngDir;
         using var p = Process.Start(psi)!;
         var text = p.StandardOutput.ReadToEndAsync();

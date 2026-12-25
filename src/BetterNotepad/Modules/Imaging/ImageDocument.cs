@@ -45,9 +45,11 @@ public sealed class ImageDocument : Document, ISaveableDocument
 
     public override DocumentKind Kind => DocumentKind.Image;
 
-    public override bool IsDirty => Edits.IsModified || _forcedDirty || External != ExternalChange.None;
+    public override bool IsDirty => HasOwnChanges || External != ExternalChange.None;
 
     public override bool CanSave => true;
+
+    public bool HasOwnChanges => Edits.IsModified || _forcedDirty;
 
     /// <summary>The edit list (crop, drawings…) with undo / redo, shown by every view of this picture.</summary>
     public EditDocument Edits { get; } = new();

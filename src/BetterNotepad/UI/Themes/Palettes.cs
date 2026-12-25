@@ -10,7 +10,7 @@ public static class Palettes
     public static readonly ThemePalette Aurora = new()
     {
         Id = "aurora", NameKey = "theme.aurora", IsDark = true,
-        Accent = H("#7C5CFF"), Accent2 = H("#22D3EE"), Glow = H("#8B6CFF"), Shadow = H("#000000"),
+        Accent = H("#7C5CFF"), Accent2 = H("#22D3EE"), AccentOnPaper = H("#7C5CFF"), Glow = H("#8B6CFF"), Shadow = H("#000000"),
         AccentSoft = H("#2E7C5CFF"), AccentGlow = H("#667C5CFF"),
         AccentGradient = [H("#8B5CFF"), H("#5B7BFF"), H("#22D3EE")], OnAccent = H("#FFFFFF"),
         Bg = H("#0F1117"), BgAlt = H("#0B0D12"), Surface = H("#161922"), SurfaceHover = H("#1E2230"), SurfacePressed = H("#262B3B"),
@@ -38,7 +38,7 @@ public static class Palettes
     public static readonly ThemePalette Graphite = new()
     {
         Id = "graphite", NameKey = "theme.graphite", IsDark = true,
-        Accent = H("#F4F4F5"), Accent2 = H("#C9C9D1"), Glow = H("#FFFFFF"), Shadow = H("#000000"),
+        Accent = H("#F4F4F5"), Accent2 = H("#C9C9D1"), AccentOnPaper = H("#62626C"), Glow = H("#FFFFFF"), Shadow = H("#000000"),
         AccentSoft = H("#26FFFFFF"), AccentGlow = H("#40FFFFFF"),
         AccentGradient = [H("#FFFFFF"), H("#E4E4E9"), H("#B9B9C3")], OnAccent = H("#0D0D0F"),
         Bg = H("#0D0D0F"), BgAlt = H("#09090A"), Surface = H("#151517"), SurfaceHover = H("#1D1D20"), SurfacePressed = H("#26262A"),
@@ -67,7 +67,7 @@ public static class Palettes
     public static readonly ThemePalette Daylight = new()
     {
         Id = "daylight", NameKey = "theme.daylight", IsDark = false,
-        Accent = H("#4F46E5"), Accent2 = H("#06B6D4"), Glow = H("#6366F1"), Shadow = H("#1E2340"),
+        Accent = H("#4F46E5"), Accent2 = H("#06B6D4"), AccentOnPaper = H("#4F46E5"), Glow = H("#6366F1"), Shadow = H("#1E2340"),
         AccentSoft = H("#1F4F46E5"), AccentGlow = H("#554F46E5"),
         AccentGradient = [H("#6D5AF7"), H("#4F6BF0"), H("#0EA5E9")], OnAccent = H("#FFFFFF"),
         Bg = H("#F5F6FA"), BgAlt = H("#ECEEF5"), Surface = H("#FFFFFF"), SurfaceHover = H("#F1F3F9"), SurfacePressed = H("#E6E9F2"),
@@ -95,7 +95,7 @@ public static class Palettes
     public static readonly ThemePalette Neon = new()
     {
         Id = "neon", NameKey = "theme.neon", IsDark = true,
-        Accent = H("#D65BC4"), Accent2 = H("#4CCFDC"), Glow = H("#C85CC0"), Shadow = H("#000000"),
+        Accent = H("#D65BC4"), Accent2 = H("#4CCFDC"), AccentOnPaper = H("#C94DB7"), Glow = H("#C85CC0"), Shadow = H("#000000"),
         AccentSoft = H("#26D65BC4"), AccentGlow = H("#4DD65BC4"),
         AccentGradient = [H("#D65BC4"), H("#8E6AE6"), H("#4CCFDC")], OnAccent = H("#FFFFFF"),
         Bg = H("#0A0A10"), BgAlt = H("#07070B"), Surface = H("#12121B"), SurfaceHover = H("#1A1A26"), SurfacePressed = H("#222232"),
@@ -123,7 +123,7 @@ public static class Palettes
     public static readonly ThemePalette Sunset = new()
     {
         Id = "sunset", NameKey = "theme.sunset", IsDark = true,
-        Accent = H("#FF6B3D"), Accent2 = H("#FF3D8B"), Glow = H("#FF7A45"), Shadow = H("#000000"),
+        Accent = H("#FF6B3D"), Accent2 = H("#FF3D8B"), AccentOnPaper = H("#E8521F"), Glow = H("#FF7A45"), Shadow = H("#000000"),
         AccentSoft = H("#2EFF6B3D"), AccentGlow = H("#66FF6B3D"),
         AccentGradient = [H("#FFB03D"), H("#FF6B3D"), H("#FF3D8B")], OnAccent = H("#2B1108") /* dark: white fails contrast on the orange stops */,
         Bg = H("#15100F"), BgAlt = H("#110C0B"), Surface = H("#1F1715"), SurfaceHover = H("#2A1F1C"), SurfacePressed = H("#342622"),

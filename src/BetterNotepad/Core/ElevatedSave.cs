@@ -12,9 +12,13 @@ public static class ElevatedSave
 {
     public const string Flag = "--elevated-save";
 
+    /// <summary>Test instances: does the helper's work without asking for rights (null = refused).</summary>
+    internal static Func<string, string, bool>? TestRunner { get; set; }
+
     /// <summary>Runs in the normal app: starts the elevated helper and waits for it.</summary>
     public static bool Run(string tempFile, string target)
     {
+        if (AppEnv.TestMode) return TestRunner?.Invoke(tempFile, target) ?? false; // a test never brings up the UAC prompt
         var exe = Environment.ProcessPath;
         if (exe is null) return false;
         try

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What Word, Excel and PowerPoint files share: the zip package (untouched parts are copied byte for byte on save), a small XML reader
+       that knows source offsets, theme colors and fonts, units. No UI and no Windows dependency. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Office</RootNamespace>
+    <AssemblyName>BetterNotepad.Office</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Slides" />
+  </ItemGroup>
+
+</Project>

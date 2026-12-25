@@ -12,30 +12,98 @@ public static class FileUtil
 
     public static void WriteAllBytesAtomic(string path, ReadOnlySpan<byte> bytes)
     {
-        var dir = Path.GetDirectoryName(Path.GetFullPath(path))!;
-        Directory.CreateDirectory(dir);
-        var tmp = Path.Combine(dir, "." + Path.GetFileName(path) + "." + Environment.ProcessId + ".tmp");
+        var tmp = TempFor(path);
         using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, FileOptions.WriteThrough))
             fs.Write(bytes);
+        SwapIn(tmp, path);
+    }
 
-        if (File.Exists(path))
+    /// <summary>The same for content that is written piece by piece. A failure of <paramref name="write"/> leaves the file as it was.</summary>
+    public static void WriteAtomic(string path, Action<Stream> write)
+    {
+        var tmp = TempFor(path);
+        try
         {
-            try
-            {
-                File.Replace(tmp, path, null, ignoreMetadataErrors: true);
-                return;
-            }
-            catch (IOException)
-            {
-                // e.g. a different volume or a filter driver refusing ReplaceFile — fall back to a plain move
-            }
-            catch (UnauthorizedAccessException)
-            {
-                File.Delete(tmp);
-                throw;
-            }
+            using var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024);
+            write(fs);
+            fs.Flush(flushToDisk: true);
         }
-        File.Move(tmp, path, overwrite: true);
+        catch
+        {
+            TryDelete(tmp);
+            throw;
+        }
+        SwapIn(tmp, path);
+    }
+
+    private static string TempFor(string path)
+    {
+        var dir = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        Directory.CreateDirectory(dir);
+        return Path.Combine(dir, "." + Path.GetFileName(path) + "." + Environment.ProcessId + ".tmp");
+    }
+
+    private static void SwapIn(string tmp, string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                try
+                {
+                    File.Replace(tmp, path, null, ignoreMetadataErrors: true);
+                    return;
+                }
+                catch (IOException)
+                {
+                    // e.g. a different volume or a filter driver refusing ReplaceFile — fall back to a plain move
+                }
+            }
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch
+        {
+            TryDelete(tmp); // the file is in use or protected: nothing of ours stays next to it
+            throw;
+        }
+    }
+
+    private static void TryDelete(string file)
+    {
+        try
+        {
+            File.Delete(file);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // best effort
+        }
+    }
+
+    /// <summary>Some program has the file open (asked after a write to it failed: a lock and missing rights look alike).</summary>
+    public static bool IsInUse(string path)
+    {
+        try
+        {
+            using var h = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.None);
+            return false;
+        }
+        catch (IOException ex)
+        {
+            return (ex.HResult & 0xFFFF) is 32 or 33; // sharing violation, lock violation
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>The path itself when nothing is there, else the first free one with a number: "slides (2)", "slides (2).png".</summary>
+    public static string FreePath(string path)
+    {
+        var free = path;
+        for (var i = 2; File.Exists(free) || Directory.Exists(free); i++) free = Path.Combine(Path.GetDirectoryName(path) ?? "", $"{Path.GetFileNameWithoutExtension(path)} ({i}){Path.GetExtension(path)}");
+        return free;
     }
 
     public static bool PathEquals(string? a, string? b)

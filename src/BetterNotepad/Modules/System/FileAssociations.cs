@@ -25,6 +25,9 @@ internal static class FileAssociations
             ".asm", ".s", ".html", ".htm", ".vue", ".swift"]),
         new("Markdown", [".md", ".markdown", ".mdown", ".mkd", ".mkdn"]),
         new("Pdf", [".pdf"]),
+        new("Word", [".docx", ".docm", ".dotx", ".dotm", ".doc"]),
+        new("Sheet", [".xlsx", ".xlsm", ".xltx", ".xltm", ".xls"]),
+        new("Slides", [".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".ppt", ".pps"]),
         new("Image", [".png", ".jpg", ".jpeg", ".jfif", ".gif", ".bmp", ".ico", ".tif", ".tiff", ".webp", ".svg"]),
     ];
 

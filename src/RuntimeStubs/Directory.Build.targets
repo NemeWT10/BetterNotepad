@@ -1,0 +1,8 @@
+<Project>
+  <!-- the real one of the same name is not to be seen while its stand-in is compiled -->
+  <Target Name="LeaveOutTheRealOne" AfterTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Filename)' == '$(AssemblyName)'" />
+    </ItemGroup>
+  </Target>
+</Project>

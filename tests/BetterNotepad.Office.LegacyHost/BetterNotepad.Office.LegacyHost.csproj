@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Stands in for the app in tests of the converter process, and converts files from the command line. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Office.LegacyHost</RootNamespace>
+    <AssemblyName>BetterNotepad.Office.LegacyHost</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Office.Legacy\BetterNotepad.Office.Legacy.csproj" />
+  </ItemGroup>
+
+</Project>

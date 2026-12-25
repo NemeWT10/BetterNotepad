@@ -15,6 +15,9 @@ public static class Program
         // elevated helper for "save as administrator": copy one file and exit, no UI, no single-instance
         if (args.Contains(ElevatedSave.Flag, StringComparer.Ordinal)) return ElevatedSave.Helper(args);
 
+        // worker that converts one old .doc / .xls file and exits: no UI, no single-instance, no modules
+        if (args.Contains(Modules.Office.OfficeWorker.Flag, StringComparer.Ordinal)) return Modules.Office.OfficeWorker.Run(args);
+
         var testMode = args.Contains("--test-mode", StringComparer.OrdinalIgnoreCase);
         string? home = null;
         var files = new List<string>();

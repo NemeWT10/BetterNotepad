@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Presentations on screen: layout of slide text, drawing of slides, the editing view, the show with its presenter view, printing. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BetterNotepad.Slides.Wpf</RootNamespace>
+    <AssemblyName>BetterNotepad.Slides.Wpf</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Slides\BetterNotepad.Slides.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Office.Wpf\BetterNotepad.Office.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad" />
+    <InternalsVisibleTo Include="SlidesPictures" />
+    <InternalsVisibleTo Include="SlidesShowCheck" />
+    <InternalsVisibleTo Include="SlidesCompare" />
+  </ItemGroup>
+
+</Project>

@@ -810,9 +810,10 @@ internal sealed class PaletteView : Grid
     internal static (string Glyph, string Brush) StateGlyph(Document doc)
     {
         if (doc.External != ExternalChange.None) return (Glyphs.Warning, "Brush.Warning");
-        if (doc.IsDirty) return (Glyphs.Save, "Brush.AccentText"); // same as the tab: accent = unsaved, amber = changed on disk
-        if (doc.IsUntitled) return (Glyphs.Page, "Brush.PanelTextDim");
-        return (Glyphs.Save, "Brush.PanelTextDim");
+        var own = Glyphs.ForKind(doc.Kind); // Word and Excel tabs wear their kind instead of the disk
+        if (doc.IsDirty) return (own ?? Glyphs.Save, "Brush.AccentText"); // same as the tab: accent = unsaved, amber = changed on disk
+        if (doc.IsUntitled) return (own ?? Glyphs.Page, "Brush.PanelTextDim");
+        return (own ?? Glyphs.Save, "Brush.PanelTextDim");
     }
 
     /// <summary>

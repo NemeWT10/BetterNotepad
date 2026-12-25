@@ -70,6 +70,6 @@ public static class PinGeometry
         return KeepInside(new Rect(cursor.X - 56, cursor.Y - 16, w, h), work);
     }
 
-    /// <summary>A reasonable first size: documents (PDF, images) are portrait pages, text is a note.</summary>
-    public static Size DefaultSize(bool page) => page ? new Size(520, 680) : new Size(480, 400);
+    /// <summary>A reasonable first size: documents (PDF, images) are portrait pages, a presentation is as wide as its slides, text is a note.</summary>
+    public static Size DefaultSize(bool page, bool slide = false) => slide ? new Size(640, 400) : page ? new Size(520, 680) : new Size(480, 400);
 }

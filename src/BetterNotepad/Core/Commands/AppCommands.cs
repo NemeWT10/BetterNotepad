@@ -281,22 +281,34 @@ public static class AppCommands
     private static void RegisterEdit()
     {
         // Ctrl+Z / Y / X / C / V / A are handled by the editor itself; these exist for menus and the palette
-        Reg("edit.undo", CatEdit, null, c => EditorOf(c)?.Undo(), can: c => EditorOf(c) is { CanUndo: true });
-        Reg("edit.redo", CatEdit, null, c => EditorOf(c)?.Redo(), can: c => EditorOf(c) is { CanRedo: true });
-        Reg("edit.cut", CatEdit, null, c => EditorOf(c)?.Cut(), can: c => EditorOf(c) is { IsReadOnly: false });
-        Reg("edit.copy", CatEdit, null, c => EditorOf(c)?.Copy(), can: c => EditorOf(c) is not null);
-        Reg("edit.paste", CatEdit, null, c => EditorOf(c)?.Paste(), can: c => EditorOf(c) is { IsReadOnly: false });
-        Reg("edit.selectAll", CatEdit, null, c => EditorOf(c)?.SelectAll(), can: c => EditorOf(c) is not null);
+        RegEdit("edit.undo", CatEdit, null, EditAction.Undo, c => EditorOf(c)?.Undo(), c => EditorOf(c) is { CanUndo: true });
+        RegEdit("edit.redo", CatEdit, null, EditAction.Redo, c => EditorOf(c)?.Redo(), c => EditorOf(c) is { CanRedo: true });
+        RegEdit("edit.cut", CatEdit, null, EditAction.Cut, c => EditorOf(c)?.Cut(), c => EditorOf(c) is { IsReadOnly: false });
+        RegEdit("edit.copy", CatEdit, null, EditAction.Copy, c => EditorOf(c)?.Copy(), c => EditorOf(c) is not null);
+        RegEdit("edit.paste", CatEdit, null, EditAction.Paste, c => EditorOf(c)?.Paste(), c => EditorOf(c) is { IsReadOnly: false });
+        RegEdit("edit.selectAll", CatEdit, null, EditAction.SelectAll, c => EditorOf(c)?.SelectAll(), c => EditorOf(c) is not null);
     }
+
+    /// <summary>An edit command: the text editor's, or in a view with its own editing (Word, Excel, PowerPoint) that view's.</summary>
+    private static void RegEdit(string id, string category, string? gesture, EditAction action, Action<CommandContext> run, Func<CommandContext, bool> can, string? search = null)
+        => Reg(id, category, gesture,
+            c =>
+            {
+                if (EditableOf(c) is { } v) v.Edit(action);
+                else run(c);
+            },
+            can: c => EditableOf(c) is { } v ? v.CanEdit(action) : can(c), search: search);
+
+    private static IEditableView? EditableOf(CommandContext c) => WindowOf(c)?.ActiveView as IEditableView;
 
     // ───────────── editor ─────────────
 
     private static void RegisterEditor()
     {
-        Reg("editor.find", CatEdit, "Ctrl+F", c => FindOf(c)?.Open(false), can: c => FindOf(c) is not null, search: "szukaj search");
-        Reg("editor.replace", CatEdit, "Ctrl+H", c => FindOf(c)?.Open(true), can: c => FindOf(c) is not null, search: "zamień replace");
-        Reg("editor.findNext", CatEdit, "F3", c => FindOf(c)?.FindNext(), can: c => FindOf(c) is not null);
-        Reg("editor.findPrev", CatEdit, "Shift+F3", c => FindOf(c)?.FindPrevious(), can: c => FindOf(c) is not null);
+        RegEdit("editor.find", CatEdit, "Ctrl+F", EditAction.Find, c => FindOf(c)?.Open(false), c => FindOf(c) is not null, search: "szukaj search");
+        RegEdit("editor.replace", CatEdit, "Ctrl+H", EditAction.Replace, c => FindOf(c)?.Open(true), c => FindOf(c) is not null, search: "zamień replace");
+        RegEdit("editor.findNext", CatEdit, "F3", EditAction.FindNext, c => FindOf(c)?.FindNext(), c => FindOf(c) is not null);
+        RegEdit("editor.findPrev", CatEdit, "Shift+F3", EditAction.FindPrevious, c => FindOf(c)?.FindPrevious(), c => FindOf(c) is not null);
 
         var ed = CommandScope.Editor;
         Func<CommandContext, bool> hasEditor = c => EditorOf(c) is { IsReadOnly: false };

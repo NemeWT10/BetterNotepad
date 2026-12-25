@@ -136,9 +136,10 @@ internal sealed partial class MarkdownBuilder
     {
         var span = new Span { FontFamily = _mono, FontSize = Math.Round(_o.FontSize * 0.9, 1) };
         span.Bg(K.TableHeader).Fg(K.AccentText);
-        span.Inlines.Add(new Run(" ") { FontFamily = _body });
-        span.Inlines.Add(new Run(content));
-        span.Inlines.Add(new Run(" ") { FontFamily = _body });
+        // narrow no-break spaces: a line must not end between the padding and the code
+        span.Inlines.Add(new Run("\u202F") { FontFamily = _body });
+        span.Inlines.Add(new Run(_inTable ? content.Replace("\\|", "|") : content)); // a table cell writes "|" as "\|" even in code
+        span.Inlines.Add(new Run("\u202F") { FontFamily = _body });
         return span;
     }
 

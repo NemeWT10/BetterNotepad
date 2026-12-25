@@ -1,0 +1,211 @@
+namespace BetterNotepad.Sheet.Formulas;
+
+internal static partial class FunctionLibrary
+{
+    /// <summary>Rows that share the same field values, in the order they are shown.</summary>
+    private sealed class PivotGroup(CellValue[] key)
+    {
+        public readonly CellValue[] Key = key;
+        public readonly List<int> Rows = [];
+    }
+
+    /// <summary>What GROUPBY and PIVOTBY do alike: headers, filter, groups along one axis, aggregation.</summary>
+    private sealed class PivotData
+    {
+        public readonly Evaluator Ev;
+        public CellValue[,] Values;
+        public readonly List<int> Rows = [];
+        public readonly bool HasHeaders, ShowHeaders;
+        private readonly Lambda[] _functions;
+
+        public PivotData(Evaluator ev, CellValue[,] rowFields, CellValue[,] values, in Operand function, int headers, CellValue[,]? filter)
+        {
+            Ev = ev;
+            Values = values;
+            var n = values.GetLength(0);
+            Args.Require(rowFields.GetLength(0) == n, CellError.Value);
+            Args.Require(headers is >= -1 and <= 3, CellError.Value);
+            // Without a setting: headers are there when the first value is text and the second a number.
+            HasHeaders = headers < 0 ? n > 1 && values[0, 0].Kind == ValueKind.Text && values[1, 0].Kind == ValueKind.Number : headers is 1 or 3;
+            ShowHeaders = headers < 0 ? false : headers is 2 or 3;
+            _functions = [ev.Function(function)];
+            for (var i = HasHeaders ? 1 : 0; i < n; i++) Rows.Add(i);
+            if (filter is null) return;
+            Args.Require(filter.GetLength(1) == 1 && filter.GetLength(0) is var f && (f == n || f == Rows.Count), CellError.Value);
+            var shift = n - filter.GetLength(0);
+            Rows.RemoveAll(i => !ev.Boolean(filter[i - shift, 0]));
+        }
+
+        public int ValueColumns => Values.GetLength(1);
+
+        public List<PivotGroup> Groups(CellValue[,] fields, IEnumerable<int> rows)
+        {
+            var found = new Dictionary<string, PivotGroup>(StringComparer.OrdinalIgnoreCase);
+            var width = fields.GetLength(1);
+            foreach (var r in rows)
+            {
+                var key = new CellValue[width];
+                var text = new System.Text.StringBuilder();
+                for (var c = 0; c < width; c++)
+                {
+                    key[c] = fields[r, c];
+                    text.Append((int)key[c].Kind).Append(key[c].ToString()).Append('\u0001');
+                }
+                if (!found.TryGetValue(text.ToString(), out var g)) found[text.ToString()] = g = new PivotGroup(key);
+                g.Rows.Add(r);
+            }
+            return [.. found.Values];
+        }
+
+        public CellValue Total(List<int> rows, int column, IReadOnlyList<int> all)
+        {
+            if (rows.Count == 0) return CellValue.Of("");
+            var f = _functions[0];
+            var set = Column(rows, column);
+            // PERCENTOF and two-parameter functions also get everything the group is a part of.
+            return f.BuiltIn?.Name == "PERCENTOF" || f.BuiltIn is null && f.Parameters.Length > 1 ? Item(Ev, Ev.Invoke(f, [set, Column(all, column)])) : Item(Ev, Ev.Invoke(f, [set]));
+        }
+
+        private CellValue[,] Column(IReadOnlyList<int> rows, int column)
+        {
+            var v = new CellValue[rows.Count, 1];
+            for (var i = 0; i < rows.Count; i++) v[i, 0] = Values[rows[i], column];
+            return v;
+        }
+
+        /// <summary>Sorted by the fields, or by a field or value column given as its number (negative = descending).</summary>
+        public void Sort(List<PivotGroup> groups, int[] order, Func<PivotGroup, int, CellValue> value)
+        {
+            if (order.Length == 0) order = [];
+            var fields = groups.Count == 0 ? 0 : groups[0].Key.Length;
+            var keys = order.Where(o => o != 0).ToArray();
+            Args.Require(keys.All(k => Math.Abs(k) <= fields + ValueColumns), CellError.Value);
+            var sorted = groups.Order(Comparer<PivotGroup>.Create((a, b) =>
+            {
+                foreach (var k in keys)
+                {
+                    var i = Math.Abs(k) - 1;
+                    var c = i < fields ? SortOrder(a.Key[i], b.Key[i], Math.Sign(k)) : SortOrder(value(a, i - fields), value(b, i - fields), Math.Sign(k));
+                    if (c != 0) return c;
+                }
+                for (var i = 0; i < fields; i++)
+                    if (SortOrder(a.Key[i], b.Key[i], 1) is var c && c != 0) return c;
+                return 0;
+            })).ToList();
+            groups.Clear();
+            groups.AddRange(sorted);
+        }
+    }
+
+    private static int[] Orders(Evaluator ev, Operand[] a, int i) => a.Has(i) ? [.. ev.Table(a[i]).Cast<CellValue>().Select(v => (int)ev.Number(v))] : [];
+
+    private static Operand GroupBy(Evaluator ev, Operand[] a)
+    {
+        var fields = ev.Table(a[0]);
+        var data = new PivotData(ev, fields, ev.Table(a[1]), a[2], ev.Int(a, 3, -1), a.Has(6) ? ev.Table(a[6]) : null);
+        var depth = ev.Int(a, 4, 1);
+        int width = fields.GetLength(1), columns = width + data.ValueColumns;
+        Args.Require(Math.Abs(depth) <= width, CellError.Value);
+        var groups = data.Groups(fields, data.Rows);
+        data.Sort(groups, Orders(ev, a, 5), (g, c) => data.Total(g.Rows, c, data.Rows));
+        var lines = new List<CellValue[]>();
+        if (data.ShowHeaders)
+        {
+            var head = new CellValue[columns];
+            for (var c = 0; c < columns; c++)
+                head[c] = data.HasHeaders ? c < width ? fields[0, c] : data.Values[0, c - width] : CellValue.Of(c < width ? $"Row Field {c + 1}" : $"Value {c - width + 1}");
+            lines.Add(head);
+        }
+
+        CellValue[] Line(IEnumerable<CellValue> key, List<int> rows)
+        {
+            var line = new CellValue[columns];
+            Array.Fill(line, CellValue.Of(""));
+            var c = 0;
+            foreach (var k in key) line[c++] = k;
+            for (c = 0; c < data.ValueColumns; c++) line[width + c] = data.Total(rows, c, data.Rows);
+            return line;
+        }
+
+        // Subtotals of the first fields, one level for each step of the depth beyond the grand total.
+        void Level(List<PivotGroup> part, int level)
+        {
+            if (level >= Math.Abs(depth) - 1 || level >= width - 1)
+            {
+                foreach (var g in part) lines.Add(Line(g.Key, g.Rows));
+                return;
+            }
+            foreach (var same in part.GroupBy(g => g.Key[level].ToString(), StringComparer.OrdinalIgnoreCase))
+            {
+                var inner = same.ToList();
+                var total = Line(inner[0].Key.Take(level + 1), [.. inner.SelectMany(g => g.Rows)]);
+                if (depth < 0) lines.Add(total);
+                Level(inner, level + 1);
+                if (depth > 0) lines.Add(total);
+            }
+        }
+
+        var grand = depth == 0 ? null : Line([CellValue.Of(TotalWord(ev, Math.Abs(depth) > 1))], data.Rows);
+        if (depth < 0) lines.Add(grand!);
+        Level(groups, 0);
+        if (depth > 0) lines.Add(grand!);
+        Args.Require(lines.Count > 0, CellError.Calc);
+        var r = ev.NewArray(lines.Count, columns);
+        for (var i = 0; i < lines.Count; i++)
+            for (var c = 0; c < columns; c++) r[i, c] = lines[i][c];
+        return r;
+    }
+
+    private static string TotalWord(Evaluator ev, bool grand) => ev.Options.Polish ? grand ? "Suma końcowa" : "Suma" : grand ? "Grand Total" : "Total";
+
+    private static Operand PivotBy(Evaluator ev, Operand[] a)
+    {
+        CellValue[,] rowFields = ev.Table(a[0]), columnFields = ev.Table(a[1]);
+        var data = new PivotData(ev, rowFields, ev.Table(a[2]), a[3], ev.Int(a, 4, -1), a.Has(9) ? ev.Table(a[9]) : null);
+        Args.Require(columnFields.GetLength(0) == data.Values.GetLength(0), CellError.Value);
+        int rowDepth = ev.Int(a, 5, 1), columnDepth = ev.Int(a, 7, 1);
+        int left = rowFields.GetLength(1), top = columnFields.GetLength(1);
+        // Only grand totals; subtotals of several levels are not made.
+        Args.Require(Math.Abs(rowDepth) <= left && Math.Abs(columnDepth) <= top, CellError.Value);
+        var rows = data.Groups(rowFields, data.Rows);
+        var columns = data.Groups(columnFields, data.Rows);
+        data.Sort(rows, Orders(ev, a, 6), (g, c) => data.Total(g.Rows, c, data.Rows));
+        data.Sort(columns, Orders(ev, a, 8), (g, c) => data.Total(g.Rows, c, data.Rows));
+        var total = new PivotGroup([CellValue.Of(TotalWord(ev, false))]);
+        total.Rows.AddRange(data.Rows);
+        if (rowDepth != 0) rows.Insert(rowDepth < 0 ? 0 : rows.Count, total);
+        if (columnDepth != 0) columns.Insert(columnDepth < 0 ? 0 : columns.Count, total);
+        var n = data.ValueColumns;
+        var head = top + (n > 1 ? 1 : 0);
+        var r = ev.NewArray(head + rows.Count, left + columns.Count * n);
+        for (var i = 0; i < r.GetLength(0); i++)
+            for (var j = 0; j < r.GetLength(1); j++) r[i, j] = CellValue.Of("");
+        for (var j = 0; j < columns.Count; j++)
+            for (var v = 0; v < n; v++)
+            {
+                for (var k = 0; k < columns[j].Key.Length; k++) r[k, left + j * n + v] = columns[j].Key[k];
+                if (n > 1 && data.HasHeaders) r[top, left + j * n + v] = data.Values[0, v];
+            }
+        for (var i = 0; i < rows.Count; i++)
+        {
+            for (var k = 0; k < rows[i].Key.Length; k++) r[head + i, k] = rows[i].Key[k];
+            for (var j = 0; j < columns.Count; j++)
+            {
+                var both = ReferenceEquals(rows[i], total) ? columns[j].Rows : ReferenceEquals(columns[j], total) ? rows[i].Rows : [.. rows[i].Rows.Intersect(columns[j].Rows)];
+                for (var v = 0; v < n; v++) r[head + i, left + j * n + v] = data.Total(both, v, columns[j].Rows);
+            }
+        }
+        return r;
+    }
+
+    static partial void RegisterPivoting()
+    {
+        Fn("GROUPBY", 3, 8, "AARSSRA", GroupBy);
+        Fn("PIVOTBY", 4, 11, "AAARSSRSRA", PivotBy);
+        Fn("PERCENTOF", 2, 2, "R", (ev, a) =>
+        {
+            double part = Sum(ev.NumberList([a[0]])), all = Sum(ev.NumberList([a[1]]));
+            return all == 0 ? CellError.Div0 : part / all;
+        });
+    }
+}

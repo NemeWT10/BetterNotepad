@@ -1,11 +1,7 @@
+using System.Globalization;
+using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Wordprocessing;
-using A = DocumentFormat.OpenXml.Drawing;
-using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
-using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
 namespace BetterNotepad.Pdf;
 
@@ -19,7 +15,8 @@ public sealed class DocxWriterOptions
 /// <summary>
 /// Built-in PDF -> DOCX converter (used when Word is not installed): one Word section per PDF page (same page size and margins),
 /// paragraphs rebuilt from the extracted lines (line breaks merged, hyphenation removed, indents / alignment / font size / bold
-/// approximated from geometry) and page images in reading order. Streams the document (OpenXmlWriter) so large PDFs stay cheap.
+/// approximated from geometry) and page images in reading order. The few parts of the file are written directly; pictures go
+/// into it one by one as they come, so large PDFs stay cheap.
 /// No tables, columns or vector graphics - for those Microsoft Word gives better results.
 /// </summary>
 public static class FallbackDocxWriter
@@ -51,22 +48,14 @@ public static class FallbackDocxWriter
         int paragraphs = 0, images = 0;
         try
         {
-            using (var doc = WordprocessingDocument.Create(tmp, WordprocessingDocumentType.Document))
+            using (var zip = ZipFile.Open(tmp, ZipArchiveMode.Create))
             {
-                var main = doc.AddMainDocumentPart();
-                AddStyles(main);
-                var meta = pdf.Metadata;
-                doc.PackageProperties.Title = meta.Title;
-                doc.PackageProperties.Creator = meta.Author;
-                doc.PackageProperties.Subject = meta.Subject;
-                doc.PackageProperties.Keywords = meta.Keywords;
-                doc.PackageProperties.Created = meta.CreationDate?.UtcDateTime ?? DateTime.UtcNow;
-
-                using (var w = OpenXmlWriter.Create(main))
+                var body = new StringBuilder();
+                var rels = new StringBuilder(Declaration + "<Relationships xmlns=\"" + PackageRels + "\"><Relationship Id=\"rId1\" Type=\"" + OfficeRels + "/styles\" Target=\"styles.xml\"/>");
+                using var document = new MemoryStream(); // only one part of the zip can be open at a time, and the pictures come in between
+                using (var w = new StreamWriter(document, Utf8, 32 << 10, leaveOpen: true))
                 {
-                    w.WriteStartElement(new Document());
-                    w.WriteStartElement(new Body());
-                    uint imageId = 1;
+                    w.Write(Declaration + "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"" + OfficeRels + "\" xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\"><w:body>");
                     for (int p = 0; p < pdf.PageCount; p++)
                     {
                         ct.ThrowIfCancellationRequested();
@@ -81,45 +70,49 @@ public static class FallbackDocxWriter
                         var paras = GroupParagraphs(lines, textW);
                         var blocks = Layout(paras, imgs);
 
-                        var elements = new List<OpenXmlElement>();
+                        bool last = p == pdf.PageCount - 1;
+                        string section = Section(size, mL, mR, mT, mB);
                         float prevBottom = float.NaN;
                         double colLeft = lines.Count > 0 ? lines.Min(l => l.Box.Left) : mL;
                         double colRight = lines.Count > 0 ? lines.Max(l => l.Box.Right) : size.Width - mR;
-                        foreach (var b in blocks)
+                        for (int i = 0; i < blocks.Count; i++)
                         {
+                            var b = blocks[i];
                             double before = float.IsNaN(prevBottom) ? 0 : Math.Clamp(b.Top - prevBottom, 0, 40);
+                            string end = !last && i == blocks.Count - 1 ? section : ""; // a section ends with its last paragraph
                             switch (b)
                             {
                                 case TextBlock tb:
-                                    elements.Add(BuildParagraph(tb.Para, mL, colLeft, colRight, textW, before));
+                                    AddParagraph(body, tb.Para, mL, colLeft, colRight, textW, before, end);
                                     paragraphs++;
                                     break;
                                 case ImageBlock ib:
-                                    var part = ib.Image.ContentType == "image/jpeg" ? main.AddImagePart(ImagePartType.Jpeg) : main.AddImagePart(ImagePartType.Png);
-                                    using (var ms = new MemoryStream(ib.Image.Data, false)) part.FeedData(ms);
-                                    elements.Add(BuildImageParagraph(main.GetIdOfPart(part), ib.Image, mL, textW, size.Height - mT - mB - 6, before, imageId++));
                                     images++;
+                                    string name = $"media/image{images}." + (ib.Image.ContentType == "image/jpeg" ? "jpeg" : "png");
+                                    using (var to = zip.CreateEntry("word/" + name, CompressionLevel.Fastest).Open()) to.Write(ib.Image.Data);
+                                    rels.Append(CultureInfo.InvariantCulture, $"<Relationship Id=\"rId{images + 1}\" Type=\"{OfficeRels}/image\" Target=\"{name}\"/>");
+                                    AddImageParagraph(body, images, ib.Image, mL, textW, size.Height - mT - mB - 6, before, end);
                                     break;
                             }
                             prevBottom = b.Bottom;
                         }
-                        if (elements.Count == 0) elements.Add(new Paragraph());
-
-                        var sect = BuildSection(size, mL, mR, mT, mB);
-                        bool last = p == pdf.PageCount - 1;
-                        if (!last)
-                        {
-                            var lastPara = (Paragraph)elements[^1];
-                            (lastPara.ParagraphProperties ??= new ParagraphProperties()).Append(sect);
-                        }
-                        foreach (var e in elements) w.WriteElement(e);
-                        if (last) w.WriteElement(sect);
+                        if (blocks.Count == 0) body.Append(last ? "<w:p/>" : "<w:p><w:pPr>" + section + "</w:pPr></w:p>");
+                        if (last) body.Append(section);
+                        w.Write(body);
+                        body.Clear();
                         progress?.Report(p + 1);
                     }
-                    if (pdf.PageCount == 0) w.WriteElement(new Paragraph());
-                    w.WriteEndElement();   // Body
-                    w.WriteEndElement();   // Document
+                    if (pdf.PageCount == 0) w.Write("<w:p/>");
+                    w.Write("</w:body></w:document>");
                 }
+                document.Position = 0;
+                using (var to = zip.CreateEntry("word/document.xml").Open()) document.CopyTo(to);
+                AddPart(zip, "word/_rels/document.xml.rels", rels.Append("</Relationships>").ToString());
+                AddPart(zip, "word/styles.xml", Styles);
+                AddPart(zip, "docProps/core.xml", CoreProperties(pdf.Metadata));
+                AddPart(zip, "_rels/.rels", Declaration + "<Relationships xmlns=\"" + PackageRels + "\"><Relationship Id=\"rId1\" Type=\"" + OfficeRels + "/officeDocument\" Target=\"word/document.xml\"/>"
+                    + "<Relationship Id=\"rId2\" Type=\"" + PackageRels + "/metadata/core-properties\" Target=\"docProps/core.xml\"/></Relationships>");
+                AddPart(zip, "[Content_Types].xml", ContentTypes);
             }
             File.Move(tmp, full, true);
             return new PdfToWordResult { Status = PdfToWordStatus.Ok, Method = PdfToWordMethod.BuiltIn, OutputPath = full, Pages = pdf.PageCount, Paragraphs = paragraphs, Images = images };
@@ -138,19 +131,41 @@ public static class FallbackDocxWriter
 
     private static void TryDelete(string p) { try { File.Delete(p); } catch { } }
 
-    private static void AddStyles(MainDocumentPart main)
+    // ------------------------------------------------------------ parts of the file
+
+    private static readonly UTF8Encoding Utf8 = new(encoderShouldEmitUTF8Identifier: false);
+
+    private const string Declaration = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>";
+    private const string OfficeRels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    private const string PackageRels = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    private const string ContentTypes = Declaration + "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>"
+        + "<Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"jpeg\" ContentType=\"image/jpeg\"/><Default Extension=\"png\" ContentType=\"image/png\"/>"
+        + "<Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>"
+        + "<Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>"
+        + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/></Types>";
+
+    private const string Styles = Declaration + "<w:styles xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:docDefaults><w:rPrDefault><w:rPr>"
+        + "<w:rFonts w:ascii=\"Calibri\" w:hAnsi=\"Calibri\" w:eastAsia=\"Calibri\" w:cs=\"Calibri\"/><w:sz w:val=\"22\"/><w:szCs w:val=\"22\"/><w:lang w:val=\"en-US\" w:eastAsia=\"en-US\" w:bidi=\"ar-SA\"/></w:rPr></w:rPrDefault>"
+        + "<w:pPrDefault><w:pPr><w:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/></w:pPr></w:pPrDefault></w:docDefaults>"
+        + "<w:style w:type=\"paragraph\" w:default=\"1\" w:styleId=\"Normal\"><w:name w:val=\"Normal\"/><w:qFormat/></w:style></w:styles>";
+
+    private static void AddPart(ZipArchive zip, string name, string xml)
     {
-        var sp = main.AddNewPart<StyleDefinitionsPart>();
-        sp.Styles = new Styles(
-            new DocDefaults(
-                new RunPropertiesDefault(new RunPropertiesBaseStyle(
-                    new RunFonts { Ascii = "Calibri", HighAnsi = "Calibri", EastAsia = "Calibri", ComplexScript = "Calibri" },
-                    new FontSize { Val = "22" }, new FontSizeComplexScript { Val = "22" },
-                    new Languages { Val = "en-US", EastAsia = "en-US", Bidi = "ar-SA" })),
-                new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(new SpacingBetweenLines { After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto }))),
-            new Style(new StyleName { Val = "Normal" }, new PrimaryStyle()) { Type = StyleValues.Paragraph, StyleId = "Normal", Default = true });
-        sp.Styles.Save();
+        using var w = new StreamWriter(zip.CreateEntry(name).Open(), Utf8);
+        w.Write(xml);
     }
+
+    private static string CoreProperties(PdfMetadata meta)
+    {
+        static string Element(string name, string? value) => string.IsNullOrEmpty(value) ? "" : $"<{name}>{Escaped(s_badXml.Replace(value, " "))}</{name}>";
+        string created = (meta.CreationDate?.UtcDateTime ?? DateTime.UtcNow).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+        return Declaration + "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">"
+            + Element("dc:title", meta.Title) + Element("dc:subject", meta.Subject) + Element("dc:creator", meta.Author) + Element("cp:keywords", meta.Keywords)
+            + $"<dcterms:created xsi:type=\"dcterms:W3CDTF\">{created}</dcterms:created></cp:coreProperties>";
+    }
+
+    private static string Escaped(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
     // ------------------------------------------------------------ geometry / text analysis
 
@@ -272,9 +287,10 @@ public static class FallbackDocxWriter
         return blocks;
     }
 
-    // ------------------------------------------------------------ OpenXML building
+    // ------------------------------------------------------------ paragraphs, pictures, sections
 
-    private static Paragraph BuildParagraph(Para para, double marginLeft, double colLeft, double colRight, double textW, double spaceBeforePt)
+    /// <param name="section">Properties of the section that ends with this paragraph, or empty.</param>
+    private static void AddParagraph(StringBuilder to, Para para, double marginLeft, double colLeft, double colRight, double textW, double spaceBeforePt, string section)
     {
         var lines = para.Lines;
         // text with line merging / de-hyphenation
@@ -295,92 +311,70 @@ public static class FallbackDocxWriter
         double bodyLeft = lines.Count >= 2 ? lines.Skip(1).Min(l => l.Box.Left) : lines[0].Box.Left;
         double first = lines[0].Box.Left - bodyLeft;
         double leftIndent = Math.Max(0, bodyLeft - marginLeft);
-        var ind = new Indentation();
-        bool hasInd = false;
-        if (leftIndent > 4) { ind.Left = Tw(leftIndent); hasInd = true; }
-        if (first > 3) { ind.FirstLine = Tw(first); hasInd = true; }
-        else if (first < -3) { ind.Hanging = Tw(-first); hasInd = true; }
+        string ind = leftIndent > 4 ? $" w:left=\"{Tw(leftIndent)}\"" : "";
+        if (first > 3) ind += $" w:firstLine=\"{Tw(first)}\"";
+        else if (first < -3) ind += $" w:hanging=\"{Tw(-first)}\"";
 
-        var pPr = new ParagraphProperties();
-        if (spaceBeforePt > 2) pPr.Append(new SpacingBetweenLines { Before = Tw(spaceBeforePt), After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto });
-        if (hasInd) pPr.Append(ind);
-        var jc = DetectAlignment(para, colLeft, colRight, textW);
-        if (jc != null) pPr.Append(new Justification { Val = jc });
-
-        var rPr = new RunProperties();
-        if (bold) rPr.Append(new Bold());
+        string pPr = Spacing(spaceBeforePt);
+        if (ind.Length > 0) pPr += $"<w:ind{ind}/>";
+        if (DetectAlignment(para, colLeft, colRight, textW) is { } jc) pPr += $"<w:jc w:val=\"{jc}\"/>";
         int hp = (int)Math.Clamp(Math.Round(size * 2), 8, 144);
-        rPr.Append(new FontSize { Val = hp.ToString() }, new FontSizeComplexScript { Val = hp.ToString() });
-
-        var p = new Paragraph();
-        if (pPr.HasChildren) p.Append(pPr);
-        p.Append(new Run(rPr, new Text(text) { Space = SpaceProcessingModeValues.Preserve }));
-        return p;
+        AddProperties(to.Append("<w:p>"), pPr + section);
+        to.Append("<w:r><w:rPr>").Append(bold ? "<w:b/>" : "").Append(CultureInfo.InvariantCulture, $"<w:sz w:val=\"{hp}\"/><w:szCs w:val=\"{hp}\"/></w:rPr><w:t xml:space=\"preserve\">").Append(Escaped(text)).Append("</w:t></w:r></w:p>");
     }
 
-    private static EnumValue<JustificationValues>? DetectAlignment(Para para, double colLeft, double colRight, double textW)
+    private static void AddProperties(StringBuilder to, string pPr)
+    {
+        if (pPr.Length > 0) to.Append("<w:pPr>").Append(pPr).Append("</w:pPr>");
+    }
+
+    private static string Spacing(double beforePt) => beforePt > 2 ? $"<w:spacing w:before=\"{Tw(beforePt)}\" w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>" : "";
+
+    /// <summary>The value of w:jc, null = left.</summary>
+    private static string? DetectAlignment(Para para, double colLeft, double colRight, double textW)
     {
         var lines = para.Lines;
         double colCenter = (colLeft + colRight) / 2;
         if (lines.Count <= 4 && lines.All(l => Math.Abs((l.Box.Left + l.Box.Right) / 2 - colCenter) < 3) && para.Box.Left - colLeft > 0.06 * textW)
-            return JustificationValues.Center;
+            return "center";
         if (lines.All(l => Math.Abs(l.Box.Right - colRight) < 2) && para.Box.Left - colLeft > 0.3 * textW)
-            return JustificationValues.Right;
+            return "right";
         if (lines.Count >= 3)
         {
             int flush = lines.Take(lines.Count - 1).Count(l => Math.Abs(l.Box.Right - colRight) < 2.5);
-            if (flush >= (lines.Count - 1) * 0.7) return JustificationValues.Both;
+            if (flush >= (lines.Count - 1) * 0.7) return "both";
         }
         return null;
     }
 
-    private static Paragraph BuildImageParagraph(string relId, PdfPageImage img, double marginLeft, double textW, double maxH, double spaceBeforePt, uint id)
+    /// <param name="number">1 for the first picture of the document; its relationship is the one behind (rId1 is the styles).</param>
+    private static void AddImageParagraph(StringBuilder to, int number, PdfPageImage img, double marginLeft, double textW, double maxH, double spaceBeforePt, string section)
     {
         double w = Math.Max(4, img.Bounds.Width), h = Math.Max(4, img.Bounds.Height);
         double k = Math.Min(1.0, Math.Min(textW / w, maxH / h));
         w *= k; h *= k;
         long cx = (long)(w * EmuPerPoint), cy = (long)(h * EmuPerPoint);
 
-        var drawing = new Drawing(new DW.Inline(
-            new DW.Extent { Cx = cx, Cy = cy },
-            new DW.EffectExtent { LeftEdge = 0, TopEdge = 0, RightEdge = 0, BottomEdge = 0 },
-            new DW.DocProperties { Id = id, Name = "Picture " + id },
-            new DW.NonVisualGraphicFrameDrawingProperties(new A.GraphicFrameLocks { NoChangeAspect = true }),
-            new A.Graphic(new A.GraphicData(
-                new PIC.Picture(
-                    new PIC.NonVisualPictureProperties(new PIC.NonVisualDrawingProperties { Id = 0U, Name = "image" + id }, new PIC.NonVisualPictureDrawingProperties()),
-                    new PIC.BlipFill(new A.Blip { Embed = relId }, new A.Stretch(new A.FillRectangle())),
-                    new PIC.ShapeProperties(
-                        new A.Transform2D(new A.Offset { X = 0L, Y = 0L }, new A.Extents { Cx = cx, Cy = cy }),
-                        new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle })))
-            { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" }))
-        { DistanceFromTop = 0U, DistanceFromBottom = 0U, DistanceFromLeft = 0U, DistanceFromRight = 0U });
-
-        var pPr = new ParagraphProperties();
-        if (spaceBeforePt > 2) pPr.Append(new SpacingBetweenLines { Before = Tw(spaceBeforePt), After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto });
+        string pPr = Spacing(spaceBeforePt);
         double off = img.Bounds.Left - marginLeft;
         double centerOff = Math.Abs((img.Bounds.Left + img.Bounds.Width / 2) - (marginLeft + textW / 2));
-        if (centerOff < 8 && w < textW * 0.95) pPr.Append(new Justification { Val = JustificationValues.Center });
-        else if (off > 6) pPr.Append(new Indentation { Left = Tw(Math.Min(off, textW - w)) });
-        var p = new Paragraph();
-        if (pPr.HasChildren) p.Append(pPr);
-        p.Append(new Run(drawing));
-        return p;
+        if (centerOff < 8 && w < textW * 0.95) pPr += "<w:jc w:val=\"center\"/>";
+        else if (off > 6) pPr += $"<w:ind w:left=\"{Tw(Math.Min(off, textW - w))}\"/>";
+        AddProperties(to.Append("<w:p>"), pPr + section);
+        to.Append(CultureInfo.InvariantCulture, $"<w:r><w:drawing><wp:inline distT=\"0\" distB=\"0\" distL=\"0\" distR=\"0\"><wp:extent cx=\"{cx}\" cy=\"{cy}\"/><wp:effectExtent l=\"0\" t=\"0\" r=\"0\" b=\"0\"/><wp:docPr id=\"{number}\" name=\"Picture {number}\"/>");
+        to.Append("<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a=\"" + Drawing + "\" noChangeAspect=\"1\"/></wp:cNvGraphicFramePr><a:graphic xmlns:a=\"" + Drawing + "\"><a:graphicData uri=\"" + Picture + "\"><pic:pic xmlns:pic=\"" + Picture + "\">");
+        to.Append(CultureInfo.InvariantCulture, $"<pic:nvPicPr><pic:cNvPr id=\"0\" name=\"image{number}\"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed=\"rId{number + 1}\"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>");
+        to.Append(CultureInfo.InvariantCulture, $"<pic:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{cx}\" cy=\"{cy}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>");
     }
 
-    private static SectionProperties BuildSection(PdfPageSize size, double mL, double mR, double mT, double mB)
+    private const string Drawing = "http://schemas.openxmlformats.org/drawingml/2006/main", Picture = "http://schemas.openxmlformats.org/drawingml/2006/picture";
+
+    private static string Section(PdfPageSize size, double mL, double mR, double mT, double mB)
     {
         uint w = (uint)Math.Round(size.Width * TwipsPerPoint), h = (uint)Math.Round(size.Height * TwipsPerPoint);
-        return new SectionProperties(
-            new SectionType { Val = SectionMarkValues.NextPage },
-            new PageSize { Width = w, Height = h, Orient = w > h ? PageOrientationValues.Landscape : PageOrientationValues.Portrait },
-            new PageMargin
-            {
-                Top = (int)Math.Round(mT * TwipsPerPoint), Bottom = (int)Math.Round(mB * TwipsPerPoint),
-                Left = (uint)Math.Round(mL * TwipsPerPoint), Right = (uint)Math.Round(mR * TwipsPerPoint),
-                Header = 360U, Footer = 360U, Gutter = 0U,
-            });
+        return $"<w:sectPr><w:type w:val=\"nextPage\"/><w:pgSz w:w=\"{w}\" w:h=\"{h}\" w:orient=\"{(w > h ? "landscape" : "portrait")}\"/>"
+            + $"<w:pgMar w:top=\"{Tw(mT)}\" w:right=\"{Tw(mR)}\" w:bottom=\"{Tw(mB)}\" w:left=\"{Tw(mL)}\" w:header=\"360\" w:footer=\"360\" w:gutter=\"0\"/></w:sectPr>";
     }
 
-    private static string Tw(double pt) => ((long)Math.Round(pt * TwipsPerPoint)).ToString();
+    private static string Tw(double pt) => ((long)Math.Round(pt * TwipsPerPoint)).ToString(CultureInfo.InvariantCulture);
 }

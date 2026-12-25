@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Old Word, Excel and PowerPoint files (.doc / .xls / .ppt) turned into docx / xlsx / pptx when they are opened. A project of its own,
+       loaded only when such a file is opened, and then in a process of its own. No UI and no other libraries. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Office.Legacy</RootNamespace>
+    <AssemblyName>BetterNotepad.Office.Legacy</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Office.LegacyHost" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+  </ItemGroup>
+
+</Project>

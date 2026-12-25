@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Compares our page layout of docx files with Word's own (its PDF as lines.json and page pictures): pages, lines, places.
+       Not part of the app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>OfficeCompare</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Word.Wpf\BetterNotepad.Word.Wpf.csproj" />
+  </ItemGroup>
+
+</Project>

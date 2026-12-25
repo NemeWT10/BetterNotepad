@@ -149,6 +149,7 @@ public sealed class ThemeManager
 
         C("Accent", p.Accent);
         C("Accent2", p.Accent2);
+        C("AccentOnPaper", p.AccentOnPaper);
         C("AccentSoft", p.AccentSoft);
         C("AccentGlow", p.AccentGlow);
         C("AccentText", p.Caret);

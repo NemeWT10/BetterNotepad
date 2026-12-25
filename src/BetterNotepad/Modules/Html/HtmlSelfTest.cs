@@ -29,7 +29,7 @@ namespace BetterNotepad.Modules.Html;
 /// double-click → line, links, DevTools command, airspace covers (palette, dialog, settings, toast), release when hidden
 /// and in the tray, a pinned (visually hosted) preview, SVG, the empty page, a missing runtime, and the browser exits at the end.
 /// </summary>
-internal static class HtmlSelfTest
+internal static partial class HtmlSelfTest
 {
     private static List<string> _failures = null!;
 
@@ -53,8 +53,10 @@ internal static class HtmlSelfTest
         try
         {
             Check(WebViewRuntime.ActiveViews == 0 && !WebViewRuntime.IsBrowserRunning, "a browser runs before any preview was shown");
+            await StartChecks(w, site);
             await PageChecks(w, site, settings);
             await SvgChecks(w, site);
+            await DrawingChecks(site);
             await EmptyAndMissing(w, site);
 
             // every preview gone → no WebView, and the browser processes end
@@ -254,12 +256,14 @@ internal static class HtmlSelfTest
         await Js(pv, "document.querySelector('a.loc').click()");
         Check(await WaitFor(() => DocumentManager.I.FindByPath(site.Other) is not null, 3000), "local link did not open other.html as a tab");
         if (DocumentManager.I.FindByPath(site.Other) is TextDocument other) Close(w, other);
+        // (a preview left hidden is released a moment later: there would be no page to ask)
+        w.Model.ActiveGroup.Active = doc;
+        Check(await Loaded(pv.Preview), "back on the page: not ready");
         // a script navigating away is cancelled
         await Js(pv, "setTimeout(function(){ location.href = 'https://example.org/'; }, 0)");
         await Idle(w, 400);
-        Check(await Js(pv, "location.host") == "\"bnpreview.local\"", "a script navigated the preview away");
-        w.Model.ActiveGroup.Active = doc;
-        Check(await Loaded(pv.Preview), "back on the page: not ready");
+        var host = await Js(pv, "location.host");
+        Check(host == "\"bnpreview.local\"", "a script navigated the preview away: " + host);
     }
 
     private static async Task AirspaceChecks(MainWindow w, HtmlPreviewView pv, TextDocument doc)
@@ -274,20 +278,21 @@ internal static class HtmlSelfTest
         var answer = w.DialogLayer.Show("Airspace", "The page steps aside.", [new DialogButton("ok", "OK", DialogButtonKind.Primary, IsDefault: true, IsCancel: true)]);
         Check(await WaitFor(() => pv.Preview.IsCovered, 4000), "dialog open: preview not covered");
         SnapshotMode.PressDialogButton(w, "OK");
-        await answer;
+        await answer.WaitAsync(BrowserPatience);
         Check(await WaitFor(() => !pv.Preview.IsCovered, 4000), "dialog closed: preview still covered");
 
         // the settings page
         w.ShowSettings();
         Check(await WaitFor(() => pv.Preview.IsCovered, 4000), "settings open: preview not covered");
         SettingsPage.For(w)?.Close();
-        Check(await WaitFor(() => !pv.Preview.IsCovered, 4000), "settings closed: preview still covered");
+        Check(await WaitFor(() => !w.HasCoveringOverlay && !pv.Preview.IsCovered, 4000), "settings closed: preview still covered");
+        await CoverChecks(w, pv, doc);
 
         // a toast over the page (Preview mode: the page reaches the corner) covers softly; a click on the page wins
         doc.ViewMode = ViewMode.Preview;
         Check(await Loaded(pv.Preview), "Preview mode: page not ready");
         w.Toasts.Show("Saved", ToastKind.Success, seconds: 30);
-        Check(await WaitFor(() => pv.Preview.IsCovered, 4000), "toast over the page: not covered");
+        Check(await WaitFor(() => pv.Preview.IsCovered && !w.HasCoveringOverlay, 4000), "toast over the page: not covered");
         pv.Preview.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseDownEvent });
         Check(await WaitFor(() => !pv.Preview.IsCovered, 4000), "a click on the softly covered page did not bring it back");
         w.Toasts.Clear();
@@ -407,6 +412,59 @@ internal static class HtmlSelfTest
         await Idle(w, 300);
     }
 
+    // ───────────── SVG as a picture ─────────────
+
+    /// <summary>A drawing from a stranger as a PNG: sharp, see-through, and nothing in it runs or reaches out.</summary>
+    private static async Task DrawingChecks(HtmlFixtures.Site site)
+    {
+        // a picture on this computer an SVG could name: all blue
+        var local = Path.Combine(site.Folder, "local.png");
+        var blue = new PngBitmapEncoder { Frames = { BitmapFrame.Create(BitmapSource.Create(4, 4, 96, 96, System.Windows.Media.PixelFormats.Bgr24, null, Enumerable.Range(0, 48).Select(static i => (byte)(i % 3 == 0 ? 255 : 0)).ToArray(), 12)) } };
+        await using (var file = File.Create(local)) blue.Save(file);
+        static byte[] Svg(string head, string body) => System.Text.Encoding.UTF8.GetBytes($"<svg xmlns=\"http://www.w3.org/2000/svg\" {head}>{body}</svg>");
+        const string square = "<rect id=\"r\" width=\"100\" height=\"100\" fill=\"#ff0000\"/>";
+        var hostile = "<style>@import url(https://example.org/a.css); @font-face{font-family:f;src:url(https://example.org/f.woff2)} text{font-family:f}</style>" + square
+            + "<script>document.getElementById('r').setAttribute('fill','#00ff00'); fetch('https://example.org/s')</script><image href=\"https://example.org/x.png\" x=\"100\" width=\"100\" height=\"100\"/>"
+            + "<text x=\"110\" y=\"300\">a</text>"
+            + "<animate href=\"#r\" attributeName=\"height\" onbegin=\"document.getElementById('r').setAttribute('fill','#0000ff')\" begin=\"0s\" dur=\"1ms\" values=\"100\"/>";
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var drawn = await HtmlModule.DrawSvgAsync(Svg("width=\"200\" height=\"100\" onload=\"document.getElementById('r').setAttribute('fill','#00ff00')\"", hostile));
+        Log.Info($"html selftest: an SVG drawn in {clock.ElapsedMilliseconds} ms");
+        Check(drawn is { Width: 150, Height: 75 }, $"svg as a picture: size in points {drawn?.Width} × {drawn?.Height}");
+        if (drawn is { } d)
+        {
+            var picture = new FormatConvertedBitmap(BitmapFrame.Create(new MemoryStream(d.Png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad), System.Windows.Media.PixelFormats.Bgra32, null, 0);
+            Check((picture.PixelWidth, picture.PixelHeight) == (1920, 960), $"svg as a picture: {picture.PixelWidth} × {picture.PixelHeight} pixels");
+            string At(int x, int y)
+            {
+                var p = new byte[4];
+                picture.CopyPixels(new Int32Rect(x, y, 1, 1), p, 4, 0);
+                return $"{p[2]:x2}{p[1]:x2}{p[0]:x2}/{p[3]:x2}";
+            }
+            Check(At(400, 480) == "ff0000/ff", "svg as a picture: a script in it ran: " + At(400, 480));
+            Check(At(958, 480) == "ff0000/ff" && At(962, 480).EndsWith("/00", StringComparison.Ordinal), $"svg as a picture: not sharp or not see-through: {At(958, 480)} {At(962, 480)}");
+        }
+        // the picture on this computer: the browser's sign for a missing one stands there, nothing blue
+        var reaching = await HtmlModule.DrawSvgAsync(Svg("width=\"200\" height=\"100\"", $"<image href=\"{new Uri(local).AbsoluteUri}\" width=\"200\" height=\"100\" preserveAspectRatio=\"none\"/>"));
+        if (reaching is { } x)
+        {
+            var seen = new FormatConvertedBitmap(BitmapFrame.Create(new MemoryStream(x.Png), BitmapCreateOptions.None, BitmapCacheOption.OnLoad), System.Windows.Media.PixelFormats.Bgra32, null, 0);
+            var all = new byte[seen.PixelWidth * seen.PixelHeight * 4];
+            seen.CopyPixels(all, seen.PixelWidth * 4, 0);
+            var found = 0;
+            for (var i = 0; i < all.Length; i += 4) if (all[i] > 250 && all[i + 1] < 5 && all[i + 2] < 5 && all[i + 3] > 250) found++;
+            Check(found == 0, $"svg as a picture: it took a file from this computer ({found} pixels)");
+        }
+        Check(SvgPicture.Refused.Count == 0, "svg as a picture: it asked for " + string.Join(", ", SvgPicture.Refused));
+        var tall = await HtmlModule.DrawSvgAsync(Svg("viewBox=\"0 0 10 20\"", square));
+        Check(tall is { } t && Math.Abs(t.Height / t.Width - 2) < 0.02, $"svg with nothing but a view box: {tall?.Width} × {tall?.Height}");
+        Check(await HtmlModule.DrawSvgAsync("<svg this is no drawing"u8.ToArray()) is null && await HtmlModule.DrawSvgAsync([]) is null, "a broken svg became a picture");
+        Check(await SvgPicture.DrawAsync(Svg("width=\"9\" height=\"9\"", square), HtmlModule.Options, timeoutMs: 0) is null, "a drawing that takes too long is waited for");
+        WebViewRuntime.SimulateMissingRuntime = true;
+        Check(await HtmlModule.DrawSvgAsync(Svg("width=\"9\" height=\"9\"", square)) is null, "without a browser there is a picture?");
+        WebViewRuntime.SimulateMissingRuntime = false;
+    }
+
     // ───────────── empty page, missing runtime ─────────────
 
     private static async Task EmptyAndMissing(MainWindow w, HtmlFixtures.Site site)
@@ -472,12 +530,21 @@ internal static class HtmlSelfTest
     private static int EditorTopLine(Editor.CodeEditor ed)
         => ed.TextArea.TextView.GetDocumentLineByVisualTop(ed.VerticalOffset)?.LineNumber ?? -1;
 
+    /// <summary>Longer than the browser ever needs, also on a computer at its limit.</summary>
+    private static readonly TimeSpan BrowserPatience = TimeSpan.FromSeconds(20);
+
     private static async Task<string> Js(HtmlPreviewView pv, string script)
     {
         if (pv.Preview.Core is not { } core) return "null";
         try
         {
-            return await core.ExecuteScriptAsync(script);
+            return await core.ExecuteScriptAsync(script).WaitAsync(BrowserPatience);
+        }
+        catch (TimeoutException)
+        {
+            // the browser owes an answer: that is a finding, not something to wait for until somebody ends the test
+            Check(false, "the page did not answer: " + script);
+            return "no answer";
         }
         catch (Exception ex)
         {
@@ -496,6 +563,120 @@ internal static class HtmlSelfTest
     {
         if (!await WaitFor(() => p.IsReady && p.Core is not null, timeoutMs)) return false;
         return await WaitFor(async () => p.Core is { } core && await core.ExecuteScriptAsync("document.readyState") == "\"complete\"", 8000);
+    }
+
+    /// <summary>However long the browser takes for its picture, and also when it has none to give: the page never stands above a dialog.</summary>
+    private static async Task CoverChecks(MainWindow w, HtmlPreviewView pv, TextDocument doc)
+    {
+        async Task<Func<Task>> Dialog()
+        {
+            var answer = w.DialogLayer.Show("Airspace", "The page steps aside.", [new DialogButton("ok", "OK", DialogButtonKind.Primary, IsDefault: true, IsCancel: true)]);
+            await Idle(w, 200); // (the page has 80 ms to give its picture)
+            return async () =>
+            {
+                SnapshotMode.PressDialogButton(w, "OK");
+                await answer.WaitAsync(BrowserPatience);
+                await WaitFor(() => !w.HasCoveringOverlay, 4000);
+            };
+        }
+
+        Check(IsOnScreen(pv, w), "the live page is not where it belongs");
+        try
+        {
+            // as it is: the picture, nearly always before a plain area is needed
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var close = await Dialog();
+            Check(pv.Preview.IsCovered && !IsOnScreen(pv, w), "dialog open: the page still stands above it");
+            Check(await WaitFor(() => pv.Preview.HasCoverPicture, 8000), "dialog open: no picture of a page that lies outside of the window");
+            await close();
+            await WaitFor(() => IsOnScreen(pv, w), 4000);
+            // (of a page that was shown a moment ago the browser now and then never gives a picture: the plain area stays then, which does no harm)
+            var pictured = false;
+            for (var i = 0; i < 3 && !pictured; i++)
+            {
+                clock.Restart();
+                var covering = pv.Preview.SetCoveredAsync(true);
+                pictured = await Task.WhenAny(covering, Task.Delay(8000)) == covering;
+                Check(pv.Preview.IsCovered && !IsOnScreen(pv, w), "covered: the page still stands above the window");
+                if (pictured) Log.Info($"html selftest: the page is covered with its picture after {clock.ElapsedMilliseconds} ms");
+                else Log.Warn($"html selftest: no picture of the page, try {i + 1}");
+                await pv.Preview.SetCoveredAsync(false);
+                await Idle(w, 200);
+            }
+            Check(pictured, "the browser gave no picture of the page in three tries");
+            Check(await WaitFor(() => IsOnScreen(pv, w) && !pv.Preview.IsCovered, 4000), "dialog closed: the live page is not back");
+
+            // a browser that is busy
+            var slow = new TaskCompletionSource<BitmapSource?>();
+            pv.Preview.CaptureInstead = () => slow.Task;
+            close = await Dialog();
+            Check(pv.Preview is { IsCovered: true, HasCoverPicture: false } && !IsOnScreen(pv, w), "slow capture: the page stands above the dialog");
+            await Idle(w, 600);
+            Check(pv.Preview.IsCovered && !IsOnScreen(pv, w), "slow capture: the page came back above the dialog");
+            slow.SetResult(BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgr24, null, new byte[4], 4));
+            Check(await WaitFor(() => pv.Preview.HasCoverPicture, 2000) && !IsOnScreen(pv, w), "slow capture: the picture was not put in when it came");
+            await close();
+            Check(await WaitFor(() => IsOnScreen(pv, w), 4000), "after a slow capture: the live page is not back");
+
+            // the picture comes when the dialog is gone already
+            var late = new TaskCompletionSource<BitmapSource?>();
+            pv.Preview.CaptureInstead = () => late.Task;
+            close = await Dialog();
+            await close();
+            Check(await WaitFor(() => IsOnScreen(pv, w), 4000), "late capture: the live page is not back");
+            late.SetResult(BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgr24, null, new byte[4], 4));
+            await Idle(w, 200);
+            Check(!pv.Preview.IsCovered && IsOnScreen(pv, w), "late capture: a picture nobody needs any more covers the page");
+
+            // no picture at all
+            pv.Preview.CaptureInstead = static () => Task.FromResult<BitmapSource?>(null);
+            close = await Dialog();
+            await Idle(w, 300);
+            Check(pv.Preview is { IsCovered: true, HasCoverPicture: false } && !IsOnScreen(pv, w), "failed capture: the page stands above the dialog");
+            await close();
+            Check(await WaitFor(() => IsOnScreen(pv, w) && !pv.Preview.IsCovered, 4000), "after a failed capture: the live page is not back");
+            pv.Preview.CaptureInstead = null;
+
+            // a page that is only made while the dialog is open
+            doc.ViewMode = ViewMode.Edit;
+            Check(await WaitFor(() => pv.Preview.NativeHost is null, 5000), "hidden preview not released");
+            close = await Dialog();
+            doc.ViewMode = ViewMode.Split;
+            Check(await WaitFor(() => pv.Preview.NativeHost is not null, 4000), "shown behind a dialog: no page is made");
+            for (var i = 0; i < 20; i++)
+            {
+                if (IsOnScreen(pv, w)) break;
+                await Task.Delay(50);
+            }
+            Check(pv.Preview.IsCovered && !IsOnScreen(pv, w), $"a page made behind a dialog stands above it: covered {pv.Preview.IsCovered}, on screen {IsOnScreen(pv, w)}, needs cover {pv.Preview.NeedsCover}, overlay {w.HasCoveringOverlay}, visible {pv.Element.IsVisible}, margin {pv.Preview.NativeHost?.Margin}");
+            await close();
+            Check(await Loaded(pv.Preview) && await WaitFor(() => IsOnScreen(pv, w), 4000), "made behind a dialog: the live page is not there after it");
+        }
+        finally
+        {
+            pv.Preview.CaptureInstead = null;
+        }
+    }
+
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(IntPtr window, out NativeRect rect);
+
+    private struct NativeRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [System.Runtime.InteropServices.LibraryImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(IntPtr window);
+
+    /// <summary>The native window of the page, as Windows sees it, lies somewhere in the app's window.</summary>
+    private static bool IsOnScreen(HtmlPreviewView pv, MainWindow w)
+    {
+        if (pv.Preview.NativeHost is not System.Windows.Interop.HwndHost { Handle: var page } || page == IntPtr.Zero || !IsWindowVisible(page)) return false;
+        var app = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+        return GetWindowRect(page, out var p) && GetWindowRect(app, out var a) && p.Left < a.Right && p.Right > a.Left && p.Top < a.Bottom && p.Bottom > a.Top && p.Right > p.Left && p.Bottom > p.Top;
     }
 
     private static async Task<bool> WaitFor(Func<bool> probe, int timeoutMs)

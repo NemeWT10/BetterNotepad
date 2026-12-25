@@ -246,6 +246,7 @@ public partial class MainWindow : Window
         if (view != _activeGroupView) return;
         Status.Bind(view.ActiveView);
         UpdateTitle();
+        ShowPaletteKeys();
         if (Model.Pinned)
         {
             _pinBar?.Bind(ActiveDocument);
@@ -488,6 +489,7 @@ public partial class MainWindow : Window
             Document = ActiveDocument,
             Group = Model.ActiveGroup,
             Editor = editorFocused ? editor : null,
+            ContentFocused = view is IContentFocusView { ContentHasFocus: true },
         };
     }
 

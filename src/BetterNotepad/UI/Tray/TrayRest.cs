@@ -47,6 +47,7 @@ internal static class TrayRest
         // torn-off / pinned windows that stay on screen keep everything
         foreach (var w in App.Current.OpenWindows.ToList())
             if (!w.IsVisible) w.ReleaseForTray();
+        if (App.Current.OpenWindows.All(static w => !w.IsVisible)) Modules.Office.OfficeModule.ReleaseShared();
         Settle();
     }
 

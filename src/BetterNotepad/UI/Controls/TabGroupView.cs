@@ -38,6 +38,7 @@ public sealed class TabGroupView : Grid
     private readonly StackPanel _scrollButtons = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(4, StripTop, 4, 0) };
     private readonly Button _scrollLeft;
     private readonly Button _scrollRight;
+    private readonly Button _newMenuButton;
     private IDocumentView? _activeView;
     private TabChip? _dragChip;
     private Point _dragStart;
@@ -77,6 +78,32 @@ public sealed class TabGroupView : Grid
         addButton.Click += (_, _) => _owner.NewTab(Group);
         DockPanel.SetDock(addButton, Dock.Left);
 
+        // "˅" next to it: what else a new tab can be
+        _newMenuButton = new Button
+        {
+            Width = 18,
+            Height = 28,
+            Margin = new Thickness(0, StripTop, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Content = new Icon { Glyph = Glyphs.ChevronDown, FontSize = 8 },
+        };
+        _newMenuButton.SetResourceReference(StyleProperty, "IconButton");
+        _newMenuButton.SetBinding(ToolTipProperty, new System.Windows.Data.Binding("[tab.newMenu]") { Source = Loc.I });
+        void OpenNewMenu(UIElement at)
+        {
+            var menu = _owner.BuildNewTabMenu(Group);
+            menu.PlacementTarget = at;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+        _newMenuButton.Click += (_, _) => OpenNewMenu(addButton);
+        addButton.MouseRightButtonUp += (_, e) =>
+        {
+            e.Handled = true;
+            OpenNewMenu(addButton);
+        };
+        DockPanel.SetDock(_newMenuButton, Dock.Left);
+
         // overflow: the strip fades out at a cut edge and gets ‹ › next to the + button (wheel scrolls too)
         _scrollLeft = StripButton(Glyphs.ChevronLeft, -1);
         _scrollRight = StripButton(Glyphs.ChevronRight, +1);
@@ -110,6 +137,7 @@ public sealed class TabGroupView : Grid
         left.Children.Add(_scrollButtons);
         left.Children.Add(stripArea);
         left.Children.Add(addButton);
+        left.Children.Add(_newMenuButton);
         bar.Children.Add(left);
 
         _viewToggleHost = new Border { Margin = new Thickness(8, 7, 10, 0), VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Collapsed, Child = _viewToggle };
@@ -191,10 +219,10 @@ public sealed class TabGroupView : Grid
     private Grid _stripArea = null!;
     private DockPanel _stripHost = null!;
 
-    /// <summary>The strip may use what is left after "+" (and ‹ › when the tabs overflow).</summary>
+    /// <summary>The strip may use what is left after "+ ˅" (and ‹ › when the tabs overflow).</summary>
     private void FitStrip()
     {
-        var room = _stripHost.ActualWidth - 32 - (_scrollButtons.Visibility == Visibility.Visible ? 52 : 0);
+        var room = _stripHost.ActualWidth - 50 - (_scrollButtons.Visibility == Visibility.Visible ? 52 : 0);
         room = Math.Max(0, room);
         _stripArea.MaxWidth = room;
         _tabsPanel.AvailableWidth = room;
@@ -300,6 +328,8 @@ public sealed class TabGroupView : Grid
         if (chip is null) return;
         if (_views.Remove(doc, out var view))
         {
+            ForgetFocus(view.Element);
+            AutomationRelease.LetGo(view.Element);
             _contentHost.Children.Remove(view.Element);
             _viewLru.Remove(doc);
             if (_activeView == view) _activeView = null;
@@ -307,6 +337,16 @@ public sealed class TabGroupView : Grid
         }
         chip.IsHitTestVisible = false;
         Motion.Disappear(chip, () => _tabsPanel.Children.Remove(chip), sink: 4, ms: 140);
+    }
+
+    /// <summary>
+    /// A window remembers the element in it that had the keyboard last, and with it a whole closed document, until something else gets the
+    /// keyboard. Called before a view leaves the window.
+    /// </summary>
+    internal static void ForgetFocus(FrameworkElement view)
+    {
+        if (FocusManager.GetFocusScope(view) is { } scope && FocusManager.GetFocusedElement(scope) is Visual last && (ReferenceEquals(last, view) || view.IsAncestorOf(last)))
+            FocusManager.SetFocusedElement(scope, null);
     }
 
     private void SyncOrder()
@@ -390,6 +430,8 @@ public sealed class TabGroupView : Grid
             var oldest = _viewLru.Last!.Value;
             _viewLru.RemoveLast();
             if (oldest == Group.Active || !_views.Remove(oldest, out var view)) continue;
+            ForgetFocus(view.Element);
+            AutomationRelease.LetGo(view.Element);
             _contentHost.Children.Remove(view.Element);
             view.Dispose();
             oldest.ReleaseHeavyContent();
@@ -415,7 +457,11 @@ public sealed class TabGroupView : Grid
 
     public void DisposeViews()
     {
-        foreach (var v in _views.Values) v.Dispose();
+        foreach (var v in _views.Values)
+        {
+            AutomationRelease.LetGo(v.Element);
+            v.Dispose();
+        }
         _views.Clear();
         _viewLru.Clear();
         _contentHost.Children.Clear();

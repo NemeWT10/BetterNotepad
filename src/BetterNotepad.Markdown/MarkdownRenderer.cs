@@ -41,6 +41,7 @@ public sealed class MarkdownRenderer : IDisposable
 
     private readonly ImageService _images;
     private readonly ColumnInfo _column = new();
+    private readonly TextWidths _widths = new();
     private List<MarkdownBlockInfo> _entries = new();
     private List<MarkdownHeading> _headings = new();
     private string _markdown = "";
@@ -115,9 +116,45 @@ public sealed class MarkdownRenderer : IDisposable
     internal void RaiseTask(int line, bool isChecked) => TaskToggled?.Invoke(line, isChecked);
 
     /// <summary>Width of the readable column; images are limited to it.</summary>
-    public void SetColumnWidth(double width)
+    /// <param name="overhang">Free page margin on each side of the column that a wide table may use.</param>
+    /// <param name="spare">Width beside the column that text reaches into but pictures do not.</param>
+    public void SetColumnWidth(double width, double overhang = 0, double spare = 0)
     {
-        if (width > 0 && Math.Abs(_column.ContentWidth - width) > 0.5) _column.ContentWidth = width;
+        if (width <= 0) return;
+        if (Math.Abs(_column.ContentWidth - width) < 0.5 && Math.Abs(_column.Overhang - overhang) < 0.5 && Math.Abs(_column.Spare - spare) < 0.5) return;
+        _column.ContentWidth = width;
+        _column.Overhang = overhang;
+        _column.Spare = spare;
+        foreach (var entry in _entries)
+        {
+            if (entry.Tables is null) continue;
+            foreach (var table in entry.Tables) table.Fit(width + spare, overhang);
+        }
+
+        AlignBlocks();
+    }
+
+    /// <summary>How far the widest table reaches into each page margin: the padding of the page has to be that much smaller.</summary>
+    public double Overhang { get; private set; }
+
+    /// <summary>A flow block cannot leave the page padding, so everything but the wide tables is moved in instead.</summary>
+    private void AlignBlocks()
+    {
+        double over = 0;
+        foreach (var entry in _entries)
+        {
+            if (entry.Tables is not null) over = Math.Max(over, entry.Tables.Max(t => t.Over));
+        }
+
+        if (over == 0 && Overhang == 0) return;
+        Overhang = over;
+        foreach (var entry in _entries)
+        {
+            if (entry.Element is not { } block) continue;
+            var side = block is Table && entry.Tables is [var table] ? over - table.Over : over;
+            var m = block.Margin;
+            if (Math.Abs(m.Left - side) > 0.01 || Math.Abs(m.Right - side) > 0.01) block.Margin = new Thickness(side, m.Top, side, m.Bottom);
+        }
     }
 
     /// <summary>Forces the next Render to rebuild everything (options or theme-dependent code highlighting changed).</summary>
@@ -219,7 +256,7 @@ public sealed class MarkdownRenderer : IDisposable
             }
         }
 
-        var builder = new MarkdownBuilder(Options, baseFolder, _images, _column, e => ScrollRequested?.Invoke(e));
+        var builder = new MarkdownBuilder(Options, baseFolder, _images, _column, _widths, e => ScrollRequested?.Invoke(e));
         var list = new List<MarkdownBlockInfo>(n);
         var fresh = new List<WBlock>();
         for (var i = 0; i < n; i++)
@@ -261,6 +298,7 @@ public sealed class MarkdownRenderer : IDisposable
         _forceFull = false;
         _layoutVersion++;
         FixFirstMargin();
+        AlignBlocks();
 
         var rich = RichContent.None;
         foreach (var e in list) rich |= e.Rich;

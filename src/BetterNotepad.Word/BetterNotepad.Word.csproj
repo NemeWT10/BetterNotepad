@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Word documents without any UI: the immutable model (paragraphs as text + format spans + objects), reading, styles and
+       numbering, editing with undo, writing back only what changed. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Word</RootNamespace>
+    <AssemblyName>BetterNotepad.Word</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- hyphenation patterns of the TeX project with our changes; Patterns\LICENSES.txt says whose they are -->
+    <EmbeddedResource Include="Hyphenation\Patterns\hyph-*.txt" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Hyphenation\Patterns\LICENSES.txt" LogicalName="hyph-licenses.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Word.Wpf" />
+  </ItemGroup>
+
+</Project>

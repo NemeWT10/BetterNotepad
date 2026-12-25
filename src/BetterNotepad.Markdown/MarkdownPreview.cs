@@ -29,6 +29,8 @@ public sealed class MarkdownPreview : UserControl, IDisposable
     private int _lastReportedLine = -1;
     private RichContent _lastRich;
     private double _lastColumnWidth = -1;
+    private double _lastSide = -1;
+    private double _barWidth;
 
     public MarkdownPreview(MarkdownOptions? options = null)
     {
@@ -282,6 +284,7 @@ public sealed class MarkdownPreview : UserControl, IDisposable
 
         var result = _renderer.Render(_text, _base);
         _rendered = true;
+        UpdatePadding();
         UpdateLayout();
         _renderer.InvalidateLayout();
 
@@ -379,17 +382,30 @@ public sealed class MarkdownPreview : UserControl, IDisposable
     /// <summary>Centers a column of at most MaxContentWidth by padding the page; images follow the column width.</summary>
     private void UpdateColumn()
     {
-        var width = (_viewer.ActualWidth - 12) / ZoomFactor;
+        var width = (_viewer.ActualWidth - ScrollBarReserve) / ZoomFactor;
         if (width <= 40) return;
+        _barWidth = ScrollBarWidth();
         var max = Options.MaxContentWidth;
         var min = width < 560 ? 18.0 : 32.0;
         var side = Math.Max(min, Math.Round((width - max) / 2));
         var column = Math.Max(120, width - 2 * side);
-        if (Math.Abs(column - _lastColumnWidth) < 0.5) return;
+        if (Math.Abs(column - _lastColumnWidth) < 0.5 && Math.Abs(side - _lastSide) < 0.5) return;
         _lastColumnWidth = column;
-        _renderer.SetColumnWidth(column);
+        _lastSide = side;
+        _renderer.SetColumnWidth(column, Math.Max(0, side - min), Math.Max(0, (ScrollBarReserve - _barWidth) / ZoomFactor));
+        UpdatePadding();
+    }
+
+    /// <summary>Room the vertical scroll bar really takes: none when it lies over the page, as in the app's themes.</summary>
+    private double ScrollBarWidth() =>
+        _scroll?.Template?.FindName("PART_ScrollContentPresenter", _scroll) is FrameworkElement { ActualWidth: > 0 } page ? Math.Max(0, _scroll.ActualWidth - page.ActualWidth) : 0;
+
+    private void UpdatePadding()
+    {
+        if (_lastSide < 0) return;
+        var side = _lastSide - _renderer.Overhang;
         var pad = _renderer.Document.PagePadding;
-        _renderer.Document.PagePadding = new Thickness(side, pad.Top, side, pad.Bottom);
+        if (pad.Left != side || pad.Right != side) _renderer.Document.PagePadding = new Thickness(side, pad.Top, side, pad.Bottom);
     }
 
     private void ApplyScroll(int line, double fraction, double scrollFraction)
@@ -416,6 +432,9 @@ public sealed class MarkdownPreview : UserControl, IDisposable
         _expectedOffset = offset;
         _scroll.ScrollToVerticalOffset(offset);
     }
+
+    /// <summary>Width kept free for a scroll bar when the readable column is worked out.</summary>
+    private const double ScrollBarReserve = 12;
 
     /// <summary>Screen pixels per wheel line: a notch of three lines moves 100 px, as a browser does.</summary>
     private const double WheelLine = 100.0 / 3;
@@ -459,6 +478,12 @@ public sealed class MarkdownPreview : UserControl, IDisposable
                     return;
                 }
             }
+        }
+
+        if (e.ViewportWidthChange != 0 && Math.Abs(ScrollBarWidth() - _barWidth) > 0.5)
+        {
+            _lastColumnWidth = -1;
+            UpdateColumn();
         }
 
         if (e.VerticalChange == 0) return;

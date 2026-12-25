@@ -1,0 +1,44 @@
+<Project>
+  <!--
+    Files of the .NET and Windows Desktop runtime the published exe does without: a self-contained WPF app gets the whole runtime, Windows
+    Forms, Visual Basic and data access included. No class that can be reached from the program is in any of them; tools\BundleCheck goes
+    through the finished exe type by type and fails when that is no longer so. Three of them are named by libraries all the same and
+    replaced by the small ones in src\RuntimeStubs.
+  -->
+  <ItemGroup>
+    <!-- Windows Forms and what only it needs -->
+    <UnusedRuntimeFile Include="System.Windows.Forms;System.Windows.Forms.Design;System.Windows.Forms.Design.Editors;System.Windows.Forms.Primitives;WindowsFormsIntegration" />
+    <UnusedRuntimeFile Include="System.Drawing.Common;System.Drawing.Design;System.Private.Windows.GdiPlus;System.Design;System.CodeDom;Microsoft.VisualBasic" />
+    <UnusedRuntimeFile Include="Microsoft.VisualBasic.Core;Microsoft.VisualBasic.Forms" />
+    <!-- parts of WPF: the ribbon control, themes of older Windows, the client side of UI automation, glue for assemblies that are not here -->
+    <UnusedRuntimeFile Include="System.Windows.Controls.Ribbon;System.Windows.Presentation;PresentationFramework.Aero;PresentationFramework.Fluent;PresentationFramework.Luna" />
+    <UnusedRuntimeFile Include="PresentationFramework.Royale;PresentationFramework-SystemData;PresentationFramework-SystemDrawing;UIAutomationClient;UIAutomationClientSideProviders" />
+    <UnusedRuntimeFile Include="System.DirectoryServices;System.ServiceProcess" />
+    <!-- libraries nothing here calls -->
+    <UnusedRuntimeFile Include="Microsoft.CSharp;Microsoft.Win32.Registry.AccessControl;netstandard;System.Data.Common" />
+    <UnusedRuntimeFile Include="System.Diagnostics.EventLog.Messages;System.Diagnostics.PerformanceCounter;System.Diagnostics.TextWriterTraceListener;System.Formats.Tar" />
+    <UnusedRuntimeFile Include="System.IO.FileSystem.DriveInfo;System.Linq.AsyncEnumerable;System.Linq.Parallel;System.Linq.Queryable;System.Net.Http.Json;System.Net.HttpListener" />
+    <UnusedRuntimeFile Include="System.Net.Mail;System.Net.Ping;System.Net.ServerSentEvents;System.Net.WebProxy;System.Net.WebSockets;System.Net.WebSockets.Client" />
+    <UnusedRuntimeFile Include="System.Private.DataContractSerialization;System.Reflection.DispatchProxy;System.Reflection.TypeExtensions;System.Runtime.InteropServices.JavaScript" />
+    <UnusedRuntimeFile Include="System.Runtime.Serialization.Primitives;System.Security.Cryptography.ProtectedData;System.Security.Permissions;System.Threading.Tasks.Dataflow" />
+    <UnusedRuntimeFile Include="System.Transactions.Local;System.Xml.XPath.XDocument" />
+    <!-- named only by code this program cannot come to; small stand-ins take their place, which throw an exception that says so
+         (what they stand for and what to do when one is needed: ..\RuntimeStubs\Directory.Build.props) -->
+    <UnusedRuntimeFile Include="System.Linq.Expressions;System.Configuration.ConfigurationManager;System.Security.Cryptography.Xml;System.Diagnostics.EventLog" />
+    <UnusedRuntimeFile Include="System.Security.Cryptography.Pkcs" />
+    <!-- empty shells that only forward to other assemblies -->
+    <UnusedRuntimeFile Include="System.AppContext;System.Buffers;System.ComponentModel.DataAnnotations;System.Data;System.Data.DataSetExtensions;System.Diagnostics.Contracts" />
+    <UnusedRuntimeFile Include="System.Diagnostics.Tools;System.Dynamic.Runtime;System.Globalization;System.Globalization.Calendars" />
+    <UnusedRuntimeFile Include="System.Globalization.Extensions;System.IO;System.IO.Compression.FileSystem;System.IO.FileSystem;System.IO.FileSystem.Primitives" />
+    <UnusedRuntimeFile Include="System.IO.Pipes.AccessControl;System.IO.UnmanagedMemoryStream;System.Net;System.Net.ServicePoint;System.Reflection;System.Reflection.Extensions" />
+    <UnusedRuntimeFile Include="System.Resources.Reader;System.Resources.ResourceManager;System.Runtime.CompilerServices.Unsafe;System.Runtime.Handles" />
+    <UnusedRuntimeFile Include="System.Runtime.InteropServices.RuntimeInformation;System.Runtime.Serialization;System.Runtime.Serialization.Json;System.Runtime.Serialization.Xml" />
+    <UnusedRuntimeFile Include="System.Security.Cryptography.Algorithms;System.Security.Cryptography.Cng;System.Security.Cryptography.Csp;System.Security.Cryptography.Encoding" />
+    <UnusedRuntimeFile Include="System.Security.Cryptography.OpenSsl;System.Security.Cryptography.Primitives;System.Security.Cryptography.X509Certificates;System.Security.Principal" />
+    <UnusedRuntimeFile Include="System.Security.SecureString;System.ServiceModel.Web;System.Text.Encoding;System.Threading.Tasks;System.Threading.Tasks.Extensions" />
+    <UnusedRuntimeFile Include="System.Threading.Timer;System.Transactions;System.ValueTuple;System.Web;System.Windows;System.Xml.Serialization;System.Xml.XmlDocument" />
+    <UnusedRuntimeFile Include="System.Xml.XmlSerializer" />
+    <!-- the self test has a small web server -->
+    <UnusedRuntimeFile Remove="System.Net.HttpListener;System.Net.WebSockets" Condition="'$(Configuration)' == 'Debug' or '$(SelfTest)' == 'true'" />
+  </ItemGroup>
+</Project>

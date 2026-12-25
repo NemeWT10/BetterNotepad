@@ -1,0 +1,508 @@
+#Math
+ABS|MODUŁ.LICZBY|number|liczba|Absolute value.|Wartość bezwzględna.
+SIGN|ZNAK.LICZBY|number|liczba|Sign of a number: 1, 0 or -1.|Znak liczby: 1, 0 lub -1.
+SQRT|PIERWIASTEK|number|liczba|Square root.|Pierwiastek kwadratowy.
+SQRTPI|PIERW.PI|number|liczba|Square root of number times pi.|Pierwiastek z liczby pomnożonej przez pi.
+EXP|EXP|number|liczba|e raised to a power.|e podniesione do potęgi.
+LN|LN|number|liczba|Natural logarithm.|Logarytm naturalny.
+LOG10|LOG10|number|liczba|Base 10 logarithm.|Logarytm dziesiętny.
+LOG|LOG|number,[base]|liczba,[podstawa]|Logarithm to a given base.|Logarytm o podanej podstawie.
+POWER|POTĘGA|number,power|liczba,potęga|A number raised to a power.|Liczba podniesiona do potęgi.
+PI|PI|||The number pi.|Liczba pi.
+SIN|SIN|number|liczba|Sine of an angle in radians.|Sinus kąta w radianach.
+COS|COS|number|liczba|Cosine of an angle.|Cosinus kąta.
+TAN|TAN|number|liczba|Tangent of an angle.|Tangens kąta.
+ASIN|ASIN|number|liczba|Arcsine in radians.|Arcus sinus w radianach.
+ACOS|ACOS|number|liczba|Arccosine in radians.|Arcus cosinus w radianach.
+ATAN|ATAN|number|liczba|Arctangent in radians.|Arcus tangens w radianach.
+ATAN2|ATAN2|x,y|x,y|Angle of the point (x, y).|Kąt punktu (x, y).
+SINH|SINH|number|liczba|Hyperbolic sine.|Sinus hiperboliczny.
+COSH|COSH|number|liczba|Hyperbolic cosine.|Cosinus hiperboliczny.
+TANH|TANH|number|liczba|Hyperbolic tangent.|Tangens hiperboliczny.
+ASINH|ASINH|number|liczba|Inverse hyperbolic sine.|Odwrotny sinus hiperboliczny.
+ACOSH|ACOSH|number|liczba|Inverse hyperbolic cosine.|Odwrotny cosinus hiperboliczny.
+ATANH|ATANH|number|liczba|Inverse hyperbolic tangent.|Odwrotny tangens hiperboliczny.
+COT|COT|number|liczba|Cotangent.|Cotangens.
+CSC|CSC|number|liczba|Cosecant.|Cosecans.
+SEC|SEC|number|liczba|Secant.|Secans.
+COTH|COTH|number|liczba|Hyperbolic cotangent.|Cotangens hiperboliczny.
+CSCH|CSCH|number|liczba|Hyperbolic cosecant.|Cosecans hiperboliczny.
+SECH|SECH|number|liczba|Hyperbolic secant.|Secans hiperboliczny.
+ACOT|ACOT|number|liczba|Arccotangent.|Arcus cotangens.
+ACOTH|ACOTH|number|liczba|Inverse hyperbolic cotangent.|Odwrotny cotangens hiperboliczny.
+DEGREES|STOPNIE|angle|kąt|Radians to degrees.|Zamienia radiany na stopnie.
+RADIANS|RADIANY|angle|kąt|Degrees to radians.|Zamienia stopnie na radiany.
+INT|ZAOKR.DO.CAŁK|number|liczba|Rounds down to a whole number.|Zaokrągla w dół do liczby całkowitej.
+TRUNC|LICZBA.CAŁK|number,[digits]|liczba,[cyfry]|Cuts off the decimals.|Obcina część ułamkową.
+ROUND|ZAOKR|number,digits|liczba,cyfry|Rounds to a number of digits.|Zaokrągla do podanej liczby cyfr.
+ROUNDDOWN|ZAOKR.DÓŁ|number,digits|liczba,cyfry|Rounds towards zero.|Zaokrągla w kierunku zera.
+ROUNDUP|ZAOKR.GÓRA|number,digits|liczba,cyfry|Rounds away from zero.|Zaokrągla od zera.
+EVEN|ZAOKR.DO.PARZ|number|liczba|Rounds up to an even number.|Zaokrągla do liczby parzystej.
+ODD|ZAOKR.DO.NPARZ|number|liczba|Rounds up to an odd number.|Zaokrągla do liczby nieparzystej.
+MOD|MOD|number,divisor|liczba,dzielnik|Remainder of a division.|Reszta z dzielenia.
+QUOTIENT|CZ.CAŁK.DZIELENIA|numerator,denominator|dzielna,dzielnik|Whole part of a division.|Część całkowita z dzielenia.
+MROUND|ZAOKR.DO.WIELOKR|number,multiple|liczba,wielokrotność|Rounds to the nearest multiple.|Zaokrągla do najbliższej wielokrotności.
+CEILING|ZAOKR.W.GÓRĘ|number,significance|liczba,istotność|Rounds up to a multiple.|Zaokrągla w górę do wielokrotności.
+FLOOR|ZAOKR.W.DÓŁ|number,significance|liczba,istotność|Rounds down to a multiple.|Zaokrągla w dół do wielokrotności.
+CEILING.MATH|ZAOKR.W.GÓRĘ.MATEMATYCZNE|number,[significance],[mode]|liczba,[istotność],[tryb]|Rounds up, also for negatives.|Zaokrągla w górę, także liczby ujemne.
+FLOOR.MATH|ZAOKR.W.DÓŁ.MATEMATYCZNE|number,[significance],[mode]|liczba,[istotność],[tryb]|Rounds down, also for negatives.|Zaokrągla w dół, także liczby ujemne.
+CEILING.PRECISE|ZAOKR.W.GÓRĘ.DOKŁ|number,[significance]|liczba,[istotność]|Rounds up to a multiple, sign ignored.|Zaokrągla w górę bez względu na znak.
+ISO.CEILING|ISO.ZAOKR.W.GÓRĘ|number,[significance]|liczba,[istotność]|Rounds up to a multiple (ISO).|Zaokrągla w górę (ISO).
+FLOOR.PRECISE|ZAOKR.W.DÓŁ.DOKŁ|number,[significance]|liczba,[istotność]|Rounds down to a multiple, sign ignored.|Zaokrągla w dół bez względu na znak.
+FACT|SILNIA|number|liczba|Factorial.|Silnia.
+FACTDOUBLE|SILNIA.DWUKR|number|liczba|Double factorial.|Silnia podwójna.
+COMBIN|KOMBINACJE|number,chosen|liczba,wybrane|Number of combinations.|Liczba kombinacji.
+COMBINA|KOMBINACJE.A|number,chosen|liczba,wybrane|Combinations with repetitions.|Kombinacje z powtórzeniami.
+GCD|NAJW.WSP.DZIEL|number1,[number2],…|liczba1,[liczba2],…|Greatest common divisor.|Największy wspólny dzielnik.
+LCM|NAJMN.WSP.WIEL|number1,[number2],…|liczba1,[liczba2],…|Least common multiple.|Najmniejsza wspólna wielokrotność.
+MULTINOMIAL|WIELOMIAN|number1,[number2],…|liczba1,[liczba2],…|Multinomial coefficient.|Współczynnik wielomianowy.
+RAND|LOS|||Random number from 0 to 1.|Liczba losowa od 0 do 1.
+RANDBETWEEN|LOS.ZAKR|bottom,top|dół,góra|Random whole number between two.|Losowa liczba całkowita z przedziału.
+RANDARRAY|LOSOWA.TABLICA|[rows],[columns],[min],[max],[whole]|[wiersze],[kolumny],[min],[maks],[całkowite]|Array of random numbers.|Tablica liczb losowych.
+SEQUENCE|SEKWENCJA|rows,[columns],[start],[step]|wiersze,[kolumny],[początek],[krok]|Array of consecutive numbers.|Tablica kolejnych liczb.
+ROMAN|RZYMSKIE|number,[form]|liczba,[forma]|Number as a Roman numeral.|Liczba jako rzymska.
+ARABIC|ARABSKIE|text|tekst|Roman numeral as a number.|Liczba rzymska jako arabska.
+BASE|PODSTAWA|number,radix,[length]|liczba,podstawa,[długość]|Number written in another base.|Zapis liczby w innym systemie.
+DECIMAL|DZIESIĘTNA|text,radix|tekst,podstawa|Text in another base as a number.|Liczba z zapisu w innym systemie.
+SUM|SUMA|number1,[number2],…|liczba1,[liczba2],…|Adds the numbers.|Sumuje liczby.
+SUMSQ|SUMA.KWADRATÓW|number1,[number2],…|liczba1,[liczba2],…|Sum of squares.|Suma kwadratów.
+PERCENTOF|ODSETEK|data_subset,data_all|podzbiór_danych,wszystkie_dane|Share of a part in the whole.|Udział części w całości.
+SUMPRODUCT|SUMA.ILOCZYNÓW|array1,[array2],…|tablica1,[tablica2],…|Sum of products of arrays.|Suma iloczynów tablic.
+SUMX2MY2|SUMA.X2.M.Y2|array_x,array_y|tablica_x,tablica_y|Sum of differences of squares.|Suma różnic kwadratów.
+SUMX2PY2|SUMA.X2.P.Y2|array_x,array_y|tablica_x,tablica_y|Sum of sums of squares.|Suma sum kwadratów.
+SUMXMY2|SUMA.XMY.2|array_x,array_y|tablica_x,tablica_y|Sum of squared differences.|Suma kwadratów różnic.
+SUMIF|SUMA.JEŻELI|range,criteria,[sum_range]|zakres,kryteria,[suma_zakres]|Adds cells that meet a condition.|Sumuje komórki spełniające warunek.
+SUMIFS|SUMA.WARUNKÓW|sum_range,range1,criteria1,…|suma_zakres,zakres1,kryteria1,…|Adds cells that meet all conditions.|Sumuje komórki spełniające wszystkie warunki.
+PRODUCT|ILOCZYN|number1,[number2],…|liczba1,[liczba2],…|Multiplies the numbers.|Mnoży liczby.
+SERIESSUM|SUMA.SZER.POT|x,n,m,coefficients|x,n,m,współczynniki|Sum of a power series.|Suma szeregu potęgowego.
+SUBTOTAL|SUMY.CZĘŚCIOWE|function,ref1,…|funkcja,odw1,…|Aggregate of visible cells.|Wynik częściowy widocznych komórek.
+AGGREGATE|AGREGUJ|function,options,ref1,…|funkcja,opcje,odw1,…|Aggregate that can skip errors and hidden rows.|Agregacja z pomijaniem błędów i ukrytych wierszy.
+MMULT|MACIERZ.ILOCZYN|array1,array2|tablica1,tablica2|Matrix product.|Iloczyn macierzy.
+MDETERM|WYZNACZNIK.MACIERZY|array|tablica|Determinant of a matrix.|Wyznacznik macierzy.
+MINVERSE|MACIERZ.ODW|array|tablica|Inverse of a matrix.|Macierz odwrotna.
+MUNIT|MACIERZ.JEDNOSTKOWA|size|rozmiar|Identity matrix.|Macierz jednostkowa.
+#Statistical
+AVERAGE|ŚREDNIA|number1,[number2],…|liczba1,[liczba2],…|Arithmetic mean.|Średnia arytmetyczna.
+AVERAGEA|ŚREDNIA.A|value1,[value2],…|wartość1,[wartość2],…|Mean counting text as 0.|Średnia z tekstem liczonym jako 0.
+AVERAGEIF|ŚREDNIA.JEŻELI|range,criteria,[average_range]|zakres,kryteria,[średnia_zakres]|Mean of cells that meet a condition.|Średnia komórek spełniających warunek.
+AVERAGEIFS|ŚREDNIA.WARUNKÓW|average_range,range1,criteria1,…|średnia_zakres,zakres1,kryteria1,…|Mean of cells that meet all conditions.|Średnia przy wielu warunkach.
+COUNT|ILE.LICZB|value1,[value2],…|wartość1,[wartość2],…|Counts numbers.|Liczy komórki z liczbami.
+COUNTA|ILE.NIEPUSTYCH|value1,[value2],…|wartość1,[wartość2],…|Counts non-empty values.|Liczy niepuste komórki.
+COUNTBLANK|LICZ.PUSTE|range|zakres|Counts empty cells.|Liczy puste komórki.
+COUNTIF|LICZ.JEŻELI|range,criteria|zakres,kryteria|Counts cells that meet a condition.|Liczy komórki spełniające warunek.
+COUNTIFS|LICZ.WARUNKI|range1,criteria1,…|zakres1,kryteria1,…|Counts cells that meet all conditions.|Liczy komórki spełniające wszystkie warunki.
+MIN|MIN|number1,[number2],…|liczba1,[liczba2],…|Smallest number.|Najmniejsza liczba.
+MAX|MAX|number1,[number2],…|liczba1,[liczba2],…|Largest number.|Największa liczba.
+MINA|MIN.A|value1,[value2],…|wartość1,[wartość2],…|Smallest value, text as 0.|Najmniejsza wartość, tekst jako 0.
+MAXA|MAX.A|value1,[value2],…|wartość1,[wartość2],…|Largest value, text as 0.|Największa wartość, tekst jako 0.
+MINIFS|MIN.WARUNKÓW|min_range,range1,criteria1,…|min_zakres,zakres1,kryteria1,…|Smallest number meeting conditions.|Najmniejsza liczba spełniająca warunki.
+MAXIFS|MAKS.WARUNKÓW|max_range,range1,criteria1,…|maks_zakres,zakres1,kryteria1,…|Largest number meeting conditions.|Największa liczba spełniająca warunki.
+MEDIAN|MEDIANA|number1,[number2],…|liczba1,[liczba2],…|Middle value.|Mediana.
+MODE|WYST.NAJCZĘŚCIEJ|number1,[number2],…|liczba1,[liczba2],…|Most frequent value.|Najczęściej występująca wartość.
+MODE.SNGL|WYST.NAJCZĘŚCIEJ.WART|number1,[number2],…|liczba1,[liczba2],…|Most frequent value.|Najczęściej występująca wartość.
+MODE.MULT|WYST.NAJCZĘŚCIEJ.TABL|number1,[number2],…|liczba1,[liczba2],…|All most frequent values.|Wszystkie najczęstsze wartości.
+VAR|WARIANCJA|number1,[number2],…|liczba1,[liczba2],…|Variance of a sample.|Wariancja próbki.
+VAR.S|WARIANCJA.PRÓBKI|number1,[number2],…|liczba1,[liczba2],…|Variance of a sample.|Wariancja próbki.
+VARP|WARIANCJA.POPUL|number1,[number2],…|liczba1,[liczba2],…|Variance of a population.|Wariancja populacji.
+VAR.P|WARIANCJA.POP|number1,[number2],…|liczba1,[liczba2],…|Variance of a population.|Wariancja populacji.
+VARA|WARIANCJA.A|value1,[value2],…|wartość1,[wartość2],…|Sample variance, text as 0.|Wariancja próbki, tekst jako 0.
+VARPA|WARIANCJA.POPUL.A|value1,[value2],…|wartość1,[wartość2],…|Population variance, text as 0.|Wariancja populacji, tekst jako 0.
+STDEV|ODCH.STANDARDOWE|number1,[number2],…|liczba1,[liczba2],…|Standard deviation of a sample.|Odchylenie standardowe próbki.
+STDEV.S|ODCH.STANDARD.PRÓBKI|number1,[number2],…|liczba1,[liczba2],…|Standard deviation of a sample.|Odchylenie standardowe próbki.
+STDEVP|ODCH.STANDARD.POPUL|number1,[number2],…|liczba1,[liczba2],…|Standard deviation of a population.|Odchylenie standardowe populacji.
+STDEV.P|ODCH.STAND.POPUL|number1,[number2],…|liczba1,[liczba2],…|Standard deviation of a population.|Odchylenie standardowe populacji.
+STDEVA|ODCH.STANDARDOWE.A|value1,[value2],…|wartość1,[wartość2],…|Sample deviation, text as 0.|Odchylenie próbki, tekst jako 0.
+STDEVPA|ODCH.STANDARD.POPUL.A|value1,[value2],…|wartość1,[wartość2],…|Population deviation, text as 0.|Odchylenie populacji, tekst jako 0.
+DEVSQ|ODCH.KWADRATOWE|number1,[number2],…|liczba1,[liczba2],…|Sum of squared deviations.|Suma kwadratów odchyleń.
+AVEDEV|ODCH.ŚREDNIE|number1,[number2],…|liczba1,[liczba2],…|Average absolute deviation.|Średnie odchylenie bezwzględne.
+GEOMEAN|ŚREDNIA.GEOMETRYCZNA|number1,[number2],…|liczba1,[liczba2],…|Geometric mean.|Średnia geometryczna.
+HARMEAN|ŚREDNIA.HARMONICZNA|number1,[number2],…|liczba1,[liczba2],…|Harmonic mean.|Średnia harmoniczna.
+TRIMMEAN|ŚREDNIA.WEWN|array,percent|tablica,procent|Mean without the extremes.|Średnia bez wartości skrajnych.
+SKEW|SKOŚNOŚĆ|number1,[number2],…|liczba1,[liczba2],…|Skewness.|Skośność.
+SKEW.P|SKOŚNOŚĆ.P|number1,[number2],…|liczba1,[liczba2],…|Skewness of a population.|Skośność populacji.
+KURT|KURTOZA|number1,[number2],…|liczba1,[liczba2],…|Kurtosis.|Kurtoza.
+LARGE|MAX.K|array,k|tablica,k|K-th largest value.|K-ta największa wartość.
+SMALL|MIN.K|array,k|tablica,k|K-th smallest value.|K-ta najmniejsza wartość.
+PERCENTILE|PERCENTYL|array,k|tablica,k|K-th percentile.|K-ty percentyl.
+PERCENTILE.INC|PERCENTYL.PRZEDZ.ZAMK|array,k|tablica,k|Percentile, 0 and 1 included.|Percentyl z krańcami.
+PERCENTILE.EXC|PERCENTYL.PRZEDZ.OTW|array,k|tablica,k|Percentile, 0 and 1 excluded.|Percentyl bez krańców.
+QUARTILE|KWARTYL|array,quart|tablica,kwarty|Quartile.|Kwartyl.
+QUARTILE.INC|KWARTYL.PRZEDZ.ZAMK|array,quart|tablica,kwarty|Quartile, ends included.|Kwartyl z krańcami.
+QUARTILE.EXC|KWARTYL.PRZEDZ.OTW|array,quart|tablica,kwarty|Quartile, ends excluded.|Kwartyl bez krańców.
+RANK|POZYCJA|number,ref,[order]|liczba,lista,[porządek]|Position of a number in a list.|Pozycja liczby na liście.
+RANK.EQ|POZYCJA.NAJW|number,ref,[order]|liczba,lista,[porządek]|Rank; ties share the best.|Pozycja; remisy dostają najwyższą.
+RANK.AVG|POZYCJA.ŚR|number,ref,[order]|liczba,lista,[porządek]|Rank; ties share the average.|Pozycja; remisy dostają średnią.
+PERCENTRANK|PROCENT.POZYCJA|array,x,[digits]|tablica,x,[cyfry]|Rank as a fraction.|Pozycja procentowa.
+PERCENTRANK.INC|PROC.POZ.PRZEDZ.ZAMK|array,x,[digits]|tablica,x,[cyfry]|Percentage rank, ends included.|Pozycja procentowa z krańcami.
+PERCENTRANK.EXC|PROC.POZ.PRZEDZ.OTW|array,x,[digits]|tablica,x,[cyfry]|Percentage rank, ends excluded.|Pozycja procentowa bez krańców.
+FREQUENCY|CZĘSTOŚĆ|data,bins|dane,przedziały|How many values fall into each bin.|Liczność w przedziałach.
+PROB|PRAWDPD|x_range,prob_range,lower,[upper]|zakres_x,zakres_prawd,dół,[góra]|Probability of a range of values.|Prawdopodobieństwo przedziału.
+CORREL|WSP.KORELACJI|array1,array2|tablica1,tablica2|Correlation coefficient.|Współczynnik korelacji.
+PEARSON|PEARSON|array1,array2|tablica1,tablica2|Pearson correlation.|Korelacja Pearsona.
+RSQ|R.KWADRAT|known_y,known_x|znane_y,znane_x|Square of the correlation.|Kwadrat korelacji.
+COVAR|KOWARIANCJA|array1,array2|tablica1,tablica2|Covariance.|Kowariancja.
+COVARIANCE.P|KOWARIANCJA.POPUL|array1,array2|tablica1,tablica2|Population covariance.|Kowariancja populacji.
+COVARIANCE.S|KOWARIANCJA.PRÓBKI|array1,array2|tablica1,tablica2|Sample covariance.|Kowariancja próbki.
+SLOPE|NACHYLENIE|known_y,known_x|znane_y,znane_x|Slope of the regression line.|Nachylenie prostej regresji.
+INTERCEPT|ODCIĘTA|known_y,known_x|znane_y,znane_x|Where the regression line meets the y axis.|Punkt przecięcia z osią y.
+STEYX|REGBŁSTD|known_y,known_x|znane_y,znane_x|Standard error of the regression.|Błąd standardowy regresji.
+FORECAST|REGLINX|x,known_y,known_x|x,znane_y,znane_x|Value predicted by a line.|Prognoza liniowa.
+FORECAST.LINEAR|FORECAST.LINEAR|x,known_y,known_x|x,znane_y,znane_x|Value predicted by a line.|Prognoza liniowa.
+LINEST|REGLINP|known_y,[known_x],[const],[stats]|znane_y,[znane_x],[stała],[statystyki]|Parameters of a linear fit.|Parametry dopasowania liniowego.
+LOGEST|REGEXPP|known_y,[known_x],[const],[stats]|znane_y,[znane_x],[stała],[statystyki]|Parameters of an exponential fit.|Parametry dopasowania wykładniczego.
+TREND|REGLINW|known_y,[known_x],[new_x],[const]|znane_y,[znane_x],[nowe_x],[stała]|Values along a linear trend.|Wartości trendu liniowego.
+GROWTH|REGEXPW|known_y,[known_x],[new_x],[const]|znane_y,[znane_x],[nowe_x],[stała]|Values along an exponential trend.|Wartości trendu wykładniczego.
+NORM.DIST|ROZKŁ.NORMALNY|x,mean,sd,cumulative|x,średnia,odchylenie,skumulowany|Normal distribution.|Rozkład normalny.
+NORMDIST|ROZKŁAD.NORMALNY|x,mean,sd,cumulative|x,średnia,odchylenie,skumulowany|Normal distribution.|Rozkład normalny.
+NORM.INV|ROZKŁ.NORMALNY.ODWR|p,mean,sd|p,średnia,odchylenie|Inverse normal distribution.|Odwrotny rozkład normalny.
+NORMINV|ROZKŁAD.NORMALNY.ODW|p,mean,sd|p,średnia,odchylenie|Inverse normal distribution.|Odwrotny rozkład normalny.
+NORM.S.DIST|ROZKŁ.NORMALNY.S|z,cumulative|z,skumulowany|Standard normal distribution.|Standardowy rozkład normalny.
+NORMSDIST|ROZKŁAD.NORMALNY.S|z|z|Standard normal distribution.|Standardowy rozkład normalny.
+NORM.S.INV|ROZKŁ.NORMALNY.S.ODWR|p|p|Inverse standard normal.|Odwrotny standardowy rozkład normalny.
+NORMSINV|ROZKŁAD.NORMALNY.S.ODW|p|p|Inverse standard normal.|Odwrotny standardowy rozkład normalny.
+PHI|PHI|x|x|Standard normal density.|Gęstość rozkładu normalnego.
+GAUSS|GAUSS|z|z|Normal probability between 0 and z.|Prawdopodobieństwo od 0 do z.
+STANDARDIZE|NORMALIZUJ|x,mean,sd|x,średnia,odchylenie|Normalized value.|Wartość znormalizowana.
+LOGNORM.DIST|ROZKŁ.LOG|x,mean,sd,cumulative|x,średnia,odchylenie,skumulowany|Lognormal distribution.|Rozkład logarytmiczno-normalny.
+LOGNORMDIST|ROZKŁAD.LOG|x,mean,sd|x,średnia,odchylenie|Cumulative lognormal.|Skumulowany rozkład logarytmiczny.
+LOGNORM.INV|ROZKŁ.LOG.ODWR|p,mean,sd|p,średnia,odchylenie|Inverse lognormal.|Odwrotny rozkład logarytmiczny.
+LOGINV|ROZKŁAD.LOG.ODW|p,mean,sd|p,średnia,odchylenie|Inverse lognormal.|Odwrotny rozkład logarytmiczny.
+CONFIDENCE|UFNOŚĆ|alpha,sd,size|alfa,odchylenie,rozmiar|Confidence interval half width.|Połowa przedziału ufności.
+CONFIDENCE.NORM|UFNOŚĆ.NORM|alpha,sd,size|alfa,odchylenie,rozmiar|Confidence interval (normal).|Przedział ufności (normalny).
+CONFIDENCE.T|UFNOŚĆ.T|alpha,sd,size|alfa,odchylenie,rozmiar|Confidence interval (Student).|Przedział ufności (t-Studenta).
+EXPON.DIST|ROZKŁ.EXP|x,lambda,cumulative|x,lambda,skumulowany|Exponential distribution.|Rozkład wykładniczy.
+EXPONDIST|ROZKŁAD.EXP|x,lambda,cumulative|x,lambda,skumulowany|Exponential distribution.|Rozkład wykładniczy.
+POISSON.DIST|ROZKŁ.POISSON|x,mean,cumulative|x,średnia,skumulowany|Poisson distribution.|Rozkład Poissona.
+POISSON|ROZKŁAD.POISSON|x,mean,cumulative|x,średnia,skumulowany|Poisson distribution.|Rozkład Poissona.
+WEIBULL.DIST|ROZKŁ.WEIBULL|x,alpha,beta,cumulative|x,alfa,beta,skumulowany|Weibull distribution.|Rozkład Weibulla.
+WEIBULL|ROZKŁAD.WEIBULL|x,alpha,beta,cumulative|x,alfa,beta,skumulowany|Weibull distribution.|Rozkład Weibulla.
+GAMMA|GAMMA|x|x|Gamma function.|Funkcja gamma.
+GAMMALN|ROZKŁAD.LIN.GAMMA|x|x|Logarithm of the gamma function.|Logarytm funkcji gamma.
+GAMMALN.PRECISE|ROZKŁAD.LIN.GAMMA.DOKŁ|x|x|Logarithm of the gamma function.|Logarytm funkcji gamma.
+GAMMA.DIST|ROZKŁ.GAMMA|x,alpha,beta,cumulative|x,alfa,beta,skumulowany|Gamma distribution.|Rozkład gamma.
+GAMMADIST|ROZKŁAD.GAMMA|x,alpha,beta,cumulative|x,alfa,beta,skumulowany|Gamma distribution.|Rozkład gamma.
+GAMMA.INV|ROZKŁ.GAMMA.ODWR|p,alpha,beta|p,alfa,beta|Inverse gamma distribution.|Odwrotny rozkład gamma.
+GAMMAINV|ROZKŁAD.GAMMA.ODW|p,alpha,beta|p,alfa,beta|Inverse gamma distribution.|Odwrotny rozkład gamma.
+CHISQ.DIST|ROZKŁ.CHI|x,df,cumulative|x,stopnie,skumulowany|Chi-squared distribution.|Rozkład chi-kwadrat.
+CHISQ.DIST.RT|ROZKŁ.CHI.PS|x,df|x,stopnie|Right tail of chi-squared.|Prawostronny rozkład chi-kwadrat.
+CHIDIST|ROZKŁAD.CHI|x,df|x,stopnie|Right tail of chi-squared.|Prawostronny rozkład chi-kwadrat.
+CHISQ.INV|ROZKŁ.CHI.ODWR|p,df|p,stopnie|Inverse chi-squared.|Odwrotny rozkład chi-kwadrat.
+CHISQ.INV.RT|ROZKŁ.CHI.ODWR.PS|p,df|p,stopnie|Inverse of the right tail.|Odwrotność prawego ogona chi-kwadrat.
+CHIINV|ROZKŁAD.CHI.ODW|p,df|p,stopnie|Inverse of the right tail.|Odwrotność prawego ogona chi-kwadrat.
+CHISQ.TEST|CHI.TEST|actual,expected|rzeczywiste,przewidywane|Chi-squared independence test.|Test chi-kwadrat.
+CHITEST|TEST.CHI|actual,expected|rzeczywiste,przewidywane|Chi-squared independence test.|Test chi-kwadrat.
+BETA.DIST|ROZKŁ.BETA|x,alpha,beta,cumulative,[a],[b]|x,alfa,beta,skumulowany,[a],[b]|Beta distribution.|Rozkład beta.
+BETADIST|ROZKŁAD.BETA|x,alpha,beta,[a],[b]|x,alfa,beta,[a],[b]|Cumulative beta distribution.|Skumulowany rozkład beta.
+BETA.INV|ROZKŁ.BETA.ODWR|p,alpha,beta,[a],[b]|p,alfa,beta,[a],[b]|Inverse beta distribution.|Odwrotny rozkład beta.
+BETAINV|ROZKŁAD.BETA.ODW|p,alpha,beta,[a],[b]|p,alfa,beta,[a],[b]|Inverse beta distribution.|Odwrotny rozkład beta.
+T.DIST|ROZKŁ.T|x,df,cumulative|x,stopnie,skumulowany|Student's t distribution.|Rozkład t-Studenta.
+T.DIST.RT|ROZKŁ.T.PS|x,df|x,stopnie|Right tail of Student's t.|Prawostronny rozkład t.
+T.DIST.2T|ROZKŁ.T.DS|x,df|x,stopnie|Two tails of Student's t.|Dwustronny rozkład t.
+TDIST|ROZKŁAD.T|x,df,tails|x,stopnie,strony|Tails of Student's t.|Ogony rozkładu t.
+T.INV|ROZKŁ.T.ODWR|p,df|p,stopnie|Inverse Student's t.|Odwrotny rozkład t.
+T.INV.2T|ROZKŁ.T.ODWR.DS|p,df|p,stopnie|Two-tailed inverse of t.|Dwustronna odwrotność t.
+TINV|ROZKŁAD.T.ODW|p,df|p,stopnie|Two-tailed inverse of t.|Dwustronna odwrotność t.
+T.TEST|T.TEST|array1,array2,tails,type|tablica1,tablica2,strony,typ|Student's t test.|Test t-Studenta.
+TTEST|TEST.T|array1,array2,tails,type|tablica1,tablica2,strony,typ|Student's t test.|Test t-Studenta.
+F.DIST|ROZKŁ.F|x,df1,df2,cumulative|x,stopnie1,stopnie2,skumulowany|F distribution.|Rozkład F.
+F.DIST.RT|ROZKŁ.F.PS|x,df1,df2|x,stopnie1,stopnie2|Right tail of F.|Prawostronny rozkład F.
+FDIST|ROZKŁAD.F|x,df1,df2|x,stopnie1,stopnie2|Right tail of F.|Prawostronny rozkład F.
+F.INV|ROZKŁ.F.ODWR|p,df1,df2|p,stopnie1,stopnie2|Inverse F distribution.|Odwrotny rozkład F.
+F.INV.RT|ROZKŁ.F.ODWR.PS|p,df1,df2|p,stopnie1,stopnie2|Inverse of the right tail of F.|Odwrotność prawego ogona F.
+FINV|ROZKŁAD.F.ODW|p,df1,df2|p,stopnie1,stopnie2|Inverse of the right tail of F.|Odwrotność prawego ogona F.
+F.TEST|F.TEST|array1,array2|tablica1,tablica2|F test of two variances.|Test F dwóch wariancji.
+FTEST|TEST.F|array1,array2|tablica1,tablica2|F test of two variances.|Test F dwóch wariancji.
+Z.TEST|Z.TEST|array,x,[sigma]|tablica,x,[sigma]|One-tailed z test.|Jednostronny test z.
+ZTEST|TEST.Z|array,x,[sigma]|tablica,x,[sigma]|One-tailed z test.|Jednostronny test z.
+BINOM.DIST|ROZKŁ.DWUM|successes,trials,p,cumulative|sukcesy,próby,p,skumulowany|Binomial distribution.|Rozkład dwumianowy.
+BINOMDIST|ROZKŁAD.DWUM|successes,trials,p,cumulative|sukcesy,próby,p,skumulowany|Binomial distribution.|Rozkład dwumianowy.
+BINOM.DIST.RANGE|ROZKŁ.DWUM.ZAKRES|trials,p,s,[s2]|próby,p,s,[s2]|Probability of a range of successes.|Prawdopodobieństwo zakresu sukcesów.
+BINOM.INV|ROZKŁ.DWUM.ODWR|trials,p,alpha|próby,p,alfa|Smallest count reaching a probability.|Najmniejsza liczba dla progu.
+CRITBINOM|PRÓG.ROZKŁAD.DWUM|trials,p,alpha|próby,p,alfa|Smallest count reaching a probability.|Najmniejsza liczba dla progu.
+NEGBINOM.DIST|ROZKŁ.DWUM.PRZEC|failures,successes,p,cumulative|porażki,sukcesy,p,skumulowany|Negative binomial distribution.|Ujemny rozkład dwumianowy.
+NEGBINOMDIST|ROZKŁAD.DWUM.PRZEC|failures,successes,p|porażki,sukcesy,p|Negative binomial distribution.|Ujemny rozkład dwumianowy.
+HYPGEOM.DIST|ROZKŁ.HIPERGEOM|sample_s,sample,pop_s,pop,cumulative|sukcesy_próbki,próbka,sukcesy_pop,populacja,skumulowany|Hypergeometric distribution.|Rozkład hipergeometryczny.
+HYPGEOMDIST|ROZKŁAD.HIPERGEOM|sample_s,sample,pop_s,pop|sukcesy_próbki,próbka,sukcesy_pop,populacja|Hypergeometric distribution.|Rozkład hipergeometryczny.
+PERMUT|PERMUTACJE|number,chosen|liczba,wybrane|Number of permutations.|Liczba permutacji.
+PERMUTATIONA|PERMUTACJE.A|number,chosen|liczba,wybrane|Permutations with repetitions.|Permutacje z powtórzeniami.
+FISHER|ROZKŁAD.FISHER|x|x|Fisher transformation.|Transformacja Fishera.
+FISHERINV|ROZKŁAD.FISHER.ODW|y|y|Inverse Fisher transformation.|Odwrotna transformacja Fishera.
+#Text
+LEN|DŁ|text|tekst|Number of characters.|Liczba znaków.
+LEFT|LEWY|text,[count]|tekst,[liczba]|Characters from the start.|Znaki z początku.
+RIGHT|PRAWY|text,[count]|tekst,[liczba]|Characters from the end.|Znaki z końca.
+MID|FRAGMENT.TEKSTU|text,start,count|tekst,początek,liczba|Characters from the middle.|Znaki ze środka.
+UPPER|LITERY.WIELKIE|text|tekst|Upper case.|Wielkie litery.
+LOWER|LITERY.MAŁE|text|tekst|Lower case.|Małe litery.
+PROPER|Z.WIELKIEJ.LITERY|text|tekst|Capital first letter of words.|Wyrazy wielką literą.
+TRIM|USUŃ.ZBĘDNE.ODSTĘPY|text|tekst|Removes extra spaces.|Usuwa zbędne spacje.
+CLEAN|OCZYŚĆ|text|tekst|Removes control characters.|Usuwa znaki sterujące.
+CHAR|ZNAK|number|liczba|Character of a code.|Znak o podanym kodzie.
+CODE|KOD|text|tekst|Code of the first character.|Kod pierwszego znaku.
+UNICHAR|ZNAK.UNICODE|number|liczba|Unicode character.|Znak Unicode.
+UNICODE|UNICODE|text|tekst|Unicode code of the first character.|Kod Unicode pierwszego znaku.
+EXACT|PORÓWNAJ|text1,text2|tekst1,tekst2|Case-sensitive comparison.|Porównanie z wielkością liter.
+REPT|POWT|text,times|tekst,ile_razy|Repeats text.|Powtarza tekst.
+FIND|ZNAJDŹ|find,within,[start]|szukany,w_tekście,[początek]|Position of text, case-sensitive.|Pozycja tekstu (wielkość liter).
+SEARCH|SZUKAJ.TEKST|find,within,[start]|szukany,w_tekście,[początek]|Position of text, wildcards allowed.|Pozycja tekstu (symbole wieloznaczne).
+REPLACE|ZASTĄP|old,start,count,new|stary,początek,liczba,nowy|Replaces characters at a place.|Zastępuje znaki w miejscu.
+SUBSTITUTE|PODSTAW|text,old,new,[instance]|tekst,stary,nowy,[wystąpienie]|Replaces one text with another.|Podstawia tekst za tekst.
+LENB|DŁ.B|text|tekst|Number of bytes of a text (the same as LEN without double-byte languages).|Liczba bajtów tekstu (bez języków dwubajtowych to samo co DŁ).
+LEFTB|LEWYB|text,[num_bytes]|tekst,[liczba_bajtów]|The first bytes of a text.|Pierwsze bajty tekstu.
+RIGHTB|PRAWY.B|text,[num_bytes]|tekst,[liczba_bajtów]|The last bytes of a text.|Ostatnie bajty tekstu.
+MIDB|FRAGMENT.TEKSTU.B|text,start_num,num_bytes|tekst,liczba_początkowa,liczba_bajtów|Bytes from the middle of a text.|Bajty ze środka tekstu.
+FINDB|ZNAJDŹB|find_text,within_text,[start_num]|szukany_tekst,w_tekście,[liczba_początkowa]|Position of a text in bytes, case-sensitive.|Pozycja tekstu w bajtach, z rozróżnianiem wielkości liter.
+SEARCHB|SZUKAJ.TEKST.B|find_text,within_text,[start_num]|szukany_tekst,w_tekście,[liczba_początkowa]|Position of a text in bytes, case ignored.|Pozycja tekstu w bajtach, bez rozróżniania wielkości liter.
+REPLACEB|ZASTĄP.B|old_text,start_num,num_bytes,new_text|stary_tekst,liczba_początkowa,liczba_bajtów,nowy_tekst|Replaces bytes at a position.|Zastępuje bajty na podanej pozycji.
+ASC|ASC|text|tekst|Full-width characters as half-width ones.|Znaki pełnej szerokości jako znaki połówkowe.
+PHONETIC|PHONETIC|reference|odwołanie|The phonetic characters of a text.|Znaki fonetyczne tekstu.
+CONCATENATE|ZŁĄCZ.TEKSTY|text1,[text2],…|tekst1,[tekst2],…|Joins texts.|Łączy teksty.
+CONCAT|ZŁĄCZ.TEKST|text1,[text2],…|tekst1,[tekst2],…|Joins texts and ranges.|Łączy teksty i zakresy.
+TEXTJOIN|POŁĄCZ.TEKSTY|delimiter,ignore_empty,text1,…|ogranicznik,ignoruj_puste,tekst1,…|Joins with a delimiter.|Łączy z ogranicznikiem.
+TEXTSPLIT|PODZIEL.TEKST|text,col_delimiter,[row_delimiter],[ignore_empty],[match_mode],[pad]|tekst,ogr_kolumn,[ogr_wierszy],[ignoruj_puste],[tryb],[uzupełnij]|Splits text into cells.|Dzieli tekst na komórki.
+TEXTBEFORE|TEKST.PRZED|text,delimiter,[instance],[match_mode],[match_end],[if_not_found]|tekst,ogranicznik,[numer],[tryb],[koniec],[gdy_brak]|Text before a delimiter.|Tekst przed ogranicznikiem.
+TEXTAFTER|TEKST.PO|text,delimiter,[instance],[match_mode],[match_end],[if_not_found]|tekst,ogranicznik,[numer],[tryb],[koniec],[gdy_brak]|Text after a delimiter.|Tekst po ograniczniku.
+T|T|value|wartość|The value if it is text.|Wartość, jeśli to tekst.
+VALUE|WARTOŚĆ|text|tekst|Text to number.|Tekst na liczbę.
+NUMBERVALUE|WARTOŚĆ.LICZBOWA|text,[decimal],[group]|tekst,[separator_dzies],[separator_grup]|Text to number with given separators.|Tekst na liczbę z separatorami.
+TEXT|TEKST|value,format|wartość,format|Number formatted as text.|Liczba sformatowana jako tekst.
+FIXED|ZAOKR.DO.TEKST|number,[decimals],[no_commas]|liczba,[miejsca],[bez_separatorów]|Number as text with fixed decimals.|Liczba jako tekst o stałej liczbie miejsc.
+DOLLAR|KWOTA|number,[decimals]|liczba,[miejsca]|Number as a currency text.|Liczba jako tekst walutowy.
+VALUETOTEXT|WARTOŚĆ.NA.TEKST|value,[format]|wartość,[format]|Any value as text.|Dowolna wartość jako tekst.
+ARRAYTOTEXT|TABLICA.NA.TEKST|array,[format]|tablica,[format]|Array as text.|Tablica jako tekst.
+ENCODEURL|ENCODEURL|text|tekst|Text encoded for a web address.|Tekst zakodowany do adresu URL.
+REGEXTEST|REGEXTEST|text,pattern,[case]|tekst,wzorzec,[wielkość_liter]|Whether text matches a pattern.|Czy tekst pasuje do wzorca.
+REGEXREPLACE|REGEXZASTĄP|text,pattern,replacement,[occurrence],[case]|tekst,wzorzec,zamiennik,[wystąpienie],[wielkość_liter]|Replaces by a pattern.|Zastępuje według wzorca.
+REGEXEXTRACT|REGEXWYODRĘBNIJ|text,pattern,[mode],[case]|tekst,wzorzec,[tryb],[wielkość_liter]|Extracts by a pattern.|Wyodrębnia według wzorca.
+#Logical
+TRUE|PRAWDA|||The logical value TRUE.|Wartość logiczna PRAWDA.
+FALSE|FAŁSZ|||The logical value FALSE.|Wartość logiczna FAŁSZ.
+NOT|NIE|logical|logiczna|Reverses a logical value.|Zaprzeczenie.
+AND|ORAZ|logical1,[logical2],…|logiczna1,[logiczna2],…|TRUE when all are true.|PRAWDA, gdy wszystkie prawdziwe.
+OR|LUB|logical1,[logical2],…|logiczna1,[logiczna2],…|TRUE when any is true.|PRAWDA, gdy któraś prawdziwa.
+XOR|XOR|logical1,[logical2],…|logiczna1,[logiczna2],…|TRUE when an odd number is true.|PRAWDA przy nieparzystej liczbie prawd.
+IF|JEŻELI|test,value_if_true,[value_if_false]|test,wartość_gdy_prawda,[wartość_gdy_fałsz]|One of two values by a condition.|Jedna z dwóch wartości zależnie od warunku.
+IFERROR|JEŻELI.BŁĄD|value,value_if_error|wartość,wartość_gdy_błąd|Replacement for an error.|Zastępuje błąd.
+IFNA|JEŻELI.ND|value,value_if_na|wartość,wartość_gdy_nd|Replacement for #N/A.|Zastępuje #N/D.
+IFS|WARUNKI|test1,value1,…|test1,wartość1,…|Value of the first true condition.|Wartość pierwszego spełnionego warunku.
+SWITCH|PRZEŁĄCZ|expression,value1,result1,…,[default]|wyrażenie,wartość1,wynik1,…,[domyślny]|Result of the matching value.|Wynik dla pasującej wartości.
+LET|LET|name1,value1,…,calculation|nazwa1,wartość1,…,obliczenie|Names values inside a formula.|Nazywa wartości w formule.
+LAMBDA|LAMBDA|parameter,…,calculation|parametr,…,obliczenie|A function of your own.|Własna funkcja.
+ISOMITTED|ISOMITTED|argument|argument|Whether a LAMBDA argument was left out.|Czy pominięto argument LAMBDA.
+MAP|MAP|array1,…,lambda|tablica1,…,lambda|Applies a function to each element.|Stosuje funkcję do każdego elementu.
+REDUCE|REDUCE|[initial],array,lambda|[początek],tablica,lambda|Accumulates an array to one value.|Zwija tablicę do jednej wartości.
+SCAN|SCAN|[initial],array,lambda|[początek],tablica,lambda|Accumulation with every step.|Kolejne wyniki akumulacji.
+BYROW|WIERSZAMI|array,lambda|tablica,lambda|One result per row.|Jeden wynik na wiersz.
+BYCOL|BYCOL|array,lambda|tablica,lambda|One result per column.|Jeden wynik na kolumnę.
+MAKEARRAY|MAKEARRAY|rows,columns,lambda|wiersze,kolumny,lambda|Array computed by a function.|Tablica wyliczona funkcją.
+#Lookup
+VLOOKUP|WYSZUKAJ.PIONOWO|value,table,column,[approximate]|szukana,tabela,kolumna,[przybliżone]|Looks down the first column.|Szuka w pierwszej kolumnie.
+HLOOKUP|WYSZUKAJ.POZIOMO|value,table,row,[approximate]|szukana,tabela,wiersz,[przybliżone]|Looks along the first row.|Szuka w pierwszym wierszu.
+LOOKUP|WYSZUKAJ|value,lookup_vector,[result_vector]|szukana,wektor,[wektor_wynikowy]|Looks up in a sorted list.|Szuka na posortowanej liście.
+XLOOKUP|X.WYSZUKAJ|value,lookup,return,[if_not_found],[match_mode],[search_mode]|szukana,gdzie,zwróć,[gdy_brak],[tryb_dopasowania],[tryb_szukania]|Finds a value and returns its partner.|Znajduje wartość i zwraca odpowiadającą.
+MATCH|PODAJ.POZYCJĘ|value,array,[type]|szukana,tablica,[typ]|Position of a value.|Pozycja wartości.
+XMATCH|X.DOPASUJ|value,array,[match_mode],[search_mode]|szukana,tablica,[tryb_dopasowania],[tryb_szukania]|Position of a value.|Pozycja wartości.
+INDEX|INDEKS|array,row,[column],[area]|tablica,wiersz,[kolumna],[obszar]|Value at a row and column.|Wartość z wiersza i kolumny.
+OFFSET|PRZESUNIĘCIE|reference,rows,columns,[height],[width]|odwołanie,wiersze,kolumny,[wysokość],[szerokość]|A reference moved from another.|Odwołanie przesunięte względem innego.
+INDIRECT|ADR.POŚR|text,[a1]|tekst,[a1]|Reference written as text.|Odwołanie zapisane tekstem.
+CHOOSE|WYBIERZ|index,value1,[value2],…|numer,wartość1,[wartość2],…|Picks by number.|Wybiera według numeru.
+ROW|WIERSZ|[reference]|[odwołanie]|Row number.|Numer wiersza.
+COLUMN|NR.KOLUMNY|[reference]|[odwołanie]|Column number.|Numer kolumny.
+ROWS|ILE.WIERSZY|array|tablica|Number of rows.|Liczba wierszy.
+COLUMNS|LICZBA.KOLUMN|array|tablica|Number of columns.|Liczba kolumn.
+AREAS|OBSZARY|reference|odwołanie|Number of areas.|Liczba obszarów.
+ADDRESS|ADRES|row,column,[abs],[a1],[sheet]|wiersz,kolumna,[typ],[a1],[arkusz]|Cell address as text.|Adres komórki jako tekst.
+FORMULATEXT|FORMUŁA.TEKST|reference|odwołanie|Formula of a cell as text.|Formuła komórki jako tekst.
+HYPERLINK|HIPERŁĄCZE|link,[friendly_name]|łącze,[nazwa]|A clickable link.|Klikalne łącze.
+TRANSPOSE|TRANSPONUJ|array|tablica|Swaps rows and columns.|Zamienia wiersze z kolumnami.
+FILTER|FILTRUJ|array,include,[if_empty]|tablica,warunek,[gdy_puste]|Rows that meet a condition.|Wiersze spełniające warunek.
+SORT|SORTUJ|array,[index],[order],[by_column]|tablica,[indeks],[porządek],[wg_kolumn]|Sorted array.|Posortowana tablica.
+SORTBY|SORTUJ.WEDŁUG|array,by1,[order1],…|tablica,wg1,[porządek1],…|Sorted by other arrays.|Sortuje według innych tablic.
+UNIQUE|UNIKATOWE|array,[by_column],[exactly_once]|tablica,[wg_kolumn],[tylko_raz]|Distinct values.|Wartości unikatowe.
+TAKE|WYCINEK|array,rows,[columns]|tablica,wiersze,[kolumny]|Rows or columns from an edge.|Wiersze lub kolumny od brzegu.
+DROP|POMIŃ|array,rows,[columns]|tablica,wiersze,[kolumny]|Array without edge rows or columns.|Tablica bez brzegowych wierszy.
+CHOOSEROWS|WYBIERZ.WIERSZE|array,row1,…|tablica,wiersz1,…|Chosen rows.|Wybrane wiersze.
+CHOOSECOLS|WYBIERZ.KOLUMNY|array,column1,…|tablica,kolumna1,…|Chosen columns.|Wybrane kolumny.
+VSTACK|STOS.PION|array1,[array2],…|tablica1,[tablica2],…|Stacks arrays vertically.|Układa tablice w pionie.
+HSTACK|STOS.POZ|array1,[array2],…|tablica1,[tablica2],…|Stacks arrays horizontally.|Układa tablice w poziomie.
+TOCOL|DO.KOLUMNY|array,[ignore],[by_column]|tablica,[ignoruj],[wg_kolumn]|Array as one column.|Tablica jako kolumna.
+TOROW|DO.WIERSZA|array,[ignore],[by_column]|tablica,[ignoruj],[wg_kolumn]|Array as one row.|Tablica jako wiersz.
+WRAPROWS|ZAWIŃ.WIERSZE|vector,count,[pad]|wektor,liczba,[uzupełnij]|Wraps a list into rows.|Zawija listę w wiersze.
+WRAPCOLS|ZAWIŃ.KOLUMNY|vector,count,[pad]|wektor,liczba,[uzupełnij]|Wraps a list into columns.|Zawija listę w kolumny.
+EXPAND|ROZSZERZ|array,rows,[columns],[pad]|tablica,wiersze,[kolumny],[uzupełnij]|Enlarges an array.|Powiększa tablicę.
+TRIMRANGE|PRZYTNIJZAKRES|range,[rows],[columns]|zakres,[wiersze],[kolumny]|Cuts empty edges off.|Obcina puste brzegi.
+GROUPBY|GRUPUJ.WEDŁUG|row_fields,values,function,[field_headers],[total_depth],[sort_order],[filter_array],[field_relationship]|pola_wierszy,wartości,funkcja,[nagłówki_pól],[głębokość_sum],[kolejność],[tablica_filtru],[relacja_pól]|Groups rows and aggregates the values of each group.|Grupuje wiersze i podsumowuje wartości każdej grupy.
+PIVOTBY|PRZESTAWIAJ.WEDŁUG|row_fields,col_fields,values,function,[field_headers],[row_total_depth],[row_sort_order],[col_total_depth],[col_sort_order],[filter_array],[relative_to]|pola_wierszy,pola_kolumn,wartości,funkcja,[nagłówki_pól],[sumy_wierszy],[kolejność_wierszy],[sumy_kolumn],[kolejność_kolumn],[tablica_filtru],[względem]|Groups along two axes and aggregates the values.|Grupuje wzdłuż dwóch osi i podsumowuje wartości.
+SINGLE|SINGLE|value|wartość|The value in the same row or column (@).|Wartość z tego wiersza lub kolumny (@).
+ANCHORARRAY|ANCHORARRAY|cell|komórka|The range spilled from a cell (#).|Zakres rozlany z komórki (#).
+#DateTime
+NOW|TERAZ|||Current date and time.|Bieżąca data i godzina.
+TODAY|DZIŚ|||Current date.|Dzisiejsza data.
+DATE|DATA|year,month,day|rok,miesiąc,dzień|Date from its parts.|Data z części.
+TIME|CZAS|hour,minute,second|godzina,minuta,sekunda|Time from its parts.|Czas z części.
+YEAR|ROK|date|data|Year of a date.|Rok z daty.
+MONTH|MIESIĄC|date|data|Month of a date.|Miesiąc z daty.
+DAY|DZIEŃ|date|data|Day of the month.|Dzień miesiąca.
+HOUR|GODZINA|time|czas|Hour.|Godzina.
+MINUTE|MINUTA|time|czas|Minute.|Minuta.
+SECOND|SEKUNDA|time|czas|Second.|Sekunda.
+DATEVALUE|DATA.WARTOŚĆ|text|tekst|Text to a date.|Tekst na datę.
+TIMEVALUE|CZAS.WARTOŚĆ|text|tekst|Text to a time.|Tekst na czas.
+WEEKDAY|DZIEŃ.TYG|date,[type]|data,[typ]|Day of the week.|Dzień tygodnia.
+WEEKNUM|NUM.TYG|date,[type]|data,[typ]|Week of the year.|Numer tygodnia.
+ISOWEEKNUM|ISO.NUM.TYG|date|data|ISO week number.|Numer tygodnia ISO.
+DAYS|DNI|end,start|koniec,początek|Days between two dates.|Dni między datami.
+DAYS360|DNI.360|start,end,[method]|początek,koniec,[metoda]|Days on a 360-day year.|Dni w roku 360-dniowym.
+EDATE|NR.SER.DATY|start,months|początek,miesiące|Date some months away.|Data przesunięta o miesiące.
+EOMONTH|NR.SER.OST.DN.MIES|start,months|początek,miesiące|Last day of a month.|Ostatni dzień miesiąca.
+DATEDIF|DATA.RÓŻNICA|start,end,unit|początek,koniec,jednostka|Difference in years, months or days.|Różnica w latach, miesiącach lub dniach.
+YEARFRAC|CZĘŚĆ.ROKU|start,end,[basis]|początek,koniec,[podstawa]|Fraction of a year.|Część roku.
+NETWORKDAYS|DNI.ROBOCZE|start,end,[holidays]|początek,koniec,[święta]|Working days between dates.|Dni robocze między datami.
+NETWORKDAYS.INTL|DNI.ROBOCZE.NIESTAND|start,end,[weekend],[holidays]|początek,koniec,[weekend],[święta]|Working days with a chosen weekend.|Dni robocze z własnym weekendem.
+WORKDAY|DZIEŃ.ROBOCZY|start,days,[holidays]|początek,dni,[święta]|Date after working days.|Data po dniach roboczych.
+WORKDAY.INTL|DZIEŃ.ROBOCZY.NIESTAND|start,days,[weekend],[holidays]|początek,dni,[weekend],[święta]|Workday with a chosen weekend.|Dzień roboczy z własnym weekendem.
+#Financial
+PMT|PMT|rate,nper,pv,[fv],[type]|stopa,liczba_okresów,wb,[wp],[typ]|Payment of a loan.|Rata pożyczki.
+FV|FV|rate,nper,pmt,[pv],[type]|stopa,liczba_okresów,rata,[wb],[typ]|Future value.|Wartość przyszła.
+PV|PV|rate,nper,pmt,[fv],[type]|stopa,liczba_okresów,rata,[wp],[typ]|Present value.|Wartość bieżąca.
+NPER|NPER|rate,pmt,pv,[fv],[type]|stopa,rata,wb,[wp],[typ]|Number of periods.|Liczba okresów.
+RATE|RATE|nper,pmt,pv,[fv],[type],[guess]|liczba_okresów,rata,wb,[wp],[typ],[przypuszczenie]|Interest rate per period.|Stopa za okres.
+IPMT|IPMT|rate,per,nper,pv,[fv],[type]|stopa,okres,liczba_okresów,wb,[wp],[typ]|Interest part of a payment.|Część odsetkowa raty.
+PPMT|PPMT|rate,per,nper,pv,[fv],[type]|stopa,okres,liczba_okresów,wb,[wp],[typ]|Principal part of a payment.|Część kapitałowa raty.
+CUMIPMT|SPŁAC.ODS|rate,nper,pv,start,end,type|stopa,liczba_okresów,wb,początek,koniec,typ|Interest paid between periods.|Odsetki zapłacone w okresach.
+CUMPRINC|SPŁAC.KAPIT|rate,nper,pv,start,end,type|stopa,liczba_okresów,wb,początek,koniec,typ|Principal paid between periods.|Kapitał spłacony w okresach.
+ISPMT|ISPMT|rate,per,nper,pv|stopa,okres,liczba_okresów,wb|Interest with equal principal.|Odsetki przy równych ratach kapitałowych.
+NPV|NPV|rate,value1,…|stopa,wartość1,…|Net present value.|Wartość bieżąca netto.
+IRR|IRR|values,[guess]|wartości,[przypuszczenie]|Internal rate of return.|Wewnętrzna stopa zwrotu.
+MIRR|MIRR|values,finance_rate,reinvest_rate|wartości,stopa_finansowa,stopa_reinwestycji|Modified rate of return.|Zmodyfikowana stopa zwrotu.
+XNPV|XNPV|rate,values,dates|stopa,wartości,daty|Net present value by dates.|NPV dla dat.
+XIRR|XIRR|values,dates,[guess]|wartości,daty,[przypuszczenie]|Rate of return by dates.|Stopa zwrotu dla dat.
+FVSCHEDULE|WART.PRZYSZŁ.KAP|principal,schedule|kapitał,stopy|Value after changing rates.|Wartość przy zmiennych stopach.
+EFFECT|EFEKTYWNA|nominal_rate,npery|stopa_nominalna,okresy|Effective annual rate.|Efektywna stopa roczna.
+NOMINAL|NOMINALNA|effect_rate,npery|stopa_efektywna,okresy|Nominal annual rate.|Nominalna stopa roczna.
+PDURATION|O.CZAS.TRWANIA|rate,pv,fv|stopa,wb,wp|Periods to reach a value.|Okresy do osiągnięcia wartości.
+RRI|RÓWNOW.STOPA.PROC|nper,pv,fv|liczba_okresów,wb,wp|Equivalent interest rate.|Równoważna stopa procentowa.
+DOLLARDE|CENA.DZIES|fractional,fraction|liczba,ułamek|Fractional price as decimal.|Cena ułamkowa na dziesiętną.
+DOLLARFR|CENA.UŁAM|decimal,fraction|liczba,ułamek|Decimal price as fractional.|Cena dziesiętna na ułamkową.
+SLN|SLN|cost,salvage,life|koszt,odzysk,czas|Straight-line depreciation.|Amortyzacja liniowa.
+SYD|SYD|cost,salvage,life,per|koszt,odzysk,czas,okres|Sum-of-years depreciation.|Amortyzacja sumą cyfr lat.
+DB|DB|cost,salvage,life,period,[month]|koszt,odzysk,czas,okres,[miesiąc]|Declining balance depreciation.|Amortyzacja degresywna.
+DDB|DDB|cost,salvage,life,period,[factor]|koszt,odzysk,czas,okres,[współczynnik]|Double declining depreciation.|Amortyzacja podwójnie degresywna.
+VDB|VDB|cost,salvage,life,start,end,[factor],[no_switch]|koszt,odzysk,czas,początek,koniec,[współczynnik],[bez_przełączania]|Depreciation of a span.|Amortyzacja za przedział.
+AMORLINC|AMORT.LIN|cost,purchased,first_period,salvage,period,rate,[basis]|koszt,zakup,pierwszy_okres,odzysk,okres,stopa,[podstawa]|French linear depreciation.|Amortyzacja liniowa francuska.
+AMORDEGRC|AMORT.NIELIN|cost,date_purchased,first_period,salvage,period,rate,[basis]|koszt,data_zakupu,pierwszy_okres,wartość_końcowa,okres,stopa,[podstawa]|Depreciation of one period with a coefficient by life (French system).|Amortyzacja za okres ze współczynnikiem zależnym od czasu życia (system francuski).
+COUPPCD|WYPŁ.DATA.POPRZ|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Coupon date before settlement.|Poprzednia data kuponu.
+COUPNCD|WYPŁ.DATA.NAST|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Coupon date after settlement.|Następna data kuponu.
+COUPNUM|WYPŁ.LICZBA|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Number of coupons left.|Liczba pozostałych kuponów.
+COUPDAYBS|WYPŁ.DNI.OD.POCZ|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Days since the coupon date.|Dni od początku okresu.
+COUPDAYS|WYPŁ.DNI|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Days in the coupon period.|Dni w okresie kuponowym.
+COUPDAYSNC|WYPŁ.DNI.NAST|settlement,maturity,frequency,[basis]|rozliczenie,wykup,częstość,[podstawa]|Days to the next coupon.|Dni do następnego kuponu.
+PRICE|CENA|settlement,maturity,rate,yield,redemption,frequency,[basis]|rozliczenie,wykup,stopa,rentowność,wartość_wykupu,częstość,[podstawa]|Price of a bond.|Cena obligacji.
+YIELD|RENTOWNOŚĆ|settlement,maturity,rate,price,redemption,frequency,[basis]|rozliczenie,wykup,stopa,cena,wartość_wykupu,częstość,[podstawa]|Yield of a bond.|Rentowność obligacji.
+DURATION|ROCZ.PRZYCH|settlement,maturity,coupon,yield,frequency,[basis]|rozliczenie,wykup,kupon,rentowność,częstość,[podstawa]|Macaulay duration.|Czas trwania Macaulaya.
+MDURATION|ROCZ.PRZYCH.M|settlement,maturity,coupon,yield,frequency,[basis]|rozliczenie,wykup,kupon,rentowność,częstość,[podstawa]|Modified duration.|Zmodyfikowany czas trwania.
+DISC|STOPA.DYSK|settlement,maturity,price,redemption,[basis]|rozliczenie,wykup,cena,wartość_wykupu,[podstawa]|Discount rate of a security.|Stopa dyskontowa.
+PRICEDISC|CENA.DYSK|settlement,maturity,discount,redemption,[basis]|rozliczenie,wykup,dyskonto,wartość_wykupu,[podstawa]|Price of a discounted security.|Cena papieru dyskontowego.
+YIELDDISC|RENT.DYSK|settlement,maturity,price,redemption,[basis]|rozliczenie,wykup,cena,wartość_wykupu,[podstawa]|Yield of a discounted security.|Rentowność papieru dyskontowego.
+INTRATE|STOPA.PROC|settlement,maturity,investment,redemption,[basis]|rozliczenie,wykup,inwestycja,wartość_wykupu,[podstawa]|Interest rate of a security.|Stopa procentowa papieru.
+RECEIVED|KWOTA.WYKUP|settlement,maturity,investment,discount,[basis]|rozliczenie,wykup,inwestycja,dyskonto,[podstawa]|Amount received at maturity.|Kwota przy wykupie.
+PRICEMAT|CENA.WYKUP|settlement,maturity,issue,rate,yield,[basis]|rozliczenie,wykup,emisja,stopa,rentowność,[podstawa]|Price with interest at maturity.|Cena z odsetkami przy wykupie.
+YIELDMAT|RENT.WYKUP|settlement,maturity,issue,rate,price,[basis]|rozliczenie,wykup,emisja,stopa,cena,[podstawa]|Yield with interest at maturity.|Rentowność przy wykupie.
+ODDFPRICE|CENA.PIERW.OKR|settlement,maturity,issue,first_coupon,rate,yld,redemption,frequency,[basis]|rozliczenie,data_spłaty,emisja,pierwszy_kupon,stopa_procentowa,rentowność,wykup,częstość,[podstawa]|Price of a security with an odd first period.|Cena papieru wartościowego z nietypowym pierwszym okresem.
+ODDFYIELD|RENT.PIERW.OKR|settlement,maturity,issue,first_coupon,rate,pr,redemption,frequency,[basis]|rozliczenie,data_spłaty,emisja,pierwszy_kupon,stopa_procentowa,cena,wykup,częstość,[podstawa]|Yield of a security with an odd first period.|Rentowność papieru wartościowego z nietypowym pierwszym okresem.
+ODDLPRICE|CENA.OST.OKR|settlement,maturity,last_interest,rate,yld,redemption,frequency,[basis]|rozliczenie,data_spłaty,ostatnia_wypłata,stopa_procentowa,rentowność,wykup,częstość,[podstawa]|Price of a security with an odd last period.|Cena papieru wartościowego z nietypowym ostatnim okresem.
+ODDLYIELD|RENT.OST.OKR|settlement,maturity,last_interest,rate,pr,redemption,frequency,[basis]|rozliczenie,data_spłaty,ostatnia_wypłata,stopa_procentowa,cena,wykup,częstość,[podstawa]|Yield of a security with an odd last period.|Rentowność papieru wartościowego z nietypowym ostatnim okresem.
+ACCRINTM|NAL.ODS.WYKUP|issue,settlement,rate,[par],[basis]|emisja,rozliczenie,stopa,[nominał],[podstawa]|Accrued interest paid at maturity.|Odsetki narosłe przy wykupie.
+ACCRINT|NAL.ODS|issue,first_interest,settlement,rate,par,frequency,[basis],[method]|emisja,pierwsze_odsetki,rozliczenie,stopa,nominał,częstość,[podstawa],[metoda]|Accrued periodic interest.|Narosłe odsetki okresowe.
+TBILLEQ|RENT.EKW.BS|settlement,maturity,discount|rozliczenie,wykup,dyskonto|Bond-equivalent yield of a T-bill.|Ekwiwalent rentowności bonu.
+TBILLPRICE|CENA.BS|settlement,maturity,discount|rozliczenie,wykup,dyskonto|Price of a T-bill.|Cena bonu skarbowego.
+TBILLYIELD|RENT.BS|settlement,maturity,price|rozliczenie,wykup,cena|Yield of a T-bill.|Rentowność bonu skarbowego.
+#Information
+ISBLANK|CZY.PUSTA|value|wartość|Whether a cell is empty.|Czy komórka jest pusta.
+ISERR|CZY.BŁ|value|wartość|Error other than #N/A.|Błąd inny niż #N/D.
+ISERROR|CZY.BŁĄD|value|wartość|Whether it is an error.|Czy to błąd.
+ISLOGICAL|CZY.LOGICZNA|value|wartość|Whether it is TRUE or FALSE.|Czy to wartość logiczna.
+ISNA|CZY.BRAK|value|wartość|Whether it is #N/A.|Czy to #N/D.
+ISNONTEXT|CZY.NIE.TEKST|value|wartość|Whether it is not text.|Czy to nie tekst.
+ISNUMBER|CZY.LICZBA|value|wartość|Whether it is a number.|Czy to liczba.
+ISTEXT|CZY.TEKST|value|wartość|Whether it is text.|Czy to tekst.
+ISEVEN|CZY.PARZYSTE|number|liczba|Whether a number is even.|Czy liczba jest parzysta.
+ISODD|CZY.NIEPARZYSTE|number|liczba|Whether a number is odd.|Czy liczba jest nieparzysta.
+ISREF|CZY.ADR|value|wartość|Whether it is a reference.|Czy to odwołanie.
+ISFORMULA|CZY.FORMUŁA|reference|odwołanie|Whether a cell holds a formula.|Czy komórka zawiera formułę.
+NA|BRAK|||The error #N/A.|Błąd #N/D.
+N|N|value|wartość|Value as a number.|Wartość jako liczba.
+ERROR.TYPE|NR.BŁĘDU|error|błąd|Number of an error.|Numer błędu.
+TYPE|TYP|value|wartość|Type of a value.|Typ wartości.
+SHEET|ARKUSZ|[value]|[wartość]|Sheet number.|Numer arkusza.
+SHEETS|ARKUSZE|[reference]|[odwołanie]|Number of sheets.|Liczba arkuszy.
+CELL|KOMÓRKA|info,[reference]|typ_info,[odwołanie]|Information about a cell.|Informacja o komórce.
+INFO|INFO|type|typ|Information about the environment.|Informacja o środowisku.
+#Engineering
+BIN2DEC|DWÓJK.NA.DZIES|number|liczba|Binary to decimal.|Dwójkowa na dziesiętną.
+BIN2HEX|DWÓJK.NA.SZESN|number,[places]|liczba,[miejsca]|Binary to hexadecimal.|Dwójkowa na szesnastkową.
+BIN2OCT|DWÓJK.NA.ÓSM|number,[places]|liczba,[miejsca]|Binary to octal.|Dwójkowa na ósemkową.
+DEC2BIN|DZIES.NA.DWÓJK|number,[places]|liczba,[miejsca]|Decimal to binary.|Dziesiętna na dwójkową.
+DEC2HEX|DZIES.NA.SZESN|number,[places]|liczba,[miejsca]|Decimal to hexadecimal.|Dziesiętna na szesnastkową.
+DEC2OCT|DZIES.NA.ÓSM|number,[places]|liczba,[miejsca]|Decimal to octal.|Dziesiętna na ósemkową.
+HEX2BIN|SZESN.NA.DWÓJK|number,[places]|liczba,[miejsca]|Hexadecimal to binary.|Szesnastkowa na dwójkową.
+HEX2DEC|SZESN.NA.DZIES|number|liczba|Hexadecimal to decimal.|Szesnastkowa na dziesiętną.
+HEX2OCT|SZESN.NA.ÓSM|number,[places]|liczba,[miejsca]|Hexadecimal to octal.|Szesnastkowa na ósemkową.
+OCT2BIN|ÓSM.NA.DWÓJK|number,[places]|liczba,[miejsca]|Octal to binary.|Ósemkowa na dwójkową.
+OCT2DEC|ÓSM.NA.DZIES|number|liczba|Octal to decimal.|Ósemkowa na dziesiętną.
+OCT2HEX|ÓSM.NA.SZESN|number,[places]|liczba,[miejsca]|Octal to hexadecimal.|Ósemkowa na szesnastkową.
+BITAND|BITAND|number1,number2|liczba1,liczba2|Bitwise AND.|Bitowe ORAZ.
+BITOR|BITOR|number1,number2|liczba1,liczba2|Bitwise OR.|Bitowe LUB.
+BITXOR|BITXOR|number1,number2|liczba1,liczba2|Bitwise exclusive OR.|Bitowe XOR.
+BITLSHIFT|BIT.PRZESUNIĘCIE.W.LEWO|number,shift|liczba,przesunięcie|Shifts bits left.|Przesuwa bity w lewo.
+BITRSHIFT|BIT.PRZESUNIĘCIE.W.PRAWO|number,shift|liczba,przesunięcie|Shifts bits right.|Przesuwa bity w prawo.
+DELTA|CZY.RÓWNE|number1,[number2]|liczba1,[liczba2]|1 when equal.|1, gdy równe.
+GESTEP|SPRAWDŹ.PRÓG|number,[step]|liczba,[próg]|1 when at or above the step.|1, gdy nie mniejsza od progu.
+ERF|FUNKCJA.BŁ|lower,[upper]|dół,[góra]|Error function.|Funkcja błędu.
+ERF.PRECISE|FUNKCJA.BŁ.DOKŁ|x|x|Error function.|Funkcja błędu.
+ERFC|KOMP.FUNKCJA.BŁ|x|x|Complementary error function.|Dopełniająca funkcja błędu.
+ERFC.PRECISE|KOMP.FUNKCJA.BŁ.DOKŁ|x|x|Complementary error function.|Dopełniająca funkcja błędu.
+CONVERT|KONWERTUJ|number,from,to|liczba,z,na|Converts units.|Przelicza jednostki.
+BESSELI|BESSEL.I|x,n|x,n|Modified Bessel function I.|Zmodyfikowana funkcja Bessela I.
+BESSELJ|BESSEL.J|x,n|x,n|Bessel function J.|Funkcja Bessela J.
+BESSELK|BESSEL.K|x,n|x,n|Modified Bessel function K.|Zmodyfikowana funkcja Bessela K.
+BESSELY|BESSEL.Y|x,n|x,n|Bessel function Y.|Funkcja Bessela Y.
+COMPLEX|LICZBA.ZESP|real,imaginary,[suffix]|rzeczywista,urojona,[przyrostek]|Complex number from its parts.|Liczba zespolona z części.
+IMREAL|CZ.RZECZ.LICZBY.ZESP|number|liczba|Real part.|Część rzeczywista.
+IMAGINARY|CZ.UROJ.LICZBY.ZESP|number|liczba|Imaginary part.|Część urojona.
+IMABS|MODUŁ.LICZBY.ZESP|number|liczba|Modulus.|Moduł.
+IMARGUMENT|ARG.LICZBY.ZESP|number|liczba|Argument (angle).|Argument (kąt).
+IMCONJUGATE|SPRZĘŻ.LICZBY.ZESP|number|liczba|Conjugate.|Sprzężenie.
+IMSQRT|PIERWIASTEK.LICZBY.ZESP|number|liczba|Square root.|Pierwiastek.
+IMEXP|EXP.LICZBY.ZESP|number|liczba|Exponential.|Funkcja wykładnicza.
+IMLN|LN.LICZBY.ZESP|number|liczba|Natural logarithm.|Logarytm naturalny.
+IMLOG10|LOG10.LICZBY.ZESP|number|liczba|Base 10 logarithm.|Logarytm dziesiętny.
+IMLOG2|LOG2.LICZBY.ZESP|number|liczba|Base 2 logarithm.|Logarytm o podstawie 2.
+IMSIN|SIN.LICZBY.ZESP|number|liczba|Sine.|Sinus.
+IMCOS|COS.LICZBY.ZESP|number|liczba|Cosine.|Cosinus.
+IMTAN|TAN.LICZBY.ZESP|number|liczba|Tangent.|Tangens.
+IMSINH|SINH.LICZBY.ZESP|number|liczba|Hyperbolic sine.|Sinus hiperboliczny.
+IMCOSH|COSH.LICZBY.ZESP|number|liczba|Hyperbolic cosine.|Cosinus hiperboliczny.
+IMSEC|SEC.LICZBY.ZESP|number|liczba|Secant.|Secans.
+IMCSC|CSC.LICZBY.ZESP|number|liczba|Cosecant.|Cosecans.
+IMCOT|COT.LICZBY.ZESP|number|liczba|Cotangent.|Cotangens.
+IMSECH|SECH.LICZBY.ZESP|number|liczba|Hyperbolic secant.|Secans hiperboliczny.
+IMCSCH|CSCH.LICZBY.ZESP|number|liczba|Hyperbolic cosecant.|Cosecans hiperboliczny.
+IMPOWER|POTĘGA.LICZBY.ZESP|number,power|liczba,potęga|Complex power.|Potęga liczby zespolonej.
+IMDIV|ILORAZ.LICZB.ZESP|number1,number2|liczba1,liczba2|Complex quotient.|Iloraz liczb zespolonych.
+IMSUB|RÓŻN.LICZB.ZESP|number1,number2|liczba1,liczba2|Complex difference.|Różnica liczb zespolonych.
+IMSUM|SUMA.LICZB.ZESP|number1,[number2],…|liczba1,[liczba2],…|Complex sum.|Suma liczb zespolonych.
+IMPRODUCT|ILOCZYN.LICZB.ZESP|number1,[number2],…|liczba1,[liczba2],…|Complex product.|Iloczyn liczb zespolonych.
+#Database
+DSUM|BD.SUMA|database,field,criteria|baza,pole,kryteria|Sum of matching records.|Suma pasujących rekordów.
+DAVERAGE|BD.ŚREDNIA|database,field,criteria|baza,pole,kryteria|Mean of matching records.|Średnia pasujących rekordów.
+DCOUNT|BD.ILE.REKORDÓW|database,[field],criteria|baza,[pole],kryteria|Counts matching numbers.|Liczy pasujące liczby.
+DCOUNTA|BD.ILE.REKORDÓW.A|database,[field],criteria|baza,[pole],kryteria|Counts matching non-empty values.|Liczy pasujące niepuste.
+DGET|BD.POLE|database,field,criteria|baza,pole,kryteria|The single matching record.|Jedyny pasujący rekord.
+DMAX|BD.MAX|database,field,criteria|baza,pole,kryteria|Largest matching value.|Największa pasująca wartość.
+DMIN|BD.MIN|database,field,criteria|baza,pole,kryteria|Smallest matching value.|Najmniejsza pasująca wartość.
+DPRODUCT|BD.ILOCZYN|database,field,criteria|baza,pole,kryteria|Product of matching values.|Iloczyn pasujących wartości.
+DSTDEV|BD.ODCH.STANDARD|database,field,criteria|baza,pole,kryteria|Sample deviation of matches.|Odchylenie próbki pasujących.
+DSTDEVP|BD.ODCH.STANDARD.POPUL|database,field,criteria|baza,pole,kryteria|Population deviation of matches.|Odchylenie populacji pasujących.
+DVAR|BD.WARIANCJA|database,field,criteria|baza,pole,kryteria|Sample variance of matches.|Wariancja próbki pasujących.
+DVARP|BD.WARIANCJA.POPUL|database,field,criteria|baza,pole,kryteria|Population variance of matches.|Wariancja populacji pasujących.

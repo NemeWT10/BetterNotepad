@@ -35,6 +35,13 @@ internal static partial class PerfProbe
     public static void Start()
     {
         var app = App.Current;
+        if (app.MainAppWindow is { } w)
+        {
+            // nobody composes the hidden desktop the probe runs on: the graphics card's frames are not picked up there and WPF waits for
+            // them, some 350 ms while a tab opens. Drawn by the processor instead, the times are those of the program.
+            if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_PERF_SOFTWARE") == "1" && System.Windows.PresentationSource.FromVisual(w) is System.Windows.Interop.HwndSource { CompositionTarget: { } t }) t.RenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+            if (Scenario == "start") WatchStart(w);
+        }
         app.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, async () =>
         {
             try
@@ -65,6 +72,11 @@ internal static partial class PerfProbe
             await RunScroll(w);
             return;
         }
+        if (IsOfficeScenario)
+        {
+            await RunOffice(w);
+            return;
+        }
         Record(Scenario == "hidden" ? "start (hidden)" : "start (visible)");
         if (Scenario == "cycle")
         {
@@ -76,6 +88,13 @@ internal static partial class PerfProbe
             await UseFiles(w, extras: Scenario == "files");
             Record(Scenario == "files" ? "files used" : "10 code tabs used");
         }
+        await RunTray(w, null);
+    }
+
+    /// <summary>Into the tray, all trims, an idle window, back on screen.</summary>
+    private static async Task RunTray(MainWindow w, string? label)
+    {
+        if (label is not null) Line($"tray: {label}");
         var views = WeakViews(w);
         var before = ViewState(w);
         EnterTrayLikeTheApp(w, startedHidden: Scenario == "hidden");
@@ -118,6 +137,11 @@ internal static partial class PerfProbe
     {
         await UseFiles(w, extras: true);
         Record("files used");
+        await Cycles(w);
+    }
+
+    private static async Task Cycles(MainWindow w)
+    {
         var rounds = int.TryParse(Environment.GetEnvironmentVariable("BETTERNOTEPAD_PERF_ROUNDS"), out var n) ? n : 3;
         for (var round = 1; round <= rounds; round++)
         {

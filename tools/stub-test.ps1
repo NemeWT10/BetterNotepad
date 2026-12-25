@@ -137,7 +137,10 @@ try {
             $listener.Prefixes.Add("http://127.0.0.1:$port/")
             $listener.Start()
             while ($true) {
-                $ctx = $listener.GetContext()
+                # waiting in short steps: Stop-Job cannot end a job inside one long call
+                $next = $listener.GetContextAsync()
+                while (-not $next.Wait(200)) { }
+                $ctx = $next.Result
                 $bytes = [Text.Encoding]::UTF8.GetBytes('{"tag_name":"' + $tag + '","body":"test","assets":[]}')
                 $ctx.Response.ContentType = 'application/json'
                 $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)

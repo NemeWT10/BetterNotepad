@@ -52,7 +52,7 @@ public sealed class ToastHost : StackPanel
         shadow.Color = BetterNotepad.UI.Themes.ThemeManager.ShadowColor;
         card.Effect = shadow;
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        var row = new DockPanel(); // the text gives way to the button, not the other way round
         row.Children.Add(BuildIcon(kind));
         var label = new TextBlock
         {
@@ -64,11 +64,11 @@ public sealed class ToastHost : StackPanel
             Margin = new Thickness(10, 0, 0, 0),
         };
         label.SetResourceReference(TextBlock.ForegroundProperty, "Brush.PanelText");
-        row.Children.Add(label);
 
         if (actionText is not null && action is not null)
         {
-            var button = new Button { Content = actionText, Margin = new Thickness(14, -2, -4, -2), Padding = new Thickness(10, 4, 10, 4) };
+            var button = new Button { Content = actionText, Margin = new Thickness(14, -2, -4, -2), Padding = new Thickness(10, 4, 10, 4), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(button, Dock.Right);
             button.SetResourceReference(StyleProperty, "SecondaryButton");
             button.Click += (_, _) =>
             {
@@ -77,6 +77,7 @@ public sealed class ToastHost : StackPanel
             };
             row.Children.Add(button);
         }
+        row.Children.Add(label);
 
         card.Child = row;
         card.MouseLeftButtonUp += (_, _) => Dismiss(card);

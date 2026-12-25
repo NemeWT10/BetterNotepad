@@ -25,6 +25,18 @@ public sealed class BookmarkSet
         return set;
     }
 
+    /// <summary>The document was closed: its text is let go of; the line numbers stay as they are.</summary>
+    internal static void Close(Model model)
+    {
+        var set = Sets.GetValue(model, static m => new BookmarkSet(m));
+        set._closed = true;
+        if (set._buffer is not null) set._buffer.Changed -= set.OnBufferChanged;
+        set._buffer = null;
+        set._anchors.Clear();
+    }
+
+    private bool _closed;
+
     /// <summary>Bookmarks added, removed or moved to other lines.</summary>
     public event Action? Changed;
 
@@ -37,7 +49,7 @@ public sealed class BookmarkSet
 
     private void Bind()
     {
-        if (!_model.HasBuffer) return;
+        if (_closed || !_model.HasBuffer) return;
         var buffer = _model.Buffer;
         if (buffer == _buffer) return;
         if (_buffer is not null) _buffer.Changed -= OnBufferChanged;

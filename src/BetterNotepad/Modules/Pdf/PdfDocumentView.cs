@@ -656,7 +656,7 @@ public sealed class PdfDocumentView : Grid, IDocumentView, IZoomableView, ICompa
         }
         var (a, b) = RangeOn(slot.Index, layout.Length);
         if (b <= a) return;
-        foreach (var r in layout.GetSelectionRects(a, b)) AddRect(slot, r.ToRect(k), "Brush.Accent", 0.3);
+        foreach (var r in layout.GetSelectionRects(a, b)) AddRect(slot, r.ToRect(k), "Brush.AccentOnPaper", 0.3);
         slot.DrawnSelection = (a, b);
     }
 

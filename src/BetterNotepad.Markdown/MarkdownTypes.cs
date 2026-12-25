@@ -50,6 +50,7 @@ public sealed class MarkdownBlockInfo
     internal Type? SourceType;
     internal RichContent Rich;
     internal double DefaultTopMargin;
+    internal List<TableFit>? Tables; // refitted when the width of the page changes
     internal bool Alive = true;
     internal double CachedTop = double.NaN;
     internal int CachedVersion = -1;

@@ -12,6 +12,7 @@ internal static class CoreStrings
         ["common.cancel"] = ("Anuluj", "Cancel"),
         ["error.command"] = ("Polecenie „{0}” nie powiodło się: {1}", "Command “{0}” failed: {1}"),
         ["error.unexpected"] = ("Nieoczekiwany błąd: {0}", "Unexpected error: {0}"),
+        ["error.notYet"] = ("Tego jeszcze nie da się tu zrobić.", "This cannot be done here yet."),
         ["stub.comingSoon"] = ("Ta funkcja pojawi się wkrótce.", "This feature is coming soon."),
 
         // ── window ──

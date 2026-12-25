@@ -22,6 +22,7 @@ internal static class SelfTest
 
     public static void Start()
     {
+        SelfTestWatch.Start();
         var timer = new DispatcherTimer(DispatcherPriority.ApplicationIdle) { Interval = TimeSpan.FromMilliseconds(300) };
         timer.Tick += async (_, _) =>
         {
@@ -38,6 +39,7 @@ internal static class SelfTest
             {
                 failures.Add("exception: " + ex);
             }
+            foreach (var missing in App.MissingAssemblies.Distinct()) failures.Add("assembly not found: " + missing);
             if (failures.Count == 0) Log.Info("SELFTEST OK");
             else foreach (var f in failures) Log.Error("SELFTEST FAIL: " + f);
             App.Current.Quit();
@@ -52,6 +54,32 @@ internal static class SelfTest
 
     private static async Task Run(MainWindow w, List<string> failures)
     {
+        // BETTERNOTEPAD_SELFTEST_ONLY=office / slides / markdown / html / closed: just the Word and Excel part, presentations, the Markdown preview, the HTML preview, what is left of closed tabs (quick iteration)
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "markdown")
+        {
+            await BetterNotepad.Modules.Markdown.MarkdownSelfTest.Run(w, failures);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "closed")
+        {
+            await ClosedTabsSelfTest.Run(w, failures);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "html")
+        {
+            await BetterNotepad.Modules.Html.HtmlSelfTest.Run(w, failures);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "office")
+        {
+            await BetterNotepad.Modules.Office.OfficeSelfTest.Run(w, failures);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "slides")
+        {
+            await BetterNotepad.Modules.Slides.SlidesSelfTest.Run(w, failures);
+            return;
+        }
         var group = w.Model.ActiveGroup;
         var doc = w.ActiveDocument;
         Check(failures, doc is not null, "active document");
@@ -81,7 +109,8 @@ internal static class SelfTest
         }
 
         // every registered command has strings and a valid, conflict-free default shortcut (never Ctrl+Alt+letter)
-        var seen = new Dictionary<KeyChord, string>();
+        // (a Word / Excel / PowerPoint command may take a general shortcut over in its own tabs)
+        var seen = new List<(KeyChord Chord, AppCommand Command)>();
         foreach (var cmd in CommandRegistry.All)
         {
             Check(failures, Loc_Has(cmd.TitleKey), "missing title " + cmd.TitleKey);
@@ -94,8 +123,8 @@ internal static class SelfTest
             }
             Check(failures, !chord.IsAltGrConflict, $"AltGr conflict: {cmd.Id} {chord}");
             Check(failures, chord.ToString() == cmd.DefaultGesture, $"shortcut text '{cmd.DefaultGesture}' of {cmd.Id} reads back as '{chord}'");
-            Check(failures, !seen.TryGetValue(chord, out var other), $"duplicate shortcut {chord}: {cmd.Id} / {other}");
-            seen[chord] = cmd.Id;
+            foreach (var (_, other) in seen.Where(s => s.Chord == chord && Keymap.Overlaps(s.Command, cmd))) failures.Add($"duplicate shortcut {chord}: {cmd.Id} / {other.Id}");
+            seen.Add((chord, cmd));
         }
 
         // live switches: interface language rebuilds the menu, theme swaps the palette
@@ -204,6 +233,12 @@ internal static class SelfTest
         await BetterNotepad.Modules.Imaging.ImagingSelfTest.Run(w, failures);
         await BetterNotepad.Modules.Csv.CsvSelfTest.Run(w, failures);
         await BetterNotepad.UI.Tray.TraySelfTest.Run(w, failures);
+        // after all of these: it also checks that nothing before it loaded the Office assemblies
+        await BetterNotepad.Modules.Office.OfficeSelfTest.Run(w, failures);
+        // after it: Word and Excel must not have loaded anything of presentations
+        await BetterNotepad.Modules.Slides.SlidesSelfTest.Run(w, failures);
+        // last: it opens tabs of Word, Excel and PowerPoint itself
+        await ClosedTabsSelfTest.Run(w, failures);
     }
 
     /// <summary>Open → external change → keep mine → save → external change → reload → rename → close.</summary>

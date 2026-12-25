@@ -43,6 +43,12 @@ public sealed record SessionDoc
     public long DiskLength { get; init; }
     public DateTime DiskWriteUtc { get; init; }
     public List<int>? Bookmarks { get; init; }
+    /// <summary>Kind of an untitled document that is not text ("Word", "Sheet", "Slides"); absent for text and for files (their name says it).</summary>
+    public string? Kind { get; init; }
+    /// <summary>The template an untitled document was started from (<see cref="Document.MadeFrom"/>).</summary>
+    public string? MadeFrom { get; init; }
+    /// <summary>View state of a non-text document (<see cref="ISessionState"/>).</summary>
+    public string? State { get; init; }
 }
 
 public sealed record SessionWindow
@@ -283,7 +289,16 @@ public sealed class SessionService
             }
             else if (d.FilePath is not null)
             {
-                docs.Add(new SessionDoc { Id = d.Id, Path = d.FilePath, Pinned = d.IsPinned });
+                docs.Add(new SessionDoc { Id = d.Id, Path = d.FilePath, Pinned = d.IsPinned, State = (d as ISessionState)?.SessionState });
+            }
+            else
+            {
+                // untitled, not text: its content (when there is any) is in its own backup, found by the id
+                docs.Add(new SessionDoc
+                {
+                    Id = d.Id, Kind = d.Kind.ToString(), UntitledName = d.UntitledName, UntitledNumber = d.UntitledNumber, Pinned = d.IsPinned,
+                    State = (d as ISessionState)?.SessionState, MadeFrom = d.MadeFrom,
+                });
             }
         }
 
@@ -415,7 +430,23 @@ public sealed class SessionService
 
     internal static Document? RestoreDocument(SessionDoc sd)
     {
+        var doc = RestoreAnyDocument(sd);
+        if (sd.State is not null && doc is ISessionState s) s.SessionState = sd.State;
+        return doc;
+    }
+
+    private static Document? RestoreAnyDocument(SessionDoc sd)
+    {
         var hasBackup = sd.HasBackup && BackupStore.Exists(sd.Id);
+        if (sd.Path is null && sd.Kind is not null)
+        {
+            if (!Enum.TryParse<DocumentKind>(sd.Kind, out var kind) || DocumentManager.I.CreateUntitled(kind, sd.Id) is not { } other) return null;
+            if (sd.UntitledNumber > 0) other.UntitledNumber = sd.UntitledNumber;
+            else other.UntitledName = sd.UntitledName ?? "";
+            other.IsPinned = sd.Pinned;
+            other.MadeFrom = sd.MadeFrom;
+            return other;
+        }
         if (sd.Path is null)
         {
             var u = new TextDocument(null, sd.UntitledName ?? "", sd.Id) { RestoreFromBackup = hasBackup };

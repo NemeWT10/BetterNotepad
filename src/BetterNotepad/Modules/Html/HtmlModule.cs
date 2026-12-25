@@ -96,6 +96,10 @@ public static class HtmlModule
         return false;
     }
 
+    /// <summary>An SVG file as a PNG and its size in points, for documents of programs that need one; null = no drawing, or no browser. UI thread.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    public static Task<(byte[] Png, double Width, double Height)?> DrawSvgAsync(byte[] svg) => SvgPicture.DrawAsync(svg, Options);
+
     private static void ApplyLabels() => Options.Labels = new WebPreviewLabels
     {
         RuntimeMissing = Loc.T("html.runtimeMissing"),

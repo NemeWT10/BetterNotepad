@@ -69,7 +69,10 @@ $server = Start-Job -ArgumentList $port, $Tag, $served -ScriptBlock {
         '{"name":"BetterNotepad.exe","size":' + $size + ',"browser_download_url":"http://127.0.0.1:' + $port + '/BetterNotepad.exe"},' +
         '{"name":"BetterNotepad.exe.sha256","size":84,"browser_download_url":"http://127.0.0.1:' + $port + '/BetterNotepad.exe.sha256"}]}'
     while ($true) {
-        $ctx = $listener.GetContext()
+        # waiting in short steps: Stop-Job cannot end a job inside one long call
+        $next = $listener.GetContextAsync()
+        while (-not $next.Wait(200)) { }
+        $ctx = $next.Result
         $name = $ctx.Request.Url.AbsolutePath.TrimStart('/')
         $file = Join-Path $served $name
         if ($name -eq 'latest') { $bytes = [Text.Encoding]::UTF8.GetBytes($json); $ctx.Response.ContentType = 'application/json' }

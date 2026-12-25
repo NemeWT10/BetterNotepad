@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Excel workbooks on screen: the grid (drawn directly, virtualized), formula bar, sheet tabs, editing. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BetterNotepad.Sheet.Wpf</RootNamespace>
+    <AssemblyName>BetterNotepad.Sheet.Wpf</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Sheet\BetterNotepad.Sheet.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Office.Wpf\BetterNotepad.Office.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Ui.Sample" />
+    <InternalsVisibleTo Include="BetterNotepad" />
+  </ItemGroup>
+
+</Project>

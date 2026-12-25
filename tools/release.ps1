@@ -196,6 +196,8 @@ $builtExe = Join-Path $publishOut $exeName
 if (-not (Test-Path -LiteralPath $builtExe)) { throw "Publish did not produce $exeName." }
 $exe = Join-Path $relDir $exeName
 Copy-Item -LiteralPath $builtExe -Destination $exe -Force
+# parts of the .NET runtime are left out of the exe (src\BetterNotepad\UnusedRuntime.props): nothing it needs may be among them
+Invoke-Native 'BundleCheck' 'dotnet' @('run', '--project', (Join-Path $work 'tools\BundleCheck'), '-c', 'Release', '--', $exe)
 $productVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe).ProductVersion
 if (-not $productVersion.StartsWith($Version + '+') -and $productVersion -ne $Version) { throw "Exe reports version '$productVersion', expected $Version." }
 Write-Host "Exe version: $productVersion"

@@ -26,7 +26,7 @@ internal sealed partial class MarkdownBuilder
     private readonly MarkdownOptions _o;
     private readonly string? _baseFolder;
     private readonly ImageService _images;
-    private readonly ColumnInfo _column;
+    private ColumnInfo _column;
     private readonly FontFamily _body;
     private readonly FontFamily _heading;
     private readonly FontFamily _mono;
@@ -37,7 +37,10 @@ internal sealed partial class MarkdownBuilder
     private int _baseLine;
     private double _gap = Gap;
     private int _depth;
+    private double _inset;
     private bool _inQuote;
+    private bool _inTable;
+    private readonly TextWidths _widths;
     private readonly Dictionary<Footnote, ListItem> _footTargets = new();
     private readonly Dictionary<Footnote, Hyperlink> _footRefs = new();
 
@@ -45,12 +48,13 @@ internal sealed partial class MarkdownBuilder
 
     public RichContent Rich;
 
-    public MarkdownBuilder(MarkdownOptions options, string? baseFolder, ImageService images, ColumnInfo column, Action<TextElement> scrollTo)
+    public MarkdownBuilder(MarkdownOptions options, string? baseFolder, ImageService images, ColumnInfo column, TextWidths widths, Action<TextElement> scrollTo)
     {
         _o = options;
         _baseFolder = baseFolder;
         _images = images;
         _column = column;
+        _widths = widths;
         _scrollTo = scrollTo;
         _body = new FontFamily(options.BodyFont);
         _heading = new FontFamily(options.HeadingFont);
@@ -65,6 +69,7 @@ internal sealed partial class MarkdownBuilder
         Rich = RichContent.None;
         _gap = Gap;
         _depth = 0;
+        _inset = 0;
         _inQuote = false;
         var el = Convert(b);
         if (el != null)
@@ -130,10 +135,12 @@ internal sealed partial class MarkdownBuilder
         }
     }
 
-    private void Children(ContainerBlock c, BlockCollection into, double gap, bool trimLast = true)
+    /// <param name="inset">Width the container takes on its sides; the tables inside have that much less room.</param>
+    private void Children(ContainerBlock c, BlockCollection into, double gap, bool trimLast = true, double inset = 0)
     {
         var old = _gap;
         _gap = gap;
+        _inset += inset;
         foreach (var child in c)
         {
             var e = Convert(child);
@@ -141,6 +148,7 @@ internal sealed partial class MarkdownBuilder
         }
 
         _gap = old;
+        _inset -= inset;
         if (trimLast && into.LastBlock is { } last)
         {
             var m = last.Margin;
@@ -234,7 +242,7 @@ internal sealed partial class MarkdownBuilder
         s.BorderFrom(K.QuoteBar).Fg(K.TextDim);
         var was = _inQuote;
         _inQuote = true;
-        Children(q, s.Blocks, 10);
+        Children(q, s.Blocks, 10, inset: s.Padding.Left + s.Padding.Right + s.BorderThickness.Left);
         _inQuote = was;
         return s;
     }
@@ -275,7 +283,7 @@ internal sealed partial class MarkdownBuilder
 
         var was = _inQuote;
         _inQuote = false;
-        Children(a, s.Blocks, 8);
+        Children(a, s.Blocks, 8, inset: s.Padding.Left + s.Padding.Right + s.BorderThickness.Left);
         _inQuote = was;
         return s;
     }
@@ -308,7 +316,7 @@ internal sealed partial class MarkdownBuilder
             var li = new ListItem { Tag = Rel(item) };
             if (!_inQuote) li.Fg(K.Text);
             else li.Fg(K.TextDim);
-            Children(item, li.Blocks, itemGap);
+            Children(item, li.Blocks, itemGap, inset: list.Padding.Left);
             list.ListItems.Add(li);
         }
 
@@ -383,35 +391,18 @@ internal sealed partial class MarkdownBuilder
             Tag = Rel(t),
         };
         table.BorderFrom(K.Border);
-        var widest = new int[colCount];
-        var longestWord = new int[colCount];
-        foreach (var row in t.OfType<MTableRow>())
-        {
-            var pos = 0;
-            foreach (var cell in row.OfType<MTableCell>())
-            {
-                var span = Math.Max(1, cell.ColumnSpan);
-                if (span == 1 && pos < colCount)
-                {
-                    var text = string.Concat(cell.OfType<ParagraphBlock>().Select(p => PlainText(p.Inline)));
-                    widest[pos] = Math.Max(widest[pos], text.Length);
-                    foreach (var word in text.Split(' ')) longestWord[pos] = Math.Max(longestWord[pos], word.Length);
-                }
-
-                pos += span;
-            }
-        }
-
-        // small tables keep their natural width; big ones fill the column with widths proportional to the content
-        var natural = widest.Select(w => Math.Max(64.0, w * 7.6 + 30)).ToArray();
-        var compact = natural.Sum() <= 440;
+        var columns = new ColumnInfo[colCount];
         for (var i = 0; i < colCount; i++)
         {
-            table.Columns.Add(new TableColumn
-            {
-                Width = compact ? new GridLength(natural[i]) : new GridLength(Math.Max(Math.Clamp(widest[i], 7, 46), longestWord[i] + 2) + 3, GridUnitType.Star),
-            });
+            columns[i] = new ColumnInfo();
+            table.Columns.Add(new TableColumn());
         }
+
+        var word = new double[colCount];
+        var line = new double[colCount];
+        var pageColumn = _column;
+        var sized = new List<(TextElement, double)>();
+        _inTable = true;
 
         var group = new TableRowGroup();
         table.RowGroups.Add(group);
@@ -442,7 +433,7 @@ internal sealed partial class MarkdownBuilder
                 var lastCol = colPos + span >= colCount;
                 var cell = new WTableCell
                 {
-                    Padding = new Thickness(13, 8, 13, 8),
+                    Padding = TableFit.NormalPadding,
                     ColumnSpan = span,
                     RowSpan = Math.Max(1, c.RowSpan),
                     BorderThickness = new Thickness(0, 0, lastCol ? 0 : 1, lastRow ? 0 : 1),
@@ -451,7 +442,7 @@ internal sealed partial class MarkdownBuilder
                 cell.SetResourceReference(WTableCell.BorderBrushProperty, row.IsHeader ? K.BorderStrong : K.Border);
 
                 var align = colPos < t.ColumnDefinitions.Count ? t.ColumnDefinitions[colPos].Alignment : null;
-                colPos += span;
+                _column = columns[Math.Min(colPos, colCount - 1)];
                 cell.TextAlignment = align switch
                 {
                     Markdig.Extensions.Tables.TableColumnAlign.Center => TextAlignment.Center,
@@ -462,11 +453,24 @@ internal sealed partial class MarkdownBuilder
                 Children(c, cell.Blocks, 0);
                 if (cell.Blocks.Count == 0) cell.Blocks.Add(new Paragraph());
                 wr.Cells.Add(cell);
+                var (cellWord, cellLine) = _widths.Measure(cell.Blocks, _body, row.IsHeader ? FontWeights.SemiBold : FontWeights.Normal, table.FontSize, sized);
+                if (span == 1 && colPos < colCount)
+                {
+                    word[colPos] = Math.Max(word[colPos], cellWord);
+                    line[colPos] = Math.Max(line[colPos], cellLine);
+                }
+
+                colPos += span;
             }
 
             group.Rows.Add(wr);
         }
 
+        _column = pageColumn;
+        _inTable = false;
+        var fit = new TableFit(table, _inset, word, line, columns, sized);
+        (_top.Tables ??= []).Add(fit);
+        fit.Fit(_column.ContentWidth + _column.Spare, _column.Overhang);
         return table;
     }
 
@@ -493,7 +497,7 @@ internal sealed partial class MarkdownBuilder
             first = false;
             var li = new ListItem { Tag = Rel(fn) };
             li.Fg(K.TextDim);
-            Children(fn, li.Blocks, 4);
+            Children(fn, li.Blocks, 4, inset: list.Padding.Left);
             _footTargets[fn] = li;
             list.ListItems.Add(li);
         }

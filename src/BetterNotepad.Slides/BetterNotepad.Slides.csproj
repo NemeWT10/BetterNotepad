@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PowerPoint presentations without any UI: the immutable model (slides, layouts, masters, shapes that keep their XML), what a
+       shape and its text look like after all inheritance, editing with undo, writing back only what changed. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.Slides</RootNamespace>
+    <AssemblyName>BetterNotepad.Slides</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Timing\effects.gz" LogicalName="BetterNotepad.Slides.effects.gz" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Slides.Wpf" />
+    <InternalsVisibleTo Include="SlidesPictures" />
+    <InternalsVisibleTo Include="SlidesShowCheck" />
+  </ItemGroup>
+
+</Project>

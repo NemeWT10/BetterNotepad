@@ -21,6 +21,12 @@ internal sealed class ColumnInfo : DependencyObject
         get => (double)GetValue(ContentWidthProperty);
         set => SetValue(ContentWidthProperty, value);
     }
+
+    /// <summary>Free page margin on each side of the column; tables too wide for the column may use it.</summary>
+    public double Overhang { get; set; }
+
+    /// <summary>Width beside the column that text and tables reach into but pictures do not.</summary>
+    public double Spare { get; set; }
 }
 
 internal enum ImageProblem { Remote, NotFound, Unsupported }
@@ -67,6 +73,18 @@ internal sealed class ImageHost : Border
     }
 
     private Image? _image;
+
+    /// <summary>Width before the picture is limited to its column.</summary>
+    public double NaturalWidth
+    {
+        get
+        {
+            if (_image is not null) return _image.Width;
+            if (Child is not { } note) return 0;
+            note.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return note.DesiredSize.Width;
+        }
+    }
 
     private Image MakeImage(int pixelWidth)
     {
@@ -158,6 +176,7 @@ internal sealed class ImageHost : Border
         };
         frame.SetResourceReference(BackgroundProperty, K.CodeBg);
         frame.SetResourceReference(BorderBrushProperty, K.Border);
+        frame.SetBinding(MaxWidthProperty, new Binding(nameof(ColumnInfo.ContentWidth)) { Source = _column });
         Child = frame;
         Remeasure();
     }

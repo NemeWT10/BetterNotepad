@@ -90,6 +90,7 @@ public sealed class FilesSettings : SettingsSection, ISettingsSection
     private int _autosaveSeconds = 30;
     private bool _restoreSession = true;
     private string? _lastFolder;
+    private string? _lastPictureFolder;
     private bool _previewOnLeft = true;
     private Dictionary<string, string> _defaultViews = new();
 
@@ -104,6 +105,9 @@ public sealed class FilesSettings : SettingsSection, ISettingsSection
     public int AutosaveSeconds { get => _autosaveSeconds; set => Set(ref _autosaveSeconds, Math.Clamp(value, 2, 3600)); }
     public bool RestoreSession { get => _restoreSession; set => Set(ref _restoreSession, value); }
     public string? LastFolder { get => _lastFolder; set => Set(ref _lastFolder, value); }
+
+    /// <summary>Folder of the last picture put into a document.</summary>
+    public string? LastPictureFolder { get => _lastPictureFolder; set => Set(ref _lastPictureFolder, value); }
 
     /// <summary>Markdown/HTML layout: preview on the left (user's sketch) or on the right.</summary>
     public bool PreviewOnLeft { get => _previewOnLeft; set => Set(ref _previewOnLeft, value); }

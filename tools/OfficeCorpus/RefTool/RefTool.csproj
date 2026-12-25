@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Turns reference PDFs into page images and line positions, and removes personal data from Office files. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>RefTool</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF removes the System.IO implicit using. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Only the native pdfium.dll; same version as the PDF library. -->
+    <PackageReference Include="bblanchon.PDFium.Win32" Version="157.0.8086" />
+  </ItemGroup>
+
+</Project>

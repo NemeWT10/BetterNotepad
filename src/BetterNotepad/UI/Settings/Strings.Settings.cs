@@ -171,7 +171,7 @@ internal static class SettingsStrings
 
         // ── units ──
         ["settings.unit.mb"] = ("{0} MB", "{0} MB"),
-        ["settings.unit.pt"] = ("{0} pt", "{0} pt"),
+        ["settings.unit.pt"] = ("{0} pkt", "{0} pt"),
         ["settings.unit.seconds"] = ("{0} s", "{0} s"),
         ["settings.unit.minutes"] = ("{0} min", "{0} min"),
         ["settings.unit.letters.one"] = ("{0} literze", "{0} letter"),
@@ -299,7 +299,9 @@ internal static class SettingsStrings
         ["settings.about.lic.dotnet"] = ("Środowisko uruchomieniowe i interfejs WPF.", "The runtime and the WPF user interface."),
         ["settings.about.lic.markdig"] = ("Podgląd Markdown.", "Markdown preview."),
         ["settings.about.lic.pdfium"] = ("Wyświetlanie, wyszukiwanie i drukowanie PDF.", "PDF rendering, search and printing."),
-        ["settings.about.lic.openxml"] = ("Konwersja PDF do Word.", "PDF to Word conversion."),
+        ["settings.about.lic.hyphPl"] = ("Dzielenie wyrazów w polskim tekście (Word). Copyright © 1987–1995 Hanna Kołodziejska, Bogusław Jackowski, Marek Ryćko.", "Hyphenation of Polish text (Word). Copyright © 1987–1995 Hanna Kołodziejska, Bogusław Jackowski, Marek Ryćko."),
+        ["settings.about.lic.hyphEn"] = ("Dzielenie wyrazów w angielskim tekście (Word). Copyright © 1990, 2004, 2005 Gerard D.C. Kuiken. Copying and distribution of this file, with or without modification, are permitted in any medium without royalty provided the copyright notice and this notice are preserved.",
+            "Hyphenation of English text (Word). Copyright © 1990, 2004, 2005 Gerard D.C. Kuiken. Copying and distribution of this file, with or without modification, are permitted in any medium without royalty provided the copyright notice and this notice are preserved."),
         ["settings.about.footer"] = ("{0} · licencja MIT · zero telemetrii", "{0} · MIT license · zero telemetry"),
     });
 }

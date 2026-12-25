@@ -1,6 +1,6 @@
 # BetterNotepad
 
-BetterNotepad is a fast, light notepad and code editor for Windows 11. It remembers everything you were working on and handles code, Markdown, PDF and binary files in one tabbed window. It ships as a single self-contained `.exe` and makes no network connections except an optional check for updates.
+BetterNotepad is a fast, light notepad and code editor for Windows 11. It remembers everything you were working on and handles code, Markdown, Word, Excel, PowerPoint, PDF and binary files in one tabbed window. It ships as a single self-contained `.exe` and makes no network connections except an optional check for updates.
 
 ## Install
 
@@ -23,6 +23,11 @@ Installed copies update themselves from Settings → Updates. To update by hand,
 - **Find and replace:** incremental search with regex, case and whole-word options.
 - **Command palette:** every command and quick file opening from the keyboard, with remappable shortcuts.
 - **Markdown:** live preview with a table of contents, split or single view, and clickable task lists.
+- **Word documents:** open, edit and save docx (and old doc) files page by page as in Word, with styles, lists, tables, pictures, headers and footers, page numbers, a table of contents, text boxes, automatic hyphenation (Polish and English), comments and equations; saving changes only what you edited.
+- **Excel workbooks:** open, edit and save xlsx (and old xls) files with formulas, number formats, sorting, filters, conditional formatting, frozen panes, charts and text boxes; macros in a file are kept but never run.
+- **PowerPoint presentations:** open, edit and save pptx files with text, shapes, tables, charts, pictures, themes, notes, comments, transitions and animations; old ppt files open too and are saved as pptx.
+- **Slide show:** full screen (F5) with a presenter view that shows notes, the next slide and a timer on your own screen, a pen and a laser pointer.
+- **Printing Word, Excel and PowerPoint files:** a print view (Ctrl+P) shows what will be printed and on how many pages, lets you drag the page breaks of a sheet, prints slides as handouts or notes, and saves to PDF.
 - **HTML and SVG:** live preview next to the code with local styles, scripts and images; content from the internet is blocked unless you allow it.
 - **Images:** view (zoom, animated GIF, rotate, save as another format) and make simple edits such as crop, shapes, text, pen and blur; saving an edited image removes EXIF/GPS data.
 - **CSV and TSV:** a table view with separator and header detection, sorting, filtering and cell editing that writes straight into the file.

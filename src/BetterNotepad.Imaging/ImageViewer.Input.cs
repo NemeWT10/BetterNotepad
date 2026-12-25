@@ -366,7 +366,8 @@ public sealed partial class ImageViewer
         _textZoom = _zoom;
         _textInput.Text = "";
         _textInput.FontSize = TextDip[_size];
-        _textInput.Foreground = new SolidColorBrush(_color);
+        // the caret in the color of the text: it shows wherever the text does
+        _textInput.Foreground = _textInput.CaretBrush = new SolidColorBrush(_color);
         _textFrame.Visibility = Visibility.Visible;
         PlaceText(ip);
         Dispatcher.BeginInvoke(() => _textInput.Focus(), System.Windows.Threading.DispatcherPriority.Input);

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests of the Word and Excel libraries (no app, no windows; WPF only for fonts and off-screen drawing). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>BetterNotepad.Office.Tests</RootNamespace>
+    <AssemblyName>BetterNotepad.Office.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Math\WordMeasures.txt" LogicalName="WordMeasures.txt" />
+    <EmbeddedResource Include="Clips\office.zip" LogicalName="office.zip" />
+    <EmbeddedResource Include="Drawing\ConnectionSites.txt" LogicalName="ConnectionSites.txt" />
+    <!-- the same checks the comparison tool runs over whole folders -->
+    <Compile Include="..\..\tools\OfficeCompare\LayoutCheck.cs" Link="Layout\LayoutCheck.cs" />
+    <!-- the colors of the app: a new theme is tested without a change here -->
+    <Compile Include="..\..\src\BetterNotepad\UI\Themes\ThemePalette.cs" Link="Themes\ThemePalette.cs" />
+    <Compile Include="..\..\src\BetterNotepad\UI\Themes\Palettes.cs" Link="Themes\Palettes.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office.LegacyHost\BetterNotepad.Office.LegacyHost.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Office.Legacy\BetterNotepad.Office.Legacy.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Word.Wpf\BetterNotepad.Word.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Sheet.Wpf\BetterNotepad.Sheet.Wpf.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
+    <!-- PDFium, to check what the PDF export wrote -->
+    <ProjectReference Include="..\..\src\BetterNotepad.Pdf\BetterNotepad.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

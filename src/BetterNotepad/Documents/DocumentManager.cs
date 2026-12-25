@@ -13,6 +13,9 @@ public interface IDocumentFactory
     DocumentKind Kind { get; }
 
     Document Create(string path, Guid? id = null);
+
+    /// <summary>A new, untitled document of this kind (or one coming back with the session), null = the kind has none.</summary>
+    Document? CreateUntitled(Guid? id = null) => null;
 }
 
 /// <summary>All open documents (across every window and tab group).</summary>
@@ -67,10 +70,26 @@ public sealed class DocumentManager
         return doc;
     }
 
-    /// <summary>Like Notepad++: the smallest number no open untitled tab uses ("new 1" again once the others are closed).</summary>
-    public int LowestFreeUntitledNumber()
+    /// <summary>A new, untitled document of a non-text kind ("new document 1.docx"); null when no module makes them.</summary>
+    public Document? NewUntitled(DocumentKind kind)
     {
-        var used = Documents.Where(d => d.IsUntitled && d.UntitledNumber > 0).Select(d => d.UntitledNumber).ToHashSet();
+        if (CreateUntitled(kind) is not { } doc) return null;
+        doc.UntitledNumber = LowestFreeUntitledNumber(kind);
+        Add(doc);
+        return doc;
+    }
+
+    /// <summary>An untitled document object of a non-text kind, not open yet (the session restores one with its id).</summary>
+    public Document? CreateUntitled(DocumentKind kind, Guid? id = null) => _factories.TryGetValue(kind, out var f) ? f.CreateUntitled(id) : null;
+
+    /// <summary>
+    /// Like Notepad++: the smallest number no open untitled tab uses ("new 1" again once the others are closed). Word and
+    /// Excel documents count on their own.
+    /// </summary>
+    public int LowestFreeUntitledNumber(DocumentKind kind = DocumentKind.Text)
+    {
+        static DocumentKind Series(DocumentKind k) => FileTypes.IsTextual(k) ? DocumentKind.Text : k;
+        var used = Documents.Where(d => d.IsUntitled && d.UntitledNumber > 0 && Series(d.Kind) == Series(kind)).Select(d => d.UntitledNumber).ToHashSet();
         var n = 1;
         while (used.Contains(n)) n++;
         return n;

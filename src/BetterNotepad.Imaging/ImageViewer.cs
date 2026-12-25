@@ -175,14 +175,17 @@ public sealed partial class ImageViewer : UserControl, IDisposable
         _textInput.FontFamily = Annotation.TextFont;
         _textInput.FontWeight = FontWeights.SemiBold;
         _textInput.MinWidth = 40;
-        _textInput.SetResourceReference(TextBox.CaretBrushProperty, "Brush.Accent");
+        _textInput.SetResourceReference(TextBox.SelectionBrushProperty, "Brush.AccentOnPaper");
         _textInput.PreviewKeyDown += OnTextKey;
         _textInput.LostKeyboardFocus += (_, _) => CommitText();
-        _textFrame.Child = _textInput;
+        // on a picture of any color: a line in the accent with a white one around it
+        var line = new Border { Child = _textInput, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3) };
+        line.SetResourceReference(Border.BorderBrushProperty, "Brush.AccentOnPaper");
+        _textFrame.Child = line;
+        _textFrame.BorderBrush = Brushes.White;
         _textFrame.BorderThickness = new Thickness(1);
         _textFrame.CornerRadius = new CornerRadius(4);
-        _textFrame.Padding = new Thickness(3, 1, 3, 1);
-        _textFrame.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
+        line.Padding = new Thickness(2, 0, 2, 0);
         _textFrame.Visibility = Visibility.Collapsed;
         _stage.Children.Add(_textFrame);
 
@@ -1047,7 +1050,7 @@ public sealed partial class ImageViewer : UserControl, IDisposable
         var d = 10 + _size * 3;
         _styleDot.Width = d;
         _styleDot.Height = d;
-        _textInput.Foreground = new SolidColorBrush(_color);
+        _textInput.Foreground = _textInput.CaretBrush = new SolidColorBrush(_color);
     }
 
     private void UpdateInfo()

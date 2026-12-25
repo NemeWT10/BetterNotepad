@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Word documents on screen: page layout like Word's, drawing, the page view and the editor. -->
+  <PropertyGroup>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>BetterNotepad.Word.Wpf</RootNamespace>
+    <AssemblyName>BetterNotepad.Word.Wpf</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Word\BetterNotepad.Word.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Office.Wpf\BetterNotepad.Office.Wpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="BetterNotepad.Office.Wpf.Fonts" />
+    <!-- helpers of all document views -->
+    <Using Include="BetterNotepad.Office.Wpf.Viewing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad" />
+    <InternalsVisibleTo Include="OfficeCompare" />
+  </ItemGroup>
+
+</Project>

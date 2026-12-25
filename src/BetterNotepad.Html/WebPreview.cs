@@ -55,9 +55,15 @@ public abstract class WebPreview : UserControl, IDisposable
     private bool _capturing;
     private bool _captureAgain;
     private Point _pressPoint;
-    private Image? _cover;
+    /// <summary>A plain area in the color of the page's ground, the still picture of the page in it as soon as there is one.</summary>
+    private Border? _cover;
     private int _coverGeneration;
+    private bool _coverAsked;
+
+    /// <summary>How long an overlay waits for the picture: at once a plain area would flicker between the page and its picture.</summary>
+    private static readonly TimeSpan CoverPatience = TimeSpan.FromMilliseconds(80);
     private Task? _init;
+    private TaskCompletionSource? _letGo;
     private bool _holdsRuntime;
     private DispatcherTimer? _timer;
 
@@ -129,8 +135,17 @@ public abstract class WebPreview : UserControl, IDisposable
     /// <summary>A native WebView window is on screen: in-window overlays need <see cref="SetCoveredAsync"/>.</summary>
     public bool NeedsCover => _web is not null && !_composited && !_pictureMode;
 
-    /// <summary>The live page is swapped for a still picture of itself right now.</summary>
+    /// <summary>The live page is swapped for a still picture of itself (or a plain area until there is one) right now.</summary>
     public bool IsCovered => _cover is not null;
+
+    /// <summary>For the app's self-test: the still picture is there.</summary>
+    internal bool HasCoverPicture => _cover?.Child is not null;
+
+    /// <summary>For the app's self-test: the control that owns the native window of the page.</summary>
+    internal FrameworkElement? NativeHost => _host;
+
+    /// <summary>Tests: a capture that takes long or fails.</summary>
+    internal Func<Task<BitmapSource?>>? CaptureInstead { get; set; }
 
     /// <summary>The page has the keyboard focus.</summary>
     public bool IsPageFocused => _host?.IsKeyboardFocusWithin == true;
@@ -261,8 +276,18 @@ public abstract class WebPreview : UserControl, IDisposable
             _offstage = null;
         }
         _pictureMode = false;
+        // a start that is still on its way: nobody waits for it any more, and the next show makes one of its own
+        _init = null;
+        _letGo?.TrySetResult();
+        _letGo = null;
+        if (_link is { } link)
+        {
+            link.Owner = null;
+            _link = null;
+        }
         if (_host is { } host)
         {
+            host.PreviewKeyDown -= OnWebKeyDown;
             var web = _web;
             _host = null;
             _web = null;
@@ -295,22 +320,59 @@ public abstract class WebPreview : UserControl, IDisposable
     /// the preview, call with true: the page is swapped for a still picture of itself; false brings the live page back.
     /// Overlapping calls are fine: the last one wins.
     /// </summary>
-    public async Task SetCoveredAsync(bool covered)
+    /// <param name="atOnce">
+    /// However long the browser takes, and also when it has no picture to give, the overlay does not stay behind the page: after a moment in
+    /// which nearly every picture is there (and an overlay has hardly begun to appear) a plain area takes the place of the page. False: the page
+    /// stays until the picture is there (something small that need not be seen in the first moment).
+    /// </param>
+    public async Task SetCoveredAsync(bool covered, bool atOnce = true)
     {
         var generation = ++_coverGeneration;
+        _coverAsked = covered && atOnce;
         if (!covered)
         {
             RemoveCover();
-            if (_host is not null) _host.Visibility = Visibility.Visible;
             return;
         }
-        if (_cover is not null || _web?.CoreWebView2 is null) return;
-        var shot = await CaptureAsync();
-        if (generation != _coverGeneration || shot is null || _host is null || _disposed) return;
-        _cover = new Image { Source = shot, Stretch = Stretch.Fill };
-        RenderOptions.SetBitmapScalingMode(_cover, BitmapScalingMode.HighQuality);
+        // (a browser that is still starting is covered as soon as its window is there, see CreateAsync)
+        if (!NeedsCover) return;
+        if (_web?.CoreWebView2 is null)
+        {
+            if (atOnce) PutCover();
+            return;
+        }
+        if (_cover?.Child is not null) return;
+        var capture = CaptureInstead?.Invoke() ?? CaptureAsync();
+        if (atOnce && _cover is null && await Task.WhenAny(capture, Task.Delay(CoverPatience)) != capture)
+        {
+            if (generation != _coverGeneration || _disposed) return;
+            PutCover();
+        }
+        var shot = await capture;
+        if (atOnce && shot is null && generation == _coverGeneration && !_disposed) PutCover();
+        if (generation != _coverGeneration || _host is null || _disposed) return;
+        if (shot is not null)
+        {
+            PutCover();
+            var picture = new Image { Source = shot, Stretch = Stretch.Fill };
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            _cover!.Child = picture;
+        }
+        if (_cover is not null) _host.Visibility = Visibility.Hidden; // nobody sees it: it need not draw either
+    }
+
+    /// <summary>
+    /// The plain area. The native window moves out of the client area instead of being hidden: a hidden page is not drawn any more, and then
+    /// there is no picture of it to be had.
+    /// </summary>
+    private void PutCover()
+    {
+        if (_cover is not null || _host is null) return;
+        // the ground the page stands on: a light page in a dark theme does not turn dark for a moment
+        _cover = new Border { Background = new SolidColorBrush(_backgroundSet is null || _themedPage ? ThemeBackground : PageBackground()) };
         _root.Children.Add(_cover);
-        _host.Visibility = Visibility.Hidden;
+        _host.Margin = new Thickness(OffstageX, 0, -OffstageX, 0); // the same size: the page does not lay itself out again
+        _root.UpdateLayout();
     }
 
     /// <summary>The page as a picture (WebView2's own capture of its content; never the screen).</summary>
@@ -544,13 +606,14 @@ public abstract class WebPreview : UserControl, IDisposable
             }
             _init = CreateAsync();
         }
+        var mine = _init;
         try
         {
-            await _init;
+            await mine;
         }
         finally
         {
-            _init = null;
+            if (_init == mine) _init = null; // (else it was let go of, and another start is on its way)
         }
         return _web?.CoreWebView2 is not null;
     }
@@ -609,16 +672,21 @@ public abstract class WebPreview : UserControl, IDisposable
         _web = web;
         if (_pictureMode) BuildPictureStage(host);
         else _root.Children.Add(host);
+        if (_coverAsked && NeedsCover) PutCover(); // a dialog opened while the page was not there yet
         _holdsRuntime = true;
+        var letGo = _letGo = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         try
         {
-            var env = await WebViewRuntime.Acquire(Options);
-            if (_web != web) return;
-            await web.EnsureCoreWebView2Async(env);
-            if (_web != web) return;
+            // released while the browser starts: this ends at once. The control was disposed of and closes a page that comes late by itself;
+            // left alone it would never end when its window was not there yet.
+            var environment = WebViewRuntime.Acquire(Options);
+            if (!await Before(letGo.Task, environment) || _web != web) return;
+            if (!await Before(letGo.Task, StartInstead?.Invoke() ?? web.EnsureCoreWebView2Async(await environment)) || _web != web) return;
             var core = web.CoreWebView2;
             Configure(core);
-            await core.AddScriptToExecuteOnDocumentCreatedAsync(PreviewBridge.Script);
+            var adding = core.AddScriptToExecuteOnDocumentCreatedAsync(PreviewBridge.Script);
+            WhenAsked?.Invoke(this);
+            await Before(letGo.Task, adding);
         }
         catch (Exception ex)
         {
@@ -627,6 +695,24 @@ public abstract class WebPreview : UserControl, IDisposable
             ShowMessage(Options.Labels.LoadFailed, ex.Message, null);
         }
     }
+
+    /// <summary>Waits for a step of the start; false when the preview was let go of before. The step may still end or fail then, unnoticed.</summary>
+    private static async Task<bool> Before(Task letGo, Task step)
+    {
+        if (await Task.WhenAny(step, letGo) == step)
+        {
+            await step;
+            return true;
+        }
+        _ = step.ContinueWith(static t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return false;
+    }
+
+    /// <summary>Tests: the page exists and was asked for something it has not answered yet.</summary>
+    internal static Action<WebPreview>? WhenAsked { get; set; }
+
+    /// <summary>Tests: takes the place of the browser's start.</summary>
+    internal static Func<Task>? StartInstead { get; set; }
 
     private void Configure(CoreWebView2 core)
     {
@@ -653,26 +739,60 @@ public abstract class WebPreview : UserControl, IDisposable
         {
             core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All); // older runtime: documents only
         }
-        core.WebResourceRequested += OnResourceRequested;
-        core.NavigationStarting += OnNavigationStarting;
-        core.FrameNavigationStarting += OnFrameNavigationStarting;
-        core.NewWindowRequested += OnNewWindowRequested;
-        core.WebMessageReceived += OnWebMessage;
-        core.ContextMenuRequested += OnContextMenu;
-        core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
-        core.DownloadStarting += (_, e) => e.Cancel = true;
-        core.ProcessFailed += OnProcessFailed;
-        core.NavigationCompleted += (_, _) => _navigating = false;
-        TryHook(() => core.LaunchingExternalUriScheme += (_, e) => e.Cancel = true); // no protocol handlers from a page
-        TryHook(() => core.ScreenCaptureStarting += (_, e) => e.Cancel = true); // a page never sees the screen
-        TryHook(() => core.BasicAuthenticationRequested += (_, e) => e.Cancel = true);
-        TryHook(() => core.SaveAsUIShowing += (_, e) => e.Cancel = true);
+        // The handlers know the preview only through a link that is cut on release: whatever of the page the browser's side still holds then
+        // (a question it never answers), it does not hold the preview and the document. What a page asks for while it goes is refused.
+        Listen(core, _link = new Link(this));
         if (Trace is { } trace)
         {
             core.NavigationCompleted += (_, e) => trace($"nav done ok={e.IsSuccess} status={e.WebErrorStatus} http={e.HttpStatusCode}");
             core.NavigationStarting += (_, e) => trace($"nav start {e.Uri} kind={e.NavigationKind} cancel={e.Cancel}");
             core.WebResourceRequested += (_, e) => trace($"req {e.Request.Uri} served={e.Response is not null}");
         }
+    }
+
+    private sealed class Link(WebPreview owner)
+    {
+        public WebPreview? Owner { get; set; } = owner;
+    }
+
+    private Link? _link;
+
+    /// <summary>Static, so that no handler can keep the preview by accident.</summary>
+    private static void Listen(CoreWebView2 core, Link link)
+    {
+        core.WebResourceRequested += (s, e) =>
+        {
+            if (link.Owner is { } p) p.OnResourceRequested(s, e);
+            else TryHook(() => e.Response = ((CoreWebView2)s!).Environment.CreateWebResourceResponse(null, 403, "Blocked", ""));
+        };
+        core.NavigationStarting += (s, e) =>
+        {
+            if (link.Owner is { } p) p.OnNavigationStarting(s, e);
+            else e.Cancel = true;
+        };
+        core.FrameNavigationStarting += (s, e) =>
+        {
+            if (link.Owner is { } p) p.OnFrameNavigationStarting(s, e);
+            else e.Cancel = true;
+        };
+        core.NewWindowRequested += (s, e) =>
+        {
+            if (link.Owner is { } p) p.OnNewWindowRequested(s, e);
+            else e.Handled = true;
+        };
+        core.WebMessageReceived += (s, e) => link.Owner?.OnWebMessage(s, e);
+        core.ContextMenuRequested += OnContextMenu;
+        core.PermissionRequested += static (_, e) => e.State = CoreWebView2PermissionState.Deny;
+        core.DownloadStarting += static (_, e) => e.Cancel = true;
+        core.ProcessFailed += (s, e) => link.Owner?.OnProcessFailed(s, e);
+        core.NavigationCompleted += (_, _) =>
+        {
+            if (link.Owner is { } p) p._navigating = false;
+        };
+        TryHook(() => core.LaunchingExternalUriScheme += static (_, e) => e.Cancel = true); // no protocol handlers from a page
+        TryHook(() => core.ScreenCaptureStarting += static (_, e) => e.Cancel = true); // a page never sees the screen
+        TryHook(() => core.BasicAuthenticationRequested += static (_, e) => e.Cancel = true);
+        TryHook(() => core.SaveAsUIShowing += static (_, e) => e.Cancel = true);
     }
 
     /// <summary>Events newer than the installed runtime throw on subscription: the preview works without them.</summary>
@@ -1143,6 +1263,11 @@ public abstract class WebPreview : UserControl, IDisposable
 
     private void RemoveCover()
     {
+        if (_host is not null)
+        {
+            _host.Visibility = Visibility.Visible;
+            if (_cover is not null) _host.Margin = default;
+        }
         if (_cover is null) return;
         _root.Children.Remove(_cover);
         _cover = null;

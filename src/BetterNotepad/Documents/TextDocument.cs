@@ -104,9 +104,9 @@ public sealed class TextDocument : Document
         (_buffer is null && (PendingBackupText is not null || RestoreFromBackup));
 
     /// <summary>Unsaved content that must survive a restart (untitled with text, or changes vs. the file on disk).</summary>
-    public bool NeedsBackup => _buffer is not null
+    public bool NeedsBackup => !_closed && _buffer is not null
         ? IsDirty && (_buffer.TextLength > 0 || !IsUntitled)
-        : PendingBackupText is not null || RestoreFromBackup;
+        : !_closed && (PendingBackupText is not null || RestoreFromBackup);
 
     public event EventHandler? BufferChanged;
 
@@ -153,6 +153,7 @@ public sealed class TextDocument : Document
             if (File.Exists(file))
             {
                 PendingBackupText = await File.ReadAllTextAsync(file, Encoding.UTF8);
+                if (_closed) PendingBackupText = null;
                 fromBackupFile = true;
             }
             RestoreFromBackup = false;
@@ -190,6 +191,7 @@ public sealed class TextDocument : Document
 
     private void ApplyLoaded(TextFileContent content, long largeThreshold)
     {
+        if (_closed) return; // closed while it was read
         Encoding = content.Encoding;
         HasBom = content.HasBom;
         Eol = content.Eol;
@@ -245,6 +247,8 @@ public sealed class TextDocument : Document
     /// <summary>Writes the buffer to <paramref name="path"/> (Save / Save As).</summary>
     public void SaveTo(string path)
     {
+        // (its text is gone: an empty one must never take the place of the file)
+        if (_closed) throw new InvalidOperationException("Document closed.");
         var text = _buffer?.Text ?? PendingBackupText ?? "";
         TextFileIO.Write(path, text, Encoding, HasBom);
         var fi = new FileInfo(path);
@@ -365,5 +369,14 @@ public sealed class TextDocument : Document
             _buffer.UndoStack.PropertyChanged -= OnUndoChanged;
             _buffer.TextChanged -= OnTextChanged;
         }
+        // whoever still holds the closed document (a view on its way out, a program that reads the screen) does not hold its text
+        _closed = true;
+        Editor.Bookmarks.BookmarkSet.Close(this);
+        _buffer = new AvalonDocument();
+        PendingBackupText = null;
+        RestoreFromBackup = false;
+        _forcedDirty = false;
     }
+
+    private bool _closed;
 }

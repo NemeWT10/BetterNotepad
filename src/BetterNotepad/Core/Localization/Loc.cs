@@ -13,7 +13,7 @@ public sealed class Loc : INotifyPropertyChanged
 {
     public static Loc I { get; } = new();
 
-    private static readonly Dictionary<string, (string Pl, string En)> Table = new(StringComparer.Ordinal);
+    private static volatile Dictionary<string, (string Pl, string En)> Table = new(StringComparer.Ordinal);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -34,6 +34,17 @@ public sealed class Loc : INotifyPropertyChanged
             if (!Table.TryAdd(k, v))
                 throw new InvalidOperationException($"Duplicate localization key '{k}'.");
         }
+    }
+
+    /// <summary>Texts of a part that is loaded while the app runs: other threads may be reading, so a complete new table takes the old one's place. One caller at a time.</summary>
+    public static void RegisterLate(IReadOnlyDictionary<string, (string Pl, string En)> entries)
+    {
+        var next = new Dictionary<string, (string Pl, string En)>(Table, StringComparer.Ordinal);
+        foreach (var (k, v) in entries)
+        {
+            if (!next.TryAdd(k, v)) throw new InvalidOperationException($"Duplicate localization key '{k}'.");
+        }
+        Table = next;
     }
 
     public static IReadOnlyDictionary<string, (string Pl, string En)> AllEntries => Table;

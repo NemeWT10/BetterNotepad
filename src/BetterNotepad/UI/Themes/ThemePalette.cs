@@ -16,6 +16,8 @@ public sealed record ThemePalette
     // ── accent ──
     public required Color Accent { get; init; }
     public required Color Accent2 { get; init; }
+    /// <summary>The accent for selections, frames and handles over pages, cells and slides: of middle lightness, so that it shows on white and on black, also when the theme's accent is a light one.</summary>
+    public required Color AccentOnPaper { get; init; }
     public required Color Glow { get; init; }
     public required Color Shadow { get; init; }
     public required Color AccentSoft { get; init; }

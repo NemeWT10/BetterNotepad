@@ -44,7 +44,7 @@ internal static class ExportStrings
         ["listing.opt.colors"] = ("Kolorowanie składni", "Syntax colors"),
         ["listing.opt.colors.tip"] = ("Ciemne, stonowane kolory, czytelne także w druku czarno-białym", "Dark, muted colors that stay legible in black-and-white print"),
         ["listing.opt.frame"] = ("Ramka", "Frame"),
-        ["listing.opt.frame.tip"] = ("Cienka ramka 0,5 pt wokół kodu", "Thin 0.5 pt frame around the code"),
+        ["listing.opt.frame.tip"] = ("Cienka ramka 0,5 pkt wokół kodu", "Thin 0.5 pt frame around the code"),
         ["listing.opt.captionBelow"] = ("Podpis pod listingiem", "Caption below"),
         ["listing.opt.captionBelow.tip"] = ("Domyślnie podpis jest nad listingiem, jak przy tabeli", "By default the caption is above the listing, as for a table"),
         ["listing.opt.dedent"] = ("Usuń wspólne wcięcie", "Remove common indent"),

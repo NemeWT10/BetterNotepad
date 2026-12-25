@@ -133,7 +133,7 @@ internal sealed class ListingDialog
         font.ColumnDefinitions.Add(new ColumnDefinition());
         font.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var fontSeg = Segment("listing.font", [("Consolas", "Consolas"), ("Courier New", "Courier New")], () => _s.ListingFont, v => { _s.ListingFont = v; Recapture(); });
-        var sizeSeg = Segment("listing.size", [("9", "9 pt"), ("10", "10 pt"), ("11", "11 pt")], () => _s.ListingFontSize.ToString("0"),
+        var sizeSeg = Segment("listing.size", [.. new[] { "9", "10", "11" }.Select(static n => (n, Loc.T("settings.unit.pt", n)))], () => _s.ListingFontSize.ToString("0"),
             v => { _s.ListingFontSize = double.Parse(v); Recapture(); });
         Grid.SetColumn(sizeSeg, 2);
         font.Children.Add(fontSeg);

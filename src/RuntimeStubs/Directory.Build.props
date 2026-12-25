@@ -1,0 +1,28 @@
+<Project>
+  <Import Project="..\..\Directory.Build.props" />
+
+  <!--
+    Stand-ins for assemblies of the runtime that the program names but does not use (published exe only, see
+    src\BetterNotepad\UnusedRuntime.props):
+      System.Windows.Forms             the text editor hides the mouse pointer while typing and asks for the working area of a screen: two small
+                                       calls that would otherwise bring in 20 MB of Windows Forms
+      System.Windows.Controls.Ribbon,  compiled XAML lists every assembly that may hold a class of WPF's namespace; both are only looked
+      WindowsFormsIntegration          through for names that WPF itself has
+      System.Configuration.Configuration-  WPF looks for switches in a .config file at every start; there is none
+      Manager
+      System.Linq.Expressions          named for the spelling of WPF's own text boxes, for binding to dynamic objects and by XmlSerializer
+      System.Security.Cryptography.Xml signed XPS documents
+      System.Diagnostics.EventLog      where WPF would complain about switches for accessibility
+    What BundleCheck (tools\BundleCheck, with the option why) finds to lead to one of them must stay out of reach of the program.
+    Should new code need one of them after all, only the published exe shows it: a NotSupportedException that names the stand-in, or for
+    settings and the event log nothing at all happens. Then take its name out of UnusedRuntime.props and delete its folder here. The first
+    two would come with: spelling in a TextBox of WPF (SpellCheck.IsEnabled), "dynamic", XmlSerializer, ConfigurationManager.
+    The version is the runtime's, so the references of the libraries bind to them.
+  -->
+  <PropertyGroup>
+    <AssemblyVersion>10.0.0.0</AssemblyVersion>
+    <RootNamespace></RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Description>Stand-in of BetterNotepad for a runtime assembly it does not use</Description>
+  </PropertyGroup>
+</Project>

@@ -97,6 +97,8 @@ internal static class MarkdownSelfTest
             doc.Buffer.UndoStack.Undo(); // the long page
         }
 
+        if (pv is not null) await Tables(w, group, doc, pv, Check);
+
         // fenced code is colored by the editor's definitions
         var runs = CodeHighlighter.Highlight("csharp", "var x = 1; // one")?.OfType<Run>().ToList() ?? [];
         Check(runs.Count >= 3 && runs.Any(r => r.ReadLocalValue(TextElement.ForegroundProperty) != System.Windows.DependencyProperty.UnsetValue),
@@ -106,6 +108,43 @@ internal static class MarkdownSelfTest
         foreach (var d in new[] { other, path }.Select(p => DocumentManager.I.FindByPath(p)).OfType<Document>().ToList())
             if (Workspace.I.Locate(d) is { } where) await w.CloseTabAsync(where.Group, d);
         await Idle(w, 100);
+    }
+
+    /// <summary>Tables of many and of few columns: every cell stays on the page at any width, and no word is broken where there is room.</summary>
+    private static async Task Tables(MainWindow w, TabGroup group, TextDocument doc, MarkdownPreviewView pv, Action<bool, string> check)
+    {
+        group.Active = doc;
+        string[] names = ["No.", "Name", "Type", "Size", "Author", "Created", "Modified", "Status", "Priority", "Remarks"];
+        var wide = $"\n| {string.Join(" | ", names)} |\n|{string.Concat(names.Select(_ => "---|"))}\n"
+            + "| 1 | main-document.docx | Word document | 1.2 MB | John Smith | 2026-01-02 | 2026-03-04 | Approved | High | To be checked before it is handed in |\n"
+            + "| 2 | results.xlsx | Workbook | 340 KB | Ann Brown | 2026-01-05 | 2026-02-11 | Open | Low | `fix_the_names_of_all_elements` |\n";
+        const string small = "\n| Parameter | Value | Unit |\n|---|---|---|\n| Supply voltage | 3.3 | V (typical) |\n| Frequency | 72 | MHz |\n";
+        doc.Buffer.Insert(doc.Buffer.TextLength, "\n" + wide + small + "\n> quoted\n>" + small.Replace("\n|", "\n> |") + "\n");
+        await Idle(w, 400);
+        pv.Preview.FlushPending();
+        var zoom = pv.Preview.Zoom;
+        foreach (var percent in new[] { 100.0, 60, 150, 200, 100 })
+        {
+            pv.Preview.Zoom = percent;
+            await Idle(w, 150);
+            var tables = pv.Preview.Document.Blocks.SelectMany(b => b is Section s ? s.Blocks : (IEnumerable<Block>)[b]).OfType<Table>().ToList();
+            check(tables.Count == 3, $"tables: {tables.Count}");
+            var edge = pv.Preview.ActualWidth;
+            foreach (var table in tables)
+            foreach (var row in table.RowGroups.SelectMany(g => g.Rows))
+            foreach (var cell in row.Cells)
+            {
+                var start = cell.ContentStart.GetInsertionPosition(LogicalDirection.Forward).GetCharacterRect(LogicalDirection.Forward);
+                var end = cell.ContentEnd.GetInsertionPosition(LogicalDirection.Backward).GetCharacterRect(LogicalDirection.Backward);
+                var text = new TextRange(cell.ContentStart, cell.ContentEnd).Text.Trim();
+                check(!start.IsEmpty && !end.IsEmpty && start.Left > 0 && start.Left < edge && end.Right > 0 && end.Right <= edge, $"table cell “{text}” is not on the page at {percent} % ({start.Left:0}…{end.Right:0} of {edge:0})");
+                if (percent <= 100 && table.Columns.Count == 3 && !text.Contains(' '))
+                    check(Math.Abs(start.Top - end.Top) < 3, $"“{text}” is broken at {percent} %");
+            }
+        }
+        pv.Preview.Zoom = zoom;
+        doc.Buffer.UndoStack.Undo();
+        await Idle(w, 200);
     }
 
     private static System.Windows.Controls.ScrollViewer? FindScroller(System.Windows.DependencyObject root)

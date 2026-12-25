@@ -23,10 +23,10 @@ public sealed partial class ImageViewer
 
     internal void SetColor(int index) => _swatches[index].IsChecked = true;
 
-    internal void TypeText(string text)
+    internal void TypeText(string text, bool commit = true)
     {
         _textInput.Text = text;
-        CommitText();
+        if (commit) CommitText();
     }
 
     internal void ApplyCropForTest() => ApplyCrop();

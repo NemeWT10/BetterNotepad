@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes invented presentations that exercise what .pptx files can hold, and checks their structure (order of elements, ids, links between
+       parts). Not part of the app.
+         dotnet run -c Release - - <output folder> [filter]      writes pptx\, micro\ and INDEX.md, then checks every file
+         dotnet run -c Release - - check <file or folder>        only checks -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>SlidesCorpus</RootNamespace>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF removes the System.IO implicit using. -->
+    <Using Include="System.IO" />
+    <EmbeddedResource Include="Check\*.txt" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Xml\TableStyles.xml" LogicalName="TableStyles.xml" />
+    <Compile Remove="Reference\**" />
+    <!-- More decks from a folder outside the repository: -p:MoreDecks=<folder>. -->
+    <Compile Include="$(MoreDecks)\**\*.cs" Condition="'$(MoreDecks)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+  </ItemGroup>
+
+</Project>

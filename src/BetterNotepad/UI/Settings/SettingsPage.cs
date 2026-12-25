@@ -23,6 +23,7 @@ public static class SettingsPageIds
     public const string Appearance = "appearance";
     public const string Editor = "editor";
     public const string Files = "files";
+    public const string Office = "office";
     public const string Shortcuts = "shortcuts";
     public const string System = "system";
     public const string Updates = "updates";
@@ -42,6 +43,7 @@ public sealed partial class SettingsPage : Grid
         (SettingsPageIds.Appearance, "\uE790"),
         (SettingsPageIds.Editor, "\uE943"),
         (SettingsPageIds.Files, "\uE8A5"),
+        (SettingsPageIds.Office, Glyphs.Word),
         (SettingsPageIds.Shortcuts, "\uE765"),
         (SettingsPageIds.System, "\uE770"),
         (SettingsPageIds.Updates, "\uE895"),
@@ -149,6 +151,7 @@ public sealed partial class SettingsPage : Grid
             "keys" or "keymap" or "keyboard" or "keybindings" => SettingsPageIds.Shortcuts,
             "theme" or "themes" => SettingsPageIds.Appearance,
             "update" => SettingsPageIds.Updates,
+            "word" or "excel" or "powerpoint" => SettingsPageIds.Office,
             _ => p,
         };
         return Pages.Any(x => x.Id == p) ? p : null;
@@ -352,6 +355,7 @@ public sealed partial class SettingsPage : Grid
             case SettingsPageIds.Appearance: BuildAppearance(panel); break;
             case SettingsPageIds.Editor: BuildEditor(panel); break;
             case SettingsPageIds.Files: BuildFiles(panel); break;
+            case SettingsPageIds.Office: BuildOffice(panel); break;
             case SettingsPageIds.Shortcuts: BuildShortcuts(panel); break;
             case SettingsPageIds.System: BuildSystem(panel); break;
             case SettingsPageIds.Updates: BuildUpdates(panel); break;

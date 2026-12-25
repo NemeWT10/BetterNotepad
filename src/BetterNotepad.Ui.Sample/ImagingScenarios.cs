@@ -95,6 +95,9 @@ internal static class ImagingScenarios
         v.SetSize(2);
         v.SetTool(EditTool.Text);
         v.PointerDown(S(1250, 260), 1, false);
+        v.TypeText("Golden hour", commit: false);
+        await Task.Delay(50);
+        Snapshot(v, $"img_typing_{theme}.png");
         v.TypeText("Golden hour");
         Drag(EditTool.Blur, S(2300, 1450), S(2900, 1800));
         Drag(EditTool.Pixelate, S(1500, 1600), S(2100, 1900));

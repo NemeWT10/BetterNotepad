@@ -36,6 +36,24 @@ public interface ISaveableDocument
 
     /// <summary>"Keep my version" after a change on disk: stays unsaved, saving overwrites (or recreates) the file.</summary>
     void KeepMine();
+
+    /// <summary>Changes made in the app that are not in the file (a change on disk alone does not count).</summary>
+    bool HasOwnChanges { get; }
+
+    /// <summary>Saving needs a new file name although there is a file: an old .doc / .xls / .ppt is never overwritten.</summary>
+    bool MustSaveAs => false;
+
+    /// <summary><see cref="SaveToAsync"/> can write a protected file through the elevated helper.</summary>
+    bool CanSaveElevated => false;
+
+    /// <summary>Like <see cref="SaveToAsync"/>, with administrator rights (Windows asks). False: refused or failed.</summary>
+    Task<bool> SaveElevatedAsync(string path, int filterIndex = 0) => Task.FromResult(false);
+}
+
+/// <summary>A non-text document with a view state worth keeping across restarts (caret, scroll, zoom, sheet), as a text of its own making.</summary>
+public interface ISessionState
+{
+    string? SessionState { get; set; }
 }
 
 /// <summary>
@@ -77,7 +95,7 @@ public abstract class Document : ObservableObject
     /// </summary>
     public string UntitledName
     {
-        get => _untitledName.Length == 0 && _untitledNumber > 0 ? Loc.T("tab.untitledName", _untitledNumber) : _untitledName;
+        get => _untitledName.Length == 0 && _untitledNumber > 0 ? NumberedName(_untitledNumber) : _untitledName;
         set
         {
             if (value.Length > 0) _untitledNumber = 0;
@@ -87,6 +105,12 @@ public abstract class Document : ObservableObject
             OnFilePathChanged();
         }
     }
+
+    /// <summary>The automatic name of an untitled document: "new 3", "new document 1.docx".</summary>
+    protected virtual string NumberedName(int number) => Loc.T("tab.untitledName", number);
+
+    /// <summary>A name typed for an untitled document, with what its kind needs (an extension).</summary>
+    public virtual string CleanUntitledName(string name) => name;
 
     /// <summary>Number of an automatically named untitled buffer ("new 3"), 0 for a custom name.</summary>
     public int UntitledNumber
@@ -110,6 +134,9 @@ public abstract class Document : ObservableObject
     }
 
     public bool IsUntitled => _filePath is null;
+
+    /// <summary>The template an untitled document was started from: until something in it changes, that file is its content. Kept with the session.</summary>
+    public string? MadeFrom { get; set; }
 
     public string Title => _filePath is null ? UntitledName : Path.GetFileName(_filePath);
 

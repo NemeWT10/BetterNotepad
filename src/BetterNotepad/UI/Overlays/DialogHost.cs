@@ -112,6 +112,7 @@ public sealed class DialogHost : Grid
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 22, 0, 0) };
         Button? defaultButton = null;
         var validating = false;
+        var cancelled = false; // pressed while the check was running: it counts as soon as the check says no
         string? cancelId = buttons.FirstOrDefault(b => b.IsCancel)?.Id;
         foreach (var b in buttons)
         {
@@ -134,7 +135,12 @@ public sealed class DialogHost : Grid
 
         async void Press(string id)
         {
-            if (tcs.Task.IsCompleted || validating) return;
+            if (tcs.Task.IsCompleted) return;
+            if (validating)
+            {
+                cancelled |= id == cancelId;
+                return;
+            }
             if (validate is not null && id != cancelId)
             {
                 validating = true;
@@ -152,14 +158,23 @@ public sealed class DialogHost : Grid
                 {
                     validating = false;
                 }
-                if (!ok) return;
+                if (!ok)
+                {
+                    if (cancelled) Finish(cancelId);
+                    return;
+                }
             }
             Finish(id);
         }
 
         void Finish(string? id)
         {
-            if (tcs.Task.IsCompleted || validating) return;
+            if (tcs.Task.IsCompleted) return;
+            if (validating)
+            {
+                cancelled |= id == cancelId;
+                return;
+            }
             PreviewKeyDown -= OnKey;
             Motion.Disappear(card, () =>
             {

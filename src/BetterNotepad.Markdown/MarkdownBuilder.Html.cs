@@ -92,7 +92,7 @@ internal sealed partial class MarkdownBuilder
             if (name is "td" or "th")
             {
                 Rich |= RichContent.Html;
-                if (!tag.Closing && para is not null) Ensure().Add(new Run("   2502   "));
+                if (!tag.Closing && para is not null) Ensure().Add(new Run("   \u2502   "));
                 continue;
             }
 

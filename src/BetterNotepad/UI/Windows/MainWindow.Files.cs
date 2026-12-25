@@ -38,13 +38,62 @@ public partial class MainWindow
         return doc;
     }
 
-    /// <summary>Opens a file in a tab (or activates its tab). <paramref name="focus"/> false keeps the keyboard where it is (the folder tree).</summary>
-    public void OpenFile(string path, TabGroup? group = null, bool focus = true)
+    /// <summary>A new, untitled Word document, Excel sheet or presentation in its own tab; <paramref name="template"/> = the file it starts from.</summary>
+    public Document? NewOfficeTab(DocumentKind kind, TabGroup? group = null, string? template = null, bool focus = true)
+    {
+        if (Model.Pinned && App.Current.MainAppWindow is { } main && main != this)
+        {
+            main.BringToFront();
+            return main.NewOfficeTab(kind, null, template, focus);
+        }
+        if (DocumentManager.I.NewUntitled(kind) is not { } doc) return null;
+        doc.MadeFrom = template;
+        AddInPlaceOfEmpty(group ?? Model.ActiveGroup, doc);
+        if (focus) FocusActiveSoon();
+        return doc;
+    }
+
+    /// <summary>A template of PowerPoint was opened: a new presentation made from it, as PowerPoint does. The template itself is one click away.</summary>
+    private void OpenTemplate(string path, TabGroup? group, bool focus)
+    {
+        // clicked once more in the folder tree: the new presentation nobody has touched yet is the answer
+        if (DocumentManager.I.Documents.FirstOrDefault(d => d is { IsUntitled: true, IsDirty: false } && FileUtil.PathEquals(d.MadeFrom, path)) is { } again && Workspace.I.Locate(again) is { } where)
+        {
+            where.Group.Active = again;
+            if (App.Current.WindowFor(where.Window) is { } w && w != this) w.BringToFront();
+            if (focus) FocusActiveSoon();
+            return;
+        }
+        if (NewOfficeTab(DocumentKind.Slides, group, path, focus) is not { } made) return;
+        RecentFiles.I.Add(path);
+        Toasts.Show(Loc.T("office.fromTemplate", Path.GetFileName(path)), ToastKind.Info, Loc.T("office.fromTemplate.edit"), () =>
+        {
+            var place = Workspace.I.Locate(made)?.Group;
+            OpenFile(path, place, itself: true);
+            if (place is null || made.IsDirty || !place.Tabs.Contains(made) || place.Tabs.Count < 2) return;
+            place.Remove(made);
+            if (!Workspace.I.IsOpenAnywhere(made)) DocumentManager.I.Close(made);
+        }, seconds: 7);
+    }
+
+    /// <summary>Adds a tab; a lone untitled one nobody has used (fresh start) makes room for it instead of staying behind.</summary>
+    private static void AddInPlaceOfEmpty(TabGroup target, Document doc)
+    {
+        static bool Unused(Document d) => d is { IsUntitled: true, IsDirty: false, MadeFrom: null } && (d is not TextDocument t || !t.HasBuffer || t.Buffer.TextLength == 0);
+        var lone = target.Tabs.Count == 1 && Unused(target.Tabs[0]) ? target.Tabs[0] : null;
+        target.Add(doc);
+        if (lone is null || lone == doc) return;
+        target.Remove(lone);
+        if (!Workspace.I.IsOpenAnywhere(lone)) DocumentManager.I.Close(lone);
+    }
+
+    /// <summary>Opens a file in a tab (or activates its tab). <paramref name="focus"/> false keeps the keyboard where it is (the folder tree). A template of PowerPoint gives a new presentation unless it is wanted <paramref name="itself"/>.</summary>
+    public void OpenFile(string path, TabGroup? group = null, bool focus = true, bool itself = false)
     {
         if (string.IsNullOrWhiteSpace(path) || Directory.Exists(path)) return;
         if (Model.Pinned && App.Current.MainAppWindow is { } main && main != this)
         {
-            main.OpenFile(path, focus: focus);
+            main.OpenFile(path, focus: focus, itself: itself);
             if (DocumentManager.I.FindByPath(path) is { } opened && Workspace.I.Locate(opened) is { Window.IsMain: true }) main.BringToFront();
             return;
         }
@@ -65,17 +114,17 @@ public partial class MainWindow
             return;
         }
 
-        var doc = DocumentManager.I.Open(path);
-        if (FileStateStore.I.IsLocked(path) || IsReadOnlyAttribute(path)) doc.IsLocked = true;
-        // replace a lone empty untitled tab (fresh start) instead of piling up tabs
-        var target = group ?? Model.ActiveGroup;
-        var lone = target.Tabs.Count == 1 && target.Tabs[0] is TextDocument { IsUntitled: true, IsDirty: false } t && (!t.HasBuffer || t.Buffer.TextLength == 0) ? t : null;
-        target.Add(doc);
-        if (lone is not null && lone != doc)
+        var office = Modules.Office.OfficeFileTypes.FromName(path);
+        if (!itself && office is { } t && Modules.Office.OfficeFileTypes.IsSlidesTemplate(t))
         {
-            target.Remove(lone);
-            if (!Workspace.I.IsOpenAnywhere(lone)) DocumentManager.I.Close(lone);
+            OpenTemplate(FileUtil.Normalize(path), group, focus);
+            return;
         }
+
+        var doc = DocumentManager.I.Open(path);
+        if (office is { } show && Modules.Office.OfficeFileTypes.IsShow(show) && doc is Modules.Office.OfficeDocument deck) deck.OffersShow = true;
+        if (FileStateStore.I.IsLocked(path) || IsReadOnlyAttribute(path)) doc.IsLocked = true;
+        AddInPlaceOfEmpty(group ?? Model.ActiveGroup, doc);
         RecentFiles.I.Add(path);
         FileWatchService.I.Sync();
         if (focus) FocusActiveSoon();
@@ -94,12 +143,19 @@ public partial class MainWindow
         {
             Multiselect = true,
             Title = Loc.T("dialog.openTitle"),
-            Filter = Loc.T("dialog.filterAll") + "|*.*",
+            Filter = OpenFilter(),
             InitialDirectory = CurrentFolder() ?? files.LastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
         };
         if (dlg.ShowDialog(this) != true) return;
         files.LastFolder = Path.GetDirectoryName(dlg.FileNames[0]);
         foreach (var f in dlg.FileNames) OpenFile(f);
+    }
+
+    internal static string OpenFilter()
+    {
+        static string Group(string key, IEnumerable<string> extensions) => $"{Loc.T(key)}|{string.Join(";", extensions.Select(e => "*" + e))}";
+        return string.Join("|", Loc.T("dialog.filterAll") + "|*.*", Group("dialog.filterWord", FileTypes.WordExt), Group("dialog.filterSheet", FileTypes.SheetExt), Group("dialog.filterSlides", FileTypes.SlidesExt),
+            Group("dialog.filterPdf", [".pdf"]), Group("dialog.filterImages", FileTypes.ImageExt));
     }
 
     private string? CurrentFolder()
@@ -196,28 +252,46 @@ public partial class MainWindow
         }
         var path = doc.FilePath;
         var filter = 0;
-        if (path is null || saveAs)
+        if (path is null || saveAs || saveable.MustSaveAs)
         {
-            var files = SettingsService.I.Get<FilesSettings>();
             var (name, filters, index) = saveable.SaveAsDialog();
-            var dlg = new SaveFileDialog
-            {
-                Title = Loc.T("dialog.saveTitle"),
-                FileName = name,
-                Filter = filters,
-                FilterIndex = index,
-                InitialDirectory = doc.FilePath is { } p ? Path.GetDirectoryName(p) : CurrentFolder() ?? files.LastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                AddExtension = true,
-                OverwritePrompt = true,
-            };
-            if (dlg.ShowDialog(this) != true) return false;
-            files.LastFolder = Path.GetDirectoryName(dlg.FileName);
-            path = dlg.FileName;
-            filter = dlg.FilterIndex;
+            if (AskSaveFile(name, filters, index, doc.FilePath) is not { } picked) return false;
+            (path, filter) = picked;
         }
         try
         {
-            if (!await saveable.SaveToAsync(path, filter)) return false;
+            while (true)
+            {
+                try
+                {
+                    if (!await saveable.SaveToAsync(path, filter)) return false;
+                    break;
+                }
+                catch (FileInUseException ex)
+                {
+                    // Word, Excel, PowerPoint or some other program has it open: nothing is lost, the user decides
+                    Log.Info($"save {path}: in use by {ex.Program ?? "another program"}");
+                    var choice = await Dialogs.Show(Loc.T("save.inUseTitle"), Loc.T("save.inUseText", Path.GetFileName(path), ex.Program ?? Loc.T("save.inUseOther")),
+                    [
+                        new DialogButton("again", Loc.T("save.tryAgain"), DialogButtonKind.Primary, IsDefault: true),
+                        new DialogButton("saveas", Loc.T("save.saveAsElsewhere")),
+                        new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Ghost, IsCancel: true),
+                    ], glyph: Glyphs.Lock);
+                    if (choice == "saveas") return await SaveAsync(doc, saveAs: true);
+                    if (choice != "again") return false;
+                }
+            }
+        }
+        catch (UnauthorizedAccessException) when (saveable.CanSaveElevated)
+        {
+            var choice = await AskElevated(path);
+            if (choice == "saveas") return await SaveAsync(doc, saveAs: true);
+            if (choice != "admin") return false;
+            if (!await saveable.SaveElevatedAsync(path, filter))
+            {
+                Toasts.Show(Loc.T("save.adminFailed"), ToastKind.Error);
+                return false;
+            }
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or NotSupportedException or InvalidOperationException or System.Runtime.InteropServices.ExternalException)
         {
@@ -230,6 +304,29 @@ public partial class MainWindow
         Toasts.Show(Loc.T("save.done", doc.Title), ToastKind.Success, seconds: 1.6);
         UpdateTitle();
         return true;
+    }
+
+    /// <summary>Test instances answer the file dialogs here (suggested name, filter → path and filter index, null = cancelled); a real dialog never opens in them.</summary>
+    internal static Func<string, string, (string Path, int Filter)?>? SaveDialogForTest { get; set; }
+
+    /// <summary>The "Save as" dialog: suggested name, filter list, the entry to preselect (1-based), the file whose folder it starts in.</summary>
+    internal (string Path, int Filter)? AskSaveFile(string name, string filters, int index, string? nextTo)
+    {
+        if (AppEnv.TestMode) return SaveDialogForTest?.Invoke(name, filters);
+        var files = SettingsService.I.Get<FilesSettings>();
+        var dlg = new SaveFileDialog
+        {
+            Title = Loc.T("dialog.saveTitle"),
+            FileName = name,
+            Filter = filters,
+            FilterIndex = index,
+            InitialDirectory = nextTo is not null ? Path.GetDirectoryName(nextTo) : CurrentFolder() ?? files.LastFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+            AddExtension = true,
+            OverwritePrompt = true,
+        };
+        if (dlg.ShowDialog(this) != true) return null;
+        files.LastFolder = Path.GetDirectoryName(dlg.FileName);
+        return (dlg.FileName, dlg.FilterIndex);
     }
 
     private string? AskSavePath(TextDocument text)
@@ -255,12 +352,7 @@ public partial class MainWindow
     /// <summary>Protected file (e.g. hosts): write a temp copy and let an elevated copy of the app move it in place.</summary>
     private async Task<bool> OfferElevatedSave(TextDocument text, string path)
     {
-        var choice = await Dialogs.Show(Loc.T("save.deniedTitle"), Loc.T("save.deniedText", Path.GetFileName(path)),
-        [
-            new DialogButton("admin", Loc.T("save.asAdmin"), DialogButtonKind.Primary, IsDefault: true),
-            new DialogButton("saveas", Loc.T("save.saveAsElsewhere")),
-            new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Ghost, IsCancel: true),
-        ], glyph: Glyphs.Shield);
+        var choice = await AskElevated(path);
         if (choice == "saveas") return await SaveAsync(text, saveAs: true);
         if (choice != "admin") return false;
 
@@ -289,6 +381,14 @@ public partial class MainWindow
             try { File.Delete(temp); } catch { /* best effort */ }
         }
     }
+
+    /// <summary>"admin", "saveas", "cancel" or null.</summary>
+    private Task<string?> AskElevated(string path) => Dialogs.Show(Loc.T("save.deniedTitle"), Loc.T("save.deniedText", Path.GetFileName(path)),
+        [
+            new DialogButton("admin", Loc.T("save.asAdmin"), DialogButtonKind.Primary, IsDefault: true),
+            new DialogButton("saveas", Loc.T("save.saveAsElsewhere")),
+            new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Ghost, IsCancel: true),
+        ], glyph: Glyphs.Shield);
 
     public async Task SaveAllAsync()
     {
@@ -378,7 +478,15 @@ public partial class MainWindow
         }
         if (doc.IsUntitled)
         {
-            doc.UntitledName = newName;
+            doc.UntitledName = doc.CleanUntitledName(newName);
+            return;
+        }
+        // a Word / Excel / PowerPoint file under another kind of name is opened anew below: not while it has unsaved changes
+        var otherKind = FileTypes.IsOffice(doc.Kind) && FileTypes.KindFor(newName) != doc.Kind;
+        if (otherKind && doc.IsDirty)
+        {
+            chip?.ShakeRename();
+            Toasts.Show(Loc.T("office.renameKind"), ToastKind.Warning);
             return;
         }
         var oldPath = doc.FilePath!;
@@ -403,12 +511,25 @@ public partial class MainWindow
             RecentFiles.I.Add(target);
             FileWatchService.I.Sync();
             Toasts.Show(Loc.T("rename.done", newName), ToastKind.Success, seconds: 1.6);
+            if (otherKind) ReopenAs(doc, target);
         }
         catch (Exception ex)
         {
             chip?.ShakeRename();
             Toasts.Show(Loc.T("rename.failed", ex.Message), ToastKind.Error);
         }
+    }
+
+    /// <summary>The same file as another kind of document, in the same place of every group that shows it.</summary>
+    private static void ReopenAs(Document old, string path)
+    {
+        var places = Workspace.I.AllGroups.Where(g => g.Tabs.Contains(old)).Select(g => (Group: g, Index: g.Tabs.IndexOf(old), Active: g.Active == old)).ToList();
+        foreach (var (g, _, _) in places) g.Remove(old);
+        DocumentManager.I.Close(old);
+        var fresh = DocumentManager.I.Open(path);
+        fresh.IsPinned = old.IsPinned;
+        fresh.IsLocked = old.IsLocked;
+        foreach (var (g, index, active) in places) g.Add(fresh, index, active);
     }
 
     public void BeginRename(Document? doc = null)
@@ -562,9 +683,15 @@ public partial class MainWindow
         foreach (var d in docs.Where(x => x is ISaveableDocument && x.FilePath is not null).ToList())
         {
             var other = (ISaveableDocument)d;
-            if (!other.DiskDiffers(out var deleted)) continue;
-            if (!deleted && !d.IsDirty)
+            if (!other.DiskDiffers(out var deleted))
             {
+                // the file is back as it was (another program saved it by deleting and renaming): no question any more
+                if (d.External == ExternalChange.Deleted) d.External = ExternalChange.None;
+                continue;
+            }
+            if (!deleted && !other.HasOwnChanges)
+            {
+                d.External = ExternalChange.None;
                 _ = other.ReloadAsync();
                 continue;
             }
@@ -738,9 +865,33 @@ public partial class MainWindow
 
     public void RevealInExplorer(Document doc)
     {
-        if (doc.FilePath is null) return;
-        try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{doc.FilePath}\"") { UseShellExecute = true }); }
+        if (doc.FilePath is not null) RevealPath(doc.FilePath);
+    }
+
+    /// <summary>Selects a file or folder in Explorer.</summary>
+    internal void RevealPath(string path)
+    {
+        if (AppEnv.TestMode) return; // a test instance never starts programs
+        try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true }); }
         catch (Exception ex) { Toasts.Show(ex.Message, ToastKind.Error); }
+    }
+
+    /// <summary>Test instances: the file that would have been handed to another program.</summary>
+    internal string? LastOpenedElsewhere { get; private set; }
+
+    /// <summary>Windows' own "Open with" list for a file this app cannot show (not the default program: that may be this app).</summary>
+    public void OpenInOtherProgram(string path)
+    {
+        LastOpenedElsewhere = path;
+        if (AppEnv.TestMode) return; // a test instance never starts programs
+        try
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, Verb = "openas" });
+        }
+        catch (Exception ex)
+        {
+            Toasts.Show(ex.Message, ToastKind.Error);
+        }
     }
 
     public void CopyPath(Document doc, bool nameOnly)

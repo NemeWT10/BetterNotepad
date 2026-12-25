@@ -1,0 +1,399 @@
+# What the elements of a presentation may hold, in the order of the standard (ECMA-376, transitional), as far as the corpus uses them.
+#   element | attributes | children
+# Attributes: name:kind, "!" = required. Kinds: b bool, i integer, u not negative, l length, s text, r relationship id, h color, g guid, {a,b} one of.
+# Children: in order; ? * + as usual; ( x | y ) a choice; @name one of the groups below; "=other" = same content as another element.
+# "any" = not looked into.
+
+@fill = ( a:noFill | a:solidFill | a:gradFill | a:blipFill | a:pattFill | a:grpFill )
+@color = ( a:scrgbClr | a:srgbClr | a:hslClr | a:sysClr | a:schemeClr | a:prstClr )
+@effects = ( a:effectLst | a:effectDag=any )
+@geometry = ( a:custGeom | a:prstGeom )
+@shapes = ( p:sp | p:grpSp | p:graphicFrame | p:cxnSp | p:pic | p:contentPart=any )
+@time = ( p:par | p:seq | p:excl=any | p:anim | p:animClr | p:animEffect | p:animMotion | p:animRot | p:animScale | p:cmd | p:set | p:audio | p:video )
+@axes = ( c:valAx | c:catAx | c:dateAx=c:catAx | c:serAx=any )
+@dlabels = ( c:delete=c:b | c:numFmt? c:spPr=a:spPr? c:txPr=a:txBody? c:dLblPos=c:s? c:showLegendKey=c:b? c:showVal=c:b? c:showCatName=c:b? c:showSerName=c:b? c:showPercent=c:b? c:showBubbleSize=c:b? c:separator=text? c:showLeaderLines=c:b? c:leaderLines=c:lines? )
+@math = ( m:r | m:f | m:sSup | m:sSub | m:sSubSup | m:sPre=any | m:rad | m:nary | m:d | m:m | m:func | m:limLow | m:limUpp=any | m:acc | m:bar | m:eqArr | m:groupChr=any | m:box=any | m:borderBox=any | m:phant=any )
+@change = ( a:tint | a:shade=a:tint | a:comp=empty | a:inv=empty | a:gray=empty | a:alpha=a:tint | a:alphaOff=a:tint | a:alphaMod=a:tint | a:hue=a:tint | a:hueOff=a:tint | a:hueMod=a:tint | a:sat=a:tint | a:satOff=a:tint | a:satMod=a:tint | a:lum=a:tint | a:lumOff=a:tint | a:lumMod=a:tint | a:red=a:tint | a:green=a:tint | a:blue=a:tint | a:gamma=empty | a:invGamma=empty )
+
+empty | |
+text | * | any
+
+# ── presentation ──
+p:presentation | serverZoom:s firstSlideNum:i showSpecialPlsOnTitleSld:b rtl:b removePersonalInfoOnSave:b compatMode:b strictFirstAndLastChars:b embedTrueTypeFonts:b saveSubsetFonts:b autoCompressPictures:b bookmarkIdSeed:u | p:sldMasterIdLst? p:notesMasterIdLst? p:handoutMasterIdLst? p:sldIdLst? p:sldSz? p:notesSz p:embeddedFontLst=any? p:custShowLst=any? p:photoAlbum=any? p:custDataLst=any? p:kinsoku=any? p:defaultTextStyle=a:lstStyle? p:modifyVerifier=any? p:extLst?
+p:sldMasterIdLst | | p:sldMasterId*
+p:sldMasterId | id:u r:id!:r | p:extLst?
+p:notesMasterIdLst | | p:notesMasterId?
+p:notesMasterId | r:id!:r | p:extLst?
+p:handoutMasterIdLst | | p:handoutMasterId?
+p:handoutMasterId | r:id!:r | p:extLst?
+p:sldIdLst | | p:sldId*
+p:sldId | id!:u r:id!:r | p:extLst?
+p:sldSz | cx!:l cy!:l type:{screen4x3,letter,A4,35mm,overhead,banner,custom,ledger,A3,B4ISO,B5ISO,B4JIS,B5JIS,hagakiCard,screen16x9,screen16x10} |
+p:notesSz | cx!:l cy!:l |
+p:extLst | | p:ext*
+p:ext | uri!:s | any
+p:presentationPr | | p:htmlPubPr=any? p:webPr=any? p:prnPr=any? p:showPr? p:clrMru=any? p:extLst?
+p:showPr | loop:b showNarration:b showAnimation:b useTimings:b | ( p:present=empty | p:browse=any | p:kiosk )? ( p:sldAll=empty | p:sldRg | p:custShow=any )? p:penClr? p:extLst?
+p:kiosk | restart:u |
+p:sldRg | st!:u end!:u |
+p:penClr | | @color
+p:viewPr | lastView:s showComments:b | p:normalViewPr? p:slideViewPr? p:outlineViewPr=any? p:notesTextViewPr? p:sorterViewPr=any? p:notesViewPr=any? p:gridSpacing? p:extLst?
+p:normalViewPr | showOutlineIcons:b snapVertSplitter:b vertBarState:s horzBarState:s preferSingleView:b | p:restoredLeft=p:restored p:restoredTop=p:restored p:extLst?
+p:restored | sz!:u autoAdjust:b |
+p:slideViewPr | | p:cSldViewPr p:extLst?
+p:cSldViewPr | snapToGrid:b snapToObjects:b showGuides:b | p:cViewPr p:guideLst=any?
+p:cViewPr | varScale:b | p:scale p:origin
+p:scale | | a:sx=a:ratio a:sy=a:ratio
+a:ratio | n!:i d!:i |
+p:origin | x!:i y!:i |
+p:notesTextViewPr | | p:cViewPr p:extLst?
+p:gridSpacing | cx!:l cy!:l |
+
+# ── slides, layouts, masters ──
+p:sld | showMasterSp:b showMasterPhAnim:b show:b | p:cSld p:clrMapOvr? p:transition? p:timing? p:extLst?
+p:sldLayout | showMasterSp:b showMasterPhAnim:b matchingName:s type:{title,tx,twoColTx,tbl,txAndChart,chartAndTx,dgm,chart,txAndClipArt,clipArtAndTx,titleOnly,blank,txAndObj,objAndTx,objOnly,obj,txAndMedia,mediaAndTx,objOverTx,txOverObj,txAndTwoObj,twoObjAndTx,twoObjOverTx,fourObj,vertTx,clipArtAndVertTx,vertTitleAndTx,vertTitleAndTxOverChart,twoObj,objAndTwoObj,twoObjAndObj,cust,secHead,twoTxTwoObj,objTx,picTx} preserve:b userDrawn:b | p:cSld p:clrMapOvr? p:transition? p:timing? p:hf? p:extLst?
+p:sldMaster | showMasterSp:b showMasterPhAnim:b preserve:b | p:cSld p:clrMap p:sldLayoutIdLst? p:transition? p:timing? p:hf? p:txStyles? p:extLst?
+p:notesMaster | | p:cSld p:clrMap p:hf? p:notesStyle=a:lstStyle? p:extLst?
+p:handoutMaster | | p:cSld p:clrMap p:hf? p:extLst?
+p:notes | showMasterSp:b showMasterPhAnim:b | p:cSld p:clrMapOvr? p:extLst?
+p:hf | sldNum:b hdr:b ftr:b dt:b | p:extLst?
+p:cSld | name:s | p:bg? p:spTree=p:grpSp p:custDataLst=any? p:controls=any? p:extLst?
+p:bg | bwMode:s | ( p:bgPr | p:bgRef )
+p:bgPr | shadeToTitle:b | @fill @effects? p:extLst?
+p:bgRef | idx!:u | @color?
+p:clrMapOvr | | ( a:masterClrMapping=empty | a:overrideClrMapping=p:clrMap )
+p:clrMap | bg1!:s tx1!:s bg2!:s tx2!:s accent1!:s accent2!:s accent3!:s accent4!:s accent5!:s accent6!:s hlink!:s folHlink!:s | a:extLst?
+p:sldLayoutIdLst | | p:sldLayoutId*
+p:sldLayoutId | id:u r:id!:r | p:extLst?
+p:txStyles | | p:titleStyle=a:lstStyle? p:bodyStyle=a:lstStyle? p:otherStyle=a:lstStyle? p:extLst?
+
+# ── shapes ──
+p:grpSp | | p:nvGrpSpPr p:grpSpPr @shapes* p:extLst?
+p:nvGrpSpPr | | p:cNvPr p:cNvGrpSpPr p:nvPr
+p:cNvGrpSpPr | | a:grpSpLocks=any? a:extLst?
+p:grpSpPr | bwMode:s | a:xfrm=grpXfrm? @fill? @effects? a:scene3d? a:extLst?
+grpXfrm | rot:i flipH:b flipV:b | a:off a:ext=a:size a:chOff=a:off a:chExt=a:size
+p:cNvPr | id!:u name!:s descr:s hidden:b title:s | a:hlinkClick? a:hlinkHover=a:hlinkClick? a:extLst?
+p:nvPr | isPhoto:b userDrawn:b | p:ph? ( a:audioCd=any | a:wavAudioFile=any | a:audioFile | a:videoFile=a:audioFile | a:quickTimeFile=a:audioFile )? p:custDataLst=any? p:extLst?
+a:audioFile | r:link!:r contentType:s | a:extLst?
+p:ph | type:{title,body,ctrTitle,subTitle,dt,sldNum,ftr,hdr,obj,chart,tbl,clipArt,dgm,media,sldImg,pic} orient:{horz,vert} sz:{full,half,quarter} idx:u hasCustomPrompt:b | p:extLst?
+p:sp | useBgFill:b | p:nvSpPr p:spPr=a:spPr p:style? p:txBody=a:txBody? p:extLst?
+p:nvSpPr | | p:cNvPr p:cNvSpPr p:nvPr
+p:cNvSpPr | txBox:b | a:spLocks? a:extLst?
+a:spLocks | noGrp:b noSelect:b noRot:b noChangeAspect:b noMove:b noResize:b noEditPoints:b noAdjustHandles:b noChangeArrowheads:b noChangeShapeType:b noTextEdit:b | a:extLst?
+p:cxnSp | | p:nvCxnSpPr p:spPr=a:spPr p:style? p:extLst?
+p:nvCxnSpPr | | p:cNvPr p:cNvCxnSpPr p:nvPr
+p:cNvCxnSpPr | | a:cxnSpLocks=any? a:stCxn? a:endCxn=a:stCxn? a:extLst?
+a:stCxn | id!:u idx!:u |
+p:pic | | p:nvPicPr p:blipFill=a:blipFill p:spPr=a:spPr p:style? p:extLst?
+p:nvPicPr | | p:cNvPr p:cNvPicPr p:nvPr
+p:cNvPicPr | preferRelativeResize:b | a:picLocks? a:extLst?
+a:picLocks | noGrp:b noSelect:b noRot:b noChangeAspect:b noMove:b noResize:b noEditPoints:b noAdjustHandles:b noChangeArrowheads:b noChangeShapeType:b noCrop:b | a:extLst?
+p:graphicFrame | bwMode:s | p:nvGraphicFramePr p:xfrm=a:xfrm a:graphic p:extLst?
+p:nvGraphicFramePr | | p:cNvPr p:cNvGraphicFramePr p:nvPr
+p:cNvGraphicFramePr | | a:graphicFrameLocks? a:extLst?
+a:graphicFrameLocks | noGrp:b noDrilldown:b noSelect:b noChangeAspect:b noMove:b noResize:b | a:extLst?
+a:graphic | | a:graphicData
+a:graphicData | uri!:s | ( a:tbl | c:chart=chartRef | dgm:relIds )
+chartRef | r:id!:r |
+dgm:relIds | r:dm!:r r:lo!:r r:qs!:r r:cs!:r |
+p:style | | a:lnRef=a:styleRef a:fillRef=a:styleRef a:effectRef=a:styleRef a:fontRef
+a:styleRef | idx!:u | @color?
+a:fontRef | idx!:{major,minor,none} | @color?
+a:spPr | bwMode:s | a:xfrm? @geometry? @fill? a:ln? @effects? a:scene3d? a:sp3d? a:extLst?
+a:xfrm | rot:i flipH:b flipV:b | a:off? a:ext=a:size?
+a:off | x!:i y!:i |
+a:size | cx!:l cy!:l |
+a:prstGeom | prst!:s | a:avLst?
+a:avLst | | a:gd*
+a:gdLst | | a:gd*
+a:gd | name!:s fmla!:s |
+a:custGeom | | a:avLst? a:gdLst? a:ahLst=any? a:cxnLst? a:rect? a:pathLst
+a:cxnLst | | a:cxn*
+a:cxn | ang!:s | a:pos
+a:pos | x!:s y!:s |
+a:rect | l!:s t!:s r!:s b!:s |
+a:pathLst | | a:path=shapePath*
+shapePath | w:l h:l fill:{none,norm,lighten,lightenLess,darken,darkenLess} stroke:b extrusionOk:b | ( a:close=empty | a:moveTo=onePt | a:lnTo=onePt | a:arcTo | a:quadBezTo=twoPt | a:cubicBezTo=threePt )*
+onePt | | a:pt=a:pos
+twoPt | | a:pt=a:pos a:pt=a:pos
+threePt | | a:pt=a:pos a:pt=a:pos a:pt=a:pos
+a:arcTo | wR!:s hR!:s stAng!:s swAng!:s |
+a:extLst | | a:ext*
+a:ext | uri!:s | any
+
+# ── colors, fills, lines, effects ──
+a:srgbClr | val!:h | @change*
+a:schemeClr | val!:{bg1,tx1,bg2,tx2,accent1,accent2,accent3,accent4,accent5,accent6,hlink,folHlink,phClr,dk1,lt1,dk2,lt2} | @change*
+a:prstClr | val!:s | @change*
+a:sysClr | val!:s lastClr:h | @change*
+a:hslClr | hue!:i sat!:i lum!:i | @change*
+a:scrgbClr | r!:i g!:i b!:i | @change*
+a:tint | val!:i |
+a:noFill | |
+a:grpFill | |
+a:solidFill | | @color?
+a:gradFill | flip:{none,x,y,xy} rotWithShape:b | a:gsLst? ( a:lin | a:path=gradPath )? a:tileRect=a:relRect?
+a:gsLst | | a:gs a:gs+
+a:gs | pos!:u | @color
+a:lin | ang:i scaled:b |
+gradPath | path:{shape,circle,rect} | a:fillToRect=a:relRect?
+a:relRect | l:i t:i r:i b:i |
+a:pattFill | prst:s | a:fgClr=oneColor? a:bgClr=oneColor?
+oneColor | | @color
+a:blipFill | dpi:u rotWithShape:b | a:blip? a:srcRect=a:relRect? ( a:tile | a:stretch )?
+a:blip | r:embed:r r:link:r cstate:{email,screen,print,hqprint,none} | ( a:alphaBiLevel | a:alphaCeiling=empty | a:alphaFloor=empty | a:alphaInv=any | a:alphaMod=any | a:alphaModFix | a:alphaRepl=any | a:biLevel | a:blur | a:clrChange | a:clrRepl=oneColor | a:duotone | a:fillOverlay=any | a:grayscl=empty | a:hsl | a:lum=a:lumEffect | a:tint=a:tintEffect )* a:extLst?
+a:alphaBiLevel | thresh!:u |
+a:alphaModFix | amt:u |
+a:biLevel | thresh!:u |
+a:clrChange | useA:b | a:clrFrom=oneColor a:clrTo=oneColor
+a:duotone | | @color @color
+a:hsl | hue:i sat:i lum:i |
+a:lumEffect | bright:i contrast:i |
+a:tintEffect | hue:i amt:i |
+a:tile | tx:i ty:i sx:i sy:i flip:{none,x,y,xy} algn:s |
+a:stretch | | a:fillRect=a:relRect?
+a:ln | w:l cap:{rnd,sq,flat} cmpd:{sng,dbl,thickThin,thinThick,tri} algn:{ctr,in} | ( a:noFill | a:solidFill | a:gradFill | a:pattFill )? ( a:prstDash | a:custDash )? ( a:round=empty | a:bevel=empty | a:miter )? a:headEnd? a:tailEnd=a:headEnd? a:extLst?
+a:prstDash | val:{solid,dot,dash,lgDash,dashDot,lgDashDot,lgDashDotDot,sysDash,sysDot,sysDashDot,sysDashDotDot} |
+a:custDash | | a:ds*
+a:ds | d!:u sp!:u |
+a:miter | lim:u |
+a:headEnd | type:{none,triangle,stealth,diamond,oval,arrow} w:{sm,med,lg} len:{sm,med,lg} |
+a:effectLst | | a:blur? a:fillOverlay=any? a:glow? a:innerShdw? a:outerShdw? a:prstShdw=any? a:reflection? a:softEdge?
+a:blur | rad:l grow:b |
+a:glow | rad:l | @color
+a:innerShdw | blurRad:l dist:l dir:u | @color
+a:outerShdw | blurRad:l dist:l dir:u sx:i sy:i kx:i ky:i algn:{tl,t,tr,l,ctr,r,bl,b,br} rotWithShape:b | @color
+a:reflection | blurRad:l stA:u stPos:u endA:u endPos:u dist:l dir:u fadeDir:u sx:i sy:i kx:i ky:i algn:s rotWithShape:b |
+a:softEdge | rad!:l |
+a:scene3d | | a:camera a:lightRig a:backdrop=any? a:extLst?
+a:camera | prst!:s fov:u zoom:u | a:rot?
+a:lightRig | rig!:s dir!:s | a:rot?
+a:rot | lat!:i lon!:i rev!:i |
+a:sp3d | z:i extrusionH:l contourW:l prstMaterial:s | a:bevelT=bevel? a:bevelB=bevel? a:extrusionClr=oneColor? a:contourClr=oneColor? a:extLst?
+bevel | w:l h:l prst:s |
+
+# ── text ──
+a:txBody | | a:bodyPr a:lstStyle? a:p+
+a:bodyPr | rot:i spcFirstLastPara:b vertOverflow:{overflow,ellipsis,clip} horzOverflow:{overflow,clip} vert:{horz,vert,vert270,wordArtVert,eaVert,mongolianVert,wordArtVertRtl} wrap:{none,square} lIns:i tIns:i rIns:i bIns:i numCol:u spcCol:l rtlCol:b fromWordArt:b anchor:{t,ctr,b,just,dist} anchorCtr:b forceAA:b upright:b compatLnSpc:b | a:prstTxWarp=a:prstGeom? ( a:noAutofit=empty | a:normAutofit | a:spAutoFit=empty )? a:scene3d? ( a:sp3d | a:flatTx=any )? a:extLst?
+a:normAutofit | fontScale:u lnSpcReduction:u |
+a:lstStyle | | a:defPPr=a:pPr? a:lvl1pPr=a:pPr? a:lvl2pPr=a:pPr? a:lvl3pPr=a:pPr? a:lvl4pPr=a:pPr? a:lvl5pPr=a:pPr? a:lvl6pPr=a:pPr? a:lvl7pPr=a:pPr? a:lvl8pPr=a:pPr? a:lvl9pPr=a:pPr? a:extLst?
+a:p | | a:pPr? ( a:r | a:br | a:fld | a14:m )* a:endParaRPr=a:rPr?
+a:pPr | marL:u marR:u lvl:u indent:i algn:{l,ctr,r,just,justLow,dist,thaiDist} defTabSz:i rtl:b eaLnBrk:b fontAlgn:{auto,t,ctr,base,b} latinLnBrk:b hangingPunct:b | a:lnSpc=a:spacing? a:spcBef=a:spacing? a:spcAft=a:spacing? ( a:buClrTx=empty | a:buClr=oneColor )? ( a:buSzTx=empty | a:buSzPct=a:tint | a:buSzPts=a:tint )? ( a:buFontTx=empty | a:buFont=a:font )? ( a:buNone=empty | a:buAutoNum | a:buChar | a:buBlip )? a:tabLst? a:defRPr=a:rPr? a:extLst?
+a:spacing | | ( a:spcPct=a:tint | a:spcPts=a:tint )
+a:buAutoNum | type!:s startAt:u |
+a:buChar | char!:s |
+a:buBlip | | a:blip
+a:tabLst | | a:tab*
+a:tab | pos:i algn:{l,ctr,r,dec} |
+a:r | | a:rPr? a:t=text
+a:br | | a:rPr?
+a:fld | id!:g type:s | a:rPr? a:pPr? a:t=text?
+a:rPr | kumimoji:b lang:s altLang:s sz:u b:b i:b u:s strike:{noStrike,sngStrike,dblStrike} kern:u cap:{none,small,all} spc:i normalizeH:b baseline:i noProof:b dirty:b err:b smtClean:b smtId:u bmk:s | a:ln? @fill? @effects? a:highlight=oneColor? ( a:uLnTx=empty | a:uLn=a:ln )? ( a:uFillTx=empty | a:uFill=any )? a:latin=a:font? a:ea=a:font? a:cs=a:font? a:sym=a:font? a:hlinkClick? a:hlinkMouseOver=a:hlinkClick? a:rtl=any? a:extLst?
+a:font | typeface!:s panose:s pitchFamily:i charset:i |
+a:hlinkClick | r:id:s invalidUrl:s action:s tgtFrame:s tooltip:s history:b highlightClick:b endSnd:b | a:snd=any? a:extLst?
+a14:m | | ( m:oMathPara | m:oMath )
+
+# ── tables ──
+a:tbl | | a:tblPr? a:tblGrid a:tr*
+a:tblPr | rtl:b firstRow:b firstCol:b lastRow:b lastCol:b bandRow:b bandCol:b | @fill? @effects? ( a:tableStyle=a:tblStyle | a:tableStyleId=text )? a:extLst?
+a:tblGrid | | a:gridCol*
+a:gridCol | w!:l | a:extLst?
+a:tr | h!:l | a:tc* a:extLst?
+a:tc | rowSpan:u gridSpan:u hMerge:b vMerge:b id:s | a:txBody? a:tcPr? a:extLst?
+a:tcPr | marL:i marR:i marT:i marB:i vert:s anchor:s anchorCtr:b horzOverflow:s | a:lnL=a:ln? a:lnR=a:ln? a:lnT=a:ln? a:lnB=a:ln? a:lnTlToBr=a:ln? a:lnBlToTr=a:ln? a:cell3D=any? @fill? a:headers=any? a:extLst?
+a:tblStyleLst | def!:g | a:tblStyle*
+a:tblStyle | styleId!:g styleName!:s | a:tblBg=any? a:wholeTbl=stylePart? a:band1H=stylePart? a:band2H=stylePart? a:band1V=stylePart? a:band2V=stylePart? a:lastCol=stylePart? a:firstCol=stylePart? a:lastRow=stylePart? a:seCell=stylePart? a:swCell=stylePart? a:firstRow=stylePart? a:neCell=stylePart? a:nwCell=stylePart? a:extLst?
+stylePart | | a:tcTxStyle? a:tcStyle?
+a:tcTxStyle | b:{on,off,def} i:{on,off,def} | ( a:font=any | a:fontRef )? @color? a:extLst?
+a:tcStyle | | a:tcBdr? ( a:fill=oneFill | a:fillRef=a:styleRef )? a:cell3D=any?
+oneFill | | @fill
+a:tcBdr | | a:left=styleLine? a:right=styleLine? a:top=styleLine? a:bottom=styleLine? a:insideH=styleLine? a:insideV=styleLine? a:tl2br=styleLine? a:tr2bl=styleLine? a:extLst?
+styleLine | | ( a:ln | a:lnRef=a:styleRef )
+
+# ── theme ──
+a:theme | name:s | a:themeElements a:objectDefaults=any? a:extraClrSchemeLst=any? a:custClrLst=any? a:extLst?
+a:themeElements | | a:clrScheme a:fontScheme a:fmtScheme a:extLst?
+a:clrScheme | name!:s | a:dk1=oneColor a:lt1=oneColor a:dk2=oneColor a:lt2=oneColor a:accent1=oneColor a:accent2=oneColor a:accent3=oneColor a:accent4=oneColor a:accent5=oneColor a:accent6=oneColor a:hlink=oneColor a:folHlink=oneColor a:extLst?
+a:fontScheme | name!:s | a:majorFont=fontSet a:minorFont=fontSet a:extLst?
+fontSet | | a:latin=a:font a:ea=a:font a:cs=a:font a:font=scriptFont* a:extLst?
+scriptFont | script!:s typeface!:s |
+a:fmtScheme | name:s | a:fillStyleLst=fills3 a:lnStyleLst a:effectStyleLst a:bgFillStyleLst=fills3
+fills3 | | @fill @fill @fill+
+a:lnStyleLst | | a:ln a:ln a:ln+
+a:effectStyleLst | | a:effectStyle a:effectStyle a:effectStyle+
+a:effectStyle | | @effects a:scene3d? a:sp3d?
+
+# ── transitions and timing ──
+p:transition | spd:{slow,med,fast} advClick:b advTm:u p14:dur:u | ( p:blinds=orient | p:checker=orient | p:circle=empty | p:dissolve=empty | p:comb=orient | p:cover=side | p:cut=black | p:diamond=empty | p:fade=black | p:newsflash=empty | p:plus=empty | p:pull=side | p:push=side | p:random=empty | p:randomBar=orient | p:split | p:strips=side | p:wedge=empty | p:wheel | p:wipe=side | p:zoom=inOut | p14:any=any | p15:prstTrans=any | p159:morph=any )? p:sndAc? p:extLst?
+orient | dir:{horz,vert} |
+side | dir:{l,u,r,d,lu,ru,ld,rd} |
+black | thruBlk:b |
+inOut | dir:{in,out} |
+p:split | orient:{horz,vert} dir:{in,out} |
+p:wheel | spokes:u |
+p:sndAc | | ( p:stSnd | p:endSnd=empty )
+p:stSnd | loop:b | p:snd
+p:snd | r:embed!:r name:s |
+p:timing | | p:tnLst? p:bldLst? p:extLst?
+p:tnLst | | @time+
+p:childTnLst | | @time+
+p:par | | p:cTn
+p:seq | concurrent:b prevAc:{none,skipTimed} nextAc:{none,seek} | p:cTn p:prevCondLst=p:condLst? p:nextCondLst=p:condLst?
+p:cTn | id:u presetID:i presetClass:{entr,exit,emph,path,verb,mediacall} presetSubtype:i dur:s repeatCount:s repeatDur:s spd:i accel:i decel:i autoRev:b restart:{always,whenNotActive,never} fill:{remove,freeze,hold,transition} syncBehavior:s tmFilter:s evtFilter:s display:b masterRel:s bldLvl:i grpId:u afterEffect:b nodeType:{clickEffect,withEffect,afterEffect,mainSeq,interactiveSeq,clickPar,withGroup,afterGroup,tmRoot} nodePh:b | p:stCondLst=p:condLst? p:endCondLst=p:condLst? p:endSync=p:cond? p:iterate=any? p:childTnLst? p:subTnLst=p:childTnLst?
+p:condLst | | p:cond+
+p:cond | evt:{onBegin,onEnd,begin,end,onClick,onDblClick,onMouseOver,onMouseOut,onNext,onPrev,onStopAudio} delay:s | ( p:tgtEl | p:tn=p:val | p:rtn=p:strVal )?
+p:val | val!:u |
+p:tgtEl | | ( p:sldTgt=empty | p:sndTgt=any | p:spTgt | p:inkTgt=any )
+p:spTgt | spid!:u | ( p:bg=empty | p:subSp=any | p:oleChartEl=any | p:txEl | p:graphicEl )?
+p:txEl | | ( p:charRg=p:range | p:pRg=p:range )?
+p:range | st!:u end!:u |
+p:graphicEl | | ( a:dgm=any | a:chart=chartStep )
+chartStep | seriesIdx:i categoryIdx:i bldStep!:{category,ptInCategory,series,ptInSeries,allPts,gridLegend} |
+p:cBhvr | additive:{base,sum,repl,mult,none} accumulate:s xfrmType:s from:s to:s by:s rctx:s override:s | p:cTn p:tgtEl p:attrNameLst?
+p:attrNameLst | | p:attrName=text+
+p:set | | p:cBhvr p:to=p:value?
+p:value | | ( p:boolVal=p:strVal | p:intVal=p:strVal | p:fltVal=p:strVal | p:strVal | p:clrVal=oneColor )
+p:strVal | val!:s |
+p:anim | by:s from:s to:s calcmode:{discrete,lin,fmla} valueType:{str,num,clr} | p:cBhvr p:tavLst?
+p:tavLst | | p:tav*
+p:tav | tm:s fmla:s | p:val=p:value?
+p:animEffect | transition:{in,out,none} filter:s prLst:s | p:cBhvr p:progress=p:value?
+p:animClr | clrSpc:{rgb,hsl} dir:{cw,ccw} | p:cBhvr p:by=any? p:from=oneColor? p:to=oneColor?
+p:animRot | by:i from:i to:i | p:cBhvr
+p:animScale | zoomContents:b | p:cBhvr p:by=xy? p:from=xy? p:to=xy?
+xy | x!:i y!:i |
+p:animMotion | origin:{parent,layout} path:s pathEditMode:{relative,fixed} rAng:i ptsTypes:s | p:cBhvr p:by=xy? p:from=xy? p:to=xy? p:rCtr=xy?
+p:cmd | type:{evt,call,verb} cmd:s | p:cBhvr
+p:audio | isNarration:b | p:cMediaNode
+p:video | fullScrn:b | p:cMediaNode
+p:cMediaNode | vol:i mute:b numSld:u showWhenStopped:b | p:cTn p:tgtEl
+p:bldLst | | ( p:bldP | p:bldDgm=any | p:bldOleChart=any | p:bldGraphic )+
+p:bldP | spid!:u grpId!:u uiExpand:b build:{allAtOnce,p,cust,whole} bldLvl:u animBg:b autoUpdateAnimBg:b rev:b advAuto:s | p:tmplLst=any?
+p:bldGraphic | spid!:u grpId!:u uiExpand:b | ( p:bldAsOne=empty | p:bldSub )
+p:bldSub | | ( a:bldDgm=any | a:bldChart )
+a:bldChart | bld:{allAtOnce,series,category,seriesEl,categoryEl} animBg:b |
+
+# ── comments ──
+p:cmAuthorLst | | p:cmAuthor*
+p:cmAuthor | id!:u name!:s initials!:s lastIdx!:u clrIdx!:u | p:extLst?
+p:cmLst | | p:cm*
+p:cm | authorId!:u dt:s idx!:u | p:pos=p:origin p:text=text p:extLst?
+p188:authorLst | | p188:author*
+p188:author | id!:g name!:s initials:s userId!:s providerId!:s | any
+p188:cmLst | | p188:cm*
+p188:cm | id!:g authorId!:g status:{active,resolved,closed} created!:s startDate:s dueDate:s assignedTo:s complete:u title:s | ( ac:deMkLst=any | ac:txMkLst=any | pc:sldMkLst=any ) p188:pos=p:origin? p188:replyLst? p188:txBody=a:txBody? p188:extLst=any?
+p188:replyLst | | p188:reply*
+p188:reply | id!:g authorId!:g status:s created!:s | p188:txBody=a:txBody? p188:extLst=any?
+
+# ── extensions we write ──
+p14:sectionLst | | p14:section*
+p14:section | name!:s id!:g | p14:sldIdLst p14:extLst=any?
+p14:sldIdLst | | p14:sldId*
+p14:sldId | id!:u |
+p14:creationId | val!:u |
+p14:media | r:embed:r r:link:r | p14:trim=any? p14:fade=any? p14:bmkLst=any? p14:extLst=any?
+a16:creationId | id!:g |
+a16:rowId | val!:u |
+a16:colId | val!:u |
+asvg:svgBlip | r:embed!:r |
+
+# ── charts ──
+c:b | val:b |
+c:s | val!:s |
+c:u | val!:u |
+c:i | val!:s |
+c:chartSpace | | c:date1904=c:b? c:lang=c:s? c:roundedCorners=c:b? c14:style=c:s? c:style=c:s? c:clrMapOvr=any? c:pivotSource=any? c:protection=any? c:chart c:spPr=a:spPr? c:txPr=a:txBody? c:externalData? c:printSettings=any? c:userShapes=any? c:extLst=any?
+c:chart | | c:title? c:autoTitleDeleted=c:b? c:pivotFmts=any? c:view3D=any? c:floor=any? c:sideWall=any? c:backWall=any? c:plotArea c:legend? c:plotVisOnly=c:b? c:dispBlanksAs=c:s? c:extLst=any?
+c:externalData | r:id!:r | c:autoUpdate=c:b?
+c:title | | c:tx? c:layout? c:overlay=c:b? c:spPr=a:spPr? c:txPr=a:txBody?
+c:tx | | ( c:strRef | c:rich=a:txBody )
+c:layout | | c:manualLayout=any?
+c:plotArea | | c:layout? ( c:areaChart | c:lineChart | c:radarChart | c:scatterChart | c:pieChart | c:doughnutChart | c:barChart | c:bubbleChart )+ @axes* c:dTable=any? c:spPr=a:spPr? c:extLst=any?
+c:barChart | | c:barDir=c:s c:grouping=c:s? c:varyColors=c:b? c:ser=barSer* c:dLbls? c:gapWidth=c:u? c:overlap=c:i? c:serLines=c:lines* c:axId=c:u c:axId=c:u
+c:lineChart | | c:grouping=c:s c:varyColors=c:b? c:ser=lineSer* c:dLbls? c:dropLines=c:lines? c:hiLowLines=c:lines? c:upDownBars=any? c:marker=c:b? c:smooth=c:b? c:axId=c:u c:axId=c:u
+c:areaChart | | c:grouping=c:s? c:varyColors=c:b? c:ser=areaSer* c:dLbls? c:dropLines=c:lines? c:axId=c:u c:axId=c:u
+c:radarChart | | c:radarStyle=c:s c:varyColors=c:b? c:ser=lineSer* c:dLbls? c:axId=c:u c:axId=c:u
+c:pieChart | | c:varyColors=c:b? c:ser=pieSer* c:dLbls? c:firstSliceAng=c:u?
+c:doughnutChart | | c:varyColors=c:b? c:ser=pieSer* c:dLbls? c:firstSliceAng=c:u? c:holeSize=c:u?
+c:scatterChart | | c:scatterStyle=c:s c:varyColors=c:b? c:ser=xySer* c:dLbls? c:axId=c:u c:axId=c:u
+c:bubbleChart | | c:varyColors=c:b? c:ser=bubbleSer* c:dLbls? c:bubble3D=c:b? c:bubbleScale=c:u? c:showNegBubbles=c:b? c:sizeRepresents=c:s? c:axId=c:u c:axId=c:u
+c:lines | | c:spPr=a:spPr?
+barSer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:invertIfNegative=c:b? c:pictureOptions=any? c:dPt* c:dLbls? c:trendline* c:errBars? c:cat? c:val=numbers? c:shape=c:s? c:extLst=any?
+lineSer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:marker? c:dPt* c:dLbls? c:trendline* c:errBars? c:cat? c:val=numbers? c:smooth=c:b? c:extLst=any?
+areaSer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:pictureOptions=any? c:dPt* c:dLbls? c:trendline* c:errBars* c:cat? c:val=numbers? c:extLst=any?
+pieSer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:explosion=c:u? c:dPt* c:dLbls? c:cat? c:val=numbers? c:extLst=any?
+xySer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:marker? c:dPt* c:dLbls? c:trendline* c:errBars* c:xVal=numbers? c:yVal=numbers? c:smooth=c:b? c:extLst=any?
+bubbleSer | | c:idx=c:u c:order=c:u c:tx? c:spPr=a:spPr? c:invertIfNegative=c:b? c:dPt* c:dLbls? c:trendline* c:errBars* c:xVal=numbers? c:yVal=numbers? c:bubbleSize=numbers? c:bubble3D=c:b? c:extLst=any?
+c:marker | | c:symbol=c:s? c:size=c:u? c:spPr=a:spPr? c:extLst=any?
+c:dPt | | c:idx=c:u c:invertIfNegative=c:b? c:marker? c:bubble3D=c:b? c:explosion=c:u? c:spPr=a:spPr? c:pictureOptions=any? c:extLst=any?
+c:dLbls | | c:dLbl=any* @dlabels c:extLst=any?
+c:trendline | | c:name=text? c:spPr=a:spPr? c:trendlineType=c:s c:order=c:u? c:period=c:u? c:forward=c:i? c:backward=c:i? c:intercept=c:i? c:dispRSqr=c:b? c:dispEq=c:b? c:trendlineLbl=any? c:extLst=any?
+c:errBars | | c:errDir=c:s? c:errBarType=c:s c:errValType=c:s c:noEndCap=c:b? c:plus=any? c:minus=any? c:val=c:i? c:spPr=a:spPr? c:extLst=any?
+c:cat | | ( c:strRef | c:numRef | c:multiLvlStrRef=any )
+numbers | | ( c:numRef | c:numLit=c:numCache )
+c:strRef | | c:f=text c:strCache?
+c:strCache | | c:ptCount=c:u? c:pt*
+c:numRef | | c:f=text c:numCache?
+c:numCache | | c:formatCode=text? c:ptCount=c:u? c:pt*
+c:pt | idx!:u formatCode:s | c:v=text
+c:scaling | | c:logBase=c:i? c:orientation=c:s? c:max=c:i? c:min=c:i?
+c:numFmt | formatCode!:s sourceLinked:b |
+c:catAx | | c:axId=c:u c:scaling c:delete=c:b? c:axPos=c:s c:majorGridlines=c:lines? c:minorGridlines=c:lines? c:title? c:numFmt? c:majorTickMark=c:s? c:minorTickMark=c:s? c:tickLblPos=c:s? c:spPr=a:spPr? c:txPr=a:txBody? c:crossAx=c:u ( c:crosses=c:s | c:crossesAt=c:i )? c:auto=c:b? c:lblAlgn=c:s? c:lblOffset=c:u? c:tickLblSkip=c:u? c:tickMarkSkip=c:u? c:noMultiLvlLbl=c:b? c:extLst=any?
+c:valAx | | c:axId=c:u c:scaling c:delete=c:b? c:axPos=c:s c:majorGridlines=c:lines? c:minorGridlines=c:lines? c:title? c:numFmt? c:majorTickMark=c:s? c:minorTickMark=c:s? c:tickLblPos=c:s? c:spPr=a:spPr? c:txPr=a:txBody? c:crossAx=c:u ( c:crosses=c:s | c:crossesAt=c:i )? c:crossBetween=c:s? c:majorUnit=c:i? c:minorUnit=c:i? c:dispUnits=any? c:extLst=any?
+c:legend | | c:legendPos=c:s? c:legendEntry=any* c:layout? c:overlay=c:b? c:spPr=a:spPr? c:txPr=a:txBody? c:extLst=any?
+
+# ── diagrams ──
+dgm:dataModel | | dgm:ptLst dgm:cxnLst? dgm:bg=any? dgm:whole=any? dgm:extLst?
+dgm:extLst | | a:ext*
+dgm:ptLst | | dgm:pt*
+dgm:pt | modelId!:s type:{node,asst,doc,pres,parTrans,sibTrans} cxnId:s | dgm:prSet? dgm:spPr=a:spPr? dgm:t=a:txBody?
+dgm:prSet | presAssocID:s presName:s presStyleLbl:s presStyleIdx:i presStyleCnt:i loTypeId:s loCatId:s qsTypeId:s qsCatId:s csTypeId:s csCatId:s coherent3DOff:b phldrT:s phldr:b custAng:i custFlipVert:b custFlipHor:b custSzX:i custSzY:i custScaleX:i custScaleY:i custT:b custLinFactX:i custLinFactY:i | dgm:presLayoutVars=any? dgm:style=any?
+dgm:cxnLst | | dgm:cxn*
+dgm:cxn | modelId!:s type:{parOf,presOf,presParOf,unknownRelationship} srcId!:s destId!:s srcOrd!:u destOrd!:u parTransId:s sibTransId:s presId:s |
+dgm:layoutDef | uniqueId:s minVer:s defStyle:s | dgm:title=c:s* dgm:desc=c:s* dgm:catLst? dgm:sampData=sample? dgm:styleData=sample? dgm:clrData=sample? dgm:layoutNode
+sample | useDef:b | dgm:dataModel?
+dgm:catLst | | dgm:cat*
+dgm:cat | type!:s pri!:u |
+dgm:layoutNode | name:s styleLbl:s chOrder:s moveWith:s | ( dgm:alg | dgm:shape | dgm:presOf=dgm:axis | dgm:constrLst | dgm:ruleLst | dgm:varLst=any | dgm:forEach | dgm:layoutNode | dgm:choose )*
+dgm:alg | type!:s rev:u | dgm:param*
+dgm:param | type!:s val!:s |
+dgm:shape | rot:s type:s r:blip:s zOrderOff:i hideGeom:b lkTxEntry:b blipPhldr:b | dgm:adjLst?
+dgm:adjLst | | dgm:adj*
+dgm:adj | idx!:u val!:s |
+dgm:axis | axis:s ptType:s hideLastTrans:s st:s cnt:s step:s |
+dgm:constrLst | | dgm:constr*
+dgm:constr | type!:s for:s forName:s ptType:s refType:s refFor:s refForName:s refPtType:s op:s val:s fact:s |
+dgm:ruleLst | | dgm:rule*
+dgm:rule | type!:s for:s forName:s ptType:s val:s fact:s max:s |
+dgm:forEach | name:s ref:s axis:s ptType:s hideLastTrans:s st:s cnt:s step:s | ( dgm:alg | dgm:shape | dgm:presOf=dgm:axis | dgm:constrLst | dgm:ruleLst | dgm:forEach | dgm:layoutNode | dgm:choose )*
+dgm:choose | name:s | dgm:if=dgm:when+ dgm:else=dgm:when?
+dgm:when | name:s axis:s ptType:s hideLastTrans:s st:s cnt:s step:s func:s arg:s op:s val:s | ( dgm:alg | dgm:shape | dgm:presOf=dgm:axis | dgm:constrLst | dgm:ruleLst | dgm:forEach | dgm:layoutNode | dgm:choose )*
+dgm:styleDef | uniqueId:s minVer:s | dgm:title=c:s* dgm:desc=c:s* dgm:catLst? dgm:scene3d=a:scene3d? dgm:styleLbl=quickLabel+
+quickLabel | name!:s | dgm:scene3d=a:scene3d? dgm:sp3d=a:sp3d? dgm:txPr=any? dgm:style=p:style?
+dgm:colorsDef | uniqueId:s minVer:s | dgm:title=c:s* dgm:desc=c:s* dgm:catLst? dgm:styleLbl=colorLabel*
+colorLabel | name!:s | dgm:fillClrLst=colors? dgm:linClrLst=colors? dgm:effectClrLst=colors? dgm:txLinClrLst=colors? dgm:txFillClrLst=colors? dgm:txEffectClrLst=colors?
+colors | meth:{span,cycle,repeat} hueDir:{cw,ccw} | @color*
+dsp:drawing | | dsp:spTree
+dsp:spTree | | dsp:nvGrpSpPr=any dsp:grpSpPr=any dsp:sp* a:extLst?
+dsp:sp | modelId!:s | dsp:nvSpPr=any dsp:spPr=a:spPr dsp:style=p:style? dsp:txBody=a:txBody? dsp:txXfrm=a:xfrm?
+
+# ── equations ──
+m:oMathPara | | m:oMathParaPr=any? m:oMath+
+m:oMath | | @math*
+m:arg | | m:argPr=any? @math* m:ctrlPr=any?
+m:r | | m:rPr=any? a:rPr? m:t=text
+m:f | | m:fPr=any? m:num=m:arg m:den=m:arg
+m:sSup | | m:sSupPr=any? m:e=m:arg m:sup=m:arg
+m:sSub | | m:sSubPr=any? m:e=m:arg m:sub=m:arg
+m:sSubSup | | m:sSubSupPr=any? m:e=m:arg m:sub=m:arg m:sup=m:arg
+m:rad | | m:radPr=any? m:deg=m:arg m:e=m:arg
+m:nary | | m:naryPr=any? m:sub=m:arg m:sup=m:arg m:e=m:arg
+m:d | | m:dPr=any? m:e=m:arg+
+m:m | | m:mPr=any? m:mr+
+m:mr | | m:e=m:arg+
+m:func | | m:funcPr=any? m:fName=m:arg m:e=m:arg
+m:limLow | | m:limLowPr=any? m:e=m:arg m:lim=m:arg
+m:acc | | m:accPr=any? m:e=m:arg
+m:bar | | m:barPr=any? m:e=m:arg
+m:eqArr | | m:eqArrPr=any? m:e=m:arg+

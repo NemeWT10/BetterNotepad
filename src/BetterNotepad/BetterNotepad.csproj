@@ -20,6 +20,11 @@
     <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
+  <!-- -p:SelfTest=true: a published exe like the real one that also has the self test of the debug build in it. -->
+  <PropertyGroup Condition="'$(SelfTest)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
+  </PropertyGroup>
+
   <!-- The published exe is one compressed file. At its first start the host unpacks it once into
        %TEMP%\.net\BetterNotepad\<build id> and runs it from there, so the libraries are mapped from disk (shared, free to
        drop) instead of being unpacked into private memory on every start: measured (tools\perf.ps1) ~130 MB less committed
@@ -27,6 +32,11 @@
   <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
     <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- Our own code, the editor and Markdown compiled ahead of time (the runtime's libraries are anyway): the first Office file of a
+         session is on screen in half the time, and the processor does half the work at the start. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
   </PropertyGroup>
 
   <ItemGroup>
@@ -50,7 +60,50 @@
     <ProjectReference Include="..\BetterNotepad.Html\BetterNotepad.Html.csproj" />
     <ProjectReference Include="..\BetterNotepad.Imaging\BetterNotepad.Imaging.csproj" />
     <ProjectReference Include="..\BetterNotepad.Tabular.Wpf\BetterNotepad.Tabular.Wpf.csproj" />
+    <!-- Word, Excel and PowerPoint: loaded with the first such tab (Modules\Office) -->
+    <ProjectReference Include="..\BetterNotepad.Word.Wpf\BetterNotepad.Word.Wpf.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Sheet.Wpf\BetterNotepad.Sheet.Wpf.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Office.Legacy\BetterNotepad.Office.Legacy.csproj" />
   </ItemGroup>
+
+  <!-- What the published exe leaves out of the runtime, and the small stand-ins for what libraries name but never use. -->
+  <Import Project="UnusedRuntime.props" Condition="'$(PublishSingleFile)' == 'true'" />
+  <ItemGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <ProjectReference Include="..\RuntimeStubs\*\*.csproj" ReferenceOutputAssembly="false" OutputItemType="RuntimeStub" />
+    <!-- used rarely or for a moment only: not worth their size compiled -->
+    <PublishReadyToRunExclude Include="BetterNotepad.Office.Legacy.dll;Microsoft.Web.WebView2.Core.dll;Microsoft.Web.WebView2.Wpf.dll" />
+  </ItemGroup>
+  <Target Name="LeaveOutUnusedRuntimeFiles" AfterTargets="ResolveRuntimePackAssets" Condition="'$(PublishSingleFile)' == 'true'">
+    <PropertyGroup>
+      <_UnusedRuntimeFiles>;@(UnusedRuntimeFile);</_UnusedRuntimeFiles>
+    </PropertyGroup>
+    <ItemGroup>
+      <RuntimePackAsset Remove="@(RuntimePackAsset)" Condition="$(_UnusedRuntimeFiles.Contains(';%(Filename);'))" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="$(_UnusedRuntimeFiles.Contains(';%(Filename);'))" />
+    </ItemGroup>
+  </Target>
+  <Target Name="AddRuntimeStubs" AfterTargets="ResolveProjectReferences" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <RuntimePackAsset Include="@(RuntimeStub)" AssetType="runtime" CopyLocal="true" DestinationSubPath="%(Filename)%(Extension)" AssemblyVersion="10.0.0.0" FileVersion="$(VersionPrefix).0"
+                        NuGetPackageId="Microsoft.WindowsDesktop.App.Runtime.win-x64" NuGetPackageVersion="$(BundledNETCoreAppPackageVersion)" />
+    </ItemGroup>
+  </Target>
+  <!-- WebView2 brings its Windows Forms control and the loaders of other processors along. -->
+  <Target Name="LeaveOutUnusedWebViewFiles" AfterTargets="ResolveAssemblyReferences" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ReferencePath Remove="@(ReferencePath)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+      <ReferenceDependencyPaths Remove="@(ReferenceDependencyPaths)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="LeaveOutOtherProcessors" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(RelativePath)').Contains('win-arm64')) or $([System.String]::Copy('%(RelativePath)').Contains('win-x86'))" />
+      <!-- the loader of WebView2 comes twice: it is found beside the program -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(RelativePath)').Replace('/', '\')) == 'runtimes\win-x64\native\WebView2Loader.dll'" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />

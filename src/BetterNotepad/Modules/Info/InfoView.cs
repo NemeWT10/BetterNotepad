@@ -76,6 +76,12 @@ public sealed class InfoView : Grid, IDocumentView
 
     private readonly bool _embedded;
 
+    /// <summary>Why the file cannot be shown (a damaged document), instead of the general sentence. Asked again when the language changes.</summary>
+    public Func<string>? Reason { get; init; }
+
+    /// <summary>One more thing to try, as a button in the header ("Try again").</summary>
+    public (Func<string> Text, string Glyph, Action Run)? Remedy { get; init; }
+
     /// <summary>"Clear metadata" rewrote the file (the owner refreshes what it knows about it).</summary>
     public event Action? Stripped;
 
@@ -107,19 +113,25 @@ public sealed class InfoView : Grid, IDocumentView
         head.Children.Add(tile);
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         names.Children.Add(Text(_doc.Title, 20, "Brush.Text", FontWeights.SemiBold));
-        var hint = Text(exists ? Loc.T("info.unsupported") : Loc.T("info.missing"), 12.5, exists ? "Brush.TextDim" : "Brush.Warning");
+        var hint = Text(!exists ? Loc.T("info.missing") : Reason?.Invoke() ?? Loc.T("info.unsupported"), 12.5, exists && Reason is null ? "Brush.TextDim" : "Brush.Warning");
         hint.Margin = new Thickness(0, 3, 0, 0);
         hint.TextWrapping = TextWrapping.Wrap;
         names.Children.Add(hint);
         Grid.SetColumn(names, 1);
         head.Children.Add(names);
-        var reveal = MakeButton(Loc.T("info.openFolder"), Glyphs.OpenFolder, "SecondaryButton", () => MainWindow.Of(this)?.RevealInExplorer(_doc));
-        reveal.VerticalAlignment = VerticalAlignment.Center;
-        reveal.IsEnabled = exists;
-        reveal.Margin = new Thickness(12, 0, 0, 0);
-        Grid.SetColumn(reveal, 2);
-        head.Children.Add(reveal);
         _column.Children.Add(head);
+
+        // what can be done with it: another program, its folder, and for a document that did not open another try
+        var actions = new WrapPanel { Margin = new Thickness(0, -6, 0, 24), Visibility = head.Visibility };
+        if (Remedy is { } remedy) actions.Children.Add(MakeButton(remedy.Text(), remedy.Glyph, "PrimaryButton", remedy.Run));
+        actions.Children.Add(MakeButton(Loc.T("info.openWith"), Glyphs.OpenWith, "SecondaryButton", () => MainWindow.Of(this)?.OpenInOtherProgram(Path)));
+        actions.Children.Add(MakeButton(Loc.T("info.openFolder"), Glyphs.OpenFolder, "SecondaryButton", () => MainWindow.Of(this)?.RevealInExplorer(_doc)));
+        foreach (Button b in actions.Children)
+        {
+            b.Margin = new Thickness(0, 0, 8, 8);
+            if (Remedy is null || actions.Children.IndexOf(b) > 0) b.IsEnabled = exists;
+        }
+        _column.Children.Add(actions);
 
         // file
         var file = Section(Loc.T("info.fileGroup"));

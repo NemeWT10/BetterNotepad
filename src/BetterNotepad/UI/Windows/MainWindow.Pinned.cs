@@ -169,7 +169,7 @@ public partial class MainWindow
     private Rect PinBoundsFor(Document doc)
     {
         var cursor = CursorScreenPosition();
-        var size = PinGeometry.DefaultSize(page: doc.Kind is DocumentKind.Pdf or DocumentKind.Image);
+        var size = PinGeometry.DefaultSize(page: doc.Kind is DocumentKind.Pdf or DocumentKind.Image or DocumentKind.Word, slide: doc.Kind == DocumentKind.Slides);
         if (doc.FilePath is { } path && FileStateStore.I.Get(path).PinBounds is [var l, var t, var w, var h]
             && w >= PinGeometry.MinSize.Width && h >= PinGeometry.MinSize.Height)
         {
