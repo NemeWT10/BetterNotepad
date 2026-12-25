@@ -21,6 +21,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
     <InternalsVisibleTo Include="BetterNotepad.Word.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.OpenDocument" />
+    <InternalsVisibleTo Include="BetterNotepad.Office.Legacy" />
   </ItemGroup>
 
 </Project>

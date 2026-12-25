@@ -43,6 +43,7 @@ public sealed partial class SettingsPage
 
         var formulas = Group(panel, Loc.T("settings.office.formulaGroup"));
         formulas.Add(new SettingRow(null, Loc.T("settings.office.likeExcel"), Loc.T("settings.office.likeExcelDesc"), Switch("office.likeExcel", () => s.InputLikeExcel, v => s.InputLikeExcel = v)));
+        formulas.Add(new SettingRow(null, Loc.T("settings.office.pivotFormulas"), Loc.T("settings.office.pivotFormulasDesc"), Switch("office.pivotFormulas", () => s.PivotFormulas, v => s.PivotFormulas = v)));
         formulas.Add(new SettingRow(Glyphs.Sheet, Loc.T("settings.office.functions"), Loc.T("settings.office.functionsDesc"),
             Segment("office.functions", [("auto", Loc.T("settings.office.functionsAuto")), ("pl", Loc.T("settings.office.functionsPl")), ("en", Loc.T("settings.office.functionsEn"))],
                 () => s.FunctionLanguage, v => s.FunctionLanguage = v)));

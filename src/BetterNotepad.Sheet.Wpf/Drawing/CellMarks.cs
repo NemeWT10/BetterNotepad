@@ -106,6 +106,34 @@ internal static class CellMarks
         }
     }
 
+    /// <summary>The place of a "+" or "-": in the last step of the indent, just before the text.</summary>
+    public static Rect FoldButtonRect(Rect cell, CellAlignment a, double indentStep, double scale)
+    {
+        // a little air between it and the text
+        var s = Math.Min(Math.Round(8 * scale), cell.Height - 2);
+        var x = cell.X + Math.Round(Math.Max(0, a.Indent - 1) * indentStep * scale);
+        var y = a.Vertical switch { VerticalAlign.Top => cell.Y + Math.Round(4 * scale), VerticalAlign.Center => cell.Y + Math.Round((cell.Height - s) / 2), _ => cell.Bottom - Math.Round(4 * scale) - s };
+        return new Rect(x, Math.Max(cell.Y + 1, y), Math.Max(0, Math.Min(s, cell.Right - x)), Math.Max(0, s));
+    }
+
+    /// <summary>
+    /// In the compact form all labels stand one step further in, so there is room for the button; in the other forms only those with a
+    /// button step aside.
+    /// </summary>
+    public static CellStyle WithFoldRoom(CellStyle shown, CellStyle own) => shown.Alignment.Indent > own.Alignment.Indent ? shown
+        : shown with { Alignment = shown.Alignment with { Indent = shown.Alignment.Indent + 1, Horizontal = shown.Alignment.Horizontal is HorizontalAlign.General or HorizontalAlign.Center ? HorizontalAlign.Left : shown.Alignment.Horizontal } };
+
+    public static void FoldButton(DrawingContext dc, Rect r, bool plus, SheetInk ink, double scale)
+    {
+        if (r.Width < 5 || r.Height < 5) return;
+        var line = Math.Max(1, Math.Round(scale * 0.9));
+        var pen = Ink.Pen(ink.IsDark ? ink.Text : ButtonInk, line);
+        dc.DrawRoundedRectangle(Ink.Brush(ink.IsDark ? ink.Paper : ButtonFace), Ink.Pen(ButtonLine, line), new Rect(r.X + line / 2, r.Y + line / 2, r.Width - line, r.Height - line), 1.5 * scale, 1.5 * scale);
+        double cx = Math.Floor(r.X + r.Width / 2) + (line % 2 == 1 ? 0.5 : 0), cy = Math.Floor(r.Y + r.Height / 2) + (line % 2 == 1 ? 0.5 : 0), arm = Math.Round(r.Width / 2 - 2 * scale);
+        dc.DrawLine(pen, new Point(cx - arm, cy), new Point(cx + arm, cy));
+        if (plus) dc.DrawLine(pen, new Point(cx, cy - arm), new Point(cx, cy + arm));
+    }
+
     internal static void Triangle(DrawingContext dc, Brush brush, Point a, Point b, Point c)
     {
         var g = new StreamGeometry();

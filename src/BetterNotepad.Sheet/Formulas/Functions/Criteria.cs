@@ -6,9 +6,13 @@ internal sealed class Criterion
     private readonly string _op = "=";
     private readonly CellValue _value;
     private readonly bool _wildcard;
+    /// <summary>"=" and "&lt;&gt;" with nothing behind ask for cells without anything; an empty text is something.</summary>
+    private readonly bool _blank;
+    private readonly Evaluator _ev;
 
     public Criterion(in CellValue c, Evaluator ev)
     {
+        _ev = ev;
         _value = c;
         if (c.Kind == ValueKind.Empty) { _value = CellValue.Of(0.0); return; }
         if (c.Kind != ValueKind.Text) return;
@@ -20,6 +24,7 @@ internal sealed class Criterion
                 s = s[op.Length..];
                 break;
             }
+        _blank = s.Length == 0 && c.Text.Length > 0 && _op is "=" or "<>";
         if (ev.TryNumber(s, out var d)) _value = CellValue.Of(d);
         else if (ev.TryBoolean(s, out var b)) _value = CellValue.Of(b);
         else if (CellValue.ParseError(s.ToUpperInvariant()) is { } e && ev.ErrorText(e).Equals(s, StringComparison.OrdinalIgnoreCase)) _value = CellValue.Of(e);
@@ -41,11 +46,13 @@ internal sealed class Criterion
         if (_op is "=" or "<>")
         {
             bool equal;
-            if (_value.Kind == ValueKind.Text && _value.Text.Length == 0) equal = v.Kind == ValueKind.Empty || v.Kind == ValueKind.Text && v.Text.Length == 0;
+            if (_blank) equal = v.Kind == ValueKind.Empty;
+            else if (_value.Kind == ValueKind.Text && _value.Text.Length == 0) equal = v.Kind == ValueKind.Empty || v.Kind == ValueKind.Text && v.Text.Length == 0;
             else if (_value.Kind == ValueKind.Text) equal = v.Kind == ValueKind.Text && (_wildcard ? Wildcard.Matches(_value.Text, v.Text) : v.Text.Equals(_value.Text, StringComparison.OrdinalIgnoreCase));
             else if (_value.Kind == ValueKind.Number)
                 equal = v.Kind == ValueKind.Number ? Values.Compare(v.Number, _value.Number) == 0
-                    : v.Kind == ValueKind.Text && MatchIndex.TryNumber(v.Text, out var d) && d == _value.Number;
+                    // Text that reads as the number counts, but only when it is asked for.
+                    : _op == "=" && v.Kind == ValueKind.Text && _ev.TryNumber(v.Text, out var d) && Values.Compare(d, _value.Number) == 0;
             else equal = v.Kind == _value.Kind && v == _value;
             return _op == "=" ? equal : !equal;
         }
@@ -75,14 +82,8 @@ internal sealed class MatchIndex
 
     public static (ValueKind, double, string?) KeyOf(in CellValue v) => v.Kind == ValueKind.Text ? (v.Kind, 0, v.Text.ToUpperInvariant()) : (v.Kind, v.Kind == ValueKind.Number ? Values.Round15(v.Number) : v.Number, null);
 
-    public static bool TryNumber(string text, out double value)
-    {
-        value = 0;
-        return text.Length > 0 && (char.IsAsciiDigit(text[^1]) || char.IsAsciiDigit(text[0])) && double.TryParse(text, System.Globalization.NumberStyles.Float, Evaluator.Invariant, out value);
-    }
-
     /// <summary>Positions (row × columns + column) of cells with the value; null while looking through all of them is not dearer.</summary>
-    public static List<int>? Find(CellValue[,] cells, in (ValueKind, double, string?) key)
+    public static List<int>? Find(CellValue[,] cells, in (ValueKind, double, string?) key, Evaluator ev)
     {
         if (cells.Length < Smallest) return null;
         var index = All.GetOrCreateValue(cells);
@@ -97,7 +98,7 @@ internal sealed class MatchIndex
                 {
                     Add(KeyOf(v), i);
                     // Text that reads as a number is found by the number as well.
-                    if (v.Kind == ValueKind.Text && TryNumber(v.Text, out var d)) Add((ValueKind.Number, Values.Round15(d), null), i);
+                    if (v.Kind == ValueKind.Text && ev.TryNumber(v.Text, out var d)) Add((ValueKind.Number, Values.Round15(d), null), i);
                 }
                 i++;
             }

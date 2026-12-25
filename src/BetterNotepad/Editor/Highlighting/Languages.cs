@@ -59,7 +59,7 @@ public static partial class Languages
         Add(new("css", "CSS", [".css"], "Css", null, "/*", "*/", FoldingKind.Braces));
         Add(new("scss", "SCSS / Less", [".scss", ".sass", ".less"], "Scss", "//", "/*", "*/", FoldingKind.Braces));
         Add(new("php", "PHP", [".php", ".phtml", ".php3", ".php4", ".php5", ".phps"], "Php", "//", "/*", "*/", FoldingKind.Braces));
-        Add(new("xml", "XML", [".xml", ".xaml", ".xsd", ".xsl", ".xslt", ".config", ".csproj", ".vbproj", ".fsproj", ".props", ".targets", ".resx", ".nuspec", ".plist", ".svg", ".wsdl", ".xshd", ".manifest", ".storyboard", ".kml", ".gpx"], "Xml", null, "<!--", "-->", FoldingKind.Xml));
+        Add(new("xml", "XML", [".xml", ".xaml", ".xsd", ".xsl", ".xslt", ".config", ".csproj", ".vbproj", ".fsproj", ".props", ".targets", ".resx", ".nuspec", ".plist", ".svg", ".wsdl", ".xshd", ".manifest", ".storyboard", ".kml", ".gpx", ".fodt", ".fods", ".fodp"], "Xml", null, "<!--", "-->", FoldingKind.Xml));
         Add(new("json", "JSON", [".json", ".jsonc", ".json5", ".geojson", ".webmanifest", ".har"], "Json", "//", "/*", "*/", FoldingKind.Braces, FileNames: [".babelrc", ".eslintrc", ".prettierrc"]));
         Add(new("yaml", "YAML", [".yml", ".yaml"], "Yaml", "#", Folding: FoldingKind.Indent));
         Add(new("toml", "TOML", [".toml"], "Toml", "#"));

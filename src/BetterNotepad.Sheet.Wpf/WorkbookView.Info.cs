@@ -425,6 +425,7 @@ public sealed partial class WorkbookView
         CloseOffer();
         CloseCard();
         _filterPopup?.Close();
+        _pivotFilter?.Close();
     }
 
     /// <summary>Whether a typed value may stay; a rule that forbids it is explained, softer ones ask.</summary>
@@ -535,7 +536,8 @@ public sealed partial class WorkbookView
         CloseHover();
         var menu = _surface.ContextMenu!;
         menu.Items.Clear();
-        foreach (var i in _text is not null ? TextMenu() : _surface.SelectedObject is { } d ? ObjectMenu(d) : CellMenu()) menu.Items.Add(i);
+        if (_picking is not null) return;
+        foreach (var i in _text is not null ? TextMenu() : _surface.SelectedObject is { } d ? ObjectMenu(d) : PivotMenu() ?? CellMenu()) menu.Items.Add(i);
         e.Handled = menu.Items.Count == 0;
     }
 
@@ -553,6 +555,9 @@ public sealed partial class WorkbookView
         foreach (var (id, kind) in new[] { ("paste.values", PasteKind.Values), ("paste.formulas", PasteKind.Formulas), ("paste.formats", PasteKind.Formats),
             ("paste.transpose", PasteKind.Transposed), ("paste.text", PasteKind.Text) })
             special.Items.Add(Item(id, () => Paste(kind), kind == PasteKind.Values ? Keys("pasteText", "Ctrl+Shift+V") : null));
+        special.Items.Add(Item("paste.links", () => Paste(PasteKind.Links), null, HoldsOwnCells));
+        special.Items.Add(new Separator());
+        special.Items.Add(Item("paste.more", () => RequestDialog("paste.dialog")));
         m.Add(special);
         m.Add(new Separator());
         m.Add(Item(rows switch { true => "insert.rows", false => "insert.columns", _ => "insert" }, InsertSelected, Keys("insertCells", "Ctrl++"), can));
@@ -612,6 +617,7 @@ public sealed partial class WorkbookView
 
     private List<object> ObjectMenu(SheetDrawing d)
     {
+        if (Pivoting.SlicerArt.Is(d)) return SlicerMenu(d);
         var can = !_readOnly;
         List<object> m = [];
         if (HoldsText(d))

@@ -1,3 +1,4 @@
+using BetterNotepad.Office.Formats;
 using BetterNotepad.Office.Legacy;
 using BetterNotepad.Office.Package;
 using BetterNotepad.Office.Protection;
@@ -9,7 +10,7 @@ namespace BetterNotepad.Office.Tests.Legacy;
 /// <summary>Old Word documents become docx files our own reader understands.</summary>
 public class LegacyDocumentTests
 {
-    private static byte[] Docx(byte[] doc, string? password = null) => LegacyConverter.ConvertHere(LegacyKind.Word, doc, password);
+    private static byte[] Docx(byte[] doc, string? password = null) => LegacyConverter.ConvertHere(ForeignFormat.Word, doc, password);
 
     [Fact]
     public void A_document_keeps_text_looks_lists_tables_notes_and_pages()
@@ -44,8 +45,8 @@ public class LegacyDocumentTests
         var file = MicroDoc.Build(_ => MicroDoc.Protected(bits == 0 ? OldProtection.Old("zażółć") : OldProtection.New("zażółć", bits)));
         using var package = OfficePackage.Open(Docx(file, "zażółć"));
         Assert.Contains(">gruby</w:t>", package.ReadText("word/document.xml"));
-        Assert.Equal(LegacyProblem.Encrypted, Assert.Throws<LegacyException>(() => Docx(file)).Problem);
-        Assert.Equal(LegacyProblem.WrongPassword, Assert.Throws<LegacyException>(() => Docx(file, "zazolc")).Problem);
+        Assert.Equal(ForeignProblem.Encrypted, Assert.Throws<ForeignException>(() => Docx(file)).Problem);
+        Assert.Equal(ForeignProblem.WrongPassword, Assert.Throws<ForeignException>(() => Docx(file, "zazolc")).Problem);
     }
 
     [Fact]
@@ -87,7 +88,7 @@ public class LegacyDocumentTests
             {
                 Docx(bytes);
             }
-            catch (LegacyException)
+            catch (ForeignException)
             {
             }
         }

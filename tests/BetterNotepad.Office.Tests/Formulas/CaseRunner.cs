@@ -53,7 +53,7 @@ internal static class CaseRunner
         return w;
     }
 
-    public static CalcOptions Options { get; } = new() { DecimalSeparator = ',', Polish = true, AnsiCodePage = 1250, Clock = () => new DateTime(2026, 12, 23, 13, 30, 0), Random = new Random(1), FileName = "book.xlsx" };
+    public static CalcOptions Options { get; } = new() { DecimalSeparator = ',', Polish = true, SpaceGroups = true, AnsiCodePage = 1250, Clock = () => new DateTime(2026, 12, 23, 13, 30, 0), Random = new Random(1), FileName = "book.xlsx" };
 
     public static string Show(CellValue v)
     {

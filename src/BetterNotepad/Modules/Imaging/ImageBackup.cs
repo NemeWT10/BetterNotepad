@@ -71,7 +71,7 @@ internal static class ImageBackup
         {
             Directory.CreateDirectory(AppEnv.BackupDir);
             File.Copy(file, tmp, overwrite: true);
-            File.Move(tmp, target, overwrite: true);
+            FileUtil.MoveOver(tmp, target);
             return true;
         }
         catch (Exception ex)

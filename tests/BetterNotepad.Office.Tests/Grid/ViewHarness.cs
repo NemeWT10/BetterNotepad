@@ -134,6 +134,27 @@ internal sealed class ViewHarness : IDisposable
         return null;
     }
 
+    /// <summary>To look at: a form as it opens over a sheet prepared by <paramref name="make"/>, in both languages. A thread sees one theme only.</summary>
+    public static void FormPictures(string theme, string name, string file, Action<ViewHarness> make) => GridHarness.OnUi(() =>
+    {
+        foreach (var polish in new[] { true, false })
+        {
+            using var h = new ViewHarness(Workbook.New(polish ? SheetCulture.Polish : SheetCulture.English), polish);
+            var look = SlidesViews.SlidesHarness.WithScrollBars(WordViews.TestTheme.Of(BetterNotepad.UI.Themes.Palettes.ById(theme)));
+            h.View.Resources.MergedDictionaries.Clear();
+            h.View.Resources.MergedDictionaries.Add(look);
+            make(h);
+            h.View.RequestDialog(name);
+            var panel = new System.Windows.Controls.Border { Child = h.View.PanelOf(h.View.LastForm!), Padding = new Thickness(16) };
+            panel.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Panel");
+            var ground = new System.Windows.Controls.Border { Resources = look, Child = panel };
+            ground.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Bg");
+            BetterNotepad.Office.Wpf.Controls.Skin.Follow(ground);
+            ground.Measure(new Size(1000, 1000));
+            GridHarness.Save(GridHarness.Draw(ground, Math.Ceiling(ground.DesiredSize.Width), Math.Ceiling(ground.DesiredSize.Height), 144), $"{file}-{theme}-{(polish ? "pl" : "en")}");
+        }
+    });
+
     /// <summary>OK in the form opened last, with what its controls hold.</summary>
     public void Accept()
     {

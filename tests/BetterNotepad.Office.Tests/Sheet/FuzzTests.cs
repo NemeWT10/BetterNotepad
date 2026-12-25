@@ -93,7 +93,8 @@ public class FuzzTests
         using var w = source.StartsWith("made", StringComparison.Ordinal) ? Made(new Random(seed)) : SheetCorpus.Open(Path.Combine(SheetCorpus.Root!, "xlsx", source));
         foreach (var s in w.Sheets) s.EnsureLoaded();
         w.Editor.RecalculateAll();
-        var (first, depth, log) = (State(w), w.Editor.UndoDepth, new StringBuilder());
+        bool Circles() => w.Recalculator is BetterNotepad.Sheet.Editing.EngineRecalculator { Engine.CircularReferences.Count: > 0 };
+        var (first, depth, log) = (WorkbookState.Of(w), w.Editor.UndoDepth, new StringBuilder());
         try
         {
             foreach (var i in steps)
@@ -123,18 +124,20 @@ public class FuzzTests
                     }
                 }
             }
-            var last = State(w);
-            if (Reopened(w, last, "saved") is { } a) return a;
+            var last = WorkbookState.Of(w);
+            // which cell of a circle is 0 depends on where the computing starts
+            if (Circles()) return null;
+            if (WorkbookState.Reopened(w, last, "saved") is { } a) return a;
             var undone = 0;
             for (; w.Editor.UndoDepth > depth; undone++) w.Editor.Undo();
-            if (Differs(first, State(w), "undone") is { } b) return b;
-            if (Reopened(w, first, "undone and saved") is { } c) return c;
+            if (Circles()) return null;
+            if (WorkbookState.Differs(first, WorkbookState.Of(w), "undone") is { } b) return b;
+            if (WorkbookState.Reopened(w, first, "undone and saved") is { } c) return c;
             for (var i = 0; i < undone; i++) w.Editor.Redo();
-            if ((Differs(last, State(w), "redone") ?? Reopened(w, last, "redone and saved")) is { } d) return d;
+            if ((WorkbookState.Differs(last, WorkbookState.Of(w), "redone") ?? WorkbookState.Reopened(w, last, "redone and saved")) is { } d) return d;
             // nothing that depends on a change was forgotten: computing everything gives the same
             w.Editor.RecalculateAll();
-            // which cell of a circle is 0 depends on where the computing starts
-            return w.Recalculator is BetterNotepad.Sheet.Editing.EngineRecalculator { Engine.CircularReferences.Count: > 0 } ? null : Differs(last, State(w), "all computed anew");
+            return WorkbookState.Differs(last, WorkbookState.Of(w), "all computed anew");
         }
         catch (Exception e)
         {
@@ -146,47 +149,7 @@ public class FuzzTests
         }
     }
 
-    private static string? Reopened(Workbook w, string state, string what)
-    {
-        using var again = Workbook.Open(OfficePackage.Open(w.ToBytes()), w.Culture);
-        again.DigitWidth = w.DigitWidth;
-        SheetState.AssertWellFormed(again.Package);
-        var names = again.Sheets.SelectMany(s => ((IEnumerable<SheetTable>)s.Tables).Select(t => t.Name)).Concat(((IEnumerable<DefinedName>)again.Names).Where(n => n.Sheet is null).Select(n => n.Name)).ToArray();
-        Assert.Equal(names.Distinct(StringComparer.OrdinalIgnoreCase), names);
-        foreach (var s in again.Sheets)
-        {
-            var areas = ((IEnumerable<SheetTable>)s.Tables).Select(t => t.Range).Concat(((IEnumerable<PivotArea>)s.Pivots).Select(p => p.Range)).Concat(s.Filter is { } f ? [f.Range] : []).ToArray();
-            for (var i = 0; i < areas.Length; i++)
-                for (var k = 0; k < i; k++) Assert.False(areas[i].Intersects(areas[k]), $"{s.Name}: {areas[i]} and {areas[k]} overlap");
-        }
-        foreach (var s in again.Sheets)
-            foreach (var t in s.Tables)
-            {
-                // what Excel insists on: header cells and column names are the same, there is a row of data, totals cells say what the table says
-                for (var i = 0; t.HasHeader && i < t.Columns.Count; i++) Assert.Equal(CellValue.Of(t.Columns[i].Name), s.Value(t.Range.Top, t.Range.Left + i));
-                Assert.True(t.HasHeader || t.Filter is null, $"{s.Name}: a filter without a heading at {t.Range}");
-                Assert.True(t.Body.Rows > 0 && t.Columns.Count == t.Range.Columns, $"{s.Name}: table {t.Range} with {t.Columns.Count} columns");
-                for (var i = 0; t.HasTotals && i < t.Columns.Count; i++)
-                {
-                    Assert.True(s.HasFormula(t.Range.Bottom, t.Range.Left + i) == (t.Columns[i].Totals != TotalsFunction.None), $"{s.Name}: totals of {t.Columns[i].Name}");
-                    if (t.Columns[i].Totals is not (TotalsFunction.None or TotalsFunction.Custom)) Assert.Contains($",{t.Name}[", s.Formula(t.Range.Bottom, t.Range.Left + i));
-                }
-            }
-        return Differs(state, State(again), what);
-    }
-
-    private static string? Differs(string a, string b, string what)
-    {
-        if (a == b) return null;
-        string[] l = a.Split('\n'), r = b.Split('\n');
-        var at = 0;
-        while (at < l.Length && at < r.Length && l[at] == r[at]) at++;
-        return $"{what}: line {at} differs\n  {(at < l.Length ? l[at] : "(end)")}\n  {(at < r.Length ? r[at] : "(end)")}";
-    }
-
     private static int Seed(string s) => s.Aggregate(17, (h, c) => unchecked(h * 31 + c));
-
-    private static string State(Workbook w) => string.Concat(((IEnumerable<NamedStyle>)w.Styles.Named).Select(n => $"named {n.Name} {n.BuiltIn} {n.Applies} {n.Style.GetHashCode():X}\n")) + string.Join('\n', w.Sheets.Select(SheetState.Of)) + string.Join('\n', ((IEnumerable<DefinedName>)w.Names).Select(n => $"{n.Name} {n.Formula} {n.Sheet?.Name}").Order(StringComparer.Ordinal));
 
     private static Workbook Made(Random r)
     {
@@ -203,10 +166,16 @@ public class FuzzTests
         var separator = w.Culture.PolishTerms ? ";" : ",";
         string Cell() => new CellRef(r.Next(15), r.Next(7)).ToString();
         string Sheet() => r.Next(5) == 0 ? $"'{w.Sheets[r.Next(w.Sheets.Count)].Name.Replace("'", "''")}'!" : "";
-        return r.Next(12) switch
+        string If(string a, string b, string c) => $"={(w.Culture.PolishTerms ? "JEŻELI" : "IF")}({a}{separator}{b}{separator}{c})";
+        var tables = w.Sheets.SelectMany(x => (IEnumerable<SheetTable>)x.Tables).ToArray();
+        return r.Next(16) switch
         {
             0 => "=" + Sheet() + Cell() + "+" + Cell(), 1 => $"={(w.Culture.PolishTerms ? "SUMA" : "SUM")}({Sheet()}{new CellRange(r.Next(5), r.Next(3), 5 + r.Next(9), 3 + r.Next(4))}{separator}1)", 2 => $"=$A${1 + r.Next(12)}*2", 3 => "text " + r.Next(9),
-            4 => "2024-0" + (1 + r.Next(9)) + "-15", 5 => r.Next(100) + "%", 6 => "TRUE", 7 => "a\nb", 8 => $"={(w.Culture.PolishTerms ? "WIERSZ" : "ROW")}()", 9 => "", _ => r.Next(-50, 1000).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            4 => "2024-0" + (1 + r.Next(9)) + "-15", 5 => r.Next(100) + "%", 6 => "TRUE", 7 => "a\nb", 8 => $"={(w.Culture.PolishTerms ? "WIERSZ" : "ROW")}()", 9 => "", 12 => If(Cell() + ">5", Cell(), "0"),
+            13 when w.Names.Count > 0 => $"={w.Names[r.Next(w.Names.Count)].Name}+1",
+            14 when tables.Length > 0 && tables[r.Next(tables.Length)] is var t => $"={(w.Culture.PolishTerms ? "SUMA" : "SUM")}({t.Name}[{System.Text.RegularExpressions.Regex.Replace(t.Columns[r.Next(t.Columns.Count)].Name, @"[\[\]#'@]", "'$0")}])",
+            // two that want the same cells: who comes first gets them, and that is not in the history
+            15 when w.Sheets.All(static x => x.Arrays.Count == 0) => $"={new CellRange(r.Next(6), 0, 6 + r.Next(6), r.Next(2))}*2", _ => r.Next(-50, 1000).ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
     }
 
@@ -224,7 +193,7 @@ public class FuzzTests
             return new CellRange(top, left, top + r.Next(rows), left + r.Next(columns));
         }
         var a = Range();
-        var kind = r.Next(44);
+        var kind = r.Next(60);
         log.Append($"{kind} {s.Name} {a}\n");
         switch (kind)
         {
@@ -242,12 +211,12 @@ public class FuzzTests
             case 14: e.SetBorders(s, new[] { a }, (BorderEdges)(1 + r.Next(255)), new BorderLine((LineKind)r.Next(5), SheetColor.Auto)); break;
             case 15: e.Merge(s, a, r.Next(2) == 0, r.Next(3) == 0); break;
             case 16: e.Unmerge(s, a); break;
-            case 17: e.Copy(s, a, sheets[r.Next(sheets.Length)], new CellRange(new CellRef(r.Next(bottom + 1), r.Next(right + 1))), (PasteParts)(1 + r.Next(255)), r.Next(4) == 0); break;
+            case 17: e.Copy(s, a, sheets[r.Next(sheets.Length)], new CellRange(new CellRef(r.Next(bottom + 1), r.Next(right + 1))), (PasteParts)(1 + r.Next(511)), r.Next(4) == 0); break;
             case 18: e.Move(s, a, sheets[r.Next(sheets.Length)], new CellRef(r.Next(bottom + 1), r.Next(right + 1))); break;
             case 19: e.Sort(s, a, [new SortKey(a.Left, r.Next(2) == 0), new SortKey(a.Right)], r.Next(3) switch { 0 => null, 1 => true, _ => false }); break;
             case 20: e.ToggleFilter(s, a); break;
             case 21: if (s.Filter is not null) e.SetFilterCriteria(s, null, r.Next(s.Filter.Range.Columns), r.Next(3) switch { 0 => new CustomFilter(CompareOp.Greater, "10"), 1 => new Top10Filter(3, false, false), _ => new ValueFilter(new[] { "text 1", "5" }, true) }); break;
-            case 22: e.Fill(s, a, a with { Bottom = a.Bottom + 1 + r.Next(5) }, (FillMode)r.Next(9)); break;
+            case 22: e.Fill(s, a, a with { Bottom = a.Bottom + 1 + r.Next(5) }, (FillMode)r.Next(Enum.GetValues<FillMode>().Length)); break;
             case 23: e.Fill(s, a, a with { Right = a.Right + 1 + r.Next(3) }); break;
             case 24: e.RemoveDuplicates(s, a, [a.Left], r.Next(2) == 0); break;
             case 25: e.SetColumnPixels(s, a.Left, a.Right, r.Next(200)); break;
@@ -295,6 +264,29 @@ public class FuzzTests
                     default: e.Copy(s, new CellRange(c.Cell), s, a with { Bottom = a.Top, Right = a.Left }); break;
                 }
                 break;
+            case 44 or 45 when s.Tables.Count > 0:
+                var t = s.Tables[r.Next(s.Tables.Count)];
+                switch (r.Next(6))
+                {
+                    case 0: e.ResizeTable(s, t, t.Range with { Bottom = t.Range.Top + 1 + r.Next(8), Right = t.Range.Left + r.Next(5) }); break;
+                    case 1: e.SetTotalsFunction(s, t, r.Next(t.Columns.Count), (TotalsFunction)r.Next(9)); break;
+                    case 2: e.TableToRange(s, t); break;
+                    case 3: e.RenameTable(s, t, "Data" + r.Next(30)); break;
+                    case 4: e.SetInput(s, t.Range.Bottom + 1, t.Range.Left, Text(r, w)); break;
+                    default: e.SetInput(s, t.Body.Top + r.Next(t.Body.Rows), t.Range.Left + r.Next(t.Columns.Count + 1), "=" + new CellRef(t.Body.Top, t.Range.Left) + "*2"); break;
+                }
+                break;
+            case 46: e.SetName(new DefinedName("Name" + r.Next(5), WorkbookEditor.SheetRef(s, a))); break;
+            case 47: if (w.Names.Count > 0) e.DeleteName(w.Names[r.Next(w.Names.Count)]); break;
+            case 48 or 49: e.SetProtection(s, s.Protection is { Enabled: true } ? null : new SheetProtection { Enabled = true, FormatCells = r.Next(2) == 0, Sort = r.Next(2) == 0, InsertRows = r.Next(2) == 0, DeleteRows = r.Next(2) == 0, AutoFilter = r.Next(2) == 0 }); break;
+            case 50: e.SetFormat(s, new[] { a }, static x => x with { Locked = !x.Locked }); break;
+            case 51: e.TextToColumns(s, a, " ", r.Next(2) == 0); break;
+            case 52: e.Sort(s, a, [new SortKey(a.Left) { Order = ["text 3", "text 1"] }], false, r.Next(2) == 0, r.Next(3) == 0); break;
+            case 53: e.SetArrayFormula(s, a, new CellRange(r.Next(5), 0, 5, 1) + "+1"); break;
+            case 54: e.FillDown(s, a); break;
+            case 55: if (s.Filter is not null) e.ClearFilter(s); break;
+            case 56: e.UnmergeAndFill(s, a); break;
+            case 57 or 58 or 59: e.Copy(s, a, s, new CellRange(new CellRef(r.Next(bottom + 1), r.Next(right + 1)))); break;
         }
     }
 }

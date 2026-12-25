@@ -122,6 +122,7 @@ public sealed partial class WorkbookView
             Say("error.protected");
             return false;
         }
+        if (_picking is not null || RefusesPivotEdit(sheet, cell)) return false;
         _surface.SelectedObject = null;
         StopScrolling();
         CloseHover();
@@ -289,10 +290,19 @@ public sealed partial class WorkbookView
         try
         {
             var editor = _book!.Editor;
-            if (asArray && FormulaAssist.IsFormula(text) && ReferenceEquals(Sheet, s.Sheet)) editor.SetArrayFormula(s.Sheet, Selection!.Current, FormulaText.ToFile(text.TrimStart('='), Locale));
-            else if (intoSelection && ReferenceEquals(Sheet, s.Sheet)) editor.SetInput(s.Sheet, Selected, s.Cell, text);
+            if (asArray && FormulaAssist.IsFormula(text) && ReferenceEquals(Sheet, s.Sheet)) editor.SetArrayFormula(s.Sheet, Selection!.Current, FormulaText.ToFile(text.TrimStart('='), Locale, s.Sheet.TableAt(s.Cell.Row, s.Cell.Column)?.Name, IsTable));
+            else if (intoSelection && ReferenceEquals(Sheet, s.Sheet)) editor.SetInput(s.Sheet, SelectedShown, s.Cell, text);
             else if (s.Sheet.RichText(s.Cell.Row, s.Cell.Column) is { } rich && !FormulaAssist.IsFormula(text) && Merge(rich, text) is { } kept) editor.SetRichText(s.Sheet, s.Cell.Row,
                 s.Cell.Column, kept);
+            else if (PivotAt(s.Sheet, s.Cell) is not null)
+            {
+                if (EditPivot(null, () => editor.TypeInPivot(s.Sheet, s.Cell.Row, s.Cell.Column, text), silent: true, typing: true) is { Length: > 0 } why)
+                {
+                    Message?.Invoke(why, true);
+                    ActiveBox.SelectAll();
+                    return false;
+                }
+            }
             else became = editor.SetInput(s.Sheet, s.Cell.Row, s.Cell.Column, text);
         }
         catch (FormulaException ex)
@@ -367,7 +377,7 @@ public sealed partial class WorkbookView
         _suggest.Close();
         _hint.IsOpen = false;
         _surface.HidesFrame = false;
-        _surface.Marks = [];
+        UpdateMarks();
         _editorFrame.Visibility = Visibility.Collapsed;
         _bar.IsEditing = false;
         var hadFocus = _editor.IsKeyboardFocusWithin || _bar.Box.IsKeyboardFocusWithin || IsKeyboardFocusWithin;
@@ -409,7 +419,7 @@ public sealed partial class WorkbookView
     {
         if (_edit is not { } s)
         {
-            _surface.Marks = [];
+            _surface.Marks = _goal is null || _state is null ? [] : GoalMarks();
             return;
         }
         var box = ActiveBox;
@@ -454,7 +464,7 @@ public sealed partial class WorkbookView
         var range = CellRange.Between(p.From, p.To);
         if (p.Rows) range = range with { Left = 0, Right = CellRef.MaxColumns - 1 };
         if (p.Columns) range = range with { Top = 0, Bottom = CellRef.MaxRows - 1 };
-        var text = FormulaAssist.Write(range, ReferenceEquals(p.Sheet, s.Sheet) ? null : p.Sheet.Name);
+        var text = PivotReference(p.Sheet, range, s.Sheet) ?? FormulaAssist.Write(range, ReferenceEquals(p.Sheet, s.Sheet) ? null : p.Sheet.Name);
         ActiveBox.Put(p.Start, p.Length, text);
         s.Point = p with { Length = text.Length };
         UpdateMarks();

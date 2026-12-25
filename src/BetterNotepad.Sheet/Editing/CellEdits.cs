@@ -1,3 +1,4 @@
+using System.Globalization;
 using BetterNotepad.Sheet.Editing;
 using BetterNotepad.Sheet.Formulas;
 using BetterNotepad.Sheet.Storage;
@@ -11,7 +12,12 @@ public enum ClearParts { None = 0, Contents = 1, Formats = 2, Notes = 4, Hyperli
 public enum BorderEdges { None = 0, Left = 1, Right = 2, Top = 4, Bottom = 8, InsideVertical = 16, InsideHorizontal = 32, DiagonalUp = 64, DiagonalDown = 128, Outline = 15, All = 63 }
 
 [Flags]
-public enum PasteParts { Formulas = 1, Values = 2, Formats = 4, ColumnWidths = 8, Rules = 16, Validations = 32, Merges = 64, Notes = 128, Everything = Formulas | Formats | Rules | Validations | Merges | Notes }
+public enum PasteParts { Formulas = 1, Values = 2, Formats = 4, ColumnWidths = 8, Rules = 16, Validations = 32, Merges = 64, Notes = 128, Links = 256,
+    /// <summary>Only the number format of all formats; formats without the borders.</summary>
+    NumberFormats = 512, NoBorders = 1024, Everything = Formulas | Formats | Rules | Validations | Merges | Notes | Links }
+
+/// <summary>What pasting does with the numbers that are already there.</summary>
+public enum PasteOperation : byte { None, Add, Subtract, Multiply, Divide }
 
 /// <summary>Typing, clearing, formatting, copying and moving cells.</summary>
 public sealed partial class WorkbookEditor
@@ -79,7 +85,7 @@ public sealed partial class WorkbookEditor
             string formula;
             try
             {
-                formula = Formulas.FormulaText.ToFile(text[0] == '=' ? text[1..] : text, _book.FormulaLocale, s.TableAt(row, column)?.Name, name => _book.Table(name, out _) is not null);
+                formula = Formulas.FormulaText.ToFile(text[0] == '=' ? text[1..] : text, _book.FormulaLocale, TableFor(s, row, column)?.Name, name => _book.Table(name, out _) is not null);
             }
             catch (FormulaException) when (formulasMayFail)
             {
@@ -87,13 +93,13 @@ public sealed partial class WorkbookEditor
                 goto value;
             }
             SetFormulaText(s, row, cell, formula);
-            if (format.IsGeneral && FormatFor(s, formula) is { } f) Restyle(s, row, column, st => st with { NumberFormat = f.NumberFormat, BuiltInFormat = f.BuiltInFormat });
+            if (format.IsGeneral && FormatFor(s, row, formula) is { } f) Restyle(s, row, column, st => st with { NumberFormat = f.NumberFormat, BuiltInFormat = f.BuiltInFormat });
             GrowTable(s, row, column);
             return result with { Kind = InputKind.Formula };
         }
         value:
         if (p.QuotePrefix != style.QuotePrefix) style = style with { QuotePrefix = p.QuotePrefix };
-        if (format.IsGeneral)
+        if (format.IsGeneral || p.Kind is not (InputKind.Text or InputKind.Number) && KindTyped(style.BuiltInFormat ?? NumberFormats.TypedId(style.NumberFormat)) is not InputKind.Number and var was && was != p.Kind)
         {
             if (p.BuiltInFormat is { } id) style = WithBuiltIn(style, id);
             else if (p.Format is { } code) style = style.WithFormat(code);
@@ -105,9 +111,19 @@ public sealed partial class WorkbookEditor
         return result with { Kind = p.Kind, KeptFrom = p.KeptFrom, Changed = p.Kind != InputKind.Text && !SameText(s.Text(row, column).Text, text) };
     }
 
+    /// <summary>
+    /// What was typed gives formats like 0%, h:mm or # ?/?; another kind of input into such a cell changes the format again. One that was
+    /// chosen by hand (0.00, yyyy-mm-dd) stays.
+    /// </summary>
+    private static InputKind KindTyped(int? format) => format switch
+    {
+        9 or 10 => InputKind.Percent, 11 => InputKind.Scientific, 12 or 13 => InputKind.Fraction, >= 14 and <= 17 or 22 => InputKind.Date, >= 18 and <= 21 or >= 45 and <= 47 => InputKind.Time, _ => InputKind.Number,
+    };
+
     private static bool SameText(string a, string b) => a.Replace('\u00A0', ' ').Trim() == b.Replace('\u00A0', ' ').Trim();
 
-    private CellStyle WithBuiltIn(CellStyle style, int id) => style with { NumberFormat = NumberFormats.BuiltIn(id, NumberFormats.IsRegional(id) && id is < 14 or > 22 ? _book.Culture : SheetCulture.English), BuiltInFormat = id };
+    private CellStyle WithBuiltIn(CellStyle style, int id) => NumberFormats.IsMoney(id) ? style with { NumberFormat = NumberFormats.BuiltIn(id, _book.Culture), BuiltInFormat = null }
+        : style with { NumberFormat = NumberFormats.BuiltIn(id, NumberFormats.IsRegional(id) && id is < 14 or > 22 ? _book.Culture : SheetCulture.English), BuiltInFormat = id };
 
     private static bool IsAddress(string t) =>
         t.Length < 2000 && !t.Contains(' ') && !t.Contains('\n') && (t.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || t.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
@@ -146,6 +162,8 @@ public sealed partial class WorkbookEditor
         LeaveArray(s, range);
         foreach (var m in s.Merges)
             if (m.Intersects(range)) throw new SheetEditException(EditError.MergedCells);
+        foreach (var t in s.Tables)
+            if (t.Range.Intersects(range) && !(range.IsSingle && t.Body.Contains(range.Top, range.Left))) throw new SheetEditException(EditError.Table);
         for (var r = range.Top; r <= range.Bottom; r++)
             for (var c = range.Left; c <= range.Right; c++) Empty(s, r, c);
         var cell = CellAt(s, range.Top, range.Left);
@@ -156,44 +174,11 @@ public sealed partial class WorkbookEditor
     private void SetFormulaText(Worksheet s, int row, Cell cell, string formula)
     {
         var extra = new CellExtra { Formula = formula };
-        if (SpillAnalysis.Of(formula) != SpillAnalysis.Result.Single) extra.Info = new ArrayFormula { Dynamic = true };
+        if (SpillAnalysis.IsDynamic(formula)) extra.Info = new ArrayFormula { Dynamic = true };
         cell.Extra = s.Extras.Add(extra);
         cell.Kind = CellKind.Blank;
         cell.Number = 0;
         Put(s, row, cell);
-    }
-
-    /// <summary>A formula over formatted cells takes their format: dates stay dates, money stays money.</summary>
-    private CellStyle? FormatFor(Worksheet s, string formula)
-    {
-        var tokens = Tokenizer.Tokenize(formula);
-        var first = tokens.Find(t => t.Kind != Formulas.TokenKind.Whitespace);
-        if (first.Kind == Formulas.TokenKind.Function)
-        {
-            var name = first.In(formula).ToUpperInvariant();
-            int? id = name switch { "TODAY" or "DATE" or "EDATE" or "EOMONTH" => 14, "NOW" => 22, "TIME" => 18, _ => null };
-            if (id is { } known) return CellStyle.Default with { NumberFormat = NumberFormats.BuiltIn(known, SheetCulture.English), BuiltInFormat = known };
-            if (name is not ("SUM" or "AVERAGE" or "MIN" or "MAX" or "ROUND" or "ABS" or "MEDIAN" or "SUBTOTAL" or "SUMIF" or "SUMIFS" or "XLOOKUP" or "VLOOKUP" or "INDEX")) return null;
-        }
-        // "A1/B1" and "A1*B1" of two kinds of numbers have no format of their own
-        var formats = new List<CellStyle>();
-        var multiplies = false;
-        foreach (var t in tokens)
-        {
-            if (t.Kind == Formulas.TokenKind.Operator && t.In(formula) is "*" or "/" or "^" or "&" or "=" or "<" or ">" or "<=" or ">=" or "<>") multiplies = true;
-            if (t.Kind != Formulas.TokenKind.Reference || t.Ref!.Kind is RefKind.Invalid or RefKind.Columns or RefKind.Rows || t.Ref.Book is not null) continue;
-            var on = t.Ref.Sheet is { } n ? _book.Sheet(n) : s;
-            if (on is null || on.State != LoadState.Ready) continue;
-            var style = on.Style(t.Ref.A.Row, t.Ref.A.Column);
-            if (!_book.Styles.FormatOf(on.StyleId(t.Ref.A.Row, t.Ref.A.Column)).IsGeneral) formats.Add(style);
-        }
-        if (formats.Count == 0) return null;
-        var kinds = formats.ConvertAll(f => NumberFormats.Get(_book.Styles.CodeOf(f)).Category);
-        if (kinds[0] is FormatCategory.Text) return null;
-        if (multiplies) return kinds.Contains(FormatCategory.Date) || kinds.Contains(FormatCategory.Time) || kinds.Distinct().Count() > 1 && !kinds.Contains(FormatCategory.Currency) ? null : formats.Find(f => NumberFormats.Get(f.NumberFormat).Category != FormatCategory.Percent);
-        // the difference of two days is a number of days
-        if (kinds.Count == 2 && kinds.TrueForAll(k => k == FormatCategory.Date) && tokens.Exists(t => t.Kind == Formulas.TokenKind.Operator && t.In(formula) == "-")) return null;
-        return formats[0];
     }
 
     private Cell CellOf(Worksheet s, int column, int style, in CellValue v)
@@ -243,7 +228,7 @@ public sealed partial class WorkbookEditor
     }
 
     /// <summary>The cell only shows a result a formula in another cell spilled into it (one inside <paramref name="with"/>, when given).</summary>
-    private static bool IsResult(Worksheet s, int row, int column, CellRange? with = null)
+    internal static bool IsResult(Worksheet s, int row, int column, CellRange? with = null)
     {
         if (s.Arrays.Count == 0 || s.ArrayAt(row, column) is not { } a || (a.Top == row && a.Left == column) || with?.Contains(a.Top, a.Left) == false) return false;
         return s.Store.TryGet(a.Top, a.Left, out var c) && c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula { Dynamic: true };
@@ -255,11 +240,17 @@ public sealed partial class WorkbookEditor
 
     public void Clear(Worksheet s, Seq<CellRange> ranges, ClearParts parts = ClearParts.Contents) => Edit("Edit.Clear", s, () =>
     {
+        if ((parts & ClearParts.Formats) != 0) KeepLooks(s);
         foreach (var range in ranges)
         {
             if ((parts & ClearParts.Contents) != 0)
             {
-                SetPivots(s, s.Pivots.Where(p => !Covers(range, p.Range))); // a whole one can go
+                if (s.Pivots.Count > 0) // a whole one can go, with the cells it had merged
+                {
+                    var gone = ((IEnumerable<PivotArea>)s.Pivots).Where(p => Covers(range, p.Range)).ToArray();
+                    if (gone.Length > 0) SetMerges(s, s.Merges.Where(m => !Array.Exists(gone, p => Covers(p.Range, m))));
+                    DropPivots(s, p => Covers(range, p.Range));
+                }
                 LeaveArray(s, range);
                 var places = new List<(int, int)>();
                 for (var row = s.Store.NextRow(range.Top); row >= 0 && row <= range.Bottom; row = s.Store.NextRow(row + 1))
@@ -498,11 +489,7 @@ public sealed partial class WorkbookEditor
     public void SetNumberFormat(Worksheet s, Seq<CellRange> ranges, string code) => SetFormat(s, ranges, x => x.WithFormat(code), "Edit.NumberFormat");
 
     /// <summary>One of the formats known by number (14 = short date of the region, 9 = percent…).</summary>
-    public void SetNumberFormat(Worksheet s, Seq<CellRange> ranges, int builtIn)
-    {
-        var code = NumberFormats.BuiltIn(builtIn, builtIn is >= 14 and <= 22 ? SheetCulture.English : _book.Culture);
-        SetFormat(s, ranges, x => x with { NumberFormat = code, BuiltInFormat = builtIn }, "Edit.NumberFormat");
-    }
+    public void SetNumberFormat(Worksheet s, Seq<CellRange> ranges, int builtIn) => SetFormat(s, ranges, x => WithBuiltIn(x, builtIn), "Edit.NumberFormat");
 
     /// <summary>"More / fewer decimals": a General number takes the decimals it shows as the start.</summary>
     public void ChangeDecimals(Worksheet s, Seq<CellRange> ranges, CellRef active, int by)
@@ -578,35 +565,54 @@ public sealed partial class WorkbookEditor
 
     /// <summary>
     /// Copies cells to another place (also on another sheet), repeated until the target is full when that is a multiple of the source.
-    /// Relative references move along.
+    /// Relative references move along. Rows a filter hides are left out: what is seen is pasted without gaps. With an operation the
+    /// numbers are added to those already there (…); <paramref name="skipBlanks"/>: where the source is empty, what is there stays.
     /// </summary>
-    public void Copy(Worksheet from, CellRange source, Worksheet to, CellRange target, PasteParts parts = PasteParts.Everything, bool transpose = false)
+    public void Copy(Worksheet from, CellRange source, Worksheet to, CellRange target, PasteParts parts = PasteParts.Everything, bool transpose = false, PasteOperation operation = PasteOperation.None, bool skipBlanks = false)
     {
         from.WaitLoaded();
         Edit("Edit.Paste", to, () =>
         {
+            if ((parts & (PasteParts.Formulas | PasteParts.Values)) == 0) KeepLooks(to);
             source = Limit(from, source);
-            int rows = transpose ? source.Columns : source.Rows, columns = transpose ? source.Rows : source.Columns;
+            var seen = Shown(from, source);
+            if (seen.Count == 0) return;
+            var lines = seen.SelectMany(p => Enumerable.Range(p.Top, p.Rows)).ToArray();
+            int rows = transpose ? source.Columns : lines.Length, columns = transpose ? lines.Length : source.Columns;
             var whole = target.Rows % rows == 0 && target.Columns % columns == 0 && target.Rows < CellRef.MaxRows && target.Columns < CellRef.MaxColumns;
             var area = whole ? target : new CellRange(target.Top, target.Left, target.Top + rows - 1, target.Left + columns - 1);
             if (area.Bottom >= CellRef.MaxRows || area.Right >= CellRef.MaxColumns) throw new SheetEditException(EditError.OutOfSheet);
-            if ((parts & (PasteParts.Formulas | PasteParts.Values)) != 0) LeaveArray(to, area);
+            if ((parts & (PasteParts.Formulas | PasteParts.Values)) != 0)
+            {
+                KeepLocked(to, area);
+                LeaveArray(to, area);
+            }
             // everything is read before anything is written: source and target may overlap
-            var cells = new Cell?[source.Rows, source.Columns];
-            for (var r = 0; r < source.Rows; r++)
+            var cells = new Cell?[lines.Length, source.Columns];
+            for (var r = 0; r < lines.Length; r++)
                 for (var c = 0; c < source.Columns; c++)
-                    cells[r, c] = from.Store.TryGet(source.Top + r, source.Left + c, out var x) && !(IsResult(from, source.Top + r, source.Left + c, source) && (parts & PasteParts.Formulas) != 0) ? x : new Cell(source.Left + c, DefaultStyle(from, source.Top + r, source.Left + c), CellKind.Blank, 0);
-            if ((parts & PasteParts.Merges) != 0) CopyMerges(from, source, to, area, transpose);
+                    cells[r, c] = from.Store.TryGet(lines[r], source.Left + c, out var x) && !(IsResult(from, lines[r], source.Left + c, source) && (parts & PasteParts.Formulas) != 0) ? x : new Cell(source.Left + c, DefaultStyle(from, lines[r], source.Left + c), CellKind.Blank, 0);
+            // the other cells of an array formula get their values from its first one
+            for (var r = 0; from.Arrays.Count > 0 && (parts & PasteParts.Formulas) != 0 && r < lines.Length; r++)
+                for (var c = 0; c < source.Columns; c++)
+                    if (from.ArrayAt(lines[r], source.Left + c) is { } a && Covers(source, a) && (a.Top != lines[r] || a.Left != source.Left + c)) cells[r, c] = new Cell(source.Left + c, cells[r, c]!.Value.Style, CellKind.Blank, 0);
+            if ((parts & PasteParts.Merges) != 0) CopyMerges(from, seen, to, area, transpose);
             for (var row = area.Top; row <= area.Bottom; row++)
                 for (var column = area.Left; column <= area.Right; column++)
                 {
                     int r = (row - area.Top) % rows, c = (column - area.Left) % columns;
                     if (transpose) (r, c) = (c, r);
-                    CopyCell(from, cells[r, c]!.Value, source.Top + r, to, row, column, parts);
+                    if (skipBlanks && IsBlank(from, cells[r, c]!.Value, lines[r])) continue;
+                    if (operation != PasteOperation.None)
+                    {
+                        Compute(from, cells[r, c]!.Value, lines[r], to, row, column, parts, operation);
+                        continue;
+                    }
+                    CopyCell(from, cells[r, c]!.Value, lines[r], to, row, column, parts, from.Arrays.Count > 0 && from.ArrayAt(lines[r], cells[r, c]!.Value.Column) is { } array && Covers(source, array));
                 }
             for (var y = area.Top; y <= area.Bottom; y += rows)
                 for (var x = area.Left; x <= area.Right; x += columns)
-                    if (!transpose) CopyItems(from, source, to, new CellRef(y, x), parts);
+                    for (int i = 0, at = y; !transpose && i < seen.Count; at += seen[i++].Rows) CopyItems(from, seen[i], to, new CellRef(at, x), parts);
             if ((parts & PasteParts.ColumnWidths) != 0 && !transpose)
                 for (var c = 0; c < area.Columns; c++)
                 {
@@ -616,26 +622,76 @@ public sealed partial class WorkbookEditor
         });
     }
 
-    private void CopyMerges(Worksheet from, CellRange source, Worksheet to, CellRange area, bool transpose)
+    /// <summary>Cells that show what the source holds, now and later ("=Sheet1!A1").</summary>
+    public void PasteLinks(Worksheet from, CellRange source, Worksheet to, CellRef at) => Edit("Edit.Paste", to, () =>
+    {
+        source = Limit(from, source);
+        var lines = Shown(from, source).SelectMany(p => Enumerable.Range(p.Top, p.Rows)).ToArray();
+        var area = new CellRange(at.Row, at.Column, at.Row + lines.Length - 1, at.Column + source.Columns - 1);
+        if (lines.Length == 0) return;
+        if (area.Bottom >= CellRef.MaxRows || area.Right >= CellRef.MaxColumns) throw new SheetEditException(EditError.OutOfSheet);
+        KeepLocked(to, area);
+        LeaveArray(to, area);
+        var sheet = from == to ? "" : ReferenceText.Prefix(null, from.Name, null);
+        var single = source.IsSingle;
+        for (var r = 0; r < lines.Length; r++)
+            for (var c = 0; c < source.Columns; c++)
+            {
+                var cell = new CellRef(lines[r], source.Left + c);
+                SetFormulaText(to, at.Row + r, CellAt(to, at.Row + r, at.Column + c), sheet + (single ? $"${CellRef.ColumnName(cell.Column)}${cell.Row + 1}" : cell.ToString()));
+            }
+    });
+
+    private static bool IsBlank(Worksheet s, in Cell c, int row) => s.ValueOf(c).IsEmpty && (c.Extra == 0 || s.FormulaOf(c, row, c.Column) is null);
+
+    /// <summary>Pasting with an operation: numbers are computed at once, formulas get the other side written behind them. Texts take no part.</summary>
+    private void Compute(Worksheet from, Cell source, int sourceRow, Worksheet to, int row, int column, PasteParts parts, PasteOperation operation)
+    {
+        if ((parts & PasteParts.Formats) != 0) CopyCell(from, source, sourceRow, to, row, column, parts & (PasteParts.Formats | PasteParts.NoBorders));
+        CellValue add = from.ValueOf(source), here = to.Value(row, column);
+        var typed = (parts & PasteParts.Formulas) != 0 && source.Extra != 0 && from.FormulaOf(source, sourceRow, source.Column) is { } f ? References.Offset(f, row - sourceRow, column - source.Column) : null;
+        var own = to.Formula(row, column);
+        if (typed is null && add.Kind is not (ValueKind.Number or ValueKind.Empty) || own is null && here.Kind is not (ValueKind.Number or ValueKind.Empty)) return;
+        var sign = operation switch { PasteOperation.Add => '+', PasteOperation.Subtract => '-', PasteOperation.Multiply => '*', _ => '/' };
+        if (typed is not null || own is not null)
+        {
+            string Side(string? formula, in CellValue v) => formula is not null ? "(" + formula + ")" : (v.IsEmpty ? 0 : v.Number).ToString("R", CultureInfo.InvariantCulture) is var n && n[0] == '-' ? "(" + n + ")" : n;
+            SetFormulaText(to, row, CellAt(to, row, column), here.IsEmpty && own is null && operation == PasteOperation.Add ? typed! : Side(own, here) + sign + Side(typed, add));
+            return;
+        }
+        double a = here.IsEmpty ? 0 : here.Number, b = add.IsEmpty ? 0 : add.Number;
+        if (here.IsEmpty && add.IsEmpty) return;
+        var result = operation switch { PasteOperation.Add => Values.Add(a, b), PasteOperation.Subtract => Values.Add(a, -b), PasteOperation.Multiply => a * b, _ => b == 0 ? double.NaN : a / b };
+        Put(to, row, CellOf(to, column, CellAt(to, row, column).Style, double.IsNaN(result) ? CellValue.Of(CellError.Div0) : double.IsFinite(result) ? CellValue.Of(result) : CellValue.Of(CellError.Num)));
+    }
+
+    private void CopyMerges(Worksheet from, IReadOnlyList<CellRange> sources, Worksheet to, CellRange area, bool transpose)
     {
         KeepPivots(to, area);
         var list = new List<CellRange>();
-        int rows = transpose ? source.Columns : source.Rows, columns = transpose ? source.Rows : source.Columns;
-        foreach (var m in from.Merges)
-            if (Covers(source, m))
+        int all = sources.Sum(p => p.Rows), rows = transpose ? sources[0].Columns : all, columns = transpose ? all : sources[0].Columns, before = 0;
+        foreach (var source in sources)
+        {
+            foreach (var m in from.Merges)
+            {
+                if (!Covers(source, m)) continue;
                 for (var y = area.Top; y <= area.Bottom; y += rows)
                     for (var x = area.Left; x <= area.Right; x += columns)
                     {
-                        int top = m.Top - source.Top, left = m.Left - source.Left;
+                        int top = m.Top - source.Top + before, left = m.Left - source.Left;
                         list.Add(transpose ? new CellRange(y + left, x + top, y + left + m.Columns - 1, x + top + m.Rows - 1) : new CellRange(y + top, x + left, y + top + m.Rows - 1, x + left + m.Columns - 1));
                     }
+            }
+            before += source.Rows;
+        }
         foreach (var m in to.Merges)
             if (m.Intersects(area) && !Covers(area, m)) throw new SheetEditException(EditError.MergedCells);
         var kept = to.Merges.Where(m => !m.Intersects(area));
         SetMerges(to, list.Count == 0 ? kept : Seq<CellRange>.Of(((IEnumerable<CellRange>)kept).Concat(list)));
     }
 
-    private void CopyCell(Worksheet from, Cell source, int sourceRow, Worksheet to, int row, int column, PasteParts parts)
+    /// <param name="whole">All cells of an array formula are copied, not only its first one.</param>
+    private void CopyCell(Worksheet from, Cell source, int sourceRow, Worksheet to, int row, int column, PasteParts parts, bool whole = false)
     {
         var old = CellAt(to, row, column);
         var cell = old;
@@ -650,13 +706,37 @@ public sealed partial class WorkbookEditor
                 var extra = new CellExtra { Text = value.Kind == ValueKind.Text ? value.Text : null };
                 if (info is FormulaTemplate t && from == to) extra.Info = t; // the same formula seen from another cell
                 else extra.Formula = References.Offset(f, row - sourceRow, column - source.Column);
-                if (info is ArrayFormula a) extra.Info = a.Copy(empty: true);
+                if (info is ArrayFormula a) extra.Info = a.Dynamic || !whole ? a.Copy(empty: true) : a.Copy();
                 cell = new Cell(column, old.Style, source.Kind, source.Kind == CellKind.Text ? 0 : source.Number, to.Extras.Add(extra));
             }
         }
-        if ((parts & PasteParts.Formats) != 0) cell.Style = source.Style;
+        if ((parts & PasteParts.Formats) != 0)
+        {
+            // what may be changed on a protected sheet stays changeable
+            cell.Style = to.Protection is { Enabled: true } && _book.Styles[old.Style] is var was && _book.Styles[source.Style] is var now && (now.Locked, now.FormulaHidden) != (was.Locked, was.FormulaHidden)
+                ? _book.Styles.Add(now with { Locked = was.Locked, FormulaHidden = was.FormulaHidden }) : source.Style;
+            if ((parts & PasteParts.NoBorders) != 0) cell.Style = _book.Styles.Add(_book.Styles[cell.Style] with { Border = _book.Styles[old.Style].Border });
+        }
+        else if ((parts & PasteParts.NumberFormats) != 0 && _book.Styles[source.Style] is var shown) cell.Style = _book.Styles.Add(_book.Styles[old.Style] with { NumberFormat = shown.NumberFormat, BuiltInFormat = shown.BuiltInFormat });
         if (cell.IsPlainBlank && cell.Style == DefaultStyle(to, row, column)) Remove(to, row, column);
         else Put(to, row, cell);
+    }
+
+    /// <summary>Ranges side by side or below each other as one.</summary>
+    internal static Seq<CellRange> Joined(IEnumerable<CellRange> ranges)
+    {
+        var list = ranges.ToList();
+        for (var i = 0; i < list.Count; i++)
+            for (var j = 0; j < list.Count; j++)
+            {
+                if (i == j) continue;
+                CellRange a = list[i], b = list[j];
+                if (!(Covers(a, b) || a.Left == b.Left && a.Right == b.Right && b.Top <= a.Bottom + 1 && b.Bottom >= a.Top - 1 || a.Top == b.Top && a.Bottom == b.Bottom && b.Left <= a.Right + 1 && b.Right >= a.Left - 1)) continue;
+                list[i] = a.Union(b);
+                list.RemoveAt(j);
+                (i, j) = (-1, list.Count); // begin again: it may touch others now
+            }
+        return Seq<CellRange>.Of(list);
     }
 
     /// <summary>Rules, validations and notes of the source for a copy at another place.</summary>
@@ -674,16 +754,22 @@ public sealed partial class WorkbookEditor
             foreach (var a in add)
             {
                 var same = from == to ? list.FindIndex(r => r.Kind == a.Kind && r.Priority == a.Priority && r.Style == a.Style) : -1;
-                if (same >= 0) list[same] = list[same] with { Ranges = Seq<CellRange>.Of(((IEnumerable<CellRange>)list[same].Ranges).Concat(a.Ranges)) };
+                if (same >= 0) list[same] = list[same] with { Ranges = Joined(((IEnumerable<CellRange>)list[same].Ranges).Concat(a.Ranges)) };
                 else list.Add(a);
             }
             if (add.Length > 0 || kept != to.Rules) SetRules(to, Seq<ConditionalFormat>.Of(list));
         }
         if ((parts & PasteParts.Validations) != 0)
         {
-            var add = Parts(from.Validations, v => v.Ranges).Select(p => p.Item with { Ranges = p.Ranges }).ToArray();
+            var add = Parts(from.Validations, v => v.Ranges).Select(p => p.Item with { Ranges = p.Ranges, Formula1 = p.Item.Formula1 is { } x ? Rebase(x, OriginOf(p.Item.Ranges), p.Ranges) : null, Formula2 = p.Item.Formula2 is { } y ? Rebase(y, OriginOf(p.Item.Ranges), p.Ranges) : null }).ToArray();
             var kept = to.Validations.Map(v => Without(v.Ranges, area) is var left && left == v.Ranges ? v : left.Count == 0 ? null : v with { Ranges = left });
             if (add.Length > 0 || kept != to.Validations) SetValidations(to, Seq<DataValidation>.Of(((IEnumerable<DataValidation>)kept).Concat(add)));
+        }
+        if ((parts & PasteParts.Links) != 0)
+        {
+            var links = ((IEnumerable<Hyperlink>)from.Hyperlinks).Where(h => Covers(source, h.Range)).Select(h => h with { Range = new CellRange(h.Range.Top + dr, h.Range.Left + dc, h.Range.Bottom + dr, h.Range.Right + dc) }).ToArray();
+            var kept = to.Hyperlinks.Where(h => !Covers(area, h.Range));
+            if (links.Length > 0 || kept != to.Hyperlinks) SetHyperlinks(to, Join(kept, links));
         }
         if ((parts & PasteParts.Notes) != 0)
         {
@@ -733,12 +819,17 @@ public sealed partial class WorkbookEditor
                 if (m.Intersects(target) && !Covers(target, m) && !(from == to && Covers(source, m))) throw new SheetEditException(EditError.MergedCells);
             foreach (var t in from.Tables)
                 if (t.Range.Intersects(source) && !Covers(source, t.Range) && source.Intersects(t.Range with { Bottom = t.Range.Top })) throw new SheetEditException(EditError.Table);
+            KeepLocked(from, source);
+            KeepLocked(to, target);
+            _guarded = null;
             // a whole pivot table moves along: it is not in the way of its own move
             var pivots = ((IEnumerable<PivotArea>)from.Pivots).Where(p => Covers(source, p.Range)).ToArray();
             SetPivots(from, from.Pivots.Where(p => !Covers(source, p.Range)));
             LeaveArray(from, source);
             LeaveArray(to, target);
             SetPivots(to, Join(to.Pivots, pivots.Select(p => p with { Range = new CellRange(p.Range.Top - source.Top + target.Top, p.Range.Left - source.Left + target.Left, p.Range.Bottom - source.Top + target.Top, p.Range.Right - source.Left + target.Left) })));
+            if (pivots.Length > 0) _book.SlicersTouched = true;
+            if (pivots.Length > 0 && from != to) foreach (var p in pivots) EachPivotChart(from.Name, p.Name, xml => Pivots.PivotCharts.WithSource(xml, to.Name, p.Name));
             _open!.Rewritten = true;
             foreach (var list in new[] { _open.Before, _open.After }) // formulas over parts of both places keep their text
             {
@@ -767,17 +858,22 @@ public sealed partial class WorkbookEditor
                 moved.Add((row - source.Top + target.Top, cell));
             }
             foreach (var (row, c) in cells) Remove(from, row, c.Column);
+            if (from.Protection is { Enabled: true })
+                foreach (var (row, c) in cells) // nothing on a protected sheet is locked by moving something away
+                    Put(from, row, new Cell(c.Column, _book.Styles.Add(CellStyle.Default with { Locked = _book.Styles[c.Style].Locked, FormulaHidden = _book.Styles[c.Style].FormulaHidden }), CellKind.Blank, 0));
             // the others, seen from where they stand
+            var (ruled, ruledChecks) = (from.Rules, from.Validations);
             RewriteAll((f, sheet) => References.Adjust(f, sheet, change), skip: null);
             for (var row = to.Store.NextRow(target.Top); row >= 0 && row <= target.Bottom; row = to.Store.NextRow(row + 1))
                 foreach (var c in to.Store.Row(row).ToArray())
                     if (c.Column >= target.Left && c.Column <= target.Right) Remove(to, row, c.Column);
             foreach (var (row, c) in moved) Put(to, row, c);
-            MoveItems(from, source, to, target);
+            MoveItems(from, source, to, target, ruled, ruledChecks, change);
         });
     }
 
-    private void MoveItems(Worksheet from, CellRange source, Worksheet to, CellRange target)
+    /// <param name="ruled">The rules and checks with their formulas as they were before the move.</param>
+    private void MoveItems(Worksheet from, CellRange source, Worksheet to, CellRange target, Seq<ConditionalFormat> ruled, Seq<DataValidation> ruledChecks, MoveCells change)
     {
         int dr = target.Top - source.Top, dc = target.Left - source.Left;
         CellRange By(CellRange r) => new(r.Top + dr, r.Left + dc, r.Bottom + dr, r.Right + dc);
@@ -787,25 +883,51 @@ public sealed partial class WorkbookEditor
         var notes = ((IEnumerable<CellNote>)from.Notes).Where(n => source.Contains(n.Cell.Row, n.Cell.Column)).ToArray();
         var comments = ((IEnumerable<ThreadedComment>)from.Comments).Where(n => source.Contains(n.Cell.Row, n.Cell.Column)).ToArray();
         var tables = ((IEnumerable<SheetTable>)from.Tables).Where(t => Covers(source, t.Range)).ToArray();
-        var rules = ((IEnumerable<ConditionalFormat>)from.Rules).Where(r => r.Ranges.IndexOf(x => x.Intersects(source)) >= 0).ToArray();
-        var validations = ((IEnumerable<DataValidation>)from.Validations).Where(r => r.Ranges.IndexOf(x => x.Intersects(source)) >= 0).ToArray();
+        var rules = ((IEnumerable<ConditionalFormat>)ruled).Where(r => r.Ranges.IndexOf(x => x.Intersects(source)) >= 0).ToArray();
+        var validations = ((IEnumerable<DataValidation>)ruledChecks).Where(r => r.Ranges.IndexOf(x => x.Intersects(source)) >= 0).ToArray();
         SetMerges(from, from.Merges.Where(m => !Covers(source, m)));
         SetHyperlinks(from, from.Hyperlinks.Where(h => !Covers(source, h.Range)));
         SetNotes(from, from.Notes.Where(n => !source.Contains(n.Cell.Row, n.Cell.Column)));
         SetComments(from, from.Comments.Where(n => !source.Contains(n.Cell.Row, n.Cell.Column)));
         SetTables(from, from.Tables.Where(t => !Covers(source, t.Range)));
-        if (rules.Length > 0) SetRules(from, from.Rules.Map(r => Without(r.Ranges, source) is var left && left == r.Ranges ? r : left.Count == 0 ? null : r with { Ranges = left }));
-        if (validations.Length > 0) SetValidations(from, from.Validations.Map(v => Without(v.Ranges, source) is var left && left == v.Ranges ? v : left.Count == 0 ? null : v with { Ranges = left }));
+        if (rules.Length > 0) SetRules(from, KeepOf(from.Rules, ruled, r => r.Ranges, (r, left) => Part(r, left, from.Name) with { Ranges = left }));
+        if (validations.Length > 0) SetValidations(from, KeepOf(from.Validations, ruledChecks, v => v.Ranges, (v, left) => CheckPart(v, left, from.Name) with { Ranges = left }));
         SetMerges(to, Join(to.Merges.Where(m => !m.Intersects(target)), merges.Select(By)));
         SetHyperlinks(to, Join(to.Hyperlinks.Where(h => !Covers(target, h.Range)), links.Select(h => h with { Range = By(h.Range) })));
         SetNotes(to, Join(to.Notes.Where(n => !target.Contains(n.Cell.Row, n.Cell.Column)), notes.Select(n => n with { Cell = ByCell(n.Cell), Anchor = default })));
         SetComments(to, Join(to.Comments.Where(n => !target.Contains(n.Cell.Row, n.Cell.Column)), comments.Select(n => n with { Cell = ByCell(n.Cell) })));
         SetTables(to, Join(to.Tables, tables.Select(t => t with { Range = By(t.Range), Filter = t.Filter is { } f ? f with { Range = By(f.Range) } : null })));
-        if (rules.Length > 0) SetRules(to, Join(to.Rules, rules.Select(r => (from != to || Covers(source, r) ? r : Separate(r)) with { Ranges = Inside(r.Ranges) })));
-        if (validations.Length > 0) SetValidations(to, Join(to.Validations, validations.Select(v => v with { Ranges = Inside(v.Ranges) })));
+        if (rules.Length > 0) SetRules(to, Join(to.Rules, rules.Select(r => Part(from != to || Covers(source, r) ? r : Separate(r), Taken(r.Ranges), to.Name) with { Ranges = Inside(r.Ranges) })));
+        if (validations.Length > 0) SetValidations(to, Join(to.Validations, validations.Select(v => CheckPart(v, Taken(v.Ranges), to.Name) with { Ranges = Inside(v.Ranges) })));
 
-        Seq<CellRange> Inside(Seq<CellRange> ranges) => Seq<CellRange>.Of(((IEnumerable<CellRange>)ranges).Where(r => r.Intersects(source))
-            .Select(r => By(new CellRange(Math.Max(r.Top, source.Top), Math.Max(r.Left, source.Left), Math.Min(r.Bottom, source.Bottom), Math.Min(r.Right, source.Right)))));
+        Seq<CellRange> Taken(Seq<CellRange> ranges) => Seq<CellRange>.Of(((IEnumerable<CellRange>)ranges).Where(r => r.Intersects(source))
+            .Select(r => new CellRange(Math.Max(r.Top, source.Top), Math.Max(r.Left, source.Left), Math.Min(r.Bottom, source.Bottom), Math.Min(r.Right, source.Right))));
+
+        Seq<CellRange> Inside(Seq<CellRange> ranges) => Seq<CellRange>.Of(((IEnumerable<CellRange>)Taken(ranges)).Select(By));
+
+        // what stays, read from its own first cell on; the lists have the same order
+        Seq<T> KeepOf<T>(Seq<T> now, Seq<T> before, Func<T, Seq<CellRange>> ranges, Func<T, Seq<CellRange>, T> part) where T : class
+        {
+            var next = new List<T>(now.Count);
+            for (var i = 0; i < now.Count; i++)
+            {
+                var left = Without(ranges(now[i]), source);
+                if (left == ranges(now[i])) next.Add(now[i]);
+                else if (left.Count > 0) next.Add(part(before[i], left));
+            }
+            return Seq<T>.Of(next);
+        }
+
+        // a part of a rule: its formulas say for the first cell of the part what they said for that cell before
+        string Read(string f, CellRef origin, Seq<CellRange> part, string sheet) => OriginOf(part) is var o ? References.Adjust(References.Offset(f, o.Row - origin.Row, o.Column - origin.Column), from.Name, change, sheet) : f;
+
+        ConditionalFormat Part(ConditionalFormat r, Seq<CellRange> part, string sheet) => Rule(r, f => Read(f, r.Origin, part, sheet));
+
+        DataValidation CheckPart(DataValidation v, Seq<CellRange> part, string sheet)
+        {
+            var origin = OriginOf(v.Ranges);
+            return v with { Formula1 = v.Formula1 is { } a ? Read(a, origin, part, sheet) : null, Formula2 = v.Formula2 is { } b ? Read(b, origin, part, sheet) : null };
+        }
     }
 
     private static bool Covers(CellRange area, ConditionalFormat r) => r.Ranges.IndexOf(x => !Covers(area, x)) < 0;

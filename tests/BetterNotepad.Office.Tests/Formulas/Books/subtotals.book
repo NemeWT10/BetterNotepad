@@ -1,0 +1,33 @@
+# Filtered and hidden rows under subtotals, in a list and in a table.
+[Lista]
+A1 ¦ Dział ¦ Osoba ¦ Kwota ¦ Dni
+A2 ¦ IT ¦ Ala ¦ 5200 ¦ 20
+A3 ¦ IT ¦ Bob ¦ 6100 ¦ 18
+A4 ¦ HR ¦ Cyd ¦ 4800 ¦ 21
+A5 ¦ HR ¦ Dan ¦ 0 ¦ 0
+A6 ¦ IT ¦ Ewa ¦ 7300 ¦ 19
+A7 ¦ PR ¦ Fil ¦ 5100 ¦ 22
+A8 ¦ PR ¦ Gab ¦ 4950 ¦ 20
+A9 ¦ HR ¦ Hal ¦ 5600 ¦ 17
+F1 ¦ Suma ¦ =SUBTOTAL(9,C2:C9) ¦ =SUBTOTAL(109,C2:C9) ¦ =SUM(C2:C9)
+F2 ¦ Średnia ¦ =SUBTOTAL(1,C2:C9) ¦ =SUBTOTAL(101,C2:C9) ¦ =AGGREGATE(1,5,C2:C9)
+F3 ¦ Ile ¦ =SUBTOTAL(2,C2:C9) ¦ =SUBTOTAL(103,B2:B9) ¦ =AGGREGATE(3,7,B2:B9)
+F4 ¦ Max ¦ =SUBTOTAL(4,C2:C9) ¦ =SUBTOTAL(105,C2:C9) ¦ =AGGREGATE(14,5,C2:C9,2)
+F5 ¦ Odch. ¦ =SUBTOTAL(7,C2:C9) ¦ =SUBTOTAL(110,C2:C9) ¦ =AGGREGATE(12,5,C2:C9)
+F6 ¦ Warunek ¦ =SUMPRODUCT(SUBTOTAL(103,OFFSET(B2,ROW(B2:B9)-ROW(B2),0))*(A2:A9="IT")) ¦ =SUMPRODUCT(SUBTOTAL(109,OFFSET(C2,ROW(C2:C9)-ROW(C2),0))*(D2:D9>18))
+F7 ¦ Suma sum ¦ =SUBTOTAL(9,G1:G6) ¦ =SUM(G1:G6)
+F8 ¦ Bez zer ¦ =SUBTOTAL(6,D2:D4) ¦ =SUBTOTAL(9,C2:C4,C7:C9)
+--- only one department
+filter ¦ Lista ¦ A1:D9 ¦ 1 ¦ =IT
+--- a value of a hidden row changed
+set ¦ Lista ¦ C4 ¦ n ¦ 9999
+--- all rows again
+unfilter ¦ Lista
+--- rows hidden by hand
+hiderows ¦ Lista ¦ 3 ¦ 5 ¦ 1
+--- a visible value changed
+set ¦ Lista ¦ C6 ¦ n ¦ 1
+--- shown again
+hiderows ¦ Lista ¦ 3 ¦ 5 ¦ 0
+--- filtered by an amount
+filter ¦ Lista ¦ A1:D9 ¦ 3 ¦ >=5000

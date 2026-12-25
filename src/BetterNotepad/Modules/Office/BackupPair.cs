@@ -37,10 +37,10 @@ internal sealed class BackupPair(string data, string note)
 
     public void PlaceData()
     {
-        if (File.Exists(NewData)) File.Move(NewData, data, overwrite: true);
+        if (File.Exists(NewData)) FileUtil.MoveOver(NewData, data);
     }
 
-    public void PlaceNote() => File.Move(NewNote, note, overwrite: true);
+    public void PlaceNote() => FileUtil.MoveOver(NewNote, note);
 
     /// <summary>Another note about the same data.</summary>
     public void WriteNote(string text)

@@ -27,7 +27,7 @@ public sealed partial class WorkbookView
         var book = _book!;
         var sheet = Sheet!;
         var a = Selection!.Active;
-        var ranges = Selected;
+        var ranges = SelectedShown;
         var s = sheet.Style(a.Row, a.Column);
         FormPage Page(string id, params FormField[] fields) => new(_l["format." + id], fields);
         FormNumber Number(string key, string label, double value, double min, double max, RibbonUnit unit = RibbonUnit.None) => new(key, _l[label], value, unit, min, max);

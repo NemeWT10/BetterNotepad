@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Old Word, Excel and PowerPoint files (.doc / .xls / .ppt) turned into docx / xlsx / pptx when they are opened. A project of its own,
-       loaded only when such a file is opened, and then in a process of its own. No UI and no other libraries. -->
+       loaded only when such a file is opened, and then in a process of its own. RTF both ways. No UI and no other libraries. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>BetterNotepad.Office.Legacy</RootNamespace>
@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+    <!-- the model of a Word document, for writing RTF from it -->
+    <ProjectReference Include="..\BetterNotepad.Word\BetterNotepad.Word.csproj" />
   </ItemGroup>
 
 </Project>

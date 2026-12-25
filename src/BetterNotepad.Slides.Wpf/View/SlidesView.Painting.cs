@@ -91,14 +91,15 @@ public sealed partial class SlidesView
         if (Marquee is { } m)
         {
             var c = Skin.ColorOf(skin.Accent);
-            var box = Sharp(_surface.Geometry.ToView(m));
-            dc.DrawRectangle(null, Handles.Edge(skin, Brushes.White, 1), box);
-            dc.DrawRectangle(Skin.Solid(Color.FromArgb(0x1E, c.R, c.G, c.B)), skin.Pen(skin.Accent, 1), box);
+            var line = Math.Max(1, Math.Round(scale.Dpi)) / scale.Dpi; // whole pixels of the screen, also at 125 and 150 %
+            var box = Sharp(_surface.Geometry.ToView(m), scale, line);
+            dc.DrawRectangle(null, Handles.Edge(skin, Brushes.White, line), box);
+            dc.DrawRectangle(Skin.Solid(Color.FromArgb(0x1E, c.R, c.G, c.B)), skin.Pen(skin.Accent, line), box);
         }
         if (Tip is { } tip) Handles.DrawTip(dc, tip.Text, tip.At, _surface.RenderSize, skin, scale);
     }
 
-    private static Rect Sharp(Rect r) => new(Math.Round(r.X) + 0.5, Math.Round(r.Y) + 0.5, Math.Max(0, Math.Round(r.Width)), Math.Max(0, Math.Round(r.Height)));
+    private static Rect Sharp(Rect r, TextScale scale, double line) => new(scale.Snap(r.X) + line / 2, scale.Snap(r.Y) + line / 2, Math.Max(0, scale.Snap(r.Width)), Math.Max(0, scale.Snap(r.Height)));
 
     private void PaintFrames(DrawingContext dc, Skin skin)
     {

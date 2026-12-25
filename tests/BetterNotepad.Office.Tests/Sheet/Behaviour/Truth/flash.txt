@@ -1,0 +1,840 @@
+> quiet	1
+> addsheet	first
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Jan
+> quiet	0
++ first!A1 = "Jan Kowalski" [General]
++ first!A2 = "Anna Nowak" [General]
++ first!A3 = "Piotr Zieliński" [General]
++ first!A4 = "Ewa Maria Wójcik" [General]
++ first!A5 = "Łukasz Dąb" [General]
++ first!A6 = "Zofia Kot-Lis" [General]
++ first!B1 = "Jan" [General]
++ ~sheets = S1|first
+> flash	B1:B6
++ first!B2 = "Anna" [General]
++ first!B3 = "Piotr" [General]
++ first!B4 = "Ewa" [General]
++ first!B5 = "Łukasz" [General]
++ first!B6 = "Zofia" [General]
+> quiet	1
+> addsheet	last
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Kowalski
+> quiet	0
++ last!A1 = "Jan Kowalski" [General]
++ last!A2 = "Anna Nowak" [General]
++ last!A3 = "Piotr Zieliński" [General]
++ last!A4 = "Ewa Maria Wójcik" [General]
++ last!A5 = "Łukasz Dąb" [General]
++ last!A6 = "Zofia Kot-Lis" [General]
++ last!B1 = "Kowalski" [General]
++ ~sheets = S1|first|last
+> flash	B1:B6
++ last!B2 = "Nowak" [General]
++ last!B3 = "Zieliński" [General]
++ last!B4 = "Wójcik" [General]
++ last!B5 = "Dąb" [General]
++ last!B6 = "Lis" [General]
+> quiet	1
+> addsheet	last2
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Kowalski
+> in	B2	Nowak
+> quiet	0
++ last2!A1 = "Jan Kowalski" [General]
++ last2!A2 = "Anna Nowak" [General]
++ last2!A3 = "Piotr Zieliński" [General]
++ last2!A4 = "Ewa Maria Wójcik" [General]
++ last2!A5 = "Łukasz Dąb" [General]
++ last2!A6 = "Zofia Kot-Lis" [General]
++ last2!B1 = "Kowalski" [General]
++ last2!B2 = "Nowak" [General]
++ ~sheets = S1|first|last|last2
+> flash	B1:B6
++ last2!B3 = "Zieliński" [General]
++ last2!B4 = "Wójcik" [General]
++ last2!B5 = "Dąb" [General]
++ last2!B6 = "Lis" [General]
+> quiet	1
+> addsheet	swapped
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Kowalski Jan
+> quiet	0
++ swapped!A1 = "Jan Kowalski" [General]
++ swapped!A2 = "Anna Nowak" [General]
++ swapped!A3 = "Piotr Zieliński" [General]
++ swapped!A4 = "Ewa Maria Wójcik" [General]
++ swapped!A5 = "Łukasz Dąb" [General]
++ swapped!A6 = "Zofia Kot-Lis" [General]
++ swapped!B1 = "Kowalski Jan" [General]
++ ~sheets = S1|first|last|last2|swapped
+> flash	B1:B6
++ swapped!B2 = "Nowak Anna" [General]
++ swapped!B3 = "Zieliński Piotr" [General]
++ swapped!B4 = "Wójcik Ewa" [General]
++ swapped!B5 = "Dąb Łukasz" [General]
++ swapped!B6 = "Lis Zofia" [General]
+> quiet	1
+> addsheet	comma
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Kowalski, Jan
+> quiet	0
++ comma!A1 = "Jan Kowalski" [General]
++ comma!A2 = "Anna Nowak" [General]
++ comma!A3 = "Piotr Zieliński" [General]
++ comma!A4 = "Ewa Maria Wójcik" [General]
++ comma!A5 = "Łukasz Dąb" [General]
++ comma!A6 = "Zofia Kot-Lis" [General]
++ comma!B1 = "Kowalski, Jan" [General]
++ ~sheets = S1|first|last|last2|swapped|comma
+> flash	B1:B6
++ comma!B2 = "Nowak, Anna" [General]
++ comma!B3 = "Zieliński, Piotr" [General]
++ comma!B4 = "Wójcik, Ewa" [General]
++ comma!B5 = "Dąb, Łukasz" [General]
++ comma!B6 = "Lis, Zofia" [General]
+> quiet	1
+> addsheet	initials
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	J.K.
+> quiet	0
++ initials!A1 = "Jan Kowalski" [General]
++ initials!A2 = "Anna Nowak" [General]
++ initials!A3 = "Piotr Zieliński" [General]
++ initials!A4 = "Ewa Maria Wójcik" [General]
++ initials!A5 = "Łukasz Dąb" [General]
++ initials!A6 = "Zofia Kot-Lis" [General]
++ initials!B1 = "J.K." [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials
+> flash	B1:B6
++ initials!B2 = "A.N." [General]
++ initials!B3 = "P.Z." [General]
++ initials!B4 = "E.M.W." [General]
++ initials!B5 = "Ł.D." [General]
++ initials!B6 = "Z.K.L." [General]
+> quiet	1
+> addsheet	initial
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	J. Kowalski
+> quiet	0
++ initial!A1 = "Jan Kowalski" [General]
++ initial!A2 = "Anna Nowak" [General]
++ initial!A3 = "Piotr Zieliński" [General]
++ initial!A4 = "Ewa Maria Wójcik" [General]
++ initial!A5 = "Łukasz Dąb" [General]
++ initial!A6 = "Zofia Kot-Lis" [General]
++ initial!B1 = "J. Kowalski" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial
+> flash	B1:B6
++ initial!B2 = "A. Nowak" [General]
++ initial!B3 = "P. Zieliński" [General]
++ initial!B4 = "E. Wójcik" [General]
++ initial!B5 = "Ł. Dąb" [General]
++ initial!B6 = "Z. Lis" [General]
+> quiet	1
+> addsheet	upper
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	JAN KOWALSKI
+> quiet	0
++ upper!A1 = "Jan Kowalski" [General]
++ upper!A2 = "Anna Nowak" [General]
++ upper!A3 = "Piotr Zieliński" [General]
++ upper!A4 = "Ewa Maria Wójcik" [General]
++ upper!A5 = "Łukasz Dąb" [General]
++ upper!A6 = "Zofia Kot-Lis" [General]
++ upper!B1 = "JAN KOWALSKI" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper
+> flash	B1:B6
++ upper!B2 = "ANNA NOWAK" [General]
++ upper!B3 = "PIOTR ZIELIŃSKI" [General]
++ upper!B4 = "EWA MARIA WÓJCIK" [General]
++ upper!B5 = "ŁUKASZ DĄB" [General]
++ upper!B6 = "ZOFIA KOT-LIS" [General]
+> quiet	1
+> addsheet	lower
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	jan kowalski
+> quiet	0
++ lower!A1 = "Jan Kowalski" [General]
++ lower!A2 = "Anna Nowak" [General]
++ lower!A3 = "Piotr Zieliński" [General]
++ lower!A4 = "Ewa Maria Wójcik" [General]
++ lower!A5 = "Łukasz Dąb" [General]
++ lower!A6 = "Zofia Kot-Lis" [General]
++ lower!B1 = "jan kowalski" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower
+> flash	B1:B6
++ lower!B2 = "anna nowak" [General]
++ lower!B3 = "piotr zieliński" [General]
++ lower!B4 = "ewa maria wójcik" [General]
++ lower!B5 = "łukasz dąb" [General]
++ lower!B6 = "zofia kot-lis" [General]
+> quiet	1
+> addsheet	mail
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	jan.kowalski@example.com
+> quiet	0
++ mail!A1 = "Jan Kowalski" [General]
++ mail!A2 = "Anna Nowak" [General]
++ mail!A3 = "Piotr Zieliński" [General]
++ mail!A4 = "Ewa Maria Wójcik" [General]
++ mail!A5 = "Łukasz Dąb" [General]
++ mail!A6 = "Zofia Kot-Lis" [General]
++ mail!B1 = "jan.kowalski@example.com" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail
+> flash	B1:B6
++ mail!B2 = "anna.nowak@example.com" [General]
++ mail!B3 = "piotr.zieliński@example.com" [General]
++ mail!B4 = "ewa.wójcik@example.com" [General]
++ mail!B5 = "łukasz.dąb@example.com" [General]
++ mail!B6 = "zofia.lis@example.com" [General]
+> quiet	1
+> addsheet	join
+> in	A1	Jan
+> in	B1	Kowalski
+> in	A2	Anna
+> in	B2	Nowak
+> in	A3	Piotr
+> in	B3	Zieliński
+> in	A4	Ewa
+> in	B4	Wójcik
+> in	A5	Łukasz
+> in	B5	Dąb
+> in	A6	Zofia
+> in	B6	Kot
+> in	C1	Jan Kowalski
+> quiet	0
++ join!A1 = "Jan" [General]
++ join!A2 = "Anna" [General]
++ join!A3 = "Piotr" [General]
++ join!A4 = "Ewa" [General]
++ join!A5 = "Łukasz" [General]
++ join!A6 = "Zofia" [General]
++ join!B1 = "Kowalski" [General]
++ join!B2 = "Nowak" [General]
++ join!B3 = "Zieliński" [General]
++ join!B4 = "Wójcik" [General]
++ join!B5 = "Dąb" [General]
++ join!B6 = "Kot" [General]
++ join!C1 = "Jan Kowalski" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join
+> flash	C1:C6
++ join!C2 = "Anna Nowak" [General]
++ join!C3 = "Piotr Zieliński" [General]
++ join!C4 = "Ewa Wójcik" [General]
++ join!C5 = "Łukasz Dąb" [General]
++ join!C6 = "Zofia Kot" [General]
+> quiet	1
+> addsheet	joincomma
+> in	A1	Jan
+> in	B1	Kowalski
+> in	A2	Anna
+> in	B2	Nowak
+> in	A3	Piotr
+> in	B3	Zieliński
+> in	A4	Ewa
+> in	B4	Wójcik
+> in	A5	Łukasz
+> in	B5	Dąb
+> in	A6	Zofia
+> in	B6	Kot
+> in	C1	Kowalski, Jan
+> quiet	0
++ joincomma!A1 = "Jan" [General]
++ joincomma!A2 = "Anna" [General]
++ joincomma!A3 = "Piotr" [General]
++ joincomma!A4 = "Ewa" [General]
++ joincomma!A5 = "Łukasz" [General]
++ joincomma!A6 = "Zofia" [General]
++ joincomma!B1 = "Kowalski" [General]
++ joincomma!B2 = "Nowak" [General]
++ joincomma!B3 = "Zieliński" [General]
++ joincomma!B4 = "Wójcik" [General]
++ joincomma!B5 = "Dąb" [General]
++ joincomma!B6 = "Kot" [General]
++ joincomma!C1 = "Kowalski, Jan" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma
+> flash	C1:C6
++ joincomma!C2 = "Nowak, Anna" [General]
++ joincomma!C3 = "Zieliński, Piotr" [General]
++ joincomma!C4 = "Wójcik, Ewa" [General]
++ joincomma!C5 = "Dąb, Łukasz" [General]
++ joincomma!C6 = "Kot, Zofia" [General]
+> quiet	1
+> addsheet	joinmail
+> in	A1	Jan
+> in	B1	Kowalski
+> in	A2	Anna
+> in	B2	Nowak
+> in	A3	Piotr
+> in	B3	Zieliński
+> in	A4	Ewa
+> in	B4	Wójcik
+> in	A5	Łukasz
+> in	B5	Dąb
+> in	A6	Zofia
+> in	B6	Kot
+> in	C1	j.kowalski@example.com
+> quiet	0
++ joinmail!A1 = "Jan" [General]
++ joinmail!A2 = "Anna" [General]
++ joinmail!A3 = "Piotr" [General]
++ joinmail!A4 = "Ewa" [General]
++ joinmail!A5 = "Łukasz" [General]
++ joinmail!A6 = "Zofia" [General]
++ joinmail!B1 = "Kowalski" [General]
++ joinmail!B2 = "Nowak" [General]
++ joinmail!B3 = "Zieliński" [General]
++ joinmail!B4 = "Wójcik" [General]
++ joinmail!B5 = "Dąb" [General]
++ joinmail!B6 = "Kot" [General]
++ joinmail!C1 = "j.kowalski@example.com" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail
+> flash	C1:C6
++ joinmail!C2 = "a.nowak@example.com" [General]
++ joinmail!C3 = "p.zieliński@example.com" [General]
++ joinmail!C4 = "e.wójcik@example.com" [General]
++ joinmail!C5 = "ł.dąb@example.com" [General]
++ joinmail!C6 = "z.kot@example.com" [General]
+> quiet	1
+> addsheet	joinupper
+> in	A1	Jan
+> in	B1	Kowalski
+> in	A2	Anna
+> in	B2	Nowak
+> in	A3	Piotr
+> in	B3	Zieliński
+> in	A4	Ewa
+> in	B4	Wójcik
+> in	A5	Łukasz
+> in	B5	Dąb
+> in	A6	Zofia
+> in	B6	Kot
+> in	C1	KOWALSKI Jan
+> quiet	0
++ joinupper!A1 = "Jan" [General]
++ joinupper!A2 = "Anna" [General]
++ joinupper!A3 = "Piotr" [General]
++ joinupper!A4 = "Ewa" [General]
++ joinupper!A5 = "Łukasz" [General]
++ joinupper!A6 = "Zofia" [General]
++ joinupper!B1 = "Kowalski" [General]
++ joinupper!B2 = "Nowak" [General]
++ joinupper!B3 = "Zieliński" [General]
++ joinupper!B4 = "Wójcik" [General]
++ joinupper!B5 = "Dąb" [General]
++ joinupper!B6 = "Kot" [General]
++ joinupper!C1 = "KOWALSKI Jan" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper
+> flash	C1:C6
++ joinupper!C2 = "NOWAK Anna" [General]
++ joinupper!C3 = "ZIELIŃSKI Piotr" [General]
++ joinupper!C4 = "WÓJCIK Ewa" [General]
++ joinupper!C5 = "DĄB Łukasz" [General]
++ joinupper!C6 = "KOT Zofia" [General]
+> quiet	1
+> addsheet	hello
+> in	A1	Jan
+> in	B1	Kowalski
+> in	A2	Anna
+> in	B2	Nowak
+> in	A3	Piotr
+> in	B3	Zieliński
+> in	A4	Ewa
+> in	B4	Wójcik
+> in	A5	Łukasz
+> in	B5	Dąb
+> in	A6	Zofia
+> in	B6	Kot
+> in	C1	Dzień dobry, Jan!
+> quiet	0
++ hello!A1 = "Jan" [General]
++ hello!A2 = "Anna" [General]
++ hello!A3 = "Piotr" [General]
++ hello!A4 = "Ewa" [General]
++ hello!A5 = "Łukasz" [General]
++ hello!A6 = "Zofia" [General]
++ hello!B1 = "Kowalski" [General]
++ hello!B2 = "Nowak" [General]
++ hello!B3 = "Zieliński" [General]
++ hello!B4 = "Wójcik" [General]
++ hello!B5 = "Dąb" [General]
++ hello!B6 = "Kot" [General]
++ hello!C1 = "Dzień dobry, Jan!" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello
+> flash	C1:C6
++ hello!C2 = "Dzień dobry, Anna!" [General]
++ hello!C3 = "Dzień dobry, Piotr!" [General]
++ hello!C4 = "Dzień dobry, Ewa!" [General]
++ hello!C5 = "Dzień dobry, Łukasz!" [General]
++ hello!C6 = "Dzień dobry, Zofia!" [General]
+> quiet	1
+> addsheet	phone
+> in	A1	'123456789
+> in	A2	'987654321
+> in	A3	'555444333
+> in	A4	'600700800
+> in	B1	'123-456-789
+> quiet	0
++ phone!A1 = "123456789" [General] prefix
++ phone!A2 = "987654321" [General] prefix
++ phone!A3 = "555444333" [General] prefix
++ phone!A4 = "600700800" [General] prefix
++ phone!B1 = "123-456-789" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone
+> flash	B1:B4
++ phone!B2 = "987-654-321" [General] prefix
++ phone!B3 = "555-444-333" [General] prefix
++ phone!B4 = "600-700-800" [General] prefix
+> quiet	1
+> addsheet	phone2
+> in	A1	'+48 123 456 789
+> in	A2	'+48 987 654 321
+> in	A3	'+48 555 444 333
+> in	B1	'123456789
+> quiet	0
++ phone2!A1 = "+48 123 456 789" [General] prefix
++ phone2!A2 = "+48 987 654 321" [General] prefix
++ phone2!A3 = "+48 555 444 333" [General] prefix
++ phone2!B1 = "123456789" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2
+> flash	B1:B3
++ phone2!B2 = "987654321" [General] prefix
++ phone2!B3 = "555444333" [General] prefix
+> quiet	1
+> addsheet	code
+> in	A1	AB-1234-X
+> in	A2	CD-77-Y
+> in	A3	EF-990011-ZZ
+> in	A4	G-5-Q
+> in	B1	'1234
+> quiet	0
++ code!A1 = "AB-1234-X" [General]
++ code!A2 = "CD-77-Y" [General]
++ code!A3 = "EF-990011-ZZ" [General]
++ code!A4 = "G-5-Q" [General]
++ code!B1 = "1234" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code
+> flash	B1:B4
++ code!B2 = "77" [General] prefix
++ code!B3 = "990011" [General] prefix
++ code!B4 = "5" [General] prefix
+> quiet	1
+> addsheet	codeend
+> in	A1	AB-1234-X
+> in	A2	CD-77-Y
+> in	A3	EF-990011-ZZ
+> in	A4	G-5-Q
+> in	B1	X
+> quiet	0
++ codeend!A1 = "AB-1234-X" [General]
++ codeend!A2 = "CD-77-Y" [General]
++ codeend!A3 = "EF-990011-ZZ" [General]
++ codeend!A4 = "G-5-Q" [General]
++ codeend!B1 = "X" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend
+> flash	B1:B4
++ codeend!B2 = "Y" [General]
++ codeend!B3 = "ZZ" [General]
++ codeend!B4 = "Q" [General]
+> quiet	1
+> addsheet	invoice
+> in	A1	Faktura 12/2024
+> in	A2	Faktura 7/2023
+> in	A3	Faktura 133/2022
+> in	B1	'12
+> quiet	0
++ invoice!A1 = "Faktura 12/2024" [General]
++ invoice!A2 = "Faktura 7/2023" [General]
++ invoice!A3 = "Faktura 133/2022" [General]
++ invoice!B1 = "12" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice
+> flash	B1:B3
++ invoice!B2 = "7" [General] prefix
++ invoice!B3 = "133" [General] prefix
+> quiet	1
+> addsheet	invoiceyear
+> in	A1	Faktura 12/2024
+> in	A2	Faktura 7/2023
+> in	A3	Faktura 133/2022
+> in	B1	'2024
+> quiet	0
++ invoiceyear!A1 = "Faktura 12/2024" [General]
++ invoiceyear!A2 = "Faktura 7/2023" [General]
++ invoiceyear!A3 = "Faktura 133/2022" [General]
++ invoiceyear!B1 = "2024" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear
+> flash	B1:B3
++ invoiceyear!B2 = "2023" [General] prefix
++ invoiceyear!B3 = "2022" [General] prefix
+> quiet	1
+> addsheet	city
+> in	A1	ul. Długa 5, 20-001 Lublin
+> in	A2	al. Racławickie 14, 20-037 Lublin
+> in	A3	ul. Krótka 7, 00-950 Warszawa
+> in	A4	ul. Morska 12, 81-225 Gdynia
+> in	A5	pl. Wolny 1, 31-011 Kraków
+> in	B1	Lublin
+> quiet	0
++ city!A1 = "ul. Długa 5, 20-001 Lublin" [General]
++ city!A2 = "al. Racławickie 14, 20-037 Lublin" [General]
++ city!A3 = "ul. Krótka 7, 00-950 Warszawa" [General]
++ city!A4 = "ul. Morska 12, 81-225 Gdynia" [General]
++ city!A5 = "pl. Wolny 1, 31-011 Kraków" [General]
++ city!B1 = "Lublin" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city
+> flash	B1:B5
++ city!B2 = "Lublin" [General]
++ city!B3 = "Warszawa" [General]
++ city!B4 = "Gdynia" [General]
++ city!B5 = "Kraków" [General]
+> quiet	1
+> addsheet	post
+> in	A1	ul. Długa 5, 20-001 Lublin
+> in	A2	al. Racławickie 14, 20-037 Lublin
+> in	A3	ul. Krótka 7, 00-950 Warszawa
+> in	A4	ul. Morska 12, 81-225 Gdynia
+> in	A5	pl. Wolny 1, 31-011 Kraków
+> in	B1	'20-001
+> quiet	0
++ post!A1 = "ul. Długa 5, 20-001 Lublin" [General]
++ post!A2 = "al. Racławickie 14, 20-037 Lublin" [General]
++ post!A3 = "ul. Krótka 7, 00-950 Warszawa" [General]
++ post!A4 = "ul. Morska 12, 81-225 Gdynia" [General]
++ post!A5 = "pl. Wolny 1, 31-011 Kraków" [General]
++ post!B1 = "20-001" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post
+> flash	B1:B5
++ post!B2 = "20-037" [General] prefix
++ post!B3 = "00-950" [General] prefix
++ post!B4 = "81-225" [General] prefix
++ post!B5 = "31-011" [General] prefix
+> quiet	1
+> addsheet	street
+> in	A1	ul. Długa 5, 20-001 Lublin
+> in	A2	al. Racławickie 14, 20-037 Lublin
+> in	A3	ul. Krótka 7, 00-950 Warszawa
+> in	A4	ul. Morska 12, 81-225 Gdynia
+> in	A5	pl. Wolny 1, 31-011 Kraków
+> in	B1	Długa
+> quiet	0
++ street!A1 = "ul. Długa 5, 20-001 Lublin" [General]
++ street!A2 = "al. Racławickie 14, 20-037 Lublin" [General]
++ street!A3 = "ul. Krótka 7, 00-950 Warszawa" [General]
++ street!A4 = "ul. Morska 12, 81-225 Gdynia" [General]
++ street!A5 = "pl. Wolny 1, 31-011 Kraków" [General]
++ street!B1 = "Długa" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street
+> flash	B1:B5
++ street!B2 = "Racławickie" [General]
++ street!B3 = "Krótka" [General]
++ street!B4 = "Morska" [General]
++ street!B5 = "Wolny" [General]
+> quiet	1
+> addsheet	streetno
+> in	A1	ul. Długa 5, 20-001 Lublin
+> in	A2	al. Racławickie 14, 20-037 Lublin
+> in	A3	ul. Krótka 7, 00-950 Warszawa
+> in	A4	ul. Morska 12, 81-225 Gdynia
+> in	A5	pl. Wolny 1, 31-011 Kraków
+> in	B1	ul. Długa 5
+> quiet	0
++ streetno!A1 = "ul. Długa 5, 20-001 Lublin" [General]
++ streetno!A2 = "al. Racławickie 14, 20-037 Lublin" [General]
++ streetno!A3 = "ul. Krótka 7, 00-950 Warszawa" [General]
++ streetno!A4 = "ul. Morska 12, 81-225 Gdynia" [General]
++ streetno!A5 = "pl. Wolny 1, 31-011 Kraków" [General]
++ streetno!B1 = "ul. Długa 5" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno
+> flash	B1:B5
++ streetno!B2 = "al. Racławickie 14" [General]
++ streetno!B3 = "ul. Krótka 7" [General]
++ streetno!B4 = "ul. Morska 12" [General]
++ streetno!B5 = "pl. Wolny 1" [General]
+> quiet	1
+> addsheet	paren
+> in	A1	śruba (S12)
+> in	A2	nakrętka (N7)
+> in	A3	podkładka (P100)
+> in	A4	wkręt do drewna (W3)
+> in	B1	S12
+> quiet	0
++ paren!A1 = "śruba (S12)" [General]
++ paren!A2 = "nakrętka (N7)" [General]
++ paren!A3 = "podkładka (P100)" [General]
++ paren!A4 = "wkręt do drewna (W3)" [General]
++ paren!B1 = "S12" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren
+> flash	B1:B4
++ paren!B2 = "N7" [General]
++ paren!B3 = "P100" [General]
++ paren!B4 = "W3" [General]
+> quiet	1
+> addsheet	before
+> in	A1	śruba (S12)
+> in	A2	nakrętka (N7)
+> in	A3	podkładka (P100)
+> in	A4	wkręt do drewna (W3)
+> in	B1	śruba
+> quiet	0
++ before!A1 = "śruba (S12)" [General]
++ before!A2 = "nakrętka (N7)" [General]
++ before!A3 = "podkładka (P100)" [General]
++ before!A4 = "wkręt do drewna (W3)" [General]
++ before!B1 = "śruba" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before
+> flash	B1:B4
++ before!B2 = "nakrętka" [General]
++ before!B3 = "podkładka" [General]
++ before!B4 = "wkręt do drewna" [General]
+> quiet	1
+> addsheet	file
+> in	A1	raport.xlsx
+> in	A2	zdjęcie.lato.jpg
+> in	A3	notatka.txt
+> in	B1	xlsx
+> quiet	0
++ file!A1 = "raport.xlsx" [General]
++ file!A2 = "zdjęcie.lato.jpg" [General]
++ file!A3 = "notatka.txt" [General]
++ file!B1 = "xlsx" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file
+> flash	B1:B3
++ file!B2 = "jpg" [General]
++ file!B3 = "txt" [General]
+> quiet	1
+> addsheet	domain
+> in	A1	jan@example.com
+> in	A2	anna@example.org
+> in	A3	ewa@mail.example.net
+> in	B1	example.com
+> quiet	0
++ domain!A1 = "jan@example.com" [General]
++ domain!A2 = "anna@example.org" [General]
++ domain!A3 = "ewa@mail.example.net" [General]
++ domain!B1 = "example.com" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain
+> flash	B1:B3
++ domain!B2 = "example.org" [General]
++ domain!B3 = "mail.example.net" [General]
+> quiet	1
+> addsheet	nonsense
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	qwerty
+> quiet	0
++ nonsense!A1 = "Jan Kowalski" [General]
++ nonsense!A2 = "Anna Nowak" [General]
++ nonsense!A3 = "Piotr Zieliński" [General]
++ nonsense!A4 = "Ewa Maria Wójcik" [General]
++ nonsense!A5 = "Łukasz Dąb" [General]
++ nonsense!A6 = "Zofia Kot-Lis" [General]
++ nonsense!B1 = "qwerty" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense
+> flash	B1:B6
++ nonsense!B2 = "qwerty" [General]
++ nonsense!B3 = "qwerty" [General]
++ nonsense!B4 = "qwerty" [General]
++ nonsense!B5 = "qwerty" [General]
++ nonsense!B6 = "qwerty" [General]
+> quiet	1
+> addsheet	const
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	tak
+> quiet	0
++ const!A1 = "Jan Kowalski" [General]
++ const!A2 = "Anna Nowak" [General]
++ const!A3 = "Piotr Zieliński" [General]
++ const!A4 = "Ewa Maria Wójcik" [General]
++ const!A5 = "Łukasz Dąb" [General]
++ const!A6 = "Zofia Kot-Lis" [General]
++ const!B1 = "tak" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const
+> flash	B1:B6
++ const!B2 = "tak" [General]
++ const!B3 = "tak" [General]
++ const!B4 = "tak" [General]
++ const!B5 = "tak" [General]
++ const!B6 = "tak" [General]
+> quiet	1
+> addsheet	three
+> in	A1	Jan Kowalski
+> in	A2	Anna Nowak
+> in	A3	Piotr Zieliński
+> in	A4	Ewa Maria Wójcik
+> in	A5	Łukasz Dąb
+> in	A6	Zofia Kot-Lis
+> in	B1	Jan
+> in	B2	Anna
+> in	B3	Piotr
+> quiet	0
++ three!A1 = "Jan Kowalski" [General]
++ three!A2 = "Anna Nowak" [General]
++ three!A3 = "Piotr Zieliński" [General]
++ three!A4 = "Ewa Maria Wójcik" [General]
++ three!A5 = "Łukasz Dąb" [General]
++ three!A6 = "Zofia Kot-Lis" [General]
++ three!B1 = "Jan" [General]
++ three!B2 = "Anna" [General]
++ three!B3 = "Piotr" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three
+> flash	B1:B6
++ three!B4 = "Ewa" [General]
++ three!B5 = "Łukasz" [General]
++ three!B6 = "Zofia" [General]
+> quiet	1
+> addsheet	proper
+> in	A1	jan kowalski
+> in	A2	anna nowak
+> in	A3	PIOTR ZIELIŃSKI
+> in	B1	Jan Kowalski
+> quiet	0
++ proper!A1 = "jan kowalski" [General]
++ proper!A2 = "anna nowak" [General]
++ proper!A3 = "PIOTR ZIELIŃSKI" [General]
++ proper!B1 = "Jan Kowalski" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper
+> flash	B1:B3
++ proper!B2 = "Anna Nowak" [General]
++ proper!B3 = "Piotr Zieliński" [General]
+> quiet	1
+> addsheet	numbers
+> number	A1	12.5
+> number	A2	30
+> number	A3	7.25
+> in	B1	12.5 zł
+> quiet	0
++ numbers!A1 = 12.5 [General] "12,5"
++ numbers!A2 = 30 [General] "30"
++ numbers!A3 = 7.25 [General] "7,25"
++ numbers!B1 = "12.5 zł" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper|numbers
+> flash	B1:B3
++ numbers!B2 = "30.30 zł" [General]
++ numbers!B3 = "7.25 zł" [General]
+> quiet	1
+> addsheet	dates
+> in	A1	'2024-03-15
+> in	A2	'2023-12-01
+> in	A3	'2022-07-30
+> in	B1	'15.03.2024
+> quiet	0
++ dates!A1 = "2024-03-15" [General] prefix
++ dates!A2 = "2023-12-01" [General] prefix
++ dates!A3 = "2022-07-30" [General] prefix
++ dates!B1 = "15.03.2024" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper|numbers|dates
+> flash	B1:B3
++ dates!B2 = "01.12.2023" [General] prefix
++ dates!B3 = "30.07.2022" [General] prefix
+> quiet	1
+> addsheet	product
+> in	A1	Kawa
+> number	B1	12
+> in	A2	Herbata
+> number	B2	8
+> in	A3	Cukier
+> number	B3	5
+> in	C1	Kawa - 12 szt.
+> quiet	0
++ product!A1 = "Kawa" [General]
++ product!A2 = "Herbata" [General]
++ product!A3 = "Cukier" [General]
++ product!B1 = 12 [General] "12"
++ product!B2 = 8 [General] "8"
++ product!B3 = 5 [General] "5"
++ product!C1 = "Kawa - 12 szt." [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper|numbers|dates|product
+> flash	C1:C3
++ product!C2 = "Herbata - 8 szt." [General]
++ product!C3 = "Cukier - 5 szt." [General]
+> quiet	1
+> addsheet	mid
+> in	A1	'20240315
+> in	A2	'20231201
+> in	A3	'20220730
+> in	B1	'2024-03
+> quiet	0
++ mid!A1 = "20240315" [General] prefix
++ mid!A2 = "20231201" [General] prefix
++ mid!A3 = "20220730" [General] prefix
++ mid!B1 = "2024-03" [General] prefix
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper|numbers|dates|product|mid
+> flash	B1:B3
++ mid!B2 = "2023-03" [General] prefix
++ mid!B3 = "2022-03" [General] prefix
+> quiet	1
+> addsheet	nocase
+> in	A1	Jan KOWALSKI
+> in	A2	anna nowak
+> in	A3	Piotr zieliński
+> in	B1	J. Kowalski
+> quiet	0
++ nocase!A1 = "Jan KOWALSKI" [General]
++ nocase!A2 = "anna nowak" [General]
++ nocase!A3 = "Piotr zieliński" [General]
++ nocase!B1 = "J. Kowalski" [General]
++ ~sheets = S1|first|last|last2|swapped|comma|initials|initial|upper|lower|mail|join|joincomma|joinmail|joinupper|hello|phone|phone2|code|codeend|invoice|invoiceyear|city|post|street|streetno|paren|before|file|domain|nonsense|const|three|proper|numbers|dates|product|mid|nocase
+> flash	B1:B3
++ nocase!B2 = "a. Nowak" [General]
++ nocase!B3 = "P. Zieliński" [General]

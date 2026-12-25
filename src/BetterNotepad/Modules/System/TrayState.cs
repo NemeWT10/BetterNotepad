@@ -126,7 +126,7 @@ internal sealed class TrayState
             var path = FilePath;
             var temp = path + ".tmp";
             File.WriteAllText(temp, text, new UTF8Encoding(false));
-            File.Move(temp, path, overwrite: true);
+            FileUtil.MoveOver(temp, path);
             _written = text;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

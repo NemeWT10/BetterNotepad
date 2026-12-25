@@ -121,6 +121,7 @@ public sealed partial class WorkbookView
     /// <summary>Nothing may stay open over a view that shows another workbook or is gone: an open menu keeps the mouse.</summary>
     private void CloseWindows()
     {
+        CloseGoal(keep: true);
         if (_menu is not null) _menu.IsOpen = false;
         if (_surface.ContextMenu is { } own) own.IsOpen = false;
         CloseHover();
@@ -178,7 +179,10 @@ public sealed partial class WorkbookView
     }
 
     /// <summary>Starts renaming a sheet in its tab.</summary>
-    public void BeginRenameSheet() { if (Sheet is { } s) _tabs.BeginRename(s); }
+    public void BeginRenameSheet()
+    {
+        if (Sheet is { } s && !RefusesStructure()) _tabs.BeginRename(s);
+    }
 
     private void MoveSheet(Worksheet s, Worksheet? before)
     {
@@ -188,7 +192,7 @@ public sealed partial class WorkbookView
 
     public async void DeleteSheet()
     {
-        if (Sheet is not { } s || _readOnly) return;
+        if (Sheet is not { } s || _readOnly || RefusesStructure()) return;
         if (s.UsedRange is not null && !await _options.Ask(_l.Format("deleteSheet", s.Name), _l["tab.delete"])) return;
         Try(() => Editor.DeleteSheet(s), cells: false);
     }

@@ -24,6 +24,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Math\WordMeasures.txt" LogicalName="WordMeasures.txt" />
     <EmbeddedResource Include="Clips\office.zip" LogicalName="office.zip" />
+    <EmbeddedResource Include="OpenDocument\Libre\*.fodt" LogicalName="libre/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="OpenDocument\LibreSlides\*.fodp" LogicalName="libre-slides/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Drawing\ConnectionSites.txt" LogicalName="ConnectionSites.txt" />
     <!-- the same checks the comparison tool runs over whole folders -->
     <Compile Include="..\..\tools\OfficeCompare\LayoutCheck.cs" Link="Layout\LayoutCheck.cs" />

@@ -65,7 +65,7 @@ public sealed class LatePictureTests
         for (var until = Environment.TickCount64 + 60000; Environment.TickCount64 < until; Thread.Sleep(5))
         {
             GridHarness.Pump();
-            if (GridHarness.Pixel(GridHarness.Draw(s, 400, 300), (int)s.Layout.HeadingWidth + 64 + 40, (int)s.Layout.HeadingHeight + 20 + 20) == 0xFFFF0000) return true;
+            if (GridHarness.Pixel(GridHarness.Draw(s, 400, 300), (int)(s.Layout.HeadingWidth + GridHarness.Px(64 + 40)), (int)(s.Layout.HeadingHeight + GridHarness.Px(20 + 20))) == 0xFFFF0000) return true;
         }
         return false;
     }

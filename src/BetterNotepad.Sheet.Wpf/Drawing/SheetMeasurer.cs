@@ -73,6 +73,17 @@ public sealed class SheetMeasurer : ISheetMeasurer
             if (sheet.Merges.Count > 0 && sheet.MergeAt(row, column) is { } m && m.Left != m.Right) continue;
             var style = styles[cell.Style];
             double w = 0;
+            if (sheet.Pivots.Count > 0 && sheet.PivotCellAt(row, column) is { } part)
+            {
+                // reports are bold and stepped in by their style, and have buttons
+                var own = style;
+                style = sheet.Look(row, column).Style;
+                if (part.Expanded is not null) style = CellMarks.WithFoldRoom(style, own);
+                // Excel leaves some room beside the numbers of a report: "Grand Total" is 5 pixels wider than its letters
+                w = part.HasFilterButton ? 18 + 5 : 5;
+            }
+            var extra = w;
+            w = 0;
             foreach (var line in Lines(Runs(sheet, row, cell, style), style.Alignment.Wrap)) w = Math.Max(w, line);
             if (style.Alignment.Rotation is not 0 and not CellAlignment.Stacked)
             {
@@ -82,6 +93,7 @@ public sealed class SheetMeasurer : ISheetMeasurer
             if (style.Alignment.Indent > 0) w += style.Alignment.Indent * CellMetrics.IndentStep(styles.NormalFont);
             if (sheet.TableAt(row, column) is { HasHeader: true, Filter: not null } t && t.Range.Top == row || sheet.Filter is { } f && f.Range.Top == row
                 && f.Range.Contains(row, column)) w += 17; // the arrow
+            if (w > 0) w += extra;
             widest = Math.Max(widest, w);
         }
         return Math.Ceiling(widest);

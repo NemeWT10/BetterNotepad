@@ -1,0 +1,20 @@
+# Calculation by hand: results stay as they are until it is asked for.
+[Arkusz]
+A1 ¦ 1 ¦ =A1*2 ¦ =B1+1 ¦ =SUM(A1:C1)
+A2 ¦ 5 ¦ =A2*A1 ¦ =IF(B2>10,"dużo","mało")
+A3 ¦ =SEQUENCE(A1)
+--- by hand from now on
+manual ¦ 1
+set ¦ Arkusz ¦ A1 ¦ n ¦ 3
+--- a new formula is computed at once, with the results that are there
+formula ¦ Arkusz ¦ F1 ¦ B1*10
+--- another input
+set ¦ Arkusz ¦ A2 ¦ n ¦ 7
+--- rows put in
+insrows ¦ Arkusz ¦ 1 ¦ 1
+--- now it is asked for
+calc
+--- one more change
+set ¦ Arkusz ¦ A2 ¦ n ¦ 2
+--- by itself again
+manual ¦ 0

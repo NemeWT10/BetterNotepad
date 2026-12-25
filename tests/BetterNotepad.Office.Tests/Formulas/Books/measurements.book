@@ -1,0 +1,61 @@
+# Statistics of measurements: spread, line through points, classes, tests.
+near Wyniki!C3
+near Wyniki!H1
+near Wyniki!I8
+[Dane]
+A1 ¦ x ¦ y ¦ Grupa ¦ Odchyłka ¦ z ¦ Dobry
+A2 ¦ 1.02 ¦ 2.11 ¦ A
+A3 ¦ 2.05 ¦ 3.98 ¦ A
+A4 ¦ 2.97 ¦ 6.2 ¦ B
+A5 ¦ 4.11 ¦ 8.05 ¦ A
+A6 ¦ 5 ¦ 9.87 ¦ B
+A7 ¦ 6.13 ¦ 12.4 ¦ B
+A8 ¦ 7.08 ¦ 13.8 ¦ A
+A9 ¦ 7.95 ¦ 16.3 ¦ A
+A10 ¦ 9.02 ¦ 17.9 ¦ B
+A11 ¦ 10.1 ¦ 20.4 ¦ B
+A12 ¦ 11 ¦ 21.7 ¦ A
+A13 ¦ 11.9 ¦ 24.6 ¦ B
+A14 ¦ 13.05 ¦ 25.8 ¦ A
+A15 ¦ 14 ¦ 28.3 ¦ B
+A16 ¦ 15.2 ¦ 45 ¦ A
+A17 ¦ 16.01 ¦ 31.9 ¦ B
+fill D2:D17 =B2-(Wyniki!$B$2*A2+Wyniki!$B$3)
+fill E2:E17 =STANDARDIZE(B2,AVERAGE($B$2:$B$17),STDEV.S($B$2:$B$17))
+fill F2:F17 =ABS(D2)<2*Wyniki!$B$5
+[Wyniki]
+A1 ¦ Miara ¦ Wartość ¦ Dobre ¦ Grupa A ¦ Grupa B
+A2 ¦ Nachylenie ¦ =SLOPE(Dane!B2:B17,Dane!A2:A17) ¦ =SLOPE(FILTER(Dane!B2:B17,Dane!F2:F17),FILTER(Dane!A2:A17,Dane!F2:F17))
+A3 ¦ Wyraz wolny ¦ =INTERCEPT(Dane!B2:B17,Dane!A2:A17) ¦ =INDEX(LINEST(FILTER(Dane!B2:B17,Dane!F2:F17),FILTER(Dane!A2:A17,Dane!F2:F17)),2)
+A4 ¦ R2 ¦ =RSQ(Dane!B2:B17,Dane!A2:A17) ¦ =CORREL(Dane!A2:A17,Dane!B2:B17)^2
+A5 ¦ Błąd stand. ¦ =STEYX(Dane!B2:B17,Dane!A2:A17)
+A6 ¦ Średnia ¦ =AVERAGE(Dane!B2:B17) ¦ =AVERAGEIFS(Dane!B2:B17,Dane!F2:F17,TRUE) ¦ =AVERAGEIF(Dane!$C$2:$C$17,"A",Dane!$B$2:$B$17) ¦ =AVERAGEIF(Dane!$C$2:$C$17,"B",Dane!$B$2:$B$17)
+A7 ¦ Mediana ¦ =MEDIAN(Dane!B2:B17) ¦ =TRIMMEAN(Dane!B2:B17,0.2) ¦ =MEDIAN(FILTER(Dane!B2:B17,Dane!C2:C17="A")) ¦ =MEDIAN(FILTER(Dane!B2:B17,Dane!C2:C17="B"))
+A8 ¦ Odch. std. ¦ =STDEV.S(Dane!B2:B17) ¦ =STDEV.P(Dane!B2:B17) ¦ =VAR.S(Dane!B2:B17) ¦ =AVEDEV(Dane!B2:B17)
+A9 ¦ Kwartyle ¦ =QUARTILE.INC(Dane!B2:B17,1) ¦ =QUARTILE.EXC(Dane!B2:B17,1) ¦ =PERCENTILE.INC(Dane!B2:B17,0.9) ¦ =PERCENTILE.EXC(Dane!B2:B17,0.9)
+A10 ¦ Przedział ¦ =CONFIDENCE.T(0.05,B8,COUNT(Dane!B2:B17)) ¦ =CONFIDENCE.NORM(0.05,B8,16) ¦ =T.INV.2T(0.05,15) ¦ =B8/SQRT(16)
+A11 ¦ Kształt ¦ =SKEW(Dane!B2:B17) ¦ =KURT(Dane!B2:B17) ¦ =GEOMEAN(Dane!B2:B17) ¦ =HARMEAN(Dane!B2:B17)
+A12 ¦ Testy ¦ =T.TEST(Dane!A2:A17,Dane!B2:B17,2,1) ¦ =T.TEST(Dane!A2:A17,Dane!B2:B17,2,3) ¦ =F.TEST(Dane!A2:A17,Dane!B2:B17) ¦ =Z.TEST(Dane!B2:B17,15)
+A13 ¦ Rozkład ¦ =NORM.DIST(20,B6,B8,TRUE) ¦ =NORM.INV(0.95,B6,B8) ¦ =CHISQ.DIST.RT(20,15) ¦ =F.DIST.RT(3,4,11)
+A14 ¦ Prognoza ¦ =FORECAST.LINEAR(20,Dane!B2:B17,Dane!A2:A17) ¦ =TREND(Dane!B2:B17,Dane!A2:A17,20) ¦ =GROWTH(Dane!B2:B17,Dane!A2:A17,20) ¦ =DEVSQ(Dane!B2:B17)
+A16 ¦ Klasa do ¦ Liczba ¦ Udział
+A17 ¦ 5
+A18 ¦ 10
+A19 ¦ 20
+A20 ¦ 30
+array B17:B21 =FREQUENCY(Dane!B2:B17,A17:A20)
+fill C17:C21 =B17/SUM(B$17:B$21)
+G1 ¦ =LINEST(Dane!B2:B17,Dane!A2:A17,TRUE,TRUE)
+G8 ¦ =LINEST(Dane!B2:B17,Dane!A2:A17^{1,2},TRUE,TRUE)
+G15 ¦ =LOGEST(Dane!B2:B17,Dane!A2:A17,TRUE,TRUE)
+--- the outlier corrected
+set ¦ Dane ¦ B16 ¦ n ¦ 30.1
+--- a value lost
+clear ¦ Dane ¦ B5
+--- a remark instead of a number
+set ¦ Dane ¦ B6 ¦ s ¦ b.d.
+--- both back
+set ¦ Dane ¦ B5 ¦ n ¦ 8.05
+set ¦ Dane ¦ B6 ¦ n ¦ 9.87
+--- other classes
+set ¦ Wyniki ¦ A18 ¦ n ¦ 12.4

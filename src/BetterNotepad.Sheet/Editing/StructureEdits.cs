@@ -10,6 +10,7 @@ public sealed partial class WorkbookEditor
     /// <summary>Empty rows before <paramref name="at"/>; they look like the row above.</summary>
     public void InsertRows(Worksheet s, int at, int count = 1) => Edit("Edit.InsertRows", s, () =>
     {
+        _guarded = null;
         if (s.UsedRange is { } used && used.Bottom >= at && used.Bottom + count >= CellRef.MaxRows) throw new SheetEditException(EditError.OutOfSheet);
         Shift(s, StructureShift.OfRows(at, count), new InsertRows(s.Name, at, count));
         if (at == 0) return;
@@ -27,6 +28,7 @@ public sealed partial class WorkbookEditor
             foreach (var c in above)
                 if (c.Style != DefaultStyle(s, row, c.Column)) Look(row, c.Column, c.Style);
         }
+        FillNewRows(s, new CellRange(at, 0, at + count - 1, CellRef.MaxColumns - 1));
 
         // only the format: a table has put the headings of new columns there already
         void Look(int row, int column, int style)
@@ -39,6 +41,8 @@ public sealed partial class WorkbookEditor
 
     public void DeleteRows(Worksheet s, int at, int count = 1) => Edit("Edit.DeleteRows", s, () =>
     {
+        WatchArea(s, new CellRange(at, 0, at + count - 1, CellRef.MaxColumns - 1));
+        _guarded = null;
         // a table keeps at least one row under its header: it is only emptied
         foreach (var t in s.Tables)
         {
@@ -55,6 +59,7 @@ public sealed partial class WorkbookEditor
     /// <summary>Empty columns before <paramref name="at"/>; they look like the column on the left.</summary>
     public void InsertColumns(Worksheet s, int at, int count = 1) => Edit("Edit.InsertColumns", s, () =>
     {
+        _guarded = null;
         if (s.UsedRange is { } used && used.Right >= at && used.Right + count >= CellRef.MaxColumns) throw new SheetEditException(EditError.OutOfSheet);
         Shift(s, StructureShift.OfColumns(at, count), new InsertColumns(s.Name, at, count));
         if (at == 0) return;
@@ -72,7 +77,12 @@ public sealed partial class WorkbookEditor
         }
     });
 
-    public void DeleteColumns(Worksheet s, int at, int count = 1) => Edit("Edit.DeleteColumns", s, () => Shift(s, StructureShift.OfColumns(at, -count), new DeleteColumns(s.Name, at, count)));
+    public void DeleteColumns(Worksheet s, int at, int count = 1) => Edit("Edit.DeleteColumns", s, () =>
+    {
+        if (_guarded == s) WatchArea(s, new CellRange(0, at, Math.Max(0, s.UsedRange?.Bottom ?? 0), at + count - 1));
+        _guarded = null;
+        Shift(s, StructureShift.OfColumns(at, -count), new DeleteColumns(s.Name, at, count));
+    });
 
     /// <summary>Empty cells in place of a range; what is there goes down or to the right.</summary>
     public void InsertCells(Worksheet s, CellRange range, bool down) => Edit("Edit.InsertCells", s, () =>
@@ -89,6 +99,7 @@ public sealed partial class WorkbookEditor
                 if (from.Row < 0 || from.Column < 0 || !s.Store.TryGet(from.Row, from.Column, out var n) || n.Style == DefaultStyle(s, row, c)) continue;
                 Look(row, c, n.Style);
             }
+        if (down) FillNewRows(s, range);
 
         // only the format: a table has put the headings of new columns there already
         void Look(int row, int column, int style)
@@ -107,6 +118,15 @@ public sealed partial class WorkbookEditor
         Shift(s, shift, new DeleteCells(s.Name, range, up));
     });
 
+    /// <summary>Merged cells that would be torn by putting cells in or taking them out here: only after unmerging them it is possible.</summary>
+    public static Seq<CellRange> TornMerges(Worksheet s, CellRange range, bool insert, bool vertical)
+    {
+        range = Limit(s, range);
+        var by = insert ? 1 : -1;
+        var shift = vertical ? new StructureShift(true, range.Top, by * range.Rows, range.Left, range.Right) : new StructureShift(false, range.Left, by * range.Columns, range.Top, range.Bottom);
+        return shift.IsWhole ? default : s.Merges.Where(m => (Moves(shift, m) || Cuts(shift, m)) && !InBand(shift, m));
+    }
+
     // ───────────── the shift ─────────────
 
     private void Shift(Worksheet s, StructureShift shift, StructureChange change)
@@ -116,6 +136,12 @@ public sealed partial class WorkbookEditor
         var step = _open!;
         step.Structure = true;
         step.Shifts.Add((s, shift));
+        foreach (var a in s.Arrays)
+            if (!a.IsSingle && Cuts(shift, a)) // it is spread again wherever its formula is afterwards, also when that comes back
+            {
+                step.Before.Add((s, new CellRange(a.TopLeft)));
+                if (shift.Map(a.TopLeft) is { } at) step.After.Add((s, new CellRange(at)));
+            }
         FreeSpills(s, shift);
         var rewritten = RewrittenFormulas(s, shift, change);
         if (shift.IsWhole)
@@ -276,8 +302,9 @@ public sealed partial class WorkbookEditor
                     var x = s.Extras[c.Extra];
                     if (x.Info is not ArrayFormula a) continue;
                     var text = x.Formula is null ? null : References.Adjust(x.Formula, s.Name, change);
+                    var moved = a.Moved(f => References.Adjust(f, s.Name, change));
                     // its results are not part of the history: it is computed again wherever it stands
-                    result.Add((s, from, to, text == x.Formula ? 0 : s.Extras.Add(new CellExtra { Formula = text, Text = x.Text, Info = a.Copy() })));
+                    result.Add((s, from, to, text == x.Formula && moved.DataTable == a.DataTable ? 0 : s.Extras.Add(new CellExtra { Formula = text, Text = x.Text, Info = moved })));
                 }
         }
         return result;
@@ -321,9 +348,13 @@ public sealed partial class WorkbookEditor
     /// Rewrites the formulas of cells on all sheets one by one (moved cells, renamed or deleted sheets, renamed tables); the function gets the
     /// text and the name of its sheet. What it gives back unchanged costs nothing in the history.
     /// </summary>
-    private void RewriteAll(Func<string, string, string> rewrite, Func<string, bool>? skip)
+    private void RewriteAll(Func<string, string, string> rewrite, Func<string, bool>? skip) => RewriteAll((f, sheet, _) => rewrite(f, sheet), skip);
+
+    /// <summary>The same with the row of the cell (0 for rules, names and the like).</summary>
+    private void RewriteAll(Func<string, string, int, string> rewrite, Func<string, bool>? skip)
     {
         foreach (var s in _book.Sheets) s.WaitLoaded();
+        _guarded = null; // formulas follow also on a protected sheet
         var step = _open!;
         step.Rewritten = true;
         foreach (var s in _book.Sheets)
@@ -334,7 +365,7 @@ public sealed partial class WorkbookEditor
                 foreach (var c in s.Store.Row(row))
                 {
                     if (c.Extra == 0 || s.FormulaOf(c, row, c.Column) is not { } f || skip?.Invoke(f) == true) continue;
-                    var text = rewrite(f, s.Name);
+                    var text = rewrite(f, s.Name, row);
                     if (text == f) continue;
                     var x = s.Extras[c.Extra];
                     var cell = c;
@@ -350,14 +381,23 @@ public sealed partial class WorkbookEditor
             {
                 Put(s, row, cell);
             }
-            if (s.Rules.IndexOf(r => r.Formulas.Count > 0 || HasFormulaThreshold(r)) >= 0) SetRules(s, s.Rules.Map(r => Rule(r, f => rewrite(f, s.Name))));
+            if (s.Rules.IndexOf(r => r.Formulas.Count > 0 || HasFormulaThreshold(r)) >= 0) SetRules(s, s.Rules.Map(r => Rule(r, f => rewrite(f, s.Name, 0))));
             SetValidations(s, s.Validations.Map(v => v with { Formula1 = One(v.Formula1), Formula2 = One(v.Formula2) } is var n && n == v ? v : n));
-            SetTables(s, s.Tables.Map(t => TableFormulas(t, f => rewrite(f, s.Name))));
+            SetTables(s, s.Tables.Map(t => TableFormulas(t, f => rewrite(f, s.Name, t.Body.Top))));
             SetSparklines(s, s.Sparklines.Map(g => g with { Items = g.Items.Map(i => One(i.Source) is var n && n == i.Source ? i : i with { Source = n }) } is var n && n == g ? g : n));
 
-            string? One(string? f) => f is null ? null : rewrite(f, s.Name);
+            string? One(string? f) => f is null ? null : rewrite(f, s.Name, 0);
         }
-        SetNames(_book.Names.Map(n => rewrite(n.Formula, n.Sheet?.Name ?? "") is var f && f == n.Formula ? n : n with { Formula = f }));
+        SetNamesFollowing(_book.Names.Map(n => rewrite(n.Formula, n.Sheet?.Name ?? "", 0) is var f && f == n.Formula ? n : n with { Formula = f }));
+    }
+
+    /// <summary>The names after a change of the sheets; what reads those that point elsewhere now is computed again.</summary>
+    private void SetNamesFollowing(Seq<DefinedName> names, bool inserted = false)
+    {
+        var old = _book.Names;
+        if (names == old) return;
+        SetNames(names);
+        if (!inserted && names.Count == old.Count) RecalculateUsers(Enumerable.Range(0, names.Count).Where(i => names[i].Formula != old[i].Formula && !names[i].IsBuiltIn).Select(i => names[i].Name).Distinct());
     }
 
     private static bool HasFormulaThreshold(ConditionalFormat r) => r.ColorScale is not null || r.DataBar is not null || r.IconSet is not null;
@@ -411,31 +451,96 @@ public sealed partial class WorkbookEditor
             var moved = Seq<int>.Of(((IEnumerable<int>)breaks).Select(b => b > shift.At ? shift.Map(b) : b).Where(b => b > 0).Distinct());
             if (moved != breaks) SetPage(s, shift.Rows ? s.Page with { RowBreaks = moved } : s.Page with { ColumnBreaks = moved });
         }
+        Dictionary<ConditionalFormat, (Seq<CellRange> Stays, Seq<CellRange> Moves)> torn = [];
+        Dictionary<DataValidation, (Seq<CellRange> Stays, Seq<CellRange> Moves)> tornChecks = [];
         foreach (var x in _book.Sheets)
         {
             var own = x == s;
+            if (own && !shift.IsWhole) (torn, tornChecks) = (Torn(x.Rules, r => r.Ranges, r => r.Formulas.Count > 0 && r.Kind == RuleKind.Expression ? r.Formulas[0] : null), Torn(x.Validations, v => v.Ranges, v => v.Formula1));
             SetRules(x, x.Rules.Map(r =>
             {
+                if (torn.TryGetValue(r, out var apart)) return Part(r, apart.Stays);
                 var ranges = own ? shift.Map(r.Ranges) : r.Ranges;
                 if (ranges.Count == 0) return null;
                 var (dr, dc) = own ? OriginMoved(r.Ranges, r.Origin, shift) : (0, 0);
-                var next = Rule(r, f => References.Adjust(References.Offset(f, dr, dc), x.Name, change));
+                var next = Rule(r, f => Follow(f, References.Adjust(References.Offset(f, dr, dc), x.Name, change), r.Ranges));
                 return ranges == r.Ranges && ReferenceEquals(next, r) ? r : next with { Ranges = ranges };
             }));
+            foreach (var (r, (_, moves)) in torn)
+                if (Part(r, moves) is { } moved) SetRules(x, x.Rules.Insert(x.Rules.IndexOf(o => o.Priority == r.Priority) + 1, Separate(moved)));
             SetValidations(x, x.Validations.Map(v =>
             {
+                if (tornChecks.TryGetValue(v, out var apart)) return Check(v, apart.Stays);
                 var ranges = own ? shift.Map(v.Ranges) : v.Ranges;
                 if (ranges.Count == 0) return null;
                 var (dr, dc) = own ? OriginMoved(v.Ranges, OriginOf(v.Ranges), shift) : (0, 0);
-                string? F(string? f) => f is null ? null : References.Adjust(References.Offset(f, dr, dc), x.Name, change);
+                string? F(string? f) => f is null ? null : Follow(f, References.Adjust(References.Offset(f, dr, dc), x.Name, change), v.Ranges);
                 var next = v with { Ranges = ranges, Formula1 = F(v.Formula1), Formula2 = F(v.Formula2) };
                 return next == v ? v : next;
             }));
+            foreach (var (v, (_, moves)) in tornChecks)
+                if (Check(v, moves) is { } moved) SetValidations(x, x.Validations.Add(moved));
+            (torn, tornChecks) = ([], []);
             SetTables(x, x.Tables.Map(t => TableFormulas(t, f => References.Adjust(f, x.Name, change))));
             SetSparklines(x, x.Sparklines.Map(g => g.Items.Map(i => i.Source is null || References.Adjust(i.Source, x.Name, change) is var f && f == i.Source ? i : i with { Source = References.Adjust(i.Source, x.Name, change) }) is var items && items == g.Items ? g : g with { Items = items }));
         }
-        SetNames(_book.Names.Map(n => References.Adjust(n.Formula, n.Sheet?.Name ?? "", change) is var f && f == n.Formula ? n : n with { Formula = f }));
+        SetNamesFollowing(_book.Names.Map(n => References.AdjustName(n.Formula, n.Sheet?.Name ?? "", change) is var f && f == n.Formula ? n : n with { Formula = f }), inserted: shift.Count > 0);
         Set(null, ChangeKind.None, () => _book.ChartChanges, v => _book.ChartChanges = v, _book.ChartChanges.Add(change));
+
+        // One formula speaks for many cells: when single cells it reads are taken out beside them, only one of them loses its cell, the
+        // others would find theirs moved. It goes on reading the same rows (or columns).
+        string Follow(string old, string now, Seq<CellRange> ranges) => shift is { IsWhole: false, Count: < 0 } && now.Contains("#REF!") && !old.Contains("#REF!") && ranges.IndexOf(r => (shift.Rows ? r.Rows : r.Columns) > -shift.Count) >= 0 ? old : now;
+
+        // Rules and checks whose cells are only partly in the band: the cells that move take them along, the others keep them.
+        Dictionary<T, (Seq<CellRange>, Seq<CellRange>)> Torn<T>(Seq<T> items, Func<T, Seq<CellRange>> ranges, Func<T, string?> formula) where T : class
+        {
+            var found = new Dictionary<T, (Seq<CellRange>, Seq<CellRange>)>(ReferenceEqualityComparer.Instance);
+            foreach (var item in (IEnumerable<T>)items)
+            {
+                List<CellRange> stays = [], moves = [];
+                var cut = false;
+                foreach (var r in ranges(item))
+                {
+                    var behind = shift.Rows ? new CellRange(shift.At, shift.BandFrom, CellRef.MaxRows - 1, shift.BandTo) : new CellRange(shift.BandFrom, shift.At, shift.BandTo, CellRef.MaxColumns - 1);
+                    if (!r.Intersects(behind) || InBand(shift, r) && formula(item) is null)
+                    {
+                        stays.Add(r); // moves or grows as one piece below
+                        continue;
+                    }
+                    if (InBand(shift, r) && Along(shift, r).From >= shift.At)
+                    {
+                        moves.Add(r);
+                        continue;
+                    }
+                    cut |= !InBand(shift, r);
+                    stays.AddRange(Without(new[] { r }, behind));
+                    moves.Add(new CellRange(Math.Max(r.Top, behind.Top), Math.Max(r.Left, behind.Left), Math.Min(r.Bottom, behind.Bottom), Math.Min(r.Right, behind.Right)));
+                }
+                if (cut) found[item] = (Seq<CellRange>.Of(stays), Seq<CellRange>.Of(moves));
+            }
+            return found;
+        }
+
+        // one of the two halves: its formulas are read from its own first cell on
+        ConditionalFormat? Part(ConditionalFormat r, Seq<CellRange> old) => At(r.Origin, old, out var by) is { Count: > 0 } ranges ? Rule(r, f => References.Adjust(References.Offset(f, by.Row, by.Column), s.Name, change)) with { Ranges = ranges } : null;
+
+        DataValidation? Check(DataValidation v, Seq<CellRange> old)
+        {
+            if (At(OriginOf(v.Ranges), old, out var by) is not { Count: > 0 } ranges) return null;
+            string? F(string? f) => f is null ? null : References.Adjust(References.Offset(f, by.Row, by.Column), s.Name, change);
+            return v with { Ranges = ranges, Formula1 = F(v.Formula1), Formula2 = F(v.Formula2) };
+        }
+
+        Seq<CellRange> At(CellRef origin, Seq<CellRange> old, out (int Row, int Column) by)
+        {
+            by = default;
+            // cells that go away do not count: the first one that stays says how the formulas read
+            if (shift.Count < 0) old = Without(old, shift.Rows ? new CellRange(shift.At, shift.BandFrom, shift.At - shift.Count - 1, shift.BandTo) : new CellRange(shift.BandFrom, shift.At, shift.BandTo, shift.At - shift.Count - 1));
+            if (old.Count == 0) return default;
+            var first = OriginOf(old);
+            by = (first.Row - origin.Row, first.Column - origin.Column);
+            return shift.Map(old);
+        }
     }
 
     internal static CellRef OriginOf(Seq<CellRange> ranges)

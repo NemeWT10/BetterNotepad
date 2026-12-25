@@ -33,6 +33,14 @@ internal static class FormFields
         l.SetResourceReference(Control.ForegroundProperty, "Brush.Text");
         foreach (var i in items) l.Items.Add(i);
         l.SelectedIndex = Math.Clamp(selected, -1, l.Items.Count - 1);
+        // the keyboard goes to an entry at once: on the list itself the first Tab would only lead into it
+        l.GotKeyboardFocus += static (s, e) =>
+        {
+            var list = (ListBox)s;
+            if (!ReferenceEquals(e.NewFocus, list) || list.Items.Count == 0) return;
+            list.UpdateLayout();
+            (list.ItemContainerGenerator.ContainerFromIndex(Math.Max(0, list.SelectedIndex)) as ListBoxItem)?.Focus();
+        };
         l.Loaded += static (s, _) =>
         {
             if (((ListBox)s).SelectedItem is { } item) ((ListBox)s).ScrollIntoView(item);
@@ -65,6 +73,29 @@ internal static class FormFields
         t.CaretIndex = text.Length;
         return t;
     }
+
+    /// <summary>A field whose letters are not shown.</summary>
+    public static PasswordBox Password()
+    {
+        var p = new PasswordBox { Width = 200, Height = 32, FontFamily = Kit.Ui, FontSize = 13, Padding = new Thickness(6, 0, 6, 0), VerticalContentAlignment = VerticalAlignment.Center, BorderThickness = new Thickness(1), Template = PasswordTemplate };
+        p.SetResourceReference(Control.BackgroundProperty, "Brush.Bg");
+        p.SetResourceReference(Control.BorderBrushProperty, "Brush.BorderStrong");
+        p.SetResourceReference(Control.ForegroundProperty, "Brush.Text");
+        p.SetResourceReference(PasswordBox.CaretBrushProperty, "Brush.Accent");
+        p.SetResourceReference(PasswordBox.SelectionBrushProperty, "Brush.Accent");
+        return p;
+    }
+
+    private static readonly ControlTemplate PasswordTemplate = Kit.Template("""
+        <ControlTemplate TargetType="PasswordBox">
+            <Border x:Name="B" CornerRadius="5" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        """);
 
     /// <summary>A sentence that may change while the form is open.</summary>
     public static TextBlock Note(string text = "", double width = 340) => new() { Text = text, Width = width, FontFamily = Kit.Ui, FontSize = 12, TextWrapping = TextWrapping.Wrap };
@@ -108,6 +139,7 @@ internal static class FormFields
             </Border>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
         """);

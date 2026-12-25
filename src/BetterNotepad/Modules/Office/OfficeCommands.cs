@@ -37,7 +37,8 @@ public static class OfficeCommandIds
         FormatDate = "formatDate", FormatCurrency = "formatCurrency", FormatPercent = "formatPercent", FormatScientific = "formatScientific", FormatGeneral = "formatGeneral", Border = "border",
         MergeCells = "mergeCells", WrapText = "wrapText", HideRows = "hideRows", UnhideRows = "unhideRows", HideColumns = "hideColumns", UnhideColumns = "unhideColumns", InsertCells = "insertCells",
         DeleteCells = "deleteCells", FreezePanes = "freezePanes", PreviousSheet = "previousSheet", NextSheet = "nextSheet", NewSheet = "newSheet", ShowFormulas = "showFormulas", Recalculate = "recalculate",
-        Names = "names", MakeTable = "makeTable", Chart = "chart", FreezeHeader = "freezeHeader", UnmergeFill = "unmergeFill", CenterAcross = "centerAcross", ConvertNumbers = "convertNumbers";
+        Names = "names", MakeTable = "makeTable", Chart = "chart", FreezeHeader = "freezeHeader", UnmergeFill = "unmergeFill", CenterAcross = "centerAcross", ConvertNumbers = "convertNumbers", GoalSeek = "goalSeek", ProtectSheet = "protectSheet", ProtectWorkbook = "protectWorkbook", FlashFill = "flashFill", PivotTable = "pivotTable", PivotRecommended = "pivotRecommended", PivotChart = "pivotChart", PivotRefresh = "pivotRefresh", PivotRefreshAll = "pivotRefreshAll",
+        PivotFields = "pivotFields", PivotOptions = "pivotOptions", PivotSource = "pivotSource", PivotGroup = "pivotGroup", PivotUngroup = "pivotUngroup", PivotClearFilters = "pivotClearFilters", PivotSlicer = "pivotSlicer", PivotTimeline = "pivotTimeline";
 
     // PowerPoint
     public const string NewSlide = "newSlide", Duplicate = "duplicate", DuplicateSlide = "duplicateSlide", DeleteSlide = "deleteSlide", HideSlide = "hideSlide", ResetSlide = "resetSlide", AddSection = "addSection",
@@ -152,6 +153,23 @@ internal static class OfficeCommands
         new("sheet", OfficeCommandIds.UnmergeFill, null, "Rozłącz komórki i wypełnij", "Unmerge cells and fill", "scalone rozdziel split"),
         new("sheet", OfficeCommandIds.CenterAcross, null, "Wyśrodkuj tytuł bez scalania", "Center a title without merging", "scal center across selection"),
         new("sheet", OfficeCommandIds.ConvertNumbers, null, "Zamień tekst na liczby", "Convert text to numbers", "liczby jako tekst"),
+        new("sheet", OfficeCommandIds.GoalSeek, null, "Szukaj wyniku…", "Goal seek…", "analiza warunkowa co jeśli cel what-if"),
+        new("sheet", OfficeCommandIds.FlashFill, "Ctrl+E", "Wypełnianie błyskawiczne", "Flash fill", "uzupełnij kolumnę według przykładu wzoru pattern example"),
+        new("sheet", OfficeCommandIds.ProtectSheet, null, "Chroń arkusz / nie chroń…", "Protect / unprotect the sheet…", "ochrona hasło zablokuj password lock"),
+        new("sheet", OfficeCommandIds.ProtectWorkbook, null, "Chroń skoroszyt / nie chroń…", "Protect / unprotect the workbook…", "ochrona struktura arkusze hasło zablokuj password lock structure"),
+        new("sheet", OfficeCommandIds.PivotTable, null, "Wstaw tabelę przestawną…", "Insert PivotTable…", "pivot zestawienie podsumowanie summary report raport"),
+        new("sheet", OfficeCommandIds.PivotRecommended, null, "Polecane tabele przestawne…", "Recommended PivotTables…", "pivot zestawienie propozycje suggestions"),
+        new("sheet", OfficeCommandIds.PivotChart, null, "Wstaw wykres przestawny", "Insert PivotChart", "pivot chart diagram"),
+        new("sheet", OfficeCommandIds.PivotRefresh, "Alt+F5", "Odśwież tabelę przestawną", "Refresh the PivotTable", "pivot refresh przelicz"),
+        new("sheet", OfficeCommandIds.PivotRefreshAll, "Ctrl+Alt+F5", "Odśwież wszystkie tabele przestawne", "Refresh all PivotTables", "pivot refresh przelicz"),
+        new("sheet", OfficeCommandIds.PivotFields, null, "Tabela przestawna: pokaż / ukryj listę pól", "PivotTable: show / hide the field list", "pivot panel fields"),
+        new("sheet", OfficeCommandIds.PivotOptions, null, "Tabela przestawna: opcje…", "PivotTable: options…", "pivot ustawienia settings"),
+        new("sheet", OfficeCommandIds.PivotSource, null, "Tabela przestawna: zmień źródło danych…", "PivotTable: change data source…", "pivot zakres range"),
+        new("sheet", OfficeCommandIds.PivotGroup, null, "Tabela przestawna: grupuj", "PivotTable: group", "pivot daty miesiące przedziały dates months"),
+        new("sheet", OfficeCommandIds.PivotUngroup, null, "Tabela przestawna: rozgrupuj", "PivotTable: ungroup", "pivot"),
+        new("sheet", OfficeCommandIds.PivotClearFilters, null, "Tabela przestawna: wyczyść filtry", "PivotTable: clear filters", "pivot filtr"),
+        new("sheet", OfficeCommandIds.PivotSlicer, null, "Wstaw fragmentator…", "Insert slicer…", "pivot filtr przyciski slicer"),
+        new("sheet", OfficeCommandIds.PivotTimeline, null, "Wstaw oś czasu…", "Insert timeline…", "pivot filtr daty timeline dates"),
         new("sheet", OfficeCommandIds.PreviousSheet, "Ctrl+PgUp", "Poprzedni arkusz", "Previous sheet"),
         new("sheet", OfficeCommandIds.NextSheet, "Ctrl+PgDn", "Następny arkusz", "Next sheet"),
         new("sheet", OfficeCommandIds.NewSheet, "Shift+F11", "Dodaj arkusz do skoroszytu", "Add a sheet to the workbook"),
@@ -267,6 +285,9 @@ internal static class OfficeCommands
             else MainWindow.Fire(ExportPictures(v));
         }, c => ViewOf(c)?.Content is { CanPrint: true }, SlidesOnly);
         File("office.info", null, "metadane właściwości metadata properties autor author hash sha", c => ViewOf(c)?.ToggleInfo(), c => ViewOf(c)?.Document.FilePath is not null && !ViewOf(c)!.IsCompact, Every);
+        // (the tab may be a text tab or a card that says why nothing is shown: no view of ours is asked)
+        File("office.openAsText", null, "rtf fodt fods fodp źródło kod source raw xml", c => AppCommands.WindowOf(c)?.OpenAsText(c.Document!), c => MainWindow.CanOpenAsText(c.Document), Every);
+        File("office.openAsDocument", null, "rtf fodt word dokument document podgląd", c => AppCommands.WindowOf(c)?.OpenAsDocument(c.Document!), c => MainWindow.CanOpenAsDocument(c.Document));
     }
 
     /// <summary>The slide in front or all of them as PNG; null = the document asks which.</summary>

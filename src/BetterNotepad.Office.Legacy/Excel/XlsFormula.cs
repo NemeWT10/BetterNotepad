@@ -235,7 +235,7 @@ internal sealed class XlsFormula
     }
 }
 
-/// <summary>The functions old files call by number.</summary>
+/// <summary>The functions binary files call by number.</summary>
 internal static class XlsFunctions
 {
     /// <summary>Number:name, and after a slash how many arguments, where that is fixed and not stored with the call.</summary>
@@ -258,6 +258,17 @@ internal static class XlsFunctions
         "351:DATEDIF/3 352:DATESTRING/1 353:NUMBERSTRING/2 354:ROMAN 358:GETPIVOTDATA 359:HYPERLINK 360:PHONETIC/1 361:AVERAGEA 362:MAXA 363:MINA 364:STDEVPA 365:VARPA 366:STDEVA 367:VARA " +
         "368:BAHTTEXT/1 369:THAIDAYOFWEEK/1 370:THAIDIGIT/1 371:THAIMONTHOFYEAR/1 372:THAINUMSOUND/1 373:THAINUMSTRING/1 374:THAISTRINGLENGTH/1 375:ISTHAIDIGIT/1 376:ROUNDBAHTDOWN/1 " +
         "377:ROUNDBAHTUP/1 378:THAIYEAR/1 379:RTD";
+
+    /// <summary>Numbers only an .xlsb has: what Excel 2007 added, most of it taken in from the "Analysis ToolPak".</summary>
+    private const string Since2007 =
+        " 380:CUBEVALUE 381:CUBEMEMBER 382:CUBEMEMBERPROPERTY/3 383:CUBERANKEDMEMBER 384:HEX2BIN 385:HEX2DEC/1 386:HEX2OCT 387:DEC2BIN 388:DEC2HEX 389:DEC2OCT 390:OCT2BIN 391:OCT2HEX 392:OCT2DEC/1 " +
+        "393:BIN2DEC/1 394:BIN2OCT 395:BIN2HEX 396:IMSUB/2 397:IMDIV/2 398:IMPOWER/2 399:IMABS/1 400:IMSQRT/1 401:IMLN/1 402:IMLOG2/1 403:IMLOG10/1 404:IMSIN/1 405:IMCOS/1 406:IMEXP/1 407:IMARGUMENT/1 " +
+        "408:IMCONJUGATE/1 409:IMAGINARY/1 410:IMREAL/1 411:COMPLEX 412:IMSUM 413:IMPRODUCT 414:SERIESSUM/4 415:FACTDOUBLE/1 416:SQRTPI/1 417:QUOTIENT/2 418:DELTA 419:GESTEP 420:ISEVEN/1 421:ISODD/1 " +
+        "422:MROUND/2 423:ERF 424:ERFC/1 425:BESSELJ/2 426:BESSELK/2 427:BESSELY/2 428:BESSELI/2 429:XIRR 430:XNPV/3 431:PRICEMAT 432:YIELDMAT 433:INTRATE 434:RECEIVED 435:DISC 436:PRICEDISC " +
+        "437:YIELDDISC 438:TBILLEQ/3 439:TBILLPRICE/3 440:TBILLYIELD/3 441:PRICE 442:YIELD 443:DOLLARDE/2 444:DOLLARFR/2 445:NOMINAL/2 446:EFFECT/2 447:CUMPRINC/6 448:CUMIPMT/6 449:EDATE/2 " +
+        "450:EOMONTH/2 451:YEARFRAC 452:COUPDAYBS 453:COUPDAYS 454:COUPDAYSNC 455:COUPNCD 456:COUPNUM 457:COUPPCD 458:DURATION 459:MDURATION 460:ODDLPRICE 461:ODDLYIELD 462:ODDFPRICE 463:ODDFYIELD " +
+        "464:RANDBETWEEN/2 465:WEEKNUM 466:AMORDEGRC 467:AMORLINC 468:CONVERT/3 469:ACCRINT 470:ACCRINTM 471:WORKDAY 472:NETWORKDAYS 473:GCD 474:MULTINOMIAL 475:LCM 476:FVSCHEDULE/2 " +
+        "477:CUBEKPIMEMBER 478:CUBESET 479:CUBESETCOUNT/1 480:IFERROR/2 481:COUNTIFS 482:SUMIFS 483:AVERAGEIF 484:AVERAGEIFS";
 
     /// <summary>
     /// The functions of the "Analysis ToolPak", part of the program since 2007. Old files name them in the language of the Excel
@@ -285,7 +296,7 @@ internal static class XlsFunctions
     /// <summary>The English name of an add-in function; null when no add-in of Excel has it, so that nothing could calculate it.</summary>
     public static string? AddInName(string name) => AddInNames.GetValueOrDefault(name);
 
-    private static readonly Dictionary<int, (string Name, int? Count)> Table = All.Split(' ').Select(e => e.Split(':', '/'))
+    private static readonly Dictionary<int, (string Name, int? Count)> Table = (All + Since2007).Split(' ').Select(e => e.Split(':', '/'))
         .ToDictionary(p => int.Parse(p[0], CultureInfo.InvariantCulture), p => (p[1], p.Length > 2 ? int.Parse(p[2], CultureInfo.InvariantCulture) : (int?)null));
 
     public static string? Name(int number) => Table.TryGetValue(number, out var f) ? f.Name : null;

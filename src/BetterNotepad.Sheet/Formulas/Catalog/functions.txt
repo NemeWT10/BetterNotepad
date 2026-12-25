@@ -81,6 +81,9 @@ MMULT|MACIERZ.ILOCZYN|array1,array2|tablica1,tablica2|Matrix product.|Iloczyn ma
 MDETERM|WYZNACZNIK.MACIERZY|array|tablica|Determinant of a matrix.|Wyznacznik macierzy.
 MINVERSE|MACIERZ.ODW|array|tablica|Inverse of a matrix.|Macierz odwrotna.
 MUNIT|MACIERZ.JEDNOSTKOWA|size|rozmiar|Identity matrix.|Macierz jednostkowa.
+ECMA.CEILING|ECMA.ZAOKR.W.GÓRĘ|number,significance|liczba,istotność|Rounds up to a multiple.|Zaokrągla w górę do wielokrotności.
+ROUNDBAHTDOWN|ZAOKR.DÓŁ.BAT|number|liczba|Rounds an amount in baht down.|Zaokrągla kwotę w bahtach w dół.
+ROUNDBAHTUP|ZAOKR.GÓRA.BAT|number|liczba|Rounds an amount in baht up.|Zaokrągla kwotę w bahtach w górę.
 #Statistical
 AVERAGE|ŚREDNIA|number1,[number2],…|liczba1,[liczba2],…|Arithmetic mean.|Średnia arytmetyczna.
 AVERAGEA|ŚREDNIA.A|value1,[value2],…|wartość1,[wartość2],…|Mean counting text as 0.|Średnia z tekstem liczonym jako 0.
@@ -147,6 +150,10 @@ SLOPE|NACHYLENIE|known_y,known_x|znane_y,znane_x|Slope of the regression line.|N
 INTERCEPT|ODCIĘTA|known_y,known_x|znane_y,znane_x|Where the regression line meets the y axis.|Punkt przecięcia z osią y.
 STEYX|REGBŁSTD|known_y,known_x|znane_y,znane_x|Standard error of the regression.|Błąd standardowy regresji.
 FORECAST|REGLINX|x,known_y,known_x|x,znane_y,znane_x|Value predicted by a line.|Prognoza liniowa.
+FORECAST.ETS|FORECAST.ETS|target_date,values,timeline,[seasonality],[data_completion],[aggregation]|data_docelowa,wartości,oś_czasu,[sezonowość],[uzupełnianie],[agregacja]|Forecast by exponential smoothing, with trend and season. May differ a little from the one of Excel.|Prognoza wygładzaniem wykładniczym, z trendem i sezonem. Może się nieco różnić od prognozy Excela.
+FORECAST.ETS.CONFINT|FORECAST.ETS.CONFINT|target_date,values,timeline,[confidence_level],[seasonality],[data_completion],[aggregation]|data_docelowa,wartości,oś_czasu,[poziom_ufności],[sezonowość],[uzupełnianie],[agregacja]|Half the width of the confidence interval of the forecast.|Połowa szerokości przedziału ufności prognozy.
+FORECAST.ETS.SEASONALITY|FORECAST.ETS.SEASONALITY|values,timeline,[data_completion],[aggregation]|wartości,oś_czasu,[uzupełnianie],[agregacja]|Length of the season found in the values.|Długość sezonu znalezionego w wartościach.
+FORECAST.ETS.STAT|FORECAST.ETS.STAT|values,timeline,statistic_type,[seasonality],[data_completion],[aggregation]|wartości,oś_czasu,rodzaj_statystyki,[sezonowość],[uzupełnianie],[agregacja]|A statistic of the forecast.|Statystyka prognozy.
 FORECAST.LINEAR|FORECAST.LINEAR|x,known_y,known_x|x,znane_y,znane_x|Value predicted by a line.|Prognoza liniowa.
 LINEST|REGLINP|known_y,[known_x],[const],[stats]|znane_y,[znane_x],[stała],[statystyki]|Parameters of a linear fit.|Parametry dopasowania liniowego.
 LOGEST|REGEXPP|known_y,[known_x],[const],[stats]|znane_y,[znane_x],[stała],[statystyki]|Parameters of an exponential fit.|Parametry dopasowania wykładniczego.
@@ -274,6 +281,17 @@ ENCODEURL|ENCODEURL|text|tekst|Text encoded for a web address.|Tekst zakodowany 
 REGEXTEST|REGEXTEST|text,pattern,[case]|tekst,wzorzec,[wielkość_liter]|Whether text matches a pattern.|Czy tekst pasuje do wzorca.
 REGEXREPLACE|REGEXZASTĄP|text,pattern,replacement,[occurrence],[case]|tekst,wzorzec,zamiennik,[wystąpienie],[wielkość_liter]|Replaces by a pattern.|Zastępuje według wzorca.
 REGEXEXTRACT|REGEXWYODRĘBNIJ|text,pattern,[mode],[case]|tekst,wzorzec,[tryb],[wielkość_liter]|Extracts by a pattern.|Wyodrębnia według wzorca.
+USDOLLAR|DOLAR.AMER|number,[decimals]|liczba,[miejsca_dziesiętne]|Number as an amount of money.|Liczba jako kwota pieniędzy.
+DBCS|DBCS|text|tekst|Half-width characters made full-width.|Znaki o połówkowej szerokości zamienione na pełne.
+BAHTTEXT|BAT.TEKST|number|liczba|Amount of money in Thai words.|Kwota słownie po tajsku.
+THAIDIGIT|TAJ.CYFRA|number|liczba|Thai digits.|Cyfry tajskie.
+THAINUMSOUND|TAJ.DŹWIĘK.NUM|number|liczba|Number as spoken in Thai.|Liczba wymówiona po tajsku.
+THAINUMSTRING|TAJ.CIĄG.NUM|number|liczba|Number in Thai words.|Liczba słownie po tajsku.
+THAISTRINGLENGTH|TAJ.DŁUGOŚĆ.CIĄGU|text|tekst|Width of a Thai text.|Szerokość tekstu tajskiego.
+NUMBERSTRING|LICZBA.CIĄG.ZNAK|number,type|liczba,rodzaj|Number in Japanese characters.|Liczba znakami japońskimi.
+DATESTRING|DATA.CIĄG.ZNAK|date|data|Date in Japanese characters.|Data znakami japońskimi.
+DETECTLANGUAGE|WYKRYJJĘZYK|text|tekst|Language of a text (needs the internet).|Język tekstu (wymaga internetu).
+TRANSLATE|TŁUMACZ|text,[source_language],[target_language]|tekst,[język_źródłowy],[język_docelowy]|Translates a text (needs the internet).|Tłumaczy tekst (wymaga internetu).
 #Logical
 TRUE|PRAWDA|||The logical value TRUE.|Wartość logiczna PRAWDA.
 FALSE|FAŁSZ|||The logical value FALSE.|Wartość logiczna FAŁSZ.
@@ -313,6 +331,7 @@ COLUMNS|LICZBA.KOLUMN|array|tablica|Number of columns.|Liczba kolumn.
 AREAS|OBSZARY|reference|odwołanie|Number of areas.|Liczba obszarów.
 ADDRESS|ADRES|row,column,[abs],[a1],[sheet]|wiersz,kolumna,[typ],[a1],[arkusz]|Cell address as text.|Adres komórki jako tekst.
 FORMULATEXT|FORMUŁA.TEKST|reference|odwołanie|Formula of a cell as text.|Formuła komórki jako tekst.
+GETPIVOTDATA|WEŹDANETABELI|data_field,pivot_table,[field1],[item1],…|pole_danych,tabela_przestawna,[pole1],[element1],…|Value from a pivot table report.|Wartość z raportu tabeli przestawnej.
 HYPERLINK|HIPERŁĄCZE|link,[friendly_name]|łącze,[nazwa]|A clickable link.|Klikalne łącze.
 TRANSPOSE|TRANSPONUJ|array|tablica|Swaps rows and columns.|Zamienia wiersze z kolumnami.
 FILTER|FILTRUJ|array,include,[if_empty]|tablica,warunek,[gdy_puste]|Rows that meet a condition.|Wiersze spełniające warunek.
@@ -335,6 +354,25 @@ GROUPBY|GRUPUJ.WEDŁUG|row_fields,values,function,[field_headers],[total_depth],
 PIVOTBY|PRZESTAWIAJ.WEDŁUG|row_fields,col_fields,values,function,[field_headers],[row_total_depth],[row_sort_order],[col_total_depth],[col_sort_order],[filter_array],[relative_to]|pola_wierszy,pola_kolumn,wartości,funkcja,[nagłówki_pól],[sumy_wierszy],[kolejność_wierszy],[sumy_kolumn],[kolejność_kolumn],[tablica_filtru],[względem]|Groups along two axes and aggregates the values.|Grupuje wzdłuż dwóch osi i podsumowuje wartości.
 SINGLE|SINGLE|value|wartość|The value in the same row or column (@).|Wartość z tego wiersza lub kolumny (@).
 ANCHORARRAY|ANCHORARRAY|cell|komórka|The range spilled from a cell (#).|Zakres rozlany z komórki (#).
+FILTERXML|FILTERXML|xml,xpath|xml,xpath|Values an XPath expression finds in XML text.|Wartości znalezione wyrażeniem XPath w tekście XML.
+WEBSERVICE|WEBSERVICE|url|adres_url|Text from a web address (needs the internet).|Tekst z adresu w sieci (wymaga internetu).
+STOCKHISTORY|HISTORIA.AKCJI|stock,start_date,[end_date],[interval],[headers],[property1],…|akcje,data_początkowa,[data_końcowa],[interwał],[nagłówki],[właściwość1],…|Prices of a stock (needs the internet).|Notowania akcji (wymaga internetu).
+IMAGE|OBRAZ|source,[alt_text],[sizing],[height],[width]|źródło,[tekst_alternatywny],[rozmiar],[wysokość],[szerokość]|Picture from a web address (needs the internet).|Obraz z adresu w sieci (wymaga internetu).
+FIELDVALUE|POLE.WARTOŚĆ|value,field_name|wartość,nazwa_pola|Field of a linked data type.|Pole połączonego typu danych.
+IMPORTTEXT|IMPORTTEXT|path,[delimiter],[skip_rows],[take_rows],[encoding],[locale]|ścieżka,[ogranicznik],[pomiń_wiersze],[weź_wiersze],[kodowanie],[ustawienia]|Table from a text file.|Tabela z pliku tekstowego.
+IMPORTCSV|IMPORTCSV|path,[skip_rows],[take_rows],[locale]|ścieżka,[pomiń_wiersze],[weź_wiersze],[ustawienia]|Table from a CSV file.|Tabela z pliku CSV.
+RTD|DANE.CZASU.RZECZ|prog_id,server,topic1,…|identyfikator_programu,serwer,temat1,…|Live data from another program.|Dane na żywo z innego programu.
+CALL|CALL|module,procedure,type,[argument1],…|moduł,procedura,typ,[argument1],…|Procedure of a program library.|Procedura z biblioteki programu.
+REGISTER.ID|REGISTER.ID|module,procedure,[type]|moduł,procedura,[typ]|Number of a registered procedure.|Numer zarejestrowanej procedury.
+COPILOT|COPILOT|prompt,[context],…|polecenie,[kontekst],…|Answer of an online assistant (needs the internet).|Odpowiedź asystenta online (wymaga internetu).
+PY|PY|code,type|kod,typ|Result of Python code run online (needs the internet).|Wynik kodu Python uruchamianego online (wymaga internetu).
+CUBEKPIMEMBER|ELEMENT.KPI.MODUŁU|connection,kpi_name,kpi_property,[caption]|połączenie,nazwa_kpi,właściwość_kpi,[podpis]|Key figure of a data cube.|Wskaźnik z modułu danych.
+CUBEMEMBER|ELEMENT.MODUŁU|connection,member_expression,[caption]|połączenie,wyrażenie_elementu,[podpis]|Member of a data cube.|Element modułu danych.
+CUBEMEMBERPROPERTY|WŁAŚCIWOŚĆ.ELEMENTU.MODUŁU|connection,member_expression,property|połączenie,wyrażenie_elementu,właściwość|Property of a member of a data cube.|Właściwość elementu modułu danych.
+CUBERANKEDMEMBER|USZEREGOWANY.ELEMENT.MODUŁU|connection,set_expression,rank,[caption]|połączenie,wyrażenie_zestawu,pozycja,[podpis]|n-th member of a set of a data cube.|n-ty element zestawu modułu danych.
+CUBESET|ZESTAW.MODUŁÓW|connection,set_expression,[caption],[sort_order],[sort_by]|połączenie,wyrażenie_zestawu,[podpis],[kolejność],[sortuj_według]|Set of members of a data cube.|Zestaw elementów modułu danych.
+CUBESETCOUNT|LICZNIK.MODUŁÓW.ZESTAWU|set|zestaw|Number of members in a set.|Liczba elementów zestawu.
+CUBEVALUE|WARTOŚĆ.MODUŁU|connection,[member_expression1],…|połączenie,[wyrażenie_elementu1],…|Value from a data cube.|Wartość z modułu danych.
 #DateTime
 NOW|TERAZ|||Current date and time.|Bieżąca data i godzina.
 TODAY|DZIŚ|||Current date.|Dzisiejsza data.
@@ -361,6 +399,9 @@ NETWORKDAYS|DNI.ROBOCZE|start,end,[holidays]|początek,koniec,[święta]|Working
 NETWORKDAYS.INTL|DNI.ROBOCZE.NIESTAND|start,end,[weekend],[holidays]|początek,koniec,[weekend],[święta]|Working days with a chosen weekend.|Dni robocze z własnym weekendem.
 WORKDAY|DZIEŃ.ROBOCZY|start,days,[holidays]|początek,dni,[święta]|Date after working days.|Data po dniach roboczych.
 WORKDAY.INTL|DZIEŃ.ROBOCZY.NIESTAND|start,days,[weekend],[holidays]|początek,dni,[weekend],[święta]|Workday with a chosen weekend.|Dzień roboczy z własnym weekendem.
+THAIMONTHOFYEAR|TAJ.MIESIĄC.ROKU|date|data|Name of the month in Thai.|Nazwa miesiąca po tajsku.
+THAIDAYOFWEEK|TAJ.DZIEŃ.TYGODNIA|date|data|Name of the day in Thai.|Nazwa dnia po tajsku.
+THAIYEAR|TAJ.ROK|date|data|Year of the Thai calendar.|Rok kalendarza tajskiego.
 #Financial
 PMT|PMT|rate,nper,pv,[fv],[type]|stopa,liczba_okresów,wb,[wp],[typ]|Payment of a loan.|Rata pożyczki.
 FV|FV|rate,nper,pmt,[pv],[type]|stopa,liczba_okresów,rata,[wb],[typ]|Future value.|Wartość przyszła.
@@ -438,6 +479,7 @@ SHEET|ARKUSZ|[value]|[wartość]|Sheet number.|Numer arkusza.
 SHEETS|ARKUSZE|[reference]|[odwołanie]|Number of sheets.|Liczba arkuszy.
 CELL|KOMÓRKA|info,[reference]|typ_info,[odwołanie]|Information about a cell.|Informacja o komórce.
 INFO|INFO|type|typ|Information about the environment.|Informacja o środowisku.
+ISTHAIDIGIT|CZY.CYFRA.TAJ|text|tekst|Whether a character is a Thai digit.|Czy znak jest cyfrą tajską.
 #Engineering
 BIN2DEC|DWÓJK.NA.DZIES|number|liczba|Binary to decimal.|Dwójkowa na dziesiętną.
 BIN2HEX|DWÓJK.NA.SZESN|number,[places]|liczba,[miejsca]|Binary to hexadecimal.|Dwójkowa na szesnastkową.

@@ -1,0 +1,3035 @@
+> quiet	1
+> in	G1	1
+> fillseries	G1	G1:P1	0
+> in	G2	5
+> fillseries	G2	G2:P2	0
+> in	G3	1
+> in	H3	2
+> fillseries	G3:H3	G3:P3	0
+> in	G4	1
+> in	H4	3
+> fillseries	G4:H4	G4:P4	0
+> in	G5	10
+> in	H5	7
+> fillseries	G5:H5	G5:P5	0
+> in	G6	1
+> in	H6	2
+> in	I6	4
+> fillseries	G6:I6	G6:P6	0
+> in	G7	1
+> in	H7	4
+> in	I7	2
+> fillseries	G7:I7	G7:P7	0
+> in	G8	0,1
+> in	H8	0,2
+> fillseries	G8:H8	G8:P8	0
+> in	G9	poniedziałek
+> fillseries	G9	G9:P9	0
+> in	G10	pon
+> fillseries	G10	G10:P10	0
+> in	G11	Pon
+> fillseries	G11	G11:P11	0
+> in	G12	PONIEDZIAŁEK
+> fillseries	G12	G12:P12	0
+> in	G13	Poniedziałek
+> in	H13	Środa
+> fillseries	G13:H13	G13:P13	0
+> in	G14	styczeń
+> fillseries	G14	G14:P14	0
+> in	G15	sty
+> fillseries	G15	G15:P15	0
+> in	G16	Sty
+> in	H16	Mar
+> fillseries	G16:H16	G16:P16	0
+> in	G17	Jan
+> fillseries	G17	G17:P17	0
+> in	G18	January
+> fillseries	G18	G18:P18	0
+> in	G19	Mon
+> fillseries	G19	G19:P19	0
+> in	G20	mar
+> fillseries	G20	G20:P20	0
+> in	G21	maj
+> fillseries	G21	G21:P21	0
+> in	G22	marca
+> fillseries	G22	G22:P22	0
+> in	G23	2024-01-31
+> fillseries	G23	G23:P23	0
+> in	G24	2024-01-01
+> in	H24	2024-01-08
+> fillseries	G24:H24	G24:P24	0
+> in	G25	2024-01-31
+> in	H25	2024-02-29
+> fillseries	G25:H25	G25:P25	0
+> in	G26	2024-01-15
+> in	H26	2024-02-15
+> fillseries	G26:H26	G26:P26	0
+> in	G27	2024-01-15
+> in	H27	2024-03-15
+> fillseries	G27:H27	G27:P27	0
+> in	G28	2024-01-01
+> in	H28	2025-01-01
+> fillseries	G28:H28	G28:P28	0
+> in	G29	2024-01-31
+> in	H29	2024-03-31
+> fillseries	G29:H29	G29:P29	0
+> in	G30	2024-01-01
+> in	H30	2024-01-03
+> in	I30	2024-01-05
+> fillseries	G30:I30	G30:P30	0
+> in	G31	2024-01-01
+> in	H31	2024-01-03
+> in	I31	2024-01-04
+> fillseries	G31:I31	G31:P31	0
+> in	G32	8:00
+> fillseries	G32	G32:P32	0
+> in	G33	8:00
+> in	H33	8:30
+> fillseries	G33:H33	G33:P33	0
+> in	G34	2024-01-31 12:00
+> fillseries	G34	G34:P34	0
+> in	G35	Q1
+> fillseries	G35	G35:P35	0
+> in	G36	Kw 1
+> fillseries	G36	G36:P36	0
+> in	G37	kw. 3
+> fillseries	G37	G37:P37	0
+> in	G38	Kwartał 2
+> fillseries	G38	G38:P38	0
+> in	G39	Quarter 4
+> fillseries	G39	G39:P39	0
+> in	G40	Q9
+> fillseries	G40	G40:P40	0
+> in	G41	Pozycja 1
+> fillseries	G41	G41:P41	0
+> in	G42	Pozycja 9
+> fillseries	G42	G42:P42	0
+> in	G43	Pozycja 1
+> in	H43	Pozycja 3
+> fillseries	G43:H43	G43:P43	0
+> in	G44	Pozycja 1
+> in	H44	Faktura 1
+> fillseries	G44:H44	G44:P44	0
+> in	G45	Pozycja 3
+> in	H45	Pozycja 1
+> fillseries	G45:H45	G45:P45	0
+> in	G46	1 szt
+> fillseries	G46	G46:P46	0
+> in	G47	2nd
+> fillseries	G47	G47:P47	0
+> in	G48	1st
+> fillseries	G48	G48:P48	0
+> in	G49	A1
+> fillseries	G49	G49:P49	0
+> in	G50	A-001
+> fillseries	G50	G50:P50	0
+> in	G51	A-099
+> fillseries	G51	G51:P51	0
+> in	G52	2024/01
+> fillseries	G52	G52:P52	0
+> in	G53	x
+> fillseries	G53	G53:P53	0
+> in	G54	x
+> in	H54	y
+> fillseries	G54:H54	G54:P54	0
+> in	G55	x
+> in	H55	1
+> fillseries	G55:H55	G55:P55	0
+> in	G56	1
+> in	H56	x
+> fillseries	G56:H56	G56:P56	0
+> in	G57	1
+> in	H57	x
+> in	I57	2
+> fillseries	G57:I57	G57:P57	0
+> in	G58	1
+> in	I58	2
+> fillseries	G58:I58	G58:P58	0
+> in	G59	5%
+> fillseries	G59	G59:P59	0
+> in	G60	5%
+> in	H60	10%
+> fillseries	G60:H60	G60:P60	0
+> in	G61	5 zł
+> fillseries	G61	G61:P61	0
+> in	G62	1/2
+> fillseries	G62	G62:P62	0
+> in	G63	PRAWDA
+> fillseries	G63	G63:P63	0
+> in	G64	a1b
+> fillseries	G64	G64:P64	0
+> in	G65	a1b2
+> fillseries	G65	G65:P65	0
+> in	G66	1.
+> fillseries	G66	G66:P66	0
+> in	G67	1)
+> fillseries	G67	G67:P67	0
+> in	G68	(1)
+> fillseries	G68	G68:P68	0
+> in	G69	'1
+> fillseries	G69	G69:P69	0
+> in	G70	'001
+> fillseries	G70	G70:P70	0
+> in	G71	'2024-01-31
+> fillseries	G71	G71:P71	0
+> in	G72	100-
+> fillseries	G72	G72:P72	0
+> in	G73	FV/1/2024
+> fillseries	G73	G73:P73	0
+> in	G74	FV 1/2024
+> fillseries	G74	G74:P74	0
+> in	G75	Rok 2024
+> in	H75	Rok 2025
+> fillseries	G75:H75	G75:P75	0
+> in	G76	#N/D
+> fillseries	G76	G76:P76	0
+> in	G77	1,5
+> in	H77	2
+> fillseries	G77:H77	G77:P77	0
+> in	G78	abc 1
+> in	H78	abc 2
+> in	I78	xyz 5
+> fillseries	G78:I78	G78:P78	0
+> in	G79	jan
+> in	H79	lut
+> fillseries	G79:H79	G79:P79	0
+> in	G80	2024
+> fillseries	G80	G80:P80	0
+> in	G81	2024
+> in	H81	2025
+> fillseries	G81:H81	G81:P81	0
+> in	G82	Item 0
+> fillseries	G82	G82:P82	0
+> in	G83	-3
+> fillseries	G83	G83:P83	0
+> in	G84	Temp -3
+> fillseries	G84	G84:P84	0
+> in	G85	A 1 B 2
+> fillseries	G85	G85:P85	0
+> in	G86	Dzień 1
+> in	H86	Dzień 2
+> in	I86	Dzień 3
+> fillseries	G86:I86	G86:P86	0
+> quiet	0
++ S1!G1 = 1 [General] "1"
++ S1!G10 = "pon" [General]
++ S1!G11 = "Pon" [General]
++ S1!G12 = "PONIEDZIAŁEK" [General]
++ S1!G13 = "Poniedziałek" [General]
++ S1!G14 = "styczeń" [General]
++ S1!G15 = "sty" [General]
++ S1!G16 = "Sty" [General]
++ S1!G17 = "Jan" [General]
++ S1!G18 = "January" [General]
++ S1!G19 = "Mon" [General]
++ S1!G2 = 5 [General] "5"
++ S1!G20 = "mar" [General]
++ S1!G21 = "maj" [General]
++ S1!G22 = "marca" [General]
++ S1!G23 = 45322 [m/d/yyyy] "########"
++ S1!G24 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!G25 = 45322 [m/d/yyyy] "########"
++ S1!G26 = 45306 [m/d/yyyy] "########"
++ S1!G27 = 45306 [m/d/yyyy] "########"
++ S1!G28 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!G29 = 45322 [m/d/yyyy] "########"
++ S1!G3 = 1 [General] "1"
++ S1!G30 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!G31 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!G32 = 0.33333333333333331 [h:mm] "08:00"
++ S1!G33 = 0.33333333333333331 [h:mm] "08:00"
++ S1!G34 = 45322.5 [m/d/yyyy h:mm] "########"
++ S1!G35 = "Q1" [General]
++ S1!G36 = "Kw 1" [General]
++ S1!G37 = "kw. 3" [General]
++ S1!G38 = "Kwartał 2" [General]
++ S1!G39 = "Quarter 4" [General]
++ S1!G4 = 1 [General] "1"
++ S1!G40 = "Q9" [General]
++ S1!G41 = "Pozycja 1" [General]
++ S1!G42 = "Pozycja 9" [General]
++ S1!G43 = "Pozycja 1" [General]
++ S1!G44 = "Pozycja 1" [General]
++ S1!G45 = "Pozycja 3" [General]
++ S1!G46 = "1 szt" [General]
++ S1!G47 = "2nd" [General]
++ S1!G48 = "1st" [General]
++ S1!G49 = "A1" [General]
++ S1!G5 = 10 [General] "10"
++ S1!G50 = "A-001" [General]
++ S1!G51 = "A-099" [General]
++ S1!G52 = "2024/01" [General]
++ S1!G53 = "x" [General]
++ S1!G54 = "x" [General]
++ S1!G55 = "x" [General]
++ S1!G56 = 1 [General] "1"
++ S1!G57 = 1 [General] "1"
++ S1!G58 = 1 [General] "1"
++ S1!G59 = 0.05 [0%] "5%"
++ S1!G6 = 1 [General] "1"
++ S1!G60 = 0.05 [0%] "5%"
++ S1!G61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!G62 = 46054 [d-mmm] "1.lut"
++ S1!G63 = TRUE [General]
++ S1!G64 = "a1b" [General]
++ S1!G65 = "a1b2" [General]
++ S1!G66 = "1." [General]
++ S1!G67 = "1)" [General]
++ S1!G68 = -1 [General] "-1"
++ S1!G69 = "1" [General] prefix
++ S1!G7 = 1 [General] "1"
++ S1!G70 = "001" [General] prefix
++ S1!G71 = "2024-01-31" [General] prefix
++ S1!G72 = "100-" [General]
++ S1!G73 = "FV/1/2024" [General]
++ S1!G74 = "FV 1/2024" [General]
++ S1!G75 = "Rok 2024" [General]
++ S1!G76 = #N/A [General]
++ S1!G77 = 1.5 [General] "1,5"
++ S1!G78 = "abc 1" [General]
++ S1!G79 = "jan" [General]
++ S1!G8 = 0.1 [General] "0,1"
++ S1!G80 = 2024 [General] "2024"
++ S1!G81 = 2024 [General] "2024"
++ S1!G82 = "Item 0" [General]
++ S1!G83 = -3 [General] "-3"
++ S1!G84 = "Temp -3" [General]
++ S1!G85 = "A 1 B 2" [General]
++ S1!G86 = "Dzień 1" [General]
++ S1!G9 = "poniedziałek" [General]
++ S1!H1 = 1 [General] "1"
++ S1!H10 = "wt." [General]
++ S1!H11 = "Wt." [General]
++ S1!H12 = "WTOREK" [General]
++ S1!H13 = "Środa" [General]
++ S1!H14 = "luty" [General]
++ S1!H15 = "lut" [General]
++ S1!H16 = "Mar" [General]
++ S1!H17 = "Jan" [General]
++ S1!H18 = "January" [General]
++ S1!H19 = "Mon" [General]
++ S1!H2 = 5 [General] "5"
++ S1!H20 = "kwi" [General]
++ S1!H21 = "czerwiec" [General]
++ S1!H22 = "marca" [General]
++ S1!H23 = 45323 [m/d/yyyy] "1.02.2024"
++ S1!H24 = 45299 [m/d/yyyy] "8.01.2024"
++ S1!H25 = 45351 [m/d/yyyy] "########"
++ S1!H26 = 45337 [m/d/yyyy] "########"
++ S1!H27 = 45366 [m/d/yyyy] "########"
++ S1!H28 = 45658 [m/d/yyyy] "1.01.2025"
++ S1!H29 = 45382 [m/d/yyyy] "########"
++ S1!H3 = 2 [General] "2"
++ S1!H30 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!H31 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!H32 = 0.375 [h:mm] "09:00"
++ S1!H33 = 0.35416666666666669 [h:mm] "08:30"
++ S1!H34 = 45323.5 [m/d/yyyy h:mm] "########"
++ S1!H35 = "Q2" [General]
++ S1!H36 = "Kw 2" [General]
++ S1!H37 = "kw. 4" [General]
++ S1!H38 = "Kwartał 3" [General]
++ S1!H39 = "Quarter 5" [General]
++ S1!H4 = 3 [General] "3"
++ S1!H40 = "Q10" [General]
++ S1!H41 = "Pozycja 2" [General]
++ S1!H42 = "Pozycja 10" [General]
++ S1!H43 = "Pozycja 3" [General]
++ S1!H44 = "Faktura 1" [General]
++ S1!H45 = "Pozycja 1" [General]
++ S1!H46 = "2 szt" [General]
++ S1!H47 = "2nd" [General]
++ S1!H48 = "1st" [General]
++ S1!H49 = "A2" [General]
++ S1!H5 = 7 [General] "7"
++ S1!H50 = "A-002" [General]
++ S1!H51 = "A-100" [General]
++ S1!H52 = "2024/02" [General]
++ S1!H53 = "x" [General]
++ S1!H54 = "y" [General]
++ S1!H55 = 1 [General] "1"
++ S1!H56 = "x" [General]
++ S1!H57 = "x" [General]
++ S1!H59 = 0.05 [0%] "5%"
++ S1!H6 = 2 [General] "2"
++ S1!H60 = 0.1 [0%] "10%"
++ S1!H61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!H62 = 46055 [d-mmm] "2.lut"
++ S1!H63 = TRUE [General]
++ S1!H64 = "a1b" [General]
++ S1!H65 = "a1b3" [General]
++ S1!H66 = "2." [General]
++ S1!H67 = "1)" [General]
++ S1!H68 = -1 [General] "-1"
++ S1!H69 = "2" [General] prefix
++ S1!H7 = 4 [General] "4"
++ S1!H70 = "002" [General] prefix
++ S1!H71 = "2024-01-32" [General] prefix
++ S1!H72 = "100-" [General]
++ S1!H73 = "FV/1/2025" [General]
++ S1!H74 = "FV 1/2025" [General]
++ S1!H75 = "Rok 2025" [General]
++ S1!H76 = #N/A [General]
++ S1!H77 = 2 [General] "2"
++ S1!H78 = "abc 2" [General]
++ S1!H79 = "lut" [General]
++ S1!H8 = 0.2 [General] "0,2"
++ S1!H80 = 2024 [General] "2024"
++ S1!H81 = 2025 [General] "2025"
++ S1!H82 = "Item 1" [General]
++ S1!H83 = -3 [General] "-3"
++ S1!H84 = "Temp -4" [General]
++ S1!H85 = "A 1 B 3" [General]
++ S1!H86 = "Dzień 2" [General]
++ S1!H9 = "wtorek" [General]
++ S1!I1 = 1 [General] "1"
++ S1!I10 = "śr." [General]
++ S1!I11 = "Śr." [General]
++ S1!I12 = "ŚRODA" [General]
++ S1!I13 = "Piątek" [General]
++ S1!I14 = "marzec" [General]
++ S1!I15 = "mar" [General]
++ S1!I16 = "Maj" [General]
++ S1!I17 = "Jan" [General]
++ S1!I18 = "January" [General]
++ S1!I19 = "Mon" [General]
++ S1!I2 = 5 [General] "5"
++ S1!I20 = "maj" [General]
++ S1!I21 = "lipiec" [General]
++ S1!I22 = "marca" [General]
++ S1!I23 = 45324 [m/d/yyyy] "2.02.2024"
++ S1!I24 = 45306 [m/d/yyyy] "########"
++ S1!I25 = 45382 [m/d/yyyy] "########"
++ S1!I26 = 45366 [m/d/yyyy] "########"
++ S1!I27 = 45427 [m/d/yyyy] "########"
++ S1!I28 = 46023 [m/d/yyyy] "1.01.2026"
++ S1!I29 = 45443 [m/d/yyyy] "########"
++ S1!I3 = 3 [General] "3"
++ S1!I30 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!I31 = 45295 [m/d/yyyy] "4.01.2024"
++ S1!I32 = 0.416666666666667 [h:mm] "10:00"
++ S1!I33 = 0.375 [h:mm] "09:00"
++ S1!I34 = 45324.5 [m/d/yyyy h:mm] "########"
++ S1!I35 = "Q3" [General]
++ S1!I36 = "Kw 3" [General]
++ S1!I37 = "kw. 1" [General]
++ S1!I38 = "Kwartał 4" [General]
++ S1!I39 = "Quarter 6" [General]
++ S1!I4 = 5 [General] "5"
++ S1!I40 = "Q11" [General]
++ S1!I41 = "Pozycja 3" [General]
++ S1!I42 = "Pozycja 11" [General]
++ S1!I43 = "Pozycja 5" [General]
++ S1!I44 = "Pozycja 2" [General]
++ S1!I45 = "Pozycja 1" [General]
++ S1!I46 = "3 szt" [General]
++ S1!I47 = "2nd" [General]
++ S1!I48 = "1st" [General]
++ S1!I49 = "A3" [General]
++ S1!I5 = 4 [General] "4"
++ S1!I50 = "A-003" [General]
++ S1!I51 = "A-101" [General]
++ S1!I52 = "2024/03" [General]
++ S1!I53 = "x" [General]
++ S1!I54 = "x" [General]
++ S1!I55 = "x" [General]
++ S1!I56 = 2 [General] "2"
++ S1!I57 = 2 [General] "2"
++ S1!I58 = 2 [General] "2"
++ S1!I59 = 0.05 [0%] "5%"
++ S1!I6 = 4 [General] "4"
++ S1!I60 = 0.15 [0%] "15%"
++ S1!I61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!I62 = 46056 [d-mmm] "3.lut"
++ S1!I63 = TRUE [General]
++ S1!I64 = "a1b" [General]
++ S1!I65 = "a1b4" [General]
++ S1!I66 = "3." [General]
++ S1!I67 = "1)" [General]
++ S1!I68 = -1 [General] "-1"
++ S1!I69 = "3" [General] prefix
++ S1!I7 = 2 [General] "2"
++ S1!I70 = "003" [General] prefix
++ S1!I71 = "2024-01-33" [General] prefix
++ S1!I72 = "100-" [General]
++ S1!I73 = "FV/1/2026" [General]
++ S1!I74 = "FV 1/2026" [General]
++ S1!I75 = "Rok 2026" [General]
++ S1!I76 = #N/A [General]
++ S1!I77 = 2.5 [General] "2,5"
++ S1!I78 = "xyz 5" [General]
++ S1!I79 = "jan" [General]
++ S1!I8 = 0.3 [General] "0,3"
++ S1!I80 = 2024 [General] "2024"
++ S1!I81 = 2026 [General] "2026"
++ S1!I82 = "Item 2" [General]
++ S1!I83 = -3 [General] "-3"
++ S1!I84 = "Temp -5" [General]
++ S1!I85 = "A 1 B 4" [General]
++ S1!I86 = "Dzień 3" [General]
++ S1!I9 = "środa" [General]
++ S1!J1 = 1 [General] "1"
++ S1!J10 = "czw." [General]
++ S1!J11 = "Czw." [General]
++ S1!J12 = "CZWARTEK" [General]
++ S1!J13 = "Niedziela" [General]
++ S1!J14 = "kwiecień" [General]
++ S1!J15 = "kwi" [General]
++ S1!J16 = "Lip" [General]
++ S1!J17 = "Jan" [General]
++ S1!J18 = "January" [General]
++ S1!J19 = "Mon" [General]
++ S1!J2 = 5 [General] "5"
++ S1!J20 = "cze" [General]
++ S1!J21 = "sierpień" [General]
++ S1!J22 = "marca" [General]
++ S1!J23 = 45325 [m/d/yyyy] "3.02.2024"
++ S1!J24 = 45313 [m/d/yyyy] "########"
++ S1!J25 = 45412 [m/d/yyyy] "########"
++ S1!J26 = 45397 [m/d/yyyy] "########"
++ S1!J27 = 45488 [m/d/yyyy] "########"
++ S1!J28 = 46388 [m/d/yyyy] "1.01.2027"
++ S1!J29 = 45504 [m/d/yyyy] "########"
++ S1!J3 = 4 [General] "4"
++ S1!J30 = 45298 [m/d/yyyy] "7.01.2024"
++ S1!J31 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!J32 = 0.458333333333333 [h:mm] "11:00"
++ S1!J33 = 0.395833333333333 [h:mm] "09:30"
++ S1!J34 = 45325.5 [m/d/yyyy h:mm] "########"
++ S1!J35 = "Q4" [General]
++ S1!J36 = "Kw 4" [General]
++ S1!J37 = "kw. 2" [General]
++ S1!J38 = "Kwartał 1" [General]
++ S1!J39 = "Quarter 7" [General]
++ S1!J4 = 7 [General] "7"
++ S1!J40 = "Q12" [General]
++ S1!J41 = "Pozycja 4" [General]
++ S1!J42 = "Pozycja 12" [General]
++ S1!J43 = "Pozycja 7" [General]
++ S1!J44 = "Faktura 2" [General]
++ S1!J45 = "Pozycja 3" [General]
++ S1!J46 = "4 szt" [General]
++ S1!J47 = "2nd" [General]
++ S1!J48 = "1st" [General]
++ S1!J49 = "A4" [General]
++ S1!J5 = 1 [General] "1"
++ S1!J50 = "A-004" [General]
++ S1!J51 = "A-102" [General]
++ S1!J52 = "2024/04" [General]
++ S1!J53 = "x" [General]
++ S1!J54 = "y" [General]
++ S1!J55 = 2 [General] "2"
++ S1!J56 = "x" [General]
++ S1!J57 = 2 [General] "2"
++ S1!J58 = 3 [General] "3"
++ S1!J59 = 0.05 [0%] "5%"
++ S1!J6 = 5.33333333333333 [General] "5,333333"
++ S1!J60 = 0.2 [0%] "20%"
++ S1!J61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!J62 = 46057 [d-mmm] "4.lut"
++ S1!J63 = TRUE [General]
++ S1!J64 = "a1b" [General]
++ S1!J65 = "a1b5" [General]
++ S1!J66 = "4." [General]
++ S1!J67 = "1)" [General]
++ S1!J68 = -1 [General] "-1"
++ S1!J69 = "4" [General] prefix
++ S1!J7 = 3.33333333333333 [General] "3,333333"
++ S1!J70 = "004" [General] prefix
++ S1!J71 = "2024-01-34" [General] prefix
++ S1!J72 = "100-" [General]
++ S1!J73 = "FV/1/2027" [General]
++ S1!J74 = "FV 1/2027" [General]
++ S1!J75 = "Rok 2027" [General]
++ S1!J76 = #N/A [General]
++ S1!J77 = 3 [General] "3"
++ S1!J78 = "abc 3" [General]
++ S1!J79 = "mar" [General]
++ S1!J8 = 0.4 [General] "0,4"
++ S1!J80 = 2024 [General] "2024"
++ S1!J81 = 2027 [General] "2027"
++ S1!J82 = "Item 3" [General]
++ S1!J83 = -3 [General] "-3"
++ S1!J84 = "Temp -6" [General]
++ S1!J85 = "A 1 B 5" [General]
++ S1!J86 = "Dzień 4" [General]
++ S1!J9 = "czwartek" [General]
++ S1!K1 = 1 [General] "1"
++ S1!K10 = "pt." [General]
++ S1!K11 = "Pt." [General]
++ S1!K12 = "PIĄTEK" [General]
++ S1!K13 = "Wtorek" [General]
++ S1!K14 = "maj" [General]
++ S1!K15 = "maj" [General]
++ S1!K16 = "Wrz" [General]
++ S1!K17 = "Jan" [General]
++ S1!K18 = "January" [General]
++ S1!K19 = "Mon" [General]
++ S1!K2 = 5 [General] "5"
++ S1!K20 = "lip" [General]
++ S1!K21 = "wrzesień" [General]
++ S1!K22 = "marca" [General]
++ S1!K23 = 45326 [m/d/yyyy] "4.02.2024"
++ S1!K24 = 45320 [m/d/yyyy] "########"
++ S1!K25 = 45443 [m/d/yyyy] "########"
++ S1!K26 = 45427 [m/d/yyyy] "########"
++ S1!K27 = 45550 [m/d/yyyy] "########"
++ S1!K28 = 46753 [m/d/yyyy] "1.01.2028"
++ S1!K29 = 45565 [m/d/yyyy] "########"
++ S1!K3 = 5 [General] "5"
++ S1!K30 = 45300 [m/d/yyyy] "9.01.2024"
++ S1!K31 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!K32 = 0.5 [h:mm] "12:00"
++ S1!K33 = 0.416666666666667 [h:mm] "10:00"
++ S1!K34 = 45326.5 [m/d/yyyy h:mm] "########"
++ S1!K35 = "Q5" [General]
++ S1!K36 = "Kw 1" [General]
++ S1!K37 = "kw. 3" [General]
++ S1!K38 = "Kwartał 2" [General]
++ S1!K39 = "Quarter 8" [General]
++ S1!K4 = 9 [General] "9"
++ S1!K40 = "Q13" [General]
++ S1!K41 = "Pozycja 5" [General]
++ S1!K42 = "Pozycja 13" [General]
++ S1!K43 = "Pozycja 9" [General]
++ S1!K44 = "Pozycja 3" [General]
++ S1!K45 = "Pozycja 5" [General]
++ S1!K46 = "5 szt" [General]
++ S1!K47 = "2nd" [General]
++ S1!K48 = "1st" [General]
++ S1!K49 = "A5" [General]
++ S1!K5 = -2 [General] "-2"
++ S1!K50 = "A-005" [General]
++ S1!K51 = "A-103" [General]
++ S1!K52 = "2024/05" [General]
++ S1!K53 = "x" [General]
++ S1!K54 = "x" [General]
++ S1!K55 = "x" [General]
++ S1!K56 = 3 [General] "3"
++ S1!K57 = "x" [General]
++ S1!K59 = 0.05 [0%] "5%"
++ S1!K6 = 6.83333333333333 [General] "6,833333"
++ S1!K60 = 0.25 [0%] "25%"
++ S1!K61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!K62 = 46058 [d-mmm] "5.lut"
++ S1!K63 = TRUE [General]
++ S1!K64 = "a1b" [General]
++ S1!K65 = "a1b6" [General]
++ S1!K66 = "5." [General]
++ S1!K67 = "1)" [General]
++ S1!K68 = -1 [General] "-1"
++ S1!K69 = "5" [General] prefix
++ S1!K7 = 3.83333333333333 [General] "3,833333"
++ S1!K70 = "005" [General] prefix
++ S1!K71 = "2024-01-35" [General] prefix
++ S1!K72 = "100-" [General]
++ S1!K73 = "FV/1/2028" [General]
++ S1!K74 = "FV 1/2028" [General]
++ S1!K75 = "Rok 2028" [General]
++ S1!K76 = #N/A [General]
++ S1!K77 = 3.5 [General] "3,5"
++ S1!K78 = "abc 4" [General]
++ S1!K79 = "jan" [General]
++ S1!K8 = 0.5 [General] "0,5"
++ S1!K80 = 2024 [General] "2024"
++ S1!K81 = 2028 [General] "2028"
++ S1!K82 = "Item 4" [General]
++ S1!K83 = -3 [General] "-3"
++ S1!K84 = "Temp -7" [General]
++ S1!K85 = "A 1 B 6" [General]
++ S1!K86 = "Dzień 5" [General]
++ S1!K9 = "piątek" [General]
++ S1!L1 = 1 [General] "1"
++ S1!L10 = "sob." [General]
++ S1!L11 = "Sob." [General]
++ S1!L12 = "SOBOTA" [General]
++ S1!L13 = "Czwartek" [General]
++ S1!L14 = "czerwiec" [General]
++ S1!L15 = "cze" [General]
++ S1!L16 = "Lis" [General]
++ S1!L17 = "Jan" [General]
++ S1!L18 = "January" [General]
++ S1!L19 = "Mon" [General]
++ S1!L2 = 5 [General] "5"
++ S1!L20 = "sie" [General]
++ S1!L21 = "październik" [General]
++ S1!L22 = "marca" [General]
++ S1!L23 = 45327 [m/d/yyyy] "5.02.2024"
++ S1!L24 = 45327 [m/d/yyyy] "5.02.2024"
++ S1!L25 = 45473 [m/d/yyyy] "########"
++ S1!L26 = 45458 [m/d/yyyy] "########"
++ S1!L27 = 45611 [m/d/yyyy] "########"
++ S1!L28 = 47119 [m/d/yyyy] "1.01.2029"
++ S1!L29 = 45626 [m/d/yyyy] "########"
++ S1!L3 = 6 [General] "6"
++ S1!L30 = 45302 [m/d/yyyy] "########"
++ S1!L31 = 45295 [m/d/yyyy] "4.01.2024"
++ S1!L32 = 0.541666666666667 [h:mm] "13:00"
++ S1!L33 = 0.4375 [h:mm] "10:30"
++ S1!L34 = 45327.5 [m/d/yyyy h:mm] "########"
++ S1!L35 = "Q6" [General]
++ S1!L36 = "Kw 2" [General]
++ S1!L37 = "kw. 4" [General]
++ S1!L38 = "Kwartał 3" [General]
++ S1!L39 = "Quarter 9" [General]
++ S1!L4 = 11 [General] "11"
++ S1!L40 = "Q14" [General]
++ S1!L41 = "Pozycja 6" [General]
++ S1!L42 = "Pozycja 14" [General]
++ S1!L43 = "Pozycja 11" [General]
++ S1!L44 = "Faktura 3" [General]
++ S1!L45 = "Pozycja 7" [General]
++ S1!L46 = "6 szt" [General]
++ S1!L47 = "2nd" [General]
++ S1!L48 = "1st" [General]
++ S1!L49 = "A6" [General]
++ S1!L5 = -5 [General] "-5"
++ S1!L50 = "A-006" [General]
++ S1!L51 = "A-104" [General]
++ S1!L52 = "2024/06" [General]
++ S1!L53 = "x" [General]
++ S1!L54 = "y" [General]
++ S1!L55 = 3 [General] "3"
++ S1!L56 = "x" [General]
++ S1!L57 = 3 [General] "3"
++ S1!L58 = 4 [General] "4"
++ S1!L59 = 0.05 [0%] "5%"
++ S1!L6 = 8.33333333333333 [General] "8,333333"
++ S1!L60 = 0.3 [0%] "30%"
++ S1!L61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!L62 = 46059 [d-mmm] "6.lut"
++ S1!L63 = TRUE [General]
++ S1!L64 = "a1b" [General]
++ S1!L65 = "a1b7" [General]
++ S1!L66 = "6." [General]
++ S1!L67 = "1)" [General]
++ S1!L68 = -1 [General] "-1"
++ S1!L69 = "6" [General] prefix
++ S1!L7 = 4.33333333333333 [General] "4,333333"
++ S1!L70 = "006" [General] prefix
++ S1!L71 = "2024-01-36" [General] prefix
++ S1!L72 = "100-" [General]
++ S1!L73 = "FV/1/2029" [General]
++ S1!L74 = "FV 1/2029" [General]
++ S1!L75 = "Rok 2029" [General]
++ S1!L76 = #N/A [General]
++ S1!L77 = 4 [General] "4"
++ S1!L78 = "xyz 6" [General]
++ S1!L79 = "kwi" [General]
++ S1!L8 = 0.6 [General] "0,6"
++ S1!L80 = 2024 [General] "2024"
++ S1!L81 = 2029 [General] "2029"
++ S1!L82 = "Item 5" [General]
++ S1!L83 = -3 [General] "-3"
++ S1!L84 = "Temp -8" [General]
++ S1!L85 = "A 1 B 7" [General]
++ S1!L86 = "Dzień 6" [General]
++ S1!L9 = "sobota" [General]
++ S1!M1 = 1 [General] "1"
++ S1!M10 = "niedz." [General]
++ S1!M11 = "Niedz." [General]
++ S1!M12 = "NIEDZIELA" [General]
++ S1!M13 = "Sobota" [General]
++ S1!M14 = "lipiec" [General]
++ S1!M15 = "lip" [General]
++ S1!M16 = "Sty" [General]
++ S1!M17 = "Jan" [General]
++ S1!M18 = "January" [General]
++ S1!M19 = "Mon" [General]
++ S1!M2 = 5 [General] "5"
++ S1!M20 = "wrz" [General]
++ S1!M21 = "listopad" [General]
++ S1!M22 = "marca" [General]
++ S1!M23 = 45328 [m/d/yyyy] "6.02.2024"
++ S1!M24 = 45334 [m/d/yyyy] "########"
++ S1!M25 = 45504 [m/d/yyyy] "########"
++ S1!M26 = 45488 [m/d/yyyy] "########"
++ S1!M27 = 45672 [m/d/yyyy] "########"
++ S1!M28 = 47484 [m/d/yyyy] "1.01.2030"
++ S1!M29 = 45688 [m/d/yyyy] "########"
++ S1!M3 = 7 [General] "7"
++ S1!M30 = 45304 [m/d/yyyy] "########"
++ S1!M31 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!M32 = 0.583333333333333 [h:mm] "14:00"
++ S1!M33 = 0.458333333333333 [h:mm] "11:00"
++ S1!M34 = 45328.5 [m/d/yyyy h:mm] "########"
++ S1!M35 = "Q7" [General]
++ S1!M36 = "Kw 3" [General]
++ S1!M37 = "kw. 1" [General]
++ S1!M38 = "Kwartał 4" [General]
++ S1!M39 = "Quarter 10" [General]
++ S1!M4 = 13 [General] "13"
++ S1!M40 = "Q15" [General]
++ S1!M41 = "Pozycja 7" [General]
++ S1!M42 = "Pozycja 15" [General]
++ S1!M43 = "Pozycja 13" [General]
++ S1!M44 = "Pozycja 4" [General]
++ S1!M45 = "Pozycja 9" [General]
++ S1!M46 = "7 szt" [General]
++ S1!M47 = "2nd" [General]
++ S1!M48 = "1st" [General]
++ S1!M49 = "A7" [General]
++ S1!M5 = -8 [General] "-8"
++ S1!M50 = "A-007" [General]
++ S1!M51 = "A-105" [General]
++ S1!M52 = "2024/07" [General]
++ S1!M53 = "x" [General]
++ S1!M54 = "x" [General]
++ S1!M55 = "x" [General]
++ S1!M56 = 4 [General] "4"
++ S1!M57 = 3 [General] "3"
++ S1!M58 = 5 [General] "5"
++ S1!M59 = 0.05 [0%] "5%"
++ S1!M6 = 9.83333333333333 [General] "9,833333"
++ S1!M60 = 0.35 [0%] "35%"
++ S1!M61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!M62 = 46060 [d-mmm] "7.lut"
++ S1!M63 = TRUE [General]
++ S1!M64 = "a1b" [General]
++ S1!M65 = "a1b8" [General]
++ S1!M66 = "7." [General]
++ S1!M67 = "1)" [General]
++ S1!M68 = -1 [General] "-1"
++ S1!M69 = "7" [General] prefix
++ S1!M7 = 4.83333333333333 [General] "4,833333"
++ S1!M70 = "007" [General] prefix
++ S1!M71 = "2024-01-37" [General] prefix
++ S1!M72 = "100-" [General]
++ S1!M73 = "FV/1/2030" [General]
++ S1!M74 = "FV 1/2030" [General]
++ S1!M75 = "Rok 2030" [General]
++ S1!M76 = #N/A [General]
++ S1!M77 = 4.5 [General] "4,5"
++ S1!M78 = "abc 5" [General]
++ S1!M79 = "jan" [General]
++ S1!M8 = 0.7 [General] "0,7"
++ S1!M80 = 2024 [General] "2024"
++ S1!M81 = 2030 [General] "2030"
++ S1!M82 = "Item 6" [General]
++ S1!M83 = -3 [General] "-3"
++ S1!M84 = "Temp -9" [General]
++ S1!M85 = "A 1 B 8" [General]
++ S1!M86 = "Dzień 7" [General]
++ S1!M9 = "niedziela" [General]
++ S1!N1 = 1 [General] "1"
++ S1!N10 = "pon." [General]
++ S1!N11 = "Pon." [General]
++ S1!N12 = "PONIEDZIAŁEK" [General]
++ S1!N13 = "Poniedziałek" [General]
++ S1!N14 = "sierpień" [General]
++ S1!N15 = "sie" [General]
++ S1!N16 = "Mar" [General]
++ S1!N17 = "Jan" [General]
++ S1!N18 = "January" [General]
++ S1!N19 = "Mon" [General]
++ S1!N2 = 5 [General] "5"
++ S1!N20 = "paź" [General]
++ S1!N21 = "grudzień" [General]
++ S1!N22 = "marca" [General]
++ S1!N23 = 45329 [m/d/yyyy] "7.02.2024"
++ S1!N24 = 45341 [m/d/yyyy] "########"
++ S1!N25 = 45535 [m/d/yyyy] "########"
++ S1!N26 = 45519 [m/d/yyyy] "########"
++ S1!N27 = 45731 [m/d/yyyy] "########"
++ S1!N28 = 47849 [m/d/yyyy] "1.01.2031"
++ S1!N29 = 45747 [m/d/yyyy] "########"
++ S1!N3 = 8 [General] "8"
++ S1!N30 = 45306 [m/d/yyyy] "########"
++ S1!N31 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!N32 = 0.625 [h:mm] "15:00"
++ S1!N33 = 0.479166666666667 [h:mm] "11:30"
++ S1!N34 = 45329.5 [m/d/yyyy h:mm] "########"
++ S1!N35 = "Q8" [General]
++ S1!N36 = "Kw 4" [General]
++ S1!N37 = "kw. 2" [General]
++ S1!N38 = "Kwartał 1" [General]
++ S1!N39 = "Quarter 11" [General]
++ S1!N4 = 15 [General] "15"
++ S1!N40 = "Q16" [General]
++ S1!N41 = "Pozycja 8" [General]
++ S1!N42 = "Pozycja 16" [General]
++ S1!N43 = "Pozycja 15" [General]
++ S1!N44 = "Faktura 4" [General]
++ S1!N45 = "Pozycja 11" [General]
++ S1!N46 = "8 szt" [General]
++ S1!N47 = "2nd" [General]
++ S1!N48 = "1st" [General]
++ S1!N49 = "A8" [General]
++ S1!N5 = -11 [General] "-11"
++ S1!N50 = "A-008" [General]
++ S1!N51 = "A-106" [General]
++ S1!N52 = "2024/08" [General]
++ S1!N53 = "x" [General]
++ S1!N54 = "y" [General]
++ S1!N55 = 4 [General] "4"
++ S1!N56 = "x" [General]
++ S1!N57 = "x" [General]
++ S1!N59 = 0.05 [0%] "5%"
++ S1!N6 = 11.3333333333333 [General] "11,33333"
++ S1!N60 = 0.4 [0%] "40%"
++ S1!N61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!N62 = 46061 [d-mmm] "8.lut"
++ S1!N63 = TRUE [General]
++ S1!N64 = "a1b" [General]
++ S1!N65 = "a1b9" [General]
++ S1!N66 = "8." [General]
++ S1!N67 = "1)" [General]
++ S1!N68 = -1 [General] "-1"
++ S1!N69 = "8" [General] prefix
++ S1!N7 = 5.33333333333333 [General] "5,333333"
++ S1!N70 = "008" [General] prefix
++ S1!N71 = "2024-01-38" [General] prefix
++ S1!N72 = "100-" [General]
++ S1!N73 = "FV/1/2031" [General]
++ S1!N74 = "FV 1/2031" [General]
++ S1!N75 = "Rok 2031" [General]
++ S1!N76 = #N/A [General]
++ S1!N77 = 5 [General] "5"
++ S1!N78 = "abc 6" [General]
++ S1!N79 = "maj" [General]
++ S1!N8 = 0.8 [General] "0,8"
++ S1!N80 = 2024 [General] "2024"
++ S1!N81 = 2031 [General] "2031"
++ S1!N82 = "Item 7" [General]
++ S1!N83 = -3 [General] "-3"
++ S1!N84 = "Temp -10" [General]
++ S1!N85 = "A 1 B 9" [General]
++ S1!N86 = "Dzień 8" [General]
++ S1!N9 = "poniedziałek" [General]
++ S1!O1 = 1 [General] "1"
++ S1!O10 = "wt." [General]
++ S1!O11 = "Wt." [General]
++ S1!O12 = "WTOREK" [General]
++ S1!O13 = "Środa" [General]
++ S1!O14 = "wrzesień" [General]
++ S1!O15 = "wrz" [General]
++ S1!O16 = "Maj" [General]
++ S1!O17 = "Jan" [General]
++ S1!O18 = "January" [General]
++ S1!O19 = "Mon" [General]
++ S1!O2 = 5 [General] "5"
++ S1!O20 = "lis" [General]
++ S1!O21 = "styczeń" [General]
++ S1!O22 = "marca" [General]
++ S1!O23 = 45330 [m/d/yyyy] "8.02.2024"
++ S1!O24 = 45348 [m/d/yyyy] "########"
++ S1!O25 = 45565 [m/d/yyyy] "########"
++ S1!O26 = 45550 [m/d/yyyy] "########"
++ S1!O27 = 45792 [m/d/yyyy] "########"
++ S1!O28 = 48214 [m/d/yyyy] "1.01.2032"
++ S1!O29 = 45808 [m/d/yyyy] "########"
++ S1!O3 = 9 [General] "9"
++ S1!O30 = 45308 [m/d/yyyy] "########"
++ S1!O31 = 45295 [m/d/yyyy] "4.01.2024"
++ S1!O32 = 0.666666666666667 [h:mm] "16:00"
++ S1!O33 = 0.5 [h:mm] "12:00"
++ S1!O34 = 45330.5 [m/d/yyyy h:mm] "########"
++ S1!O35 = "Q9" [General]
++ S1!O36 = "Kw 1" [General]
++ S1!O37 = "kw. 3" [General]
++ S1!O38 = "Kwartał 2" [General]
++ S1!O39 = "Quarter 12" [General]
++ S1!O4 = 17 [General] "17"
++ S1!O40 = "Q17" [General]
++ S1!O41 = "Pozycja 9" [General]
++ S1!O42 = "Pozycja 17" [General]
++ S1!O43 = "Pozycja 17" [General]
++ S1!O44 = "Pozycja 5" [General]
++ S1!O45 = "Pozycja 13" [General]
++ S1!O46 = "9 szt" [General]
++ S1!O47 = "2nd" [General]
++ S1!O48 = "1st" [General]
++ S1!O49 = "A9" [General]
++ S1!O5 = -14 [General] "-14"
++ S1!O50 = "A-009" [General]
++ S1!O51 = "A-107" [General]
++ S1!O52 = "2024/09" [General]
++ S1!O53 = "x" [General]
++ S1!O54 = "x" [General]
++ S1!O55 = "x" [General]
++ S1!O56 = 5 [General] "5"
++ S1!O57 = 4 [General] "4"
++ S1!O58 = 6 [General] "6"
++ S1!O59 = 0.05 [0%] "5%"
++ S1!O6 = 12.8333333333333 [General] "12,83333"
++ S1!O60 = 0.45 [0%] "45%"
++ S1!O61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!O62 = 46062 [d-mmm] "9.lut"
++ S1!O63 = TRUE [General]
++ S1!O64 = "a1b" [General]
++ S1!O65 = "a1b10" [General]
++ S1!O66 = "9." [General]
++ S1!O67 = "1)" [General]
++ S1!O68 = -1 [General] "-1"
++ S1!O69 = "9" [General] prefix
++ S1!O7 = 5.83333333333333 [General] "5,833333"
++ S1!O70 = "009" [General] prefix
++ S1!O71 = "2024-01-39" [General] prefix
++ S1!O72 = "100-" [General]
++ S1!O73 = "FV/1/2032" [General]
++ S1!O74 = "FV 1/2032" [General]
++ S1!O75 = "Rok 2032" [General]
++ S1!O76 = #N/A [General]
++ S1!O77 = 5.5 [General] "5,5"
++ S1!O78 = "xyz 7" [General]
++ S1!O79 = "jan" [General]
++ S1!O8 = 0.9 [General] "0,9"
++ S1!O80 = 2024 [General] "2024"
++ S1!O81 = 2032 [General] "2032"
++ S1!O82 = "Item 8" [General]
++ S1!O83 = -3 [General] "-3"
++ S1!O84 = "Temp -11" [General]
++ S1!O85 = "A 1 B 10" [General]
++ S1!O86 = "Dzień 9" [General]
++ S1!O9 = "wtorek" [General]
++ S1!P1 = 1 [General] "1"
++ S1!P10 = "śr." [General]
++ S1!P11 = "Śr." [General]
++ S1!P12 = "ŚRODA" [General]
++ S1!P13 = "Piątek" [General]
++ S1!P14 = "październik" [General]
++ S1!P15 = "paź" [General]
++ S1!P16 = "Lip" [General]
++ S1!P17 = "Jan" [General]
++ S1!P18 = "January" [General]
++ S1!P19 = "Mon" [General]
++ S1!P2 = 5 [General] "5"
++ S1!P20 = "gru" [General]
++ S1!P21 = "luty" [General]
++ S1!P22 = "marca" [General]
++ S1!P23 = 45331 [m/d/yyyy] "9.02.2024"
++ S1!P24 = 45355 [m/d/yyyy] "4.03.2024"
++ S1!P25 = 45596 [m/d/yyyy] "########"
++ S1!P26 = 45580 [m/d/yyyy] "########"
++ S1!P27 = 45853 [m/d/yyyy] "########"
++ S1!P28 = 48580 [m/d/yyyy] "1.01.2033"
++ S1!P29 = 45869 [m/d/yyyy] "########"
++ S1!P3 = 10 [General] "10"
++ S1!P30 = 45310 [m/d/yyyy] "########"
++ S1!P31 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!P32 = 0.708333333333333 [h:mm] "17:00"
++ S1!P33 = 0.520833333333333 [h:mm] "12:30"
++ S1!P34 = 45331.5 [m/d/yyyy h:mm] "########"
++ S1!P35 = "Q10" [General]
++ S1!P36 = "Kw 2" [General]
++ S1!P37 = "kw. 4" [General]
++ S1!P38 = "Kwartał 3" [General]
++ S1!P39 = "Quarter 13" [General]
++ S1!P4 = 19 [General] "19"
++ S1!P40 = "Q18" [General]
++ S1!P41 = "Pozycja 10" [General]
++ S1!P42 = "Pozycja 18" [General]
++ S1!P43 = "Pozycja 19" [General]
++ S1!P44 = "Faktura 5" [General]
++ S1!P45 = "Pozycja 15" [General]
++ S1!P46 = "10 szt" [General]
++ S1!P47 = "2nd" [General]
++ S1!P48 = "1st" [General]
++ S1!P49 = "A10" [General]
++ S1!P5 = -17 [General] "-17"
++ S1!P50 = "A-010" [General]
++ S1!P51 = "A-108" [General]
++ S1!P52 = "2024/10" [General]
++ S1!P53 = "x" [General]
++ S1!P54 = "y" [General]
++ S1!P55 = 5 [General] "5"
++ S1!P56 = "x" [General]
++ S1!P57 = 4 [General] "4"
++ S1!P58 = 7 [General] "7"
++ S1!P59 = 0.05 [0%] "5%"
++ S1!P6 = 14.3333333333333 [General] "14,33333"
++ S1!P60 = 0.5 [0%] "50%"
++ S1!P61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ S1!P62 = 46063 [d-mmm] "10.lut"
++ S1!P63 = TRUE [General]
++ S1!P64 = "a1b" [General]
++ S1!P65 = "a1b11" [General]
++ S1!P66 = "10." [General]
++ S1!P67 = "1)" [General]
++ S1!P68 = -1 [General] "-1"
++ S1!P69 = "10" [General] prefix
++ S1!P7 = 6.33333333333333 [General] "6,333333"
++ S1!P70 = "010" [General] prefix
++ S1!P71 = "2024-01-40" [General] prefix
++ S1!P72 = "100-" [General]
++ S1!P73 = "FV/1/2033" [General]
++ S1!P74 = "FV 1/2033" [General]
++ S1!P75 = "Rok 2033" [General]
++ S1!P76 = #N/A [General]
++ S1!P77 = 6 [General] "6"
++ S1!P78 = "abc 7" [General]
++ S1!P79 = "cze" [General]
++ S1!P8 = 1 [General] "1"
++ S1!P80 = 2024 [General] "2024"
++ S1!P81 = 2033 [General] "2033"
++ S1!P82 = "Item 9" [General]
++ S1!P83 = -3 [General] "-3"
++ S1!P84 = "Temp -12" [General]
++ S1!P85 = "A 1 B 11" [General]
++ S1!P86 = "Dzień 10" [General]
++ S1!P9 = "środa" [General]
++ ~sheets = S1
+> text	A1
+= ""
+> quiet	1
+> addsheet	back
+> in	G1	1
+> fillseries	G1	A1:G1	0
+> in	G2	5
+> fillseries	G2	A2:G2	0
+> in	G3	1
+> in	H3	2
+> fillseries	G3:H3	A3:H3	0
+> in	G4	1
+> in	H4	3
+> fillseries	G4:H4	A4:H4	0
+> in	G5	10
+> in	H5	7
+> fillseries	G5:H5	A5:H5	0
+> in	G6	1
+> in	H6	2
+> in	I6	4
+> fillseries	G6:I6	A6:I6	0
+> in	G7	1
+> in	H7	4
+> in	I7	2
+> fillseries	G7:I7	A7:I7	0
+> in	G8	0,1
+> in	H8	0,2
+> fillseries	G8:H8	A8:H8	0
+> in	G9	poniedziałek
+> fillseries	G9	A9:G9	0
+> in	G10	pon
+> fillseries	G10	A10:G10	0
+> in	G11	Pon
+> fillseries	G11	A11:G11	0
+> in	G12	PONIEDZIAŁEK
+> fillseries	G12	A12:G12	0
+> in	G13	Poniedziałek
+> in	H13	Środa
+> fillseries	G13:H13	A13:H13	0
+> in	G14	styczeń
+> fillseries	G14	A14:G14	0
+> in	G15	sty
+> fillseries	G15	A15:G15	0
+> in	G16	Sty
+> in	H16	Mar
+> fillseries	G16:H16	A16:H16	0
+> in	G17	Jan
+> fillseries	G17	A17:G17	0
+> in	G18	January
+> fillseries	G18	A18:G18	0
+> in	G19	Mon
+> fillseries	G19	A19:G19	0
+> in	G20	mar
+> fillseries	G20	A20:G20	0
+> in	G21	maj
+> fillseries	G21	A21:G21	0
+> in	G22	marca
+> fillseries	G22	A22:G22	0
+> in	G23	2024-01-31
+> fillseries	G23	A23:G23	0
+> in	G24	2024-01-01
+> in	H24	2024-01-08
+> fillseries	G24:H24	A24:H24	0
+> in	G25	2024-01-31
+> in	H25	2024-02-29
+> fillseries	G25:H25	A25:H25	0
+> in	G26	2024-01-15
+> in	H26	2024-02-15
+> fillseries	G26:H26	A26:H26	0
+> in	G27	2024-01-15
+> in	H27	2024-03-15
+> fillseries	G27:H27	A27:H27	0
+> in	G28	2024-01-01
+> in	H28	2025-01-01
+> fillseries	G28:H28	A28:H28	0
+> in	G29	2024-01-31
+> in	H29	2024-03-31
+> fillseries	G29:H29	A29:H29	0
+> in	G30	2024-01-01
+> in	H30	2024-01-03
+> in	I30	2024-01-05
+> fillseries	G30:I30	A30:I30	0
+> in	G31	2024-01-01
+> in	H31	2024-01-03
+> in	I31	2024-01-04
+> fillseries	G31:I31	A31:I31	0
+> in	G32	8:00
+> fillseries	G32	A32:G32	0
+> in	G33	8:00
+> in	H33	8:30
+> fillseries	G33:H33	A33:H33	0
+> in	G34	2024-01-31 12:00
+> fillseries	G34	A34:G34	0
+> in	G35	Q1
+> fillseries	G35	A35:G35	0
+> in	G36	Kw 1
+> fillseries	G36	A36:G36	0
+> in	G37	kw. 3
+> fillseries	G37	A37:G37	0
+> in	G38	Kwartał 2
+> fillseries	G38	A38:G38	0
+> in	G39	Quarter 4
+> fillseries	G39	A39:G39	0
+> in	G40	Q9
+> fillseries	G40	A40:G40	0
+> in	G41	Pozycja 1
+> fillseries	G41	A41:G41	0
+> in	G42	Pozycja 9
+> fillseries	G42	A42:G42	0
+> in	G43	Pozycja 1
+> in	H43	Pozycja 3
+> fillseries	G43:H43	A43:H43	0
+> in	G44	Pozycja 1
+> in	H44	Faktura 1
+> fillseries	G44:H44	A44:H44	0
+> in	G45	Pozycja 3
+> in	H45	Pozycja 1
+> fillseries	G45:H45	A45:H45	0
+> in	G46	1 szt
+> fillseries	G46	A46:G46	0
+> in	G47	2nd
+> fillseries	G47	A47:G47	0
+> in	G48	1st
+> fillseries	G48	A48:G48	0
+> in	G49	A1
+> fillseries	G49	A49:G49	0
+> in	G50	A-001
+> fillseries	G50	A50:G50	0
+> in	G51	A-099
+> fillseries	G51	A51:G51	0
+> in	G52	2024/01
+> fillseries	G52	A52:G52	0
+> in	G53	x
+> fillseries	G53	A53:G53	0
+> in	G54	x
+> in	H54	y
+> fillseries	G54:H54	A54:H54	0
+> in	G55	x
+> in	H55	1
+> fillseries	G55:H55	A55:H55	0
+> in	G56	1
+> in	H56	x
+> fillseries	G56:H56	A56:H56	0
+> in	G57	1
+> in	H57	x
+> in	I57	2
+> fillseries	G57:I57	A57:I57	0
+> in	G58	1
+> in	I58	2
+> fillseries	G58:I58	A58:I58	0
+> in	G59	5%
+> fillseries	G59	A59:G59	0
+> in	G60	5%
+> in	H60	10%
+> fillseries	G60:H60	A60:H60	0
+> in	G61	5 zł
+> fillseries	G61	A61:G61	0
+> in	G62	1/2
+> fillseries	G62	A62:G62	0
+> in	G63	PRAWDA
+> fillseries	G63	A63:G63	0
+> in	G64	a1b
+> fillseries	G64	A64:G64	0
+> in	G65	a1b2
+> fillseries	G65	A65:G65	0
+> in	G66	1.
+> fillseries	G66	A66:G66	0
+> in	G67	1)
+> fillseries	G67	A67:G67	0
+> in	G68	(1)
+> fillseries	G68	A68:G68	0
+> in	G69	'1
+> fillseries	G69	A69:G69	0
+> in	G70	'001
+> fillseries	G70	A70:G70	0
+> in	G71	'2024-01-31
+> fillseries	G71	A71:G71	0
+> in	G72	100-
+> fillseries	G72	A72:G72	0
+> in	G73	FV/1/2024
+> fillseries	G73	A73:G73	0
+> in	G74	FV 1/2024
+> fillseries	G74	A74:G74	0
+> in	G75	Rok 2024
+> in	H75	Rok 2025
+> fillseries	G75:H75	A75:H75	0
+> in	G76	#N/D
+> fillseries	G76	A76:G76	0
+> in	G77	1,5
+> in	H77	2
+> fillseries	G77:H77	A77:H77	0
+> in	G78	abc 1
+> in	H78	abc 2
+> in	I78	xyz 5
+> fillseries	G78:I78	A78:I78	0
+> in	G79	jan
+> in	H79	lut
+> fillseries	G79:H79	A79:H79	0
+> in	G80	2024
+> fillseries	G80	A80:G80	0
+> in	G81	2024
+> in	H81	2025
+> fillseries	G81:H81	A81:H81	0
+> in	G82	Item 0
+> fillseries	G82	A82:G82	0
+> in	G83	-3
+> fillseries	G83	A83:G83	0
+> in	G84	Temp -3
+> fillseries	G84	A84:G84	0
+> in	G85	A 1 B 2
+> fillseries	G85	A85:G85	0
+> in	G86	Dzień 1
+> in	H86	Dzień 2
+> in	I86	Dzień 3
+> fillseries	G86:I86	A86:I86	0
+> quiet	0
++ back!A1 = 1 [General] "1"
++ back!A10 = "wt." [General]
++ back!A11 = "Wt." [General]
++ back!A12 = "WTOREK" [General]
++ back!A13 = "Środa" [General]
++ back!A14 = "lipiec" [General]
++ back!A15 = "lip" [General]
++ back!A16 = "Sty" [General]
++ back!A17 = "Jan" [General]
++ back!A18 = "January" [General]
++ back!A19 = "Mon" [General]
++ back!A2 = 5 [General] "5"
++ back!A20 = "wrz" [General]
++ back!A21 = "listopad" [General]
++ back!A22 = "marca" [General]
++ back!A23 = 45316 [m/d/yyyy] "########"
++ back!A24 = 45250 [m/d/yyyy] "########"
++ back!A25 = 45138 [m/d/yyyy] "########"
++ back!A26 = 45122 [m/d/yyyy] "########"
++ back!A27 = 44941 [m/d/yyyy] "########"
++ back!A28 = 43101 [m/d/yyyy] "1.01.2018"
++ back!A29 = 44957 [m/d/yyyy] "########"
++ back!A3 = -5 [General] "-5"
++ back!A30 = 45280 [m/d/yyyy] "########"
++ back!A31 = 45292 [m/d/yyyy] "1.01.2024"
++ back!A32 = 0.0833333333333333 [h:mm] "02:00"
++ back!A33 = 0.208333333333333 [h:mm] "05:00"
++ back!A34 = 45316.5 [m/d/yyyy h:mm] "########"
++ back!A35 = "Q5" [General]
++ back!A36 = "Kw 3" [General]
++ back!A37 = "kw. 1" [General]
++ back!A38 = "Kwartał 4" [General]
++ back!A39 = "Quarter 2" [General]
++ back!A4 = -11 [General] "-11"
++ back!A40 = "Q3" [General]
++ back!A41 = "Pozycja 5" [General]
++ back!A42 = "Pozycja 3" [General]
++ back!A43 = "Pozycja 11" [General]
++ back!A44 = "Pozycja 2" [General]
++ back!A45 = "Pozycja 15" [General]
++ back!A46 = "5 szt" [General]
++ back!A47 = "2nd" [General]
++ back!A48 = "1st" [General]
++ back!A49 = "A5" [General]
++ back!A5 = 28 [General] "28"
++ back!A50 = "A-005" [General]
++ back!A51 = "A-093" [General]
++ back!A52 = "2024/05" [General]
++ back!A53 = "x" [General]
++ back!A54 = "x" [General]
++ back!A55 = "x" [General]
++ back!A56 = -2 [General] "-2"
++ back!A57 = -1 [General] "-1"
++ back!A58 = -3 [General] "-3"
++ back!A59 = 0.05 [0%] "5%"
++ back!A6 = -8.16666666666667 [General] "-8,16667"
++ back!A60 = -0.25 [0%] "-25%"
++ back!A61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!A62 = 46048 [d-mmm] "26.sty"
++ back!A63 = TRUE [General]
++ back!A64 = "a1b" [General]
++ back!A65 = "a1b4" [General]
++ back!A66 = "5." [General]
++ back!A67 = "1)" [General]
++ back!A68 = -1 [General] "-1"
++ back!A69 = "5" [General] prefix
++ back!A7 = -1.16666666666667 [General] "-1,16667"
++ back!A70 = "005" [General] prefix
++ back!A71 = "2024-01-25" [General] prefix
++ back!A72 = "100-" [General]
++ back!A73 = "FV/1/2018" [General]
++ back!A74 = "FV 1/2018" [General]
++ back!A75 = "Rok 2018" [General]
++ back!A76 = #N/A [General]
++ back!A77 = -1.5 [General] "-1,5"
++ back!A78 = "abc 3" [General]
++ back!A79 = "jan" [General]
++ back!A8 = -0.5 [General] "-0,5"
++ back!A80 = 2024 [General] "2024"
++ back!A81 = 2018 [General] "2018"
++ back!A82 = "Item 6" [General]
++ back!A83 = -3 [General] "-3"
++ back!A84 = "Temp -3" [General]
++ back!A85 = "A 1 B 4" [General]
++ back!A86 = "Dzień 5" [General]
++ back!A9 = "wtorek" [General]
++ back!B1 = 1 [General] "1"
++ back!B10 = "śr." [General]
++ back!B11 = "Śr." [General]
++ back!B12 = "ŚRODA" [General]
++ back!B13 = "Piątek" [General]
++ back!B14 = "sierpień" [General]
++ back!B15 = "sie" [General]
++ back!B16 = "Mar" [General]
++ back!B17 = "Jan" [General]
++ back!B18 = "January" [General]
++ back!B19 = "Mon" [General]
++ back!B2 = 5 [General] "5"
++ back!B20 = "paź" [General]
++ back!B21 = "grudzień" [General]
++ back!B22 = "marca" [General]
++ back!B23 = 45317 [m/d/yyyy] "########"
++ back!B24 = 45257 [m/d/yyyy] "########"
++ back!B25 = 45169 [m/d/yyyy] "########"
++ back!B26 = 45153 [m/d/yyyy] "########"
++ back!B27 = 45000 [m/d/yyyy] "########"
++ back!B28 = 43466 [m/d/yyyy] "1.01.2019"
++ back!B29 = 45016 [m/d/yyyy] "########"
++ back!B3 = -4 [General] "-4"
++ back!B30 = 45282 [m/d/yyyy] "########"
++ back!B31 = 45294 [m/d/yyyy] "3.01.2024"
++ back!B32 = 0.125 [h:mm] "03:00"
++ back!B33 = 0.229166666666666 [h:mm] "05:30"
++ back!B34 = 45317.5 [m/d/yyyy h:mm] "########"
++ back!B35 = "Q4" [General]
++ back!B36 = "Kw 4" [General]
++ back!B37 = "kw. 2" [General]
++ back!B38 = "Kwartał 1" [General]
++ back!B39 = "Quarter 1" [General]
++ back!B4 = -9 [General] "-9"
++ back!B40 = "Q4" [General]
++ back!B41 = "Pozycja 4" [General]
++ back!B42 = "Pozycja 4" [General]
++ back!B43 = "Pozycja 9" [General]
++ back!B44 = "Faktura 2" [General]
++ back!B45 = "Pozycja 13" [General]
++ back!B46 = "4 szt" [General]
++ back!B47 = "2nd" [General]
++ back!B48 = "1st" [General]
++ back!B49 = "A4" [General]
++ back!B5 = 25 [General] "25"
++ back!B50 = "A-004" [General]
++ back!B51 = "A-094" [General]
++ back!B52 = "2024/04" [General]
++ back!B53 = "x" [General]
++ back!B54 = "y" [General]
++ back!B55 = -2 [General] "-2"
++ back!B56 = "x" [General]
++ back!B57 = "x" [General]
++ back!B59 = 0.05 [0%] "5%"
++ back!B6 = -6.66666666666667 [General] "-6,66667"
++ back!B60 = -0.2 [0%] "-20%"
++ back!B61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!B62 = 46049 [d-mmm] "27.sty"
++ back!B63 = TRUE [General]
++ back!B64 = "a1b" [General]
++ back!B65 = "a1b3" [General]
++ back!B66 = "4." [General]
++ back!B67 = "1)" [General]
++ back!B68 = -1 [General] "-1"
++ back!B69 = "4" [General] prefix
++ back!B7 = -0.666666666666667 [General] "-0,66667"
++ back!B70 = "004" [General] prefix
++ back!B71 = "2024-01-26" [General] prefix
++ back!B72 = "100-" [General]
++ back!B73 = "FV/1/2019" [General]
++ back!B74 = "FV 1/2019" [General]
++ back!B75 = "Rok 2019" [General]
++ back!B76 = #N/A [General]
++ back!B77 = -1 [General] "-1"
++ back!B78 = "abc 2" [General]
++ back!B79 = "lis" [General]
++ back!B8 = -0.4 [General] "-0,4"
++ back!B80 = 2024 [General] "2024"
++ back!B81 = 2019 [General] "2019"
++ back!B82 = "Item 5" [General]
++ back!B83 = -3 [General] "-3"
++ back!B84 = "Temp -2" [General]
++ back!B85 = "A 1 B 3" [General]
++ back!B86 = "Dzień 4" [General]
++ back!B9 = "środa" [General]
++ back!C1 = 1 [General] "1"
++ back!C10 = "czw." [General]
++ back!C11 = "Czw." [General]
++ back!C12 = "CZWARTEK" [General]
++ back!C13 = "Niedziela" [General]
++ back!C14 = "wrzesień" [General]
++ back!C15 = "wrz" [General]
++ back!C16 = "Maj" [General]
++ back!C17 = "Jan" [General]
++ back!C18 = "January" [General]
++ back!C19 = "Mon" [General]
++ back!C2 = 5 [General] "5"
++ back!C20 = "lis" [General]
++ back!C21 = "styczeń" [General]
++ back!C22 = "marca" [General]
++ back!C23 = 45318 [m/d/yyyy] "########"
++ back!C24 = 45264 [m/d/yyyy] "4.12.2023"
++ back!C25 = 45199 [m/d/yyyy] "########"
++ back!C26 = 45184 [m/d/yyyy] "########"
++ back!C27 = 45061 [m/d/yyyy] "########"
++ back!C28 = 43831 [m/d/yyyy] "1.01.2020"
++ back!C29 = 45077 [m/d/yyyy] "########"
++ back!C3 = -3 [General] "-3"
++ back!C30 = 45284 [m/d/yyyy] "########"
++ back!C31 = 45295 [m/d/yyyy] "4.01.2024"
++ back!C32 = 0.166666666666667 [h:mm] "04:00"
++ back!C33 = 0.25 [h:mm] "06:00"
++ back!C34 = 45318.5 [m/d/yyyy h:mm] "########"
++ back!C35 = "Q3" [General]
++ back!C36 = "Kw 1" [General]
++ back!C37 = "kw. 3" [General]
++ back!C38 = "Kwartał 2" [General]
++ back!C39 = "Quarter 0" [General]
++ back!C4 = -7 [General] "-7"
++ back!C40 = "Q5" [General]
++ back!C41 = "Pozycja 3" [General]
++ back!C42 = "Pozycja 5" [General]
++ back!C43 = "Pozycja 7" [General]
++ back!C44 = "Pozycja 1" [General]
++ back!C45 = "Pozycja 11" [General]
++ back!C46 = "3 szt" [General]
++ back!C47 = "2nd" [General]
++ back!C48 = "1st" [General]
++ back!C49 = "A3" [General]
++ back!C5 = 22 [General] "22"
++ back!C50 = "A-003" [General]
++ back!C51 = "A-095" [General]
++ back!C52 = "2024/03" [General]
++ back!C53 = "x" [General]
++ back!C54 = "x" [General]
++ back!C55 = "x" [General]
++ back!C56 = -1 [General] "-1"
++ back!C57 = 0 [General] "0"
++ back!C58 = -2 [General] "-2"
++ back!C59 = 0.05 [0%] "5%"
++ back!C6 = -5.16666666666667 [General] "-5,16667"
++ back!C60 = -0.15 [0%] "-15%"
++ back!C61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!C62 = 46050 [d-mmm] "28.sty"
++ back!C63 = TRUE [General]
++ back!C64 = "a1b" [General]
++ back!C65 = "a1b2" [General]
++ back!C66 = "3." [General]
++ back!C67 = "1)" [General]
++ back!C68 = -1 [General] "-1"
++ back!C69 = "3" [General] prefix
++ back!C7 = -0.166666666666667 [General] "-0,16667"
++ back!C70 = "003" [General] prefix
++ back!C71 = "2024-01-27" [General] prefix
++ back!C72 = "100-" [General]
++ back!C73 = "FV/1/2020" [General]
++ back!C74 = "FV 1/2020" [General]
++ back!C75 = "Rok 2020" [General]
++ back!C76 = #N/A [General]
++ back!C77 = -0.5 [General] "-0,5"
++ back!C78 = "xyz 3" [General]
++ back!C79 = "jan" [General]
++ back!C8 = -0.3 [General] "-0,3"
++ back!C80 = 2024 [General] "2024"
++ back!C81 = 2020 [General] "2020"
++ back!C82 = "Item 4" [General]
++ back!C83 = -3 [General] "-3"
++ back!C84 = "Temp -1" [General]
++ back!C85 = "A 1 B 2" [General]
++ back!C86 = "Dzień 3" [General]
++ back!C9 = "czwartek" [General]
++ back!D1 = 1 [General] "1"
++ back!D10 = "pt." [General]
++ back!D11 = "Pt." [General]
++ back!D12 = "PIĄTEK" [General]
++ back!D13 = "Wtorek" [General]
++ back!D14 = "październik" [General]
++ back!D15 = "paź" [General]
++ back!D16 = "Lip" [General]
++ back!D17 = "Jan" [General]
++ back!D18 = "January" [General]
++ back!D19 = "Mon" [General]
++ back!D2 = 5 [General] "5"
++ back!D20 = "gru" [General]
++ back!D21 = "luty" [General]
++ back!D22 = "marca" [General]
++ back!D23 = 45319 [m/d/yyyy] "########"
++ back!D24 = 45271 [m/d/yyyy] "########"
++ back!D25 = 45230 [m/d/yyyy] "########"
++ back!D26 = 45214 [m/d/yyyy] "########"
++ back!D27 = 45122 [m/d/yyyy] "########"
++ back!D28 = 44197 [m/d/yyyy] "1.01.2021"
++ back!D29 = 45138 [m/d/yyyy] "########"
++ back!D3 = -2 [General] "-2"
++ back!D30 = 45286 [m/d/yyyy] "########"
++ back!D31 = 45292 [m/d/yyyy] "1.01.2024"
++ back!D32 = 0.208333333333333 [h:mm] "05:00"
++ back!D33 = 0.270833333333333 [h:mm] "06:30"
++ back!D34 = 45319.5 [m/d/yyyy h:mm] "########"
++ back!D35 = "Q2" [General]
++ back!D36 = "Kw 2" [General]
++ back!D37 = "kw. 4" [General]
++ back!D38 = "Kwartał 3" [General]
++ back!D39 = "Quarter 1" [General]
++ back!D4 = -5 [General] "-5"
++ back!D40 = "Q6" [General]
++ back!D41 = "Pozycja 2" [General]
++ back!D42 = "Pozycja 6" [General]
++ back!D43 = "Pozycja 5" [General]
++ back!D44 = "Faktura 1" [General]
++ back!D45 = "Pozycja 9" [General]
++ back!D46 = "2 szt" [General]
++ back!D47 = "2nd" [General]
++ back!D48 = "1st" [General]
++ back!D49 = "A2" [General]
++ back!D5 = 19 [General] "19"
++ back!D50 = "A-002" [General]
++ back!D51 = "A-096" [General]
++ back!D52 = "2024/02" [General]
++ back!D53 = "x" [General]
++ back!D54 = "y" [General]
++ back!D55 = -1 [General] "-1"
++ back!D56 = "x" [General]
++ back!D57 = 0 [General] "0"
++ back!D58 = -1 [General] "-1"
++ back!D59 = 0.05 [0%] "5%"
++ back!D6 = -3.66666666666667 [General] "-3,66667"
++ back!D60 = -0.1 [0%] "-10%"
++ back!D61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!D62 = 46051 [d-mmm] "29.sty"
++ back!D63 = TRUE [General]
++ back!D64 = "a1b" [General]
++ back!D65 = "a1b1" [General]
++ back!D66 = "2." [General]
++ back!D67 = "1)" [General]
++ back!D68 = -1 [General] "-1"
++ back!D69 = "2" [General] prefix
++ back!D7 = 0.333333333333333 [General] "0,333333"
++ back!D70 = "002" [General] prefix
++ back!D71 = "2024-01-28" [General] prefix
++ back!D72 = "100-" [General]
++ back!D73 = "FV/1/2021" [General]
++ back!D74 = "FV 1/2021" [General]
++ back!D75 = "Rok 2021" [General]
++ back!D76 = #N/A [General]
++ back!D77 = 0 [General] "0"
++ back!D78 = "abc 1" [General]
++ back!D79 = "gru" [General]
++ back!D8 = -0.2 [General] "-0,2"
++ back!D80 = 2024 [General] "2024"
++ back!D81 = 2021 [General] "2021"
++ back!D82 = "Item 3" [General]
++ back!D83 = -3 [General] "-3"
++ back!D84 = "Temp -0" [General]
++ back!D85 = "A 1 B 1" [General]
++ back!D86 = "Dzień 2" [General]
++ back!D9 = "piątek" [General]
++ back!E1 = 1 [General] "1"
++ back!E10 = "sob." [General]
++ back!E11 = "Sob." [General]
++ back!E12 = "SOBOTA" [General]
++ back!E13 = "Czwartek" [General]
++ back!E14 = "listopad" [General]
++ back!E15 = "lis" [General]
++ back!E16 = "Wrz" [General]
++ back!E17 = "Jan" [General]
++ back!E18 = "January" [General]
++ back!E19 = "Mon" [General]
++ back!E2 = 5 [General] "5"
++ back!E20 = "sty" [General]
++ back!E21 = "marzec" [General]
++ back!E22 = "marca" [General]
++ back!E23 = 45320 [m/d/yyyy] "########"
++ back!E24 = 45278 [m/d/yyyy] "########"
++ back!E25 = 45260 [m/d/yyyy] "########"
++ back!E26 = 45245 [m/d/yyyy] "########"
++ back!E27 = 45184 [m/d/yyyy] "########"
++ back!E28 = 44562 [m/d/yyyy] "1.01.2022"
++ back!E29 = 45199 [m/d/yyyy] "########"
++ back!E3 = -1 [General] "-1"
++ back!E30 = 45288 [m/d/yyyy] "########"
++ back!E31 = 45294 [m/d/yyyy] "3.01.2024"
++ back!E32 = 0.25 [h:mm] "06:00"
++ back!E33 = 0.291666666666667 [h:mm] "07:00"
++ back!E34 = 45320.5 [m/d/yyyy h:mm] "########"
++ back!E35 = "Q1" [General]
++ back!E36 = "Kw 3" [General]
++ back!E37 = "kw. 1" [General]
++ back!E38 = "Kwartał 4" [General]
++ back!E39 = "Quarter 2" [General]
++ back!E4 = -3 [General] "-3"
++ back!E40 = "Q7" [General]
++ back!E41 = "Pozycja 1" [General]
++ back!E42 = "Pozycja 7" [General]
++ back!E43 = "Pozycja 3" [General]
++ back!E44 = "Pozycja 0" [General]
++ back!E45 = "Pozycja 7" [General]
++ back!E46 = "1 szt" [General]
++ back!E47 = "2nd" [General]
++ back!E48 = "1st" [General]
++ back!E49 = "A1" [General]
++ back!E5 = 16 [General] "16"
++ back!E50 = "A-001" [General]
++ back!E51 = "A-097" [General]
++ back!E52 = "2024/01" [General]
++ back!E53 = "x" [General]
++ back!E54 = "x" [General]
++ back!E55 = "x" [General]
++ back!E56 = 0 [General] "0"
++ back!E57 = "x" [General]
++ back!E59 = 0.05 [0%] "5%"
++ back!E6 = -2.16666666666667 [General] "-2,16667"
++ back!E60 = -0.05 [0%] "-5%"
++ back!E61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!E62 = 46052 [d-mmm] "30.sty"
++ back!E63 = TRUE [General]
++ back!E64 = "a1b" [General]
++ back!E65 = "a1b0" [General]
++ back!E66 = "1." [General]
++ back!E67 = "1)" [General]
++ back!E68 = -1 [General] "-1"
++ back!E69 = "1" [General] prefix
++ back!E7 = 0.833333333333333 [General] "0,833333"
++ back!E70 = "001" [General] prefix
++ back!E71 = "2024-01-29" [General] prefix
++ back!E72 = "100-" [General]
++ back!E73 = "FV/1/2022" [General]
++ back!E74 = "FV 1/2022" [General]
++ back!E75 = "Rok 2022" [General]
++ back!E76 = #N/A [General]
++ back!E77 = 0.5 [General] "0,5"
++ back!E78 = "abc 0" [General]
++ back!E79 = "jan" [General]
++ back!E8 = -0.1 [General] "-0,1"
++ back!E80 = 2024 [General] "2024"
++ back!E81 = 2022 [General] "2022"
++ back!E82 = "Item 2" [General]
++ back!E83 = -3 [General] "-3"
++ back!E84 = "Temp -1" [General]
++ back!E85 = "A 1 B 0" [General]
++ back!E86 = "Dzień 1" [General]
++ back!E9 = "sobota" [General]
++ back!F1 = 1 [General] "1"
++ back!F10 = "niedz." [General]
++ back!F11 = "Niedz." [General]
++ back!F12 = "NIEDZIELA" [General]
++ back!F13 = "Sobota" [General]
++ back!F14 = "grudzień" [General]
++ back!F15 = "gru" [General]
++ back!F16 = "Lis" [General]
++ back!F17 = "Jan" [General]
++ back!F18 = "January" [General]
++ back!F19 = "Mon" [General]
++ back!F2 = 5 [General] "5"
++ back!F20 = "lut" [General]
++ back!F21 = "kwiecień" [General]
++ back!F22 = "marca" [General]
++ back!F23 = 45321 [m/d/yyyy] "########"
++ back!F24 = 45285 [m/d/yyyy] "########"
++ back!F25 = 45291 [m/d/yyyy] "########"
++ back!F26 = 45275 [m/d/yyyy] "########"
++ back!F27 = 45245 [m/d/yyyy] "########"
++ back!F28 = 44927 [m/d/yyyy] "1.01.2023"
++ back!F29 = 45260 [m/d/yyyy] "########"
++ back!F3 = 0 [General] "0"
++ back!F30 = 45290 [m/d/yyyy] "########"
++ back!F31 = 45295 [m/d/yyyy] "4.01.2024"
++ back!F32 = 0.291666666666667 [h:mm] "07:00"
++ back!F33 = 0.3125 [h:mm] "07:30"
++ back!F34 = 45321.5 [m/d/yyyy h:mm] "########"
++ back!F35 = "Q0" [General]
++ back!F36 = "Kw 4" [General]
++ back!F37 = "kw. 2" [General]
++ back!F38 = "Kwartał 1" [General]
++ back!F39 = "Quarter 3" [General]
++ back!F4 = -1 [General] "-1"
++ back!F40 = "Q8" [General]
++ back!F41 = "Pozycja 0" [General]
++ back!F42 = "Pozycja 8" [General]
++ back!F43 = "Pozycja 1" [General]
++ back!F44 = "Faktura 0" [General]
++ back!F45 = "Pozycja 5" [General]
++ back!F46 = "0 szt" [General]
++ back!F47 = "2nd" [General]
++ back!F48 = "1st" [General]
++ back!F49 = "A0" [General]
++ back!F5 = 13 [General] "13"
++ back!F50 = "A-000" [General]
++ back!F51 = "A-098" [General]
++ back!F52 = "2024/00" [General]
++ back!F53 = "x" [General]
++ back!F54 = "y" [General]
++ back!F55 = 0 [General] "0"
++ back!F56 = "x" [General]
++ back!F57 = 1 [General] "1"
++ back!F58 = 0 [General] "0"
++ back!F59 = 0.05 [0%] "5%"
++ back!F6 = -0.666666666666666 [General] "-0,66667"
++ back!F60 = 0 [0%] "0%"
++ back!F61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!F62 = 46053 [d-mmm] "31.sty"
++ back!F63 = TRUE [General]
++ back!F64 = "a1b" [General]
++ back!F65 = "a1b1" [General]
++ back!F66 = "0." [General]
++ back!F67 = "1)" [General]
++ back!F68 = -1 [General] "-1"
++ back!F69 = "0" [General] prefix
++ back!F7 = 1.33333333333333 [General] "1,333333"
++ back!F70 = "000" [General] prefix
++ back!F71 = "2024-01-30" [General] prefix
++ back!F72 = "100-" [General]
++ back!F73 = "FV/1/2023" [General]
++ back!F74 = "FV 1/2023" [General]
++ back!F75 = "Rok 2023" [General]
++ back!F76 = #N/A [General]
++ back!F77 = 1 [General] "1"
++ back!F78 = "xyz 4" [General]
++ back!F79 = "sty" [General]
++ back!F8 = 0 [General] "0"
++ back!F80 = 2024 [General] "2024"
++ back!F81 = 2023 [General] "2023"
++ back!F82 = "Item 1" [General]
++ back!F83 = -3 [General] "-3"
++ back!F84 = "Temp -2" [General]
++ back!F85 = "A 1 B 1" [General]
++ back!F86 = "Dzień 0" [General]
++ back!F9 = "niedziela" [General]
++ back!G1 = 1 [General] "1"
++ back!G10 = "pon" [General]
++ back!G11 = "Pon" [General]
++ back!G12 = "PONIEDZIAŁEK" [General]
++ back!G13 = "Poniedziałek" [General]
++ back!G14 = "styczeń" [General]
++ back!G15 = "sty" [General]
++ back!G16 = "Sty" [General]
++ back!G17 = "Jan" [General]
++ back!G18 = "January" [General]
++ back!G19 = "Mon" [General]
++ back!G2 = 5 [General] "5"
++ back!G20 = "mar" [General]
++ back!G21 = "maj" [General]
++ back!G22 = "marca" [General]
++ back!G23 = 45322 [m/d/yyyy] "########"
++ back!G24 = 45292 [m/d/yyyy] "1.01.2024"
++ back!G25 = 45322 [m/d/yyyy] "########"
++ back!G26 = 45306 [m/d/yyyy] "########"
++ back!G27 = 45306 [m/d/yyyy] "########"
++ back!G28 = 45292 [m/d/yyyy] "1.01.2024"
++ back!G29 = 45322 [m/d/yyyy] "########"
++ back!G3 = 1 [General] "1"
++ back!G30 = 45292 [m/d/yyyy] "1.01.2024"
++ back!G31 = 45292 [m/d/yyyy] "1.01.2024"
++ back!G32 = 0.33333333333333331 [h:mm] "08:00"
++ back!G33 = 0.33333333333333331 [h:mm] "08:00"
++ back!G34 = 45322.5 [m/d/yyyy h:mm] "########"
++ back!G35 = "Q1" [General]
++ back!G36 = "Kw 1" [General]
++ back!G37 = "kw. 3" [General]
++ back!G38 = "Kwartał 2" [General]
++ back!G39 = "Quarter 4" [General]
++ back!G4 = 1 [General] "1"
++ back!G40 = "Q9" [General]
++ back!G41 = "Pozycja 1" [General]
++ back!G42 = "Pozycja 9" [General]
++ back!G43 = "Pozycja 1" [General]
++ back!G44 = "Pozycja 1" [General]
++ back!G45 = "Pozycja 3" [General]
++ back!G46 = "1 szt" [General]
++ back!G47 = "2nd" [General]
++ back!G48 = "1st" [General]
++ back!G49 = "A1" [General]
++ back!G5 = 10 [General] "10"
++ back!G50 = "A-001" [General]
++ back!G51 = "A-099" [General]
++ back!G52 = "2024/01" [General]
++ back!G53 = "x" [General]
++ back!G54 = "x" [General]
++ back!G55 = "x" [General]
++ back!G56 = 1 [General] "1"
++ back!G57 = 1 [General] "1"
++ back!G58 = 1 [General] "1"
++ back!G59 = 0.05 [0%] "5%"
++ back!G6 = 1 [General] "1"
++ back!G60 = 0.05 [0%] "5%"
++ back!G61 = 5 [$#,##0_);[Red]($#,##0)] "5 zł"
++ back!G62 = 46054 [d-mmm] "1.lut"
++ back!G63 = TRUE [General]
++ back!G64 = "a1b" [General]
++ back!G65 = "a1b2" [General]
++ back!G66 = "1." [General]
++ back!G67 = "1)" [General]
++ back!G68 = -1 [General] "-1"
++ back!G69 = "1" [General] prefix
++ back!G7 = 1 [General] "1"
++ back!G70 = "001" [General] prefix
++ back!G71 = "2024-01-31" [General] prefix
++ back!G72 = "100-" [General]
++ back!G73 = "FV/1/2024" [General]
++ back!G74 = "FV 1/2024" [General]
++ back!G75 = "Rok 2024" [General]
++ back!G76 = #N/A [General]
++ back!G77 = 1.5 [General] "1,5"
++ back!G78 = "abc 1" [General]
++ back!G79 = "jan" [General]
++ back!G8 = 0.1 [General] "0,1"
++ back!G80 = 2024 [General] "2024"
++ back!G81 = 2024 [General] "2024"
++ back!G82 = "Item 0" [General]
++ back!G83 = -3 [General] "-3"
++ back!G84 = "Temp -3" [General]
++ back!G85 = "A 1 B 2" [General]
++ back!G86 = "Dzień 1" [General]
++ back!G9 = "poniedziałek" [General]
++ back!H13 = "Środa" [General]
++ back!H16 = "Mar" [General]
++ back!H24 = 45299 [m/d/yyyy] "8.01.2024"
++ back!H25 = 45351 [m/d/yyyy] "########"
++ back!H26 = 45337 [m/d/yyyy] "########"
++ back!H27 = 45366 [m/d/yyyy] "########"
++ back!H28 = 45658 [m/d/yyyy] "1.01.2025"
++ back!H29 = 45382 [m/d/yyyy] "########"
++ back!H3 = 2 [General] "2"
++ back!H30 = 45294 [m/d/yyyy] "3.01.2024"
++ back!H31 = 45294 [m/d/yyyy] "3.01.2024"
++ back!H33 = 0.35416666666666669 [h:mm] "08:30"
++ back!H4 = 3 [General] "3"
++ back!H43 = "Pozycja 3" [General]
++ back!H44 = "Faktura 1" [General]
++ back!H45 = "Pozycja 1" [General]
++ back!H5 = 7 [General] "7"
++ back!H54 = "y" [General]
++ back!H55 = 1 [General] "1"
++ back!H56 = "x" [General]
++ back!H57 = "x" [General]
++ back!H6 = 2 [General] "2"
++ back!H60 = 0.1 [0%] "10%"
++ back!H7 = 4 [General] "4"
++ back!H75 = "Rok 2025" [General]
++ back!H77 = 2 [General] "2"
++ back!H78 = "abc 2" [General]
++ back!H79 = "lut" [General]
++ back!H8 = 0.2 [General] "0,2"
++ back!H81 = 2025 [General] "2025"
++ back!H86 = "Dzień 2" [General]
++ back!I30 = 45296 [m/d/yyyy] "5.01.2024"
++ back!I31 = 45295 [m/d/yyyy] "4.01.2024"
++ back!I57 = 2 [General] "2"
++ back!I58 = 2 [General] "2"
++ back!I6 = 4 [General] "4"
++ back!I7 = 2 [General] "2"
++ back!I78 = "xyz 5" [General]
++ back!I86 = "Dzień 3" [General]
++ ~sheets = S1|back
+> text	A1
+= "1"
+> quiet	1
+> addsheet	kinds
+> in	A1	1
+> fillseries	A1	A1:H1	1
+> in	A2	1
+> fillseries	A2	A2:H2	2
+> in	A3	1
+> fillseries	A3	A3:H3	3
+> in	A4	1
+> fill	A4	FFFF00
+> fillseries	A4	A4:H4	4
+> in	A5	1
+> fillseries	A5	A5:H5	5
+> in	A6	1
+> fillseries	A6	A6:H6	6
+> in	A7	1
+> fillseries	A7	A7:H7	7
+> in	A8	1
+> fillseries	A8	A8:H8	8
+> in	A9	1
+> fillseries	A9	A9:H9	9
+> in	A10	1
+> fillseries	A10	A10:H10	10
+> in	A11	1
+> in	B11	3
+> fillseries	A11:B11	A11:H11	1
+> in	A12	1
+> in	B12	3
+> fillseries	A12:B12	A12:H12	2
+> in	A13	1
+> in	B13	3
+> fillseries	A13:B13	A13:H13	3
+> in	A14	1
+> in	B14	3
+> fill	A14	FFFF00
+> fillseries	A14:B14	A14:H14	4
+> in	A15	1
+> in	B15	3
+> fillseries	A15:B15	A15:H15	5
+> in	A16	1
+> in	B16	3
+> fillseries	A16:B16	A16:H16	6
+> in	A17	1
+> in	B17	3
+> fillseries	A17:B17	A17:H17	7
+> in	A18	1
+> in	B18	3
+> fillseries	A18:B18	A18:H18	8
+> in	A19	1
+> in	B19	3
+> fillseries	A19:B19	A19:H19	9
+> in	A20	1
+> in	B20	3
+> fillseries	A20:B20	A20:H20	10
+> in	A21	2024-01-31
+> fillseries	A21	A21:H21	1
+> in	A22	2024-01-31
+> fillseries	A22	A22:H22	2
+> in	A23	2024-01-31
+> fillseries	A23	A23:H23	3
+> in	A24	2024-01-31
+> fill	A24	FFFF00
+> fillseries	A24	A24:H24	4
+> in	A25	2024-01-31
+> fillseries	A25	A25:H25	5
+> in	A26	2024-01-31
+> fillseries	A26	A26:H26	6
+> in	A27	2024-01-31
+> fillseries	A27	A27:H27	7
+> in	A28	2024-01-31
+> fillseries	A28	A28:H28	8
+> in	A29	2024-01-31
+> fillseries	A29	A29:H29	9
+> in	A30	2024-01-31
+> fillseries	A30	A30:H30	10
+> in	A31	2024-01-31
+> in	B31	2024-02-05
+> fillseries	A31:B31	A31:H31	1
+> in	A32	2024-01-31
+> in	B32	2024-02-05
+> fillseries	A32:B32	A32:H32	2
+> in	A33	2024-01-31
+> in	B33	2024-02-05
+> fillseries	A33:B33	A33:H33	3
+> in	A34	2024-01-31
+> in	B34	2024-02-05
+> fill	A34	FFFF00
+> fillseries	A34:B34	A34:H34	4
+> in	A35	2024-01-31
+> in	B35	2024-02-05
+> fillseries	A35:B35	A35:H35	5
+> in	A36	2024-01-31
+> in	B36	2024-02-05
+> fillseries	A36:B36	A36:H36	6
+> in	A37	2024-01-31
+> in	B37	2024-02-05
+> fillseries	A37:B37	A37:H37	7
+> in	A38	2024-01-31
+> in	B38	2024-02-05
+> fillseries	A38:B38	A38:H38	8
+> in	A39	2024-01-31
+> in	B39	2024-02-05
+> fillseries	A39:B39	A39:H39	9
+> in	A40	2024-01-31
+> in	B40	2024-02-05
+> fillseries	A40:B40	A40:H40	10
+> in	A41	2024-02-02
+> fillseries	A41	A41:H41	1
+> in	A42	2024-02-02
+> fillseries	A42	A42:H42	2
+> in	A43	2024-02-02
+> fillseries	A43	A43:H43	3
+> in	A44	2024-02-02
+> fill	A44	FFFF00
+> fillseries	A44	A44:H44	4
+> in	A45	2024-02-02
+> fillseries	A45	A45:H45	5
+> in	A46	2024-02-02
+> fillseries	A46	A46:H46	6
+> in	A47	2024-02-02
+> fillseries	A47	A47:H47	7
+> in	A48	2024-02-02
+> fillseries	A48	A48:H48	8
+> in	A49	2024-02-02
+> fillseries	A49	A49:H49	9
+> in	A50	2024-02-02
+> fillseries	A50	A50:H50	10
+> in	A51	pon
+> fillseries	A51	A51:H51	1
+> in	A52	pon
+> fillseries	A52	A52:H52	2
+> in	A53	pon
+> fillseries	A53	A53:H53	3
+> in	A54	pon
+> fill	A54	FFFF00
+> fillseries	A54	A54:H54	4
+> in	A55	pon
+> fillseries	A55	A55:H55	5
+> in	A56	pon
+> fillseries	A56	A56:H56	6
+> in	A57	pon
+> fillseries	A57	A57:H57	7
+> in	A58	pon
+> fillseries	A58	A58:H58	8
+> in	A59	pon
+> fillseries	A59	A59:H59	9
+> in	A60	pon
+> fillseries	A60	A60:H60	10
+> in	A61	x 1
+> fillseries	A61	A61:H61	1
+> in	A62	x 1
+> fillseries	A62	A62:H62	2
+> in	A63	x 1
+> fillseries	A63	A63:H63	3
+> in	A64	x 1
+> fill	A64	FFFF00
+> fillseries	A64	A64:H64	4
+> in	A65	x 1
+> fillseries	A65	A65:H65	5
+> in	A66	x 1
+> fillseries	A66	A66:H66	6
+> in	A67	x 1
+> fillseries	A67	A67:H67	7
+> in	A68	x 1
+> fillseries	A68	A68:H68	8
+> in	A69	x 1
+> fillseries	A69	A69:H69	9
+> in	A70	x 1
+> fillseries	A70	A70:H70	10
+> in	A71	2024-01-01
+> in	B71	2024-01-08
+> fillseries	A71:B71	A71:H71	1
+> in	A72	2024-01-01
+> in	B72	2024-01-08
+> fillseries	A72:B72	A72:H72	2
+> in	A73	2024-01-01
+> in	B73	2024-01-08
+> fillseries	A73:B73	A73:H73	3
+> in	A74	2024-01-01
+> in	B74	2024-01-08
+> fill	A74	FFFF00
+> fillseries	A74:B74	A74:H74	4
+> in	A75	2024-01-01
+> in	B75	2024-01-08
+> fillseries	A75:B75	A75:H75	5
+> in	A76	2024-01-01
+> in	B76	2024-01-08
+> fillseries	A76:B76	A76:H76	6
+> in	A77	2024-01-01
+> in	B77	2024-01-08
+> fillseries	A77:B77	A77:H77	7
+> in	A78	2024-01-01
+> in	B78	2024-01-08
+> fillseries	A78:B78	A78:H78	8
+> in	A79	2024-01-01
+> in	B79	2024-01-08
+> fillseries	A79:B79	A79:H79	9
+> in	A80	2024-01-01
+> in	B80	2024-01-08
+> fillseries	A80:B80	A80:H80	10
+> in	A81	8:00
+> fillseries	A81	A81:H81	1
+> in	A82	8:00
+> fillseries	A82	A82:H82	2
+> in	A83	8:00
+> fillseries	A83	A83:H83	3
+> in	A84	8:00
+> fill	A84	FFFF00
+> fillseries	A84	A84:H84	4
+> in	A85	8:00
+> fillseries	A85	A85:H85	5
+> in	A86	8:00
+> fillseries	A86	A86:H86	6
+> in	A87	8:00
+> fillseries	A87	A87:H87	7
+> in	A88	8:00
+> fillseries	A88	A88:H88	8
+> in	A89	8:00
+> fillseries	A89	A89:H89	9
+> in	A90	8:00
+> fillseries	A90	A90:H90	10
+> in	A91	2,5
+> fillseries	A91	A91:H91	1
+> in	A92	2,5
+> fillseries	A92	A92:H92	2
+> in	A93	2,5
+> fillseries	A93	A93:H93	3
+> in	A94	2,5
+> fill	A94	FFFF00
+> fillseries	A94	A94:H94	4
+> in	A95	2,5
+> fillseries	A95	A95:H95	5
+> in	A96	2,5
+> fillseries	A96	A96:H96	6
+> in	A97	2,5
+> fillseries	A97	A97:H97	7
+> in	A98	2,5
+> fillseries	A98	A98:H98	8
+> in	A99	2,5
+> fillseries	A99	A99:H99	9
+> in	A100	2,5
+> fillseries	A100	A100:H100	10
+> quiet	0
++ kinds!A1 = 1 [General] "1"
++ kinds!A10 = 1 [General] "1"
++ kinds!A100 = 2.5 [General] "2,5"
++ kinds!A11 = 1 [General] "1"
++ kinds!A12 = 1 [General] "1"
++ kinds!A13 = 1 [General] "1"
++ kinds!A14 = 1 [General] "1"
++ kinds!A15 = 1 [General] "1"
++ kinds!A16 = 1 [General] "1"
++ kinds!A17 = 1 [General] "1"
++ kinds!A18 = 1 [General] "1"
++ kinds!A19 = 1 [General] "1"
++ kinds!A2 = 1 [General] "1"
++ kinds!A20 = 1 [General] "1"
++ kinds!A21 = 45322 [m/d/yyyy] "########"
++ kinds!A22 = 45322 [m/d/yyyy] "########"
++ kinds!A23 = 45322 [m/d/yyyy] "########"
++ kinds!A24 = 45322 [m/d/yyyy] "########"
++ kinds!A25 = 45322 [m/d/yyyy] "########"
++ kinds!A26 = 45322 [m/d/yyyy] "########"
++ kinds!A27 = 45322 [m/d/yyyy] "########"
++ kinds!A28 = 45322 [m/d/yyyy] "########"
++ kinds!A29 = 45322 [m/d/yyyy] "########"
++ kinds!A3 = 1 [General] "1"
++ kinds!A30 = 45322 [m/d/yyyy] "########"
++ kinds!A31 = 45322 [m/d/yyyy] "########"
++ kinds!A32 = 45322 [m/d/yyyy] "########"
++ kinds!A33 = 45322 [m/d/yyyy] "########"
++ kinds!A34 = 45322 [m/d/yyyy] "########"
++ kinds!A35 = 45322 [m/d/yyyy] "########"
++ kinds!A36 = 45322 [m/d/yyyy] "########"
++ kinds!A37 = 45322 [m/d/yyyy] "########"
++ kinds!A38 = 45322 [m/d/yyyy] "########"
++ kinds!A39 = 45322 [m/d/yyyy] "########"
++ kinds!A4 = 1 [General] "1"
++ kinds!A40 = 45322 [m/d/yyyy] "########"
++ kinds!A41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A42 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A43 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A44 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A45 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A46 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A47 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A48 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A5 = 1 [General] "1"
++ kinds!A50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!A51 = "pon" [General]
++ kinds!A52 = "pon" [General]
++ kinds!A53 = "pon" [General]
++ kinds!A54 = "pon" [General]
++ kinds!A55 = "pon" [General]
++ kinds!A56 = "pon" [General]
++ kinds!A57 = "pon" [General]
++ kinds!A58 = "pon" [General]
++ kinds!A59 = "pon" [General]
++ kinds!A6 = 1 [General] "1"
++ kinds!A60 = "pon" [General]
++ kinds!A61 = "x 1" [General]
++ kinds!A62 = "x 1" [General]
++ kinds!A63 = "x 1" [General]
++ kinds!A64 = "x 1" [General]
++ kinds!A65 = "x 1" [General]
++ kinds!A66 = "x 1" [General]
++ kinds!A67 = "x 1" [General]
++ kinds!A68 = "x 1" [General]
++ kinds!A69 = "x 1" [General]
++ kinds!A7 = 1 [General] "1"
++ kinds!A70 = "x 1" [General]
++ kinds!A71 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A72 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A73 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A74 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A75 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A76 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A77 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A78 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A79 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A8 = 1 [General] "1"
++ kinds!A80 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!A81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A82 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A83 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A84 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A9 = 1 [General] "1"
++ kinds!A90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!A91 = 2.5 [General] "2,5"
++ kinds!A92 = 2.5 [General] "2,5"
++ kinds!A93 = 2.5 [General] "2,5"
++ kinds!A94 = 2.5 [General] "2,5"
++ kinds!A95 = 2.5 [General] "2,5"
++ kinds!A96 = 2.5 [General] "2,5"
++ kinds!A97 = 2.5 [General] "2,5"
++ kinds!A98 = 2.5 [General] "2,5"
++ kinds!A99 = 2.5 [General] "2,5"
++ kinds!B1 = 1 [General] "1"
++ kinds!B10 = 1 [General] "1"
++ kinds!B100 = 2.5 [General] "2,5"
++ kinds!B11 = 3 [General] "3"
++ kinds!B12 = 3 [General] "3"
++ kinds!B13 = 3 [General] "3"
++ kinds!B14 = 3 [General] "3"
++ kinds!B15 = 3 [General] "3"
++ kinds!B16 = 3 [General] "3"
++ kinds!B17 = 3 [General] "3"
++ kinds!B18 = 3 [General] "3"
++ kinds!B19 = 3 [General] "3"
++ kinds!B2 = 2 [General] "2"
++ kinds!B20 = 3 [General] "3"
++ kinds!B21 = 45322 [m/d/yyyy] "########"
++ kinds!B22 = 45323 [m/d/yyyy] "1.02.2024"
++ kinds!B24 = 45323 [General] "45323"
++ kinds!B25 = 45323 [m/d/yyyy] "1.02.2024"
++ kinds!B26 = 45323 [m/d/yyyy] "1.02.2024"
++ kinds!B27 = 45351 [m/d/yyyy] "########"
++ kinds!B28 = 45688 [m/d/yyyy] "########"
++ kinds!B29 = 45322 [m/d/yyyy] "########"
++ kinds!B30 = 45322 [m/d/yyyy] "########"
++ kinds!B31 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B32 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B33 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B34 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B35 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B36 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B37 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B38 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B39 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B4 = 1 [General] "1"
++ kinds!B40 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!B42 = 45325 [m/d/yyyy] "3.02.2024"
++ kinds!B44 = 45325 [General] "45325"
++ kinds!B45 = 45325 [m/d/yyyy] "3.02.2024"
++ kinds!B46 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!B47 = 45353 [m/d/yyyy] "2.03.2024"
++ kinds!B48 = 45690 [m/d/yyyy] "2.02.2025"
++ kinds!B49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!B5 = 1 [General] "1"
++ kinds!B50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!B51 = "pon" [General]
++ kinds!B52 = "wt." [General]
++ kinds!B54 = "wt." [General]
++ kinds!B55 = "wt." [General]
++ kinds!B56 = "wt." [General]
++ kinds!B57 = "pon" [General]
++ kinds!B58 = "pon" [General]
++ kinds!B59 = "pon" [General]
++ kinds!B6 = 1 [General] "1"
++ kinds!B60 = "pon" [General]
++ kinds!B61 = "x 1" [General]
++ kinds!B62 = "x 2" [General]
++ kinds!B64 = "x 2" [General]
++ kinds!B65 = "x 1" [General]
++ kinds!B66 = "x 1" [General]
++ kinds!B67 = "x 1" [General]
++ kinds!B68 = "x 1" [General]
++ kinds!B69 = "x 1" [General]
++ kinds!B7 = 1 [General] "1"
++ kinds!B70 = "x 1" [General]
++ kinds!B71 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B72 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B73 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B74 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B75 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B76 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B77 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B78 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B79 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B8 = 1 [General] "1"
++ kinds!B80 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!B81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B82 = 0.375 [h:mm] "09:00"
++ kinds!B84 = 0.375 [General] "0,375"
++ kinds!B85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B9 = 2 [General] "2"
++ kinds!B90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!B91 = 2.5 [General] "2,5"
++ kinds!B92 = 3.5 [General] "3,5"
++ kinds!B94 = 2.5 [General] "2,5"
++ kinds!B95 = 2.5 [General] "2,5"
++ kinds!B96 = 2.5 [General] "2,5"
++ kinds!B97 = 2.5 [General] "2,5"
++ kinds!B98 = 2.5 [General] "2,5"
++ kinds!B99 = 3.5 [General] "3,5"
++ kinds!C1 = 1 [General] "1"
++ kinds!C10 = 1 [General] "1"
++ kinds!C100 = 2.5 [General] "2,5"
++ kinds!C11 = 1 [General] "1"
++ kinds!C12 = 5 [General] "5"
++ kinds!C14 = 5 [General] "5"
++ kinds!C15 = 1 [General] "1"
++ kinds!C16 = 1 [General] "1"
++ kinds!C17 = 1 [General] "1"
++ kinds!C18 = 1 [General] "1"
++ kinds!C19 = 5 [General] "5"
++ kinds!C2 = 3 [General] "3"
++ kinds!C20 = 9.00000000000001 [General] "9"
++ kinds!C21 = 45322 [m/d/yyyy] "########"
++ kinds!C22 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C24 = 45324 [General] "45324"
++ kinds!C25 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C26 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C27 = 45382 [m/d/yyyy] "########"
++ kinds!C28 = 46053 [m/d/yyyy] "########"
++ kinds!C29 = 45322 [m/d/yyyy] "########"
++ kinds!C30 = 45322 [m/d/yyyy] "########"
++ kinds!C31 = 45322 [m/d/yyyy] "########"
++ kinds!C32 = 45332 [m/d/yyyy] "########"
++ kinds!C34 = 45332 [General] "45332"
++ kinds!C35 = 45332 [m/d/yyyy] "########"
++ kinds!C36 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!C37 = 45351 [m/d/yyyy] "########"
++ kinds!C38 = 45688 [m/d/yyyy] "########"
++ kinds!C39 = 45322 [m/d/yyyy] "########"
++ kinds!C4 = 1 [General] "1"
++ kinds!C40 = 45322 [m/d/yyyy] "########"
++ kinds!C41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C42 = 45326 [m/d/yyyy] "4.02.2024"
++ kinds!C44 = 45326 [General] "45326"
++ kinds!C45 = 45326 [m/d/yyyy] "4.02.2024"
++ kinds!C46 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!C47 = 45384 [m/d/yyyy] "2.04.2024"
++ kinds!C48 = 46055 [m/d/yyyy] "2.02.2026"
++ kinds!C49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C5 = 1 [General] "1"
++ kinds!C50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!C51 = "pon" [General]
++ kinds!C52 = "śr." [General]
++ kinds!C54 = "śr." [General]
++ kinds!C55 = "śr." [General]
++ kinds!C56 = "śr." [General]
++ kinds!C57 = "pon" [General]
++ kinds!C58 = "pon" [General]
++ kinds!C59 = "pon" [General]
++ kinds!C6 = 1 [General] "1"
++ kinds!C60 = "pon" [General]
++ kinds!C61 = "x 1" [General]
++ kinds!C62 = "x 3" [General]
++ kinds!C64 = "x 3" [General]
++ kinds!C65 = "x 1" [General]
++ kinds!C66 = "x 1" [General]
++ kinds!C67 = "x 1" [General]
++ kinds!C68 = "x 1" [General]
++ kinds!C69 = "x 1" [General]
++ kinds!C7 = 1 [General] "1"
++ kinds!C70 = "x 1" [General]
++ kinds!C71 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!C72 = 45306 [m/d/yyyy] "########"
++ kinds!C74 = 45306 [General] "45306"
++ kinds!C75 = 45306 [m/d/yyyy] "########"
++ kinds!C76 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!C77 = 45323 [m/d/yyyy] "1.02.2024"
++ kinds!C78 = 45658 [m/d/yyyy] "1.01.2025"
++ kinds!C79 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!C8 = 1 [General] "1"
++ kinds!C80 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!C81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C82 = 0.416666666666667 [h:mm] "10:00"
++ kinds!C84 = 0.416666666666667 [General] "0,416667"
++ kinds!C85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C9 = 3 [General] "3"
++ kinds!C90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!C91 = 2.5 [General] "2,5"
++ kinds!C92 = 4.5 [General] "4,5"
++ kinds!C94 = 2.5 [General] "2,5"
++ kinds!C95 = 2.5 [General] "2,5"
++ kinds!C96 = 2.5 [General] "2,5"
++ kinds!C97 = 2.5 [General] "2,5"
++ kinds!C98 = 2.5 [General] "2,5"
++ kinds!C99 = 4.5 [General] "4,5"
++ kinds!D1 = 1 [General] "1"
++ kinds!D10 = 1 [General] "1"
++ kinds!D100 = 2.5 [General] "2,5"
++ kinds!D11 = 3 [General] "3"
++ kinds!D12 = 7 [General] "7"
++ kinds!D14 = 7 [General] "7"
++ kinds!D15 = 3 [General] "3"
++ kinds!D16 = 3 [General] "3"
++ kinds!D17 = 3 [General] "3"
++ kinds!D18 = 3 [General] "3"
++ kinds!D19 = 7 [General] "7"
++ kinds!D2 = 4 [General] "4"
++ kinds!D20 = 27 [General] "27"
++ kinds!D21 = 45322 [m/d/yyyy] "########"
++ kinds!D22 = 45325 [m/d/yyyy] "3.02.2024"
++ kinds!D24 = 45325 [General] "45325"
++ kinds!D25 = 45325 [m/d/yyyy] "3.02.2024"
++ kinds!D26 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D27 = 45412 [m/d/yyyy] "########"
++ kinds!D28 = 46418 [m/d/yyyy] "########"
++ kinds!D29 = 45322 [m/d/yyyy] "########"
++ kinds!D30 = 45322 [m/d/yyyy] "########"
++ kinds!D31 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D32 = 45337 [m/d/yyyy] "########"
++ kinds!D34 = 45337 [General] "45337"
++ kinds!D35 = 45337 [m/d/yyyy] "########"
++ kinds!D36 = 45334 [m/d/yyyy] "########"
++ kinds!D37 = 45358 [m/d/yyyy] "7.03.2024"
++ kinds!D38 = 45693 [m/d/yyyy] "5.02.2025"
++ kinds!D39 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D4 = 1 [General] "1"
++ kinds!D40 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!D42 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D44 = 45327 [General] "45327"
++ kinds!D45 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!D46 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!D47 = 45414 [m/d/yyyy] "2.05.2024"
++ kinds!D48 = 46420 [m/d/yyyy] "2.02.2027"
++ kinds!D49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!D5 = 1 [General] "1"
++ kinds!D50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!D51 = "pon" [General]
++ kinds!D52 = "czw." [General]
++ kinds!D54 = "czw." [General]
++ kinds!D55 = "czw." [General]
++ kinds!D56 = "czw." [General]
++ kinds!D57 = "pon" [General]
++ kinds!D58 = "pon" [General]
++ kinds!D59 = "pon" [General]
++ kinds!D6 = 1 [General] "1"
++ kinds!D60 = "pon" [General]
++ kinds!D61 = "x 1" [General]
++ kinds!D62 = "x 4" [General]
++ kinds!D64 = "x 4" [General]
++ kinds!D65 = "x 1" [General]
++ kinds!D66 = "x 1" [General]
++ kinds!D67 = "x 1" [General]
++ kinds!D68 = "x 1" [General]
++ kinds!D69 = "x 1" [General]
++ kinds!D7 = 1 [General] "1"
++ kinds!D70 = "x 1" [General]
++ kinds!D71 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!D72 = 45313 [m/d/yyyy] "########"
++ kinds!D74 = 45313 [General] "45313"
++ kinds!D75 = 45313 [m/d/yyyy] "########"
++ kinds!D76 = 45306 [m/d/yyyy] "########"
++ kinds!D77 = 45330 [m/d/yyyy] "8.02.2024"
++ kinds!D78 = 45665 [m/d/yyyy] "8.01.2025"
++ kinds!D79 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!D8 = 1 [General] "1"
++ kinds!D80 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!D81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D82 = 0.458333333333333 [h:mm] "11:00"
++ kinds!D84 = 0.458333333333333 [General] "0,458333"
++ kinds!D85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D9 = 4 [General] "4"
++ kinds!D90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!D91 = 2.5 [General] "2,5"
++ kinds!D92 = 5.5 [General] "5,5"
++ kinds!D94 = 2.5 [General] "2,5"
++ kinds!D95 = 2.5 [General] "2,5"
++ kinds!D96 = 2.5 [General] "2,5"
++ kinds!D97 = 2.5 [General] "2,5"
++ kinds!D98 = 2.5 [General] "2,5"
++ kinds!D99 = 5.5 [General] "5,5"
++ kinds!E1 = 1 [General] "1"
++ kinds!E10 = 1 [General] "1"
++ kinds!E100 = 2.5 [General] "2,5"
++ kinds!E11 = 1 [General] "1"
++ kinds!E12 = 9 [General] "9"
++ kinds!E14 = 9 [General] "9"
++ kinds!E15 = 1 [General] "1"
++ kinds!E16 = 1 [General] "1"
++ kinds!E17 = 1 [General] "1"
++ kinds!E18 = 1 [General] "1"
++ kinds!E19 = 9 [General] "9"
++ kinds!E2 = 5 [General] "5"
++ kinds!E20 = 81.0000000000001 [General] "81"
++ kinds!E21 = 45322 [m/d/yyyy] "########"
++ kinds!E22 = 45326 [m/d/yyyy] "4.02.2024"
++ kinds!E24 = 45326 [General] "45326"
++ kinds!E25 = 45326 [m/d/yyyy] "4.02.2024"
++ kinds!E26 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!E27 = 45443 [m/d/yyyy] "########"
++ kinds!E28 = 46783 [m/d/yyyy] "########"
++ kinds!E29 = 45322 [m/d/yyyy] "########"
++ kinds!E30 = 45322 [m/d/yyyy] "########"
++ kinds!E31 = 45322 [m/d/yyyy] "########"
++ kinds!E32 = 45342 [m/d/yyyy] "########"
++ kinds!E34 = 45342 [General] "45342"
++ kinds!E35 = 45342 [m/d/yyyy] "########"
++ kinds!E36 = 45336 [m/d/yyyy] "########"
++ kinds!E37 = 45382 [m/d/yyyy] "########"
++ kinds!E38 = 46053 [m/d/yyyy] "########"
++ kinds!E39 = 45322 [m/d/yyyy] "########"
++ kinds!E4 = 1 [General] "1"
++ kinds!E40 = 45322 [m/d/yyyy] "########"
++ kinds!E41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!E42 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!E44 = 45328 [General] "45328"
++ kinds!E45 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!E46 = 45330 [m/d/yyyy] "8.02.2024"
++ kinds!E47 = 45445 [m/d/yyyy] "2.06.2024"
++ kinds!E48 = 46785 [m/d/yyyy] "2.02.2028"
++ kinds!E49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!E5 = 1 [General] "1"
++ kinds!E50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!E51 = "pon" [General]
++ kinds!E52 = "pt." [General]
++ kinds!E54 = "pt." [General]
++ kinds!E55 = "pt." [General]
++ kinds!E56 = "pt." [General]
++ kinds!E57 = "pon" [General]
++ kinds!E58 = "pon" [General]
++ kinds!E59 = "pon" [General]
++ kinds!E6 = 1 [General] "1"
++ kinds!E60 = "pon" [General]
++ kinds!E61 = "x 1" [General]
++ kinds!E62 = "x 5" [General]
++ kinds!E64 = "x 5" [General]
++ kinds!E65 = "x 1" [General]
++ kinds!E66 = "x 1" [General]
++ kinds!E67 = "x 1" [General]
++ kinds!E68 = "x 1" [General]
++ kinds!E69 = "x 1" [General]
++ kinds!E7 = 1 [General] "1"
++ kinds!E70 = "x 1" [General]
++ kinds!E71 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!E72 = 45320 [m/d/yyyy] "########"
++ kinds!E74 = 45320 [General] "45320"
++ kinds!E75 = 45320 [m/d/yyyy] "########"
++ kinds!E76 = 45306 [m/d/yyyy] "########"
++ kinds!E77 = 45352 [m/d/yyyy] "1.03.2024"
++ kinds!E78 = 46023 [m/d/yyyy] "1.01.2026"
++ kinds!E79 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!E8 = 1 [General] "1"
++ kinds!E80 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!E81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E82 = 0.5 [h:mm] "12:00"
++ kinds!E84 = 0.5 [General] "0,5"
++ kinds!E85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E9 = 5 [General] "5"
++ kinds!E90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!E91 = 2.5 [General] "2,5"
++ kinds!E92 = 6.5 [General] "6,5"
++ kinds!E94 = 2.5 [General] "2,5"
++ kinds!E95 = 2.5 [General] "2,5"
++ kinds!E96 = 2.5 [General] "2,5"
++ kinds!E97 = 2.5 [General] "2,5"
++ kinds!E98 = 2.5 [General] "2,5"
++ kinds!E99 = 6.5 [General] "6,5"
++ kinds!F1 = 1 [General] "1"
++ kinds!F10 = 1 [General] "1"
++ kinds!F100 = 2.5 [General] "2,5"
++ kinds!F11 = 3 [General] "3"
++ kinds!F12 = 11 [General] "11"
++ kinds!F14 = 11 [General] "11"
++ kinds!F15 = 3 [General] "3"
++ kinds!F16 = 3 [General] "3"
++ kinds!F17 = 3 [General] "3"
++ kinds!F18 = 3 [General] "3"
++ kinds!F19 = 11 [General] "11"
++ kinds!F2 = 6 [General] "6"
++ kinds!F20 = 243 [General] "243"
++ kinds!F21 = 45322 [m/d/yyyy] "########"
++ kinds!F22 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F24 = 45327 [General] "45327"
++ kinds!F25 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F26 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!F27 = 45473 [m/d/yyyy] "########"
++ kinds!F28 = 47149 [m/d/yyyy] "########"
++ kinds!F29 = 45322 [m/d/yyyy] "########"
++ kinds!F30 = 45322 [m/d/yyyy] "########"
++ kinds!F31 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F32 = 45347 [m/d/yyyy] "########"
++ kinds!F34 = 45347 [General] "45347"
++ kinds!F35 = 45347 [m/d/yyyy] "########"
++ kinds!F36 = 45341 [m/d/yyyy] "########"
++ kinds!F37 = 45387 [m/d/yyyy] "5.04.2024"
++ kinds!F38 = 46058 [m/d/yyyy] "5.02.2026"
++ kinds!F39 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F4 = 1 [General] "1"
++ kinds!F40 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!F42 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!F44 = 45329 [General] "45329"
++ kinds!F45 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!F46 = 45331 [m/d/yyyy] "9.02.2024"
++ kinds!F47 = 45475 [m/d/yyyy] "2.07.2024"
++ kinds!F48 = 47151 [m/d/yyyy] "2.02.2029"
++ kinds!F49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!F5 = 1 [General] "1"
++ kinds!F50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!F51 = "pon" [General]
++ kinds!F52 = "sob." [General]
++ kinds!F54 = "sob." [General]
++ kinds!F55 = "sob." [General]
++ kinds!F56 = "pon." [General]
++ kinds!F57 = "pon" [General]
++ kinds!F58 = "pon" [General]
++ kinds!F59 = "pon" [General]
++ kinds!F6 = 1 [General] "1"
++ kinds!F60 = "pon" [General]
++ kinds!F61 = "x 1" [General]
++ kinds!F62 = "x 6" [General]
++ kinds!F64 = "x 6" [General]
++ kinds!F65 = "x 1" [General]
++ kinds!F66 = "x 1" [General]
++ kinds!F67 = "x 1" [General]
++ kinds!F68 = "x 1" [General]
++ kinds!F69 = "x 1" [General]
++ kinds!F7 = 1 [General] "1"
++ kinds!F70 = "x 1" [General]
++ kinds!F71 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!F72 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F74 = 45327 [General] "45327"
++ kinds!F75 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!F76 = 45313 [m/d/yyyy] "########"
++ kinds!F77 = 45359 [m/d/yyyy] "8.03.2024"
++ kinds!F78 = 46030 [m/d/yyyy] "8.01.2026"
++ kinds!F79 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!F8 = 1 [General] "1"
++ kinds!F80 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!F81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F82 = 0.541666666666667 [h:mm] "13:00"
++ kinds!F84 = 0.541666666666667 [General] "0,541667"
++ kinds!F85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F9 = 6 [General] "6"
++ kinds!F90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!F91 = 2.5 [General] "2,5"
++ kinds!F92 = 7.5 [General] "7,5"
++ kinds!F94 = 2.5 [General] "2,5"
++ kinds!F95 = 2.5 [General] "2,5"
++ kinds!F96 = 2.5 [General] "2,5"
++ kinds!F97 = 2.5 [General] "2,5"
++ kinds!F98 = 2.5 [General] "2,5"
++ kinds!F99 = 7.5 [General] "7,5"
++ kinds!G1 = 1 [General] "1"
++ kinds!G10 = 1 [General] "1"
++ kinds!G100 = 2.5 [General] "2,5"
++ kinds!G11 = 1 [General] "1"
++ kinds!G12 = 13 [General] "13"
++ kinds!G14 = 13 [General] "13"
++ kinds!G15 = 1 [General] "1"
++ kinds!G16 = 1 [General] "1"
++ kinds!G17 = 1 [General] "1"
++ kinds!G18 = 1 [General] "1"
++ kinds!G19 = 13 [General] "13"
++ kinds!G2 = 7 [General] "7"
++ kinds!G20 = 729.000000000001 [General] "729"
++ kinds!G21 = 45322 [m/d/yyyy] "########"
++ kinds!G22 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!G24 = 45328 [General] "45328"
++ kinds!G25 = 45328 [m/d/yyyy] "6.02.2024"
++ kinds!G26 = 45330 [m/d/yyyy] "8.02.2024"
++ kinds!G27 = 45504 [m/d/yyyy] "########"
++ kinds!G28 = 47514 [m/d/yyyy] "########"
++ kinds!G29 = 45322 [m/d/yyyy] "########"
++ kinds!G30 = 45322 [m/d/yyyy] "########"
++ kinds!G31 = 45322 [m/d/yyyy] "########"
++ kinds!G32 = 45352 [m/d/yyyy] "1.03.2024"
++ kinds!G34 = 45352 [General] "45352"
++ kinds!G35 = 45352 [m/d/yyyy] "1.03.2024"
++ kinds!G36 = 45343 [m/d/yyyy] "########"
++ kinds!G37 = 45412 [m/d/yyyy] "########"
++ kinds!G38 = 46418 [m/d/yyyy] "########"
++ kinds!G39 = 45322 [m/d/yyyy] "########"
++ kinds!G4 = 1 [General] "1"
++ kinds!G40 = 45322 [m/d/yyyy] "########"
++ kinds!G41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!G42 = 45330 [m/d/yyyy] "8.02.2024"
++ kinds!G44 = 45330 [General] "45330"
++ kinds!G45 = 45330 [m/d/yyyy] "8.02.2024"
++ kinds!G46 = 45334 [m/d/yyyy] "########"
++ kinds!G47 = 45506 [m/d/yyyy] "2.08.2024"
++ kinds!G48 = 47516 [m/d/yyyy] "2.02.2030"
++ kinds!G49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!G5 = 1 [General] "1"
++ kinds!G50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!G51 = "pon" [General]
++ kinds!G52 = "niedz." [General]
++ kinds!G54 = "niedz." [General]
++ kinds!G55 = "niedz." [General]
++ kinds!G56 = "wt." [General]
++ kinds!G57 = "pon" [General]
++ kinds!G58 = "pon" [General]
++ kinds!G59 = "pon" [General]
++ kinds!G6 = 1 [General] "1"
++ kinds!G60 = "pon" [General]
++ kinds!G61 = "x 1" [General]
++ kinds!G62 = "x 7" [General]
++ kinds!G64 = "x 7" [General]
++ kinds!G65 = "x 1" [General]
++ kinds!G66 = "x 1" [General]
++ kinds!G67 = "x 1" [General]
++ kinds!G68 = "x 1" [General]
++ kinds!G69 = "x 1" [General]
++ kinds!G7 = 1 [General] "1"
++ kinds!G70 = "x 1" [General]
++ kinds!G71 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!G72 = 45334 [m/d/yyyy] "########"
++ kinds!G74 = 45334 [General] "45334"
++ kinds!G75 = 45334 [m/d/yyyy] "########"
++ kinds!G76 = 45313 [m/d/yyyy] "########"
++ kinds!G77 = 45383 [m/d/yyyy] "1.04.2024"
++ kinds!G78 = 46388 [m/d/yyyy] "1.01.2027"
++ kinds!G79 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!G8 = 1 [General] "1"
++ kinds!G80 = 45292 [m/d/yyyy] "1.01.2024"
++ kinds!G81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G82 = 0.583333333333333 [h:mm] "14:00"
++ kinds!G84 = 0.583333333333333 [General] "0,583333"
++ kinds!G85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G9 = 7 [General] "7"
++ kinds!G90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!G91 = 2.5 [General] "2,5"
++ kinds!G92 = 8.5 [General] "8,5"
++ kinds!G94 = 2.5 [General] "2,5"
++ kinds!G95 = 2.5 [General] "2,5"
++ kinds!G96 = 2.5 [General] "2,5"
++ kinds!G97 = 2.5 [General] "2,5"
++ kinds!G98 = 2.5 [General] "2,5"
++ kinds!G99 = 8.5 [General] "8,5"
++ kinds!H1 = 1 [General] "1"
++ kinds!H10 = 1 [General] "1"
++ kinds!H100 = 2.5 [General] "2,5"
++ kinds!H11 = 3 [General] "3"
++ kinds!H12 = 15 [General] "15"
++ kinds!H14 = 15 [General] "15"
++ kinds!H15 = 3 [General] "3"
++ kinds!H16 = 3 [General] "3"
++ kinds!H17 = 3 [General] "3"
++ kinds!H18 = 3 [General] "3"
++ kinds!H19 = 15 [General] "15"
++ kinds!H2 = 8 [General] "8"
++ kinds!H20 = 2187 [General] "2187"
++ kinds!H21 = 45322 [m/d/yyyy] "########"
++ kinds!H22 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!H24 = 45329 [General] "45329"
++ kinds!H25 = 45329 [m/d/yyyy] "7.02.2024"
++ kinds!H26 = 45331 [m/d/yyyy] "9.02.2024"
++ kinds!H27 = 45535 [m/d/yyyy] "########"
++ kinds!H28 = 47879 [m/d/yyyy] "########"
++ kinds!H29 = 45322 [m/d/yyyy] "########"
++ kinds!H30 = 45322 [m/d/yyyy] "########"
++ kinds!H31 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!H32 = 45357 [m/d/yyyy] "6.03.2024"
++ kinds!H34 = 45357 [General] "45357"
++ kinds!H35 = 45357 [m/d/yyyy] "6.03.2024"
++ kinds!H36 = 45348 [m/d/yyyy] "########"
++ kinds!H37 = 45418 [m/d/yyyy] "6.05.2024"
++ kinds!H38 = 46423 [m/d/yyyy] "5.02.2027"
++ kinds!H39 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!H4 = 1 [General] "1"
++ kinds!H40 = 45327 [m/d/yyyy] "5.02.2024"
++ kinds!H41 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!H42 = 45331 [m/d/yyyy] "9.02.2024"
++ kinds!H44 = 45331 [General] "45331"
++ kinds!H45 = 45331 [m/d/yyyy] "9.02.2024"
++ kinds!H46 = 45335 [m/d/yyyy] "########"
++ kinds!H47 = 45537 [m/d/yyyy] "2.09.2024"
++ kinds!H48 = 47881 [m/d/yyyy] "2.02.2031"
++ kinds!H49 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!H5 = 1 [General] "1"
++ kinds!H50 = 45324 [m/d/yyyy] "2.02.2024"
++ kinds!H51 = "pon" [General]
++ kinds!H52 = "pon." [General]
++ kinds!H54 = "pon." [General]
++ kinds!H55 = "pon." [General]
++ kinds!H56 = "śr." [General]
++ kinds!H57 = "pon" [General]
++ kinds!H58 = "pon" [General]
++ kinds!H59 = "pon" [General]
++ kinds!H6 = 1 [General] "1"
++ kinds!H60 = "pon" [General]
++ kinds!H61 = "x 1" [General]
++ kinds!H62 = "x 8" [General]
++ kinds!H64 = "x 8" [General]
++ kinds!H65 = "x 1" [General]
++ kinds!H66 = "x 1" [General]
++ kinds!H67 = "x 1" [General]
++ kinds!H68 = "x 1" [General]
++ kinds!H69 = "x 1" [General]
++ kinds!H7 = 1 [General] "1"
++ kinds!H70 = "x 1" [General]
++ kinds!H71 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!H72 = 45341 [m/d/yyyy] "########"
++ kinds!H74 = 45341 [General] "45341"
++ kinds!H75 = 45341 [m/d/yyyy] "########"
++ kinds!H76 = 45320 [m/d/yyyy] "########"
++ kinds!H77 = 45390 [m/d/yyyy] "8.04.2024"
++ kinds!H78 = 46395 [m/d/yyyy] "8.01.2027"
++ kinds!H79 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!H8 = 1 [General] "1"
++ kinds!H80 = 45299 [m/d/yyyy] "8.01.2024"
++ kinds!H81 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H82 = 0.625 [h:mm] "15:00"
++ kinds!H84 = 0.625 [General] "0,625"
++ kinds!H85 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H86 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H87 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H88 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H89 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H9 = 8 [General] "8"
++ kinds!H90 = 0.33333333333333331 [h:mm] "08:00"
++ kinds!H91 = 2.5 [General] "2,5"
++ kinds!H92 = 9.5 [General] "9,5"
++ kinds!H94 = 2.5 [General] "2,5"
++ kinds!H95 = 2.5 [General] "2,5"
++ kinds!H96 = 2.5 [General] "2,5"
++ kinds!H97 = 2.5 [General] "2,5"
++ kinds!H98 = 2.5 [General] "2,5"
++ kinds!H99 = 9.5 [General] "9,5"
++ ~sheets = S1|back|kinds
+> text	A1
+= "1"
+> addsheet	block
++ ~sheets = S1|back|kinds|block
+> quiet	1
+> in	A1	1
+> in	B1	a
+> f	C1	=A1*2
+> in	D1	2024-01-01
+> in	A2	2
+> in	B2	b
+> f	C2	=A2*2
+> in	D2	2024-01-02
+> in	B3	c
+> f	C3	=$A$1+A3
+> quiet	0
++ block!A1 = 1 [General] "1"
++ block!A2 = 2 [General] "2"
++ block!B1 = "a" [General]
++ block!B2 = "b" [General]
++ block!B3 = "c" [General]
++ block!C1 = =A1*2 -> 2 [General] "2"
++ block!C2 = =A2*2 -> 4 [General] "4"
++ block!C3 = =$A$1+A3 -> 1 [General] "1"
++ block!D1 = 45292 [m/d/yyyy] "1.01.2024"
++ block!D2 = 45293 [m/d/yyyy] "2.01.2024"
+> bold	A1:D1	1
+> fillseries	A1:D3	A1:D9	0
++ block!A4 = 3 [General] "3"
++ block!A5 = 4 [General] "4"
++ block!A7 = 5 [General] "5"
++ block!A8 = 6 [General] "6"
++ block!B4 = "a" [General]
++ block!B5 = "b" [General]
++ block!B6 = "c" [General]
++ block!B7 = "a" [General]
++ block!B8 = "b" [General]
++ block!B9 = "c" [General]
++ block!C4 = =A4*2 -> 6 [General] "6"
++ block!C5 = =A5*2 -> 8 [General] "8"
++ block!C6 = =$A$1+A6 -> 1 [General] "1"
++ block!C7 = =A7*2 -> 10 [General] "10"
++ block!C8 = =A8*2 -> 12 [General] "12"
++ block!C9 = =$A$1+A9 -> 1 [General] "1"
++ block!D4 = 45294 [m/d/yyyy] "3.01.2024"
++ block!D5 = 45295 [m/d/yyyy] "4.01.2024"
++ block!D7 = 45296 [m/d/yyyy] "5.01.2024"
++ block!D8 = 45297 [m/d/yyyy] "6.01.2024"
+> fillseries	A1:D1	A1:H1	0
++ block!E1 = 2 [General] "2"
++ block!F1 = "a" [General]
++ block!G1 = =E1*2 -> 4 [General] "4"
++ block!H1 = 45293 [m/d/yyyy] "2.01.2024"
+> f	J1	=A1
++ block!J1 = =A1 -> 1 [General] "1"
+> f	K1	=$A1
++ block!K1 = =$A1 -> 1 [General] "1"
+> f	L1	=A$1
++ block!L1 = =A$1 -> 1 [General] "1"
+> fillseries	J1:L1	J1:L4	0
++ block!J2 = =A2 -> 2 [General] "2"
++ block!J3 = =A3 -> 0 [General] "0"
++ block!J4 = =A4 -> 3 [General] "3"
++ block!K2 = =$A2 -> 2 [General] "2"
++ block!K3 = =$A3 -> 0 [General] "0"
++ block!K4 = =$A4 -> 3 [General] "3"
++ block!L2 = =A$1 -> 1 [General] "1"
++ block!L3 = =A$1 -> 1 [General] "1"
++ block!L4 = =A$1 -> 1 [General] "1"
+> fillseries	J1:L4	J1:P4	0
++ block!M1 = =D1 -> 45292 [General] "45292"
++ block!M2 = =D2 -> 45293 [General] "45293"
++ block!M3 = =D3 -> 0 [General] "0"
++ block!M4 = =D4 -> 45294 [General] "45294"
++ block!N1 = =$A1 -> 1 [General] "1"
++ block!N2 = =$A2 -> 2 [General] "2"
++ block!N3 = =$A3 -> 0 [General] "0"
++ block!N4 = =$A4 -> 3 [General] "3"
++ block!O1 = =D$1 -> 45292 [General] "45292"
++ block!O2 = =D$1 -> 45292 [General] "45292"
++ block!O3 = =D$1 -> 45292 [General] "45292"
++ block!O4 = =D$1 -> 45292 [General] "45292"
++ block!P1 = =G1 -> 4 [General] "4"
++ block!P2 = =G2 -> 0 [General] "0"
++ block!P3 = =G3 -> 0 [General] "0"
++ block!P4 = =G4 -> 0 [General] "0"
+> f	J10	=A1
++ block!J10 = =A1 -> 1 [General] "1"
+> fillseries	J10	J8:J10	0
++ block!J8 = =#REF! -> #REF! [General]
++ block!J9 = =#REF! -> #REF! [General]
+> down	A1:D3
++ block!A2 = 1 [General] "1"
++ block!A3 = 1 [General] "1"
++ block!B2 = "a" [General]
++ block!B3 = "a" [General]
++ block!C2 = =A2*2 -> 2 [General] "2"
++ block!C3 = =A3*2 -> 2 [General] "2"
++ block!D2 = 45292 [m/d/yyyy] "1.01.2024"
++ block!D3 = 45292 [m/d/yyyy] "1.01.2024"
++ block!J2 = =A2 -> 1 [General] "1"
++ block!J3 = =A3 -> 1 [General] "1"
++ block!K2 = =$A2 -> 1 [General] "1"
++ block!K3 = =$A3 -> 1 [General] "1"
++ block!M2 = =D2 -> 45292 [General] "45292"
++ block!M3 = =D3 -> 45292 [General] "45292"
++ block!N2 = =$A2 -> 1 [General] "1"
++ block!N3 = =$A3 -> 1 [General] "1"
+> right	A5:D6
+- block!B6
+- block!C6
++ block!B5 = 4 [General] "4"
++ block!C5 = 4 [General] "4"
++ block!D5 = 4 [General] "4"
+> up	A5:D7
++ block!A5 = 5 [General] "5"
++ block!A6 = 5 [General] "5"
++ block!B5 = "a" [General]
++ block!B6 = "a" [General]
++ block!C5 = =A5*2 -> 10 [General] "10"
++ block!C6 = =A6*2 -> 10 [General] "10"
++ block!D5 = 45296 [m/d/yyyy] "5.01.2024"
++ block!D6 = 45296 [m/d/yyyy] "5.01.2024"
+> left	A8:D9
+- block!B9
+- block!C9
++ block!A8 = 45297 [m/d/yyyy] "6.01.2024"
++ block!B8 = 45297 [m/d/yyyy] "6.01.2024"
++ block!C8 = 45297 [m/d/yyyy] "6.01.2024"

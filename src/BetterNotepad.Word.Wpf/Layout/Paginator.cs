@@ -398,6 +398,9 @@ internal sealed class Paginator
             var shared = x.Modern ? new NoteArea(x, owner._filler, rest) : null;
             // a new section keeps the space before its first paragraph, as far as it is more than the space after the one above
             if (start.PageOfSection == 0 && start.Section > 0 && start.Pos.AtBlockStart && !PartAt(start.Section).IsNotes) above = LastFormat(start.Section - 1);
+            // up to Word 2010 so does a paragraph that asks for a page of its own
+            else if (!x.Modern && start.Pos is { AtBlockStart: true, Block: > 0 and var first } && !PartAt(start.Section).IsNotes && owner._blocks[first] is Paragraph opening && owner._blocks[first - 1] is Paragraph closing
+                     && x.Styles.Resolve(opening.Props).PageBreakBefore) above = x.Styles.Resolve(closing.Props);
             var found = new HashSet<object>(ReferenceEqualityComparer.Instance);
             while (true)
             {
@@ -424,14 +427,16 @@ internal sealed class Paginator
                 if (part.Props.VJustify && cols.Count == 1 && band == 0 && !continued && filled.Result[0] is { Notes.Count: 0 } only && !filled.Areas.Exists(n => n.Used)) Spread(only, bottom - y);
                 if (filled.Result[^1].Next is null && cols.Count > 1 && continued)
                 {
-                    // the columns of a section that ends in the middle of a page are made equally long; the space after its last paragraph counts
-                    double low = 0, high = bottom - y;
-                    for (var i = 0; i < 24 && high - low > 0.05; i++)
+                    // The columns of a section that ends in the middle of a page are made equally long. Word does not look for the least height: it begins with
+                    // all the text (the space after each paragraph counts) shared out evenly over their widths and adds ten points until everything finds room. The space after
+                    // the last paragraph may hang over, and so may the line spacing of the last line of a column.
+                    var most = bottom - y;
+                    for (var height = filled.Result.Sum(r => (r.Height + r.SpaceBelow) * r.Width) / cols.Sum(c => c.Width); height < most; height += 10)
                     {
-                        var middle = (low + high) / 2;
-                        var trial = FillColumns(middle, pos, rest);
-                        if (trial.Result[^1].Next is null && trial.Result.Count <= cols.Count && trial.Result[^1].Height + trial.Result[^1].SpaceBelow <= middle + 0.01 && trial.Result.TrueForAll(r => r.Height <= middle + 0.01 && !r.Torn)) (high, filled) = (middle, trial);
-                        else low = middle;
+                        var trial = FillColumns(height, pos, rest);
+                        if (trial.Result[^1].Next is not null || !trial.Result.TrueForAll(r => r.Height - Hanging(r) <= height + 0.01 && !r.Torn)) continue;
+                        filled = trial;
+                        break;
                     }
                     shared?.Begin(noted, 0, 0);
                     foreach (var r in filled.Result) shared?.Add(r.Notes, double.PositiveInfinity);
@@ -510,6 +515,8 @@ internal sealed class Paginator
                     if (pieces.Count > 0) notes.Add(new PlacedNotes(area, pieces, height, NoteSettings.Of(part.Props, x.Settings, false).Place == "beneathText" ? Math.Min(textEnd, bottom - height) : null));
                     return over;
                 }
+
+                static double Hanging(FillResult r) => r.Items.Count > 0 && r.Items[^1] is PlacedParagraph { Lines.Count: > 0 } p ? p.Lines[^1].Line.Height - p.Lines[^1].Line.Needed : 0;
 
                 (List<FillResult> Result, List<NoteArea> Areas) FillColumns(double height, FlowPos origin, NoteRest? carried)
                 {

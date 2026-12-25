@@ -1,0 +1,45 @@
+# A dashboard of dynamic arrays: spills that grow and shrink, formulas reading spills with #, a spill that is blocked.
+[Sprzedaż]
+A1 ¦ Data ¦ Region ¦ Produkt ¦ Sztuk ¦ Cena
+A2 ¦ 45292 ¦ Północ ¦ Stół ¦ 3 ¦ 450
+A3 ¦ 45294 ¦ Południe ¦ Krzesło ¦ 12 ¦ 120.5
+A4 ¦ 45301 ¦ Północ ¦ Lampa ¦ 7 ¦ 89.99
+A5 ¦ 45325 ¦ Wschód ¦ Stół ¦ 1 ¦ 480
+A6 ¦ 45330 ¦ Zachód ¦ Krzesło ¦ 4 ¦ 119
+A7 ¦ 45340 ¦ Północ ¦ Krzesło ¦ 8 ¦ 120.5
+A8 ¦ 45352 ¦ Południe ¦ Stół ¦ 2 ¦ 455
+A9 ¦ 45360 ¦ Wschód ¦ Lampa ¦ 20 ¦ 79.99
+A10 ¦ 45371 ¦ Zachód ¦ Lampa ¦ 1 ¦ 89.99
+table Sprzedaż A1:E10
+[Pulpit]
+A1 ¦ Region ¦ (wszystkie) ¦ Od ¦ 45292 ¦ Do ¦ 45382 ¦ Pierwsze ¦ 3
+A3 ¦ =SORT(UNIQUE(Sprzedaż[Region]))
+B3 ¦ =SUMIFS(Sprzedaż[Sztuk],Sprzedaż[Region],A3#)
+C3 ¦ =MAP(A3#,LAMBDA(r,SUM((Sprzedaż[Region]=r)*Sprzedaż[Sztuk]*Sprzedaż[Cena])))
+D3 ¦ =C3#/SUM(C3#)
+A10 ¦ =TAKE(SORTBY(HSTACK(A3#,C3#),C3#,-1),H1)
+D10 ¦ =TRANSPOSE(SORT(UNIQUE(Sprzedaż[Produkt])))
+D11 ¦ =SUMIFS(Sprzedaż[Sztuk],Sprzedaż[Region],INDEX(A10#,0,1),Sprzedaż[Produkt],D10#)
+H3 ¦ =LET(d,Sprzedaż,f,FILTER(d,(IF(B1="(wszystkie)",TRUE,INDEX(d,0,2)=B1))*(INDEX(d,0,1)>=D1)*(INDEX(d,0,1)<=F1),"brak"),SORT(f,5,-1))
+A20 ¦ Wierszy ¦ =ROWS(H3#) ¦ =COUNTA(A3#) ¦ =SUM(D3#) ¦ =MAX(INDEX(H3#,0,1)) ¦ =@H3#
+A21 ¦ Miesiące ¦ =TEXT(EDATE(D1,SEQUENCE(1,3,0)),"mmmm")
+A22 ¦ Obrót ¦ =LET(m,EDATE(D1,SEQUENCE(1,3,0)),MAP(m,LAMBDA(x,SUMPRODUCT((Sprzedaż[Data]>=x)*(Sprzedaż[Data]<EDATE(x,1))*Sprzedaż[Sztuk]*Sprzedaż[Cena]))))
+A23 ¦ Narastająco ¦ =SCAN(0,B22#,LAMBDA(a,b,a+b))
+A24 ¦ Najlepszy ¦ =XLOOKUP(MAX(C3#),C3#,A3#) ¦ =INDEX(SORTBY(A3#,B3#,-1),1) ¦ =TEXTJOIN(", ",TRUE,A3#&": "&TEXT(D3#,"0%"))
+--- one region
+set ¦ Pulpit ¦ B1 ¦ s ¦ Północ
+--- a region nobody knows
+set ¦ Pulpit ¦ B1 ¦ s ¦ Centrum
+--- all again, fewer in front
+set ¦ Pulpit ¦ B1 ¦ s ¦ (wszystkie)
+set ¦ Pulpit ¦ H1 ¦ n ¦ 1
+--- a new region makes the spills longer
+set ¦ Sprzedaż ¦ B10 ¦ s ¦ Centrum
+--- a new product makes one wider
+set ¦ Sprzedaż ¦ C9 ¦ s ¦ Dywan
+--- something in the way
+set ¦ Pulpit ¦ A5 ¦ s ¦ tu stoi
+--- out of the way again
+clear ¦ Pulpit ¦ A5
+--- another period
+set ¦ Pulpit ¦ D1 ¦ n ¦ 45323

@@ -22,8 +22,12 @@ internal interface IEvaluationHost
 /// <summary>Computes one formula: walks the tree with Excel's conversions, broadcasting and implicit intersection.</summary>
 internal sealed partial class Evaluator(ICellSource source, CalcOptions options, IEvaluationHost? host = null)
 {
+    /// <summary>The characters a cell holds.</summary>
+    private const int MaxText = 32767;
     private const int MaxCells = 4_000_000, MaxCallDepth = 3000;
     private int _depth, _names, _calls;
+    /// <summary>The operator a formula ends with. Only its result is cleaned of rounding noise: 0.1+0.2-0.3 is 0, (0.1+0.2-0.3) and 0.1+0.2-0.3+0 are not.</summary>
+    private BinaryNode? _last;
 
     public CancellationToken Cancel { get; set; }
 
@@ -48,16 +52,24 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         ArrayMode = arrayMode;
         Scope = null;
         _depth = _names = 0;
+        _inBookName = false;
     }
+
+    /// <summary>The last formula met something that is not computed here (<see cref="Formulas.Outside"/>); a result it had stays.</summary>
+    public bool KeepsStored { get; private set; }
 
     /// <summary>The result of a whole formula: a value, or an array for dynamic formulas.</summary>
     public CellValue Result(Node node)
     {
+        _last = node as BinaryNode;
+        KeepsStored = false;
         try
         {
             var o = Eval(node);
             if (o.Lambda is not null) return CellValue.Of(CellError.Calc);
             var v = Value(o);
+            // A whole column has room only from the first row on, a whole row only from the first column on.
+            if (ArrayMode && o.Ref is { Areas: [{ Range: var all }] } && (all.Rows == CellRef.MaxRows && Row > 0 || all.Columns == CellRef.MaxColumns && Column > 0)) return CellValue.Of(CellError.Spill);
             if (v.Kind == ValueKind.Array)
             {
                 var a = v.Array;
@@ -67,6 +79,11 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
             return Plain(v);
         }
         catch (EvalError e) { return CellValue.Of(e.Error); }
+        catch (NotComputed)
+        {
+            KeepsStored = true;
+            return CellValue.Of(CellError.NA);
+        }
         catch (Exception e) when (IsArithmetic(e)) { return CellValue.Of(CellError.Value); }
 
         static CellValue Plain(CellValue v) => v.IsEmpty ? CellValue.Of(0.0) : v;
@@ -112,26 +129,25 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         if (args.Length > lambda.Parameters.Length || args.Length < lambda.Required) return CellError.Value;
         if ((++_calls & 1023) == 0) Cancel.ThrowIfCancellationRequested();
         if (++_depth > MaxCallDepth || !RuntimeHelpers.TryEnsureSufficientExecutionStack()) throw new EvalError(CellError.Num);
-        var saved = Scope;
+        var (saved, inBookName) = (Scope, _inBookName);
+        _inBookName = lambda.OfBook;
         var scope = lambda.Scope;
         for (var i = 0; i < lambda.Parameters.Length; i++)
-            scope = new Scope(lambda.Parameters[i], i < args.Length ? args[i] : new Operand(Omitted), scope);
+            scope = new Scope(lambda.Parameters[i], i < args.Length ? args[i] : Operand.Missing, scope);
         Scope = scope;
         try { return Eval(lambda.Body); }
         finally
         {
-            Scope = saved;
+            (Scope, _inBookName) = (saved, inBookName);
             _depth--;
         }
     }
-
-    /// <summary>Marks a LAMBDA parameter that was not passed; reads as #VALUE!.</summary>
-    public static readonly CellValue Omitted = CellValue.Of(CellError.Value);
 
     private Operand Call(CallNode c)
     {
         if (c.Function is not { } f)
         {
+            if (c is { Name: "TABLE", Arguments: [NumberNode kind, ..] }) return WhatIfTable((int)kind.Value, c.Arguments);
             // Not a built-in: a LAMBDA bound by LET or stored in a defined name.
             var named = Name(new NameNode(null, c.Name));
             return named.Lambda is { } lambda ? Invoke(lambda, EvalArguments(c.Arguments)) : CellError.Name;
@@ -142,41 +158,83 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
             if (f.Lazy is { } lazy) return lazy(this, c.Arguments);
             var args = c.Arguments.Length == 0 ? [] : new Operand[c.Arguments.Length];
             var lift = false;
+            CellValue? failed = null;
+            var failedAt = 0;
             var mode = ArrayMode;
             for (var i = 0; i < args.Length; i++)
             {
                 var kind = f.Spec[Math.Min(i, f.Spec.Length - 1)];
                 var flag = kind is 'B' or 'W';
-                var single = flag || kind == 'S';
+                var single = FunctionDef.IsSingle(kind);
                 ArrayMode = mode || kind == 'A';
                 var o = Eval(c.Arguments[i]);
+                if (kind == 'C' && ArrayMode && o.Ref is { Areas: [{ Range.IsSingle: false } block] }) o = new Operand(new RefValue(block with { Range = new CellRange(block.Range.TopLeft) }));
                 if (o.IsMissing)
                 {
-                    if (f.IsAddIn && i < f.Min) { ArrayMode = mode; return CellError.NA; }
-                    if (!f.SkipsMissing && !f.IsAddIn) o = CellValue.Empty;
+                    if (f.IsAddIn && (i < f.Min && !(f.Name == "ACCRINT" && i == 4) || f.Name == "ERF")) { o = CellValue.Of(CellError.NA); if (!f.IsSingleAt(i)) { ArrayMode = mode; return o; } }
+                    else if (!f.SkipsMissing && !f.IsAddIn) o = CellValue.Empty;
                 }
-                else if (f.IsAddIn && single && o.Ref is { IsSingleCell: false }) { ArrayMode = mode; return CellError.Value; }
+                // Functions that came as an add-in take no ranges for single values.
+                else if (f.IsAddIn && single && o.Ref is { IsSingleCell: false }) o = CellError.Value;
                 else if (f.IsAddIn && kind == 'R' && o.Ref is null && o.Value.Kind == ValueKind.Bool) { ArrayMode = mode; return CellError.Value; }
-                if (single && !o.IsMissing)
+                if (single && !o.IsMissing && !(f.AcceptsErrors && o.Lambda is not null))
                 {
                     var v = Value(o);
                     if (kind == 'B' && v.Kind == ValueKind.Text)
                     {
-                        if (!TryBoolean(v.Text, out var said)) { ArrayMode = mode; return CellError.Value; }
-                        v = CellValue.Of(said);
+                        v = TryBoolean(v.Text, out var said) ? CellValue.Of(said) : CellValue.Of(CellError.Value);
                     }
-                    if (f.IsAddIn && !flag && v.Kind == ValueKind.Bool) { ArrayMode = mode; return CellError.Value; }
+                    if (f.IsAddIn && !flag && v.Kind == ValueKind.Bool) v = CellValue.Of(CellError.Value);
                     if (v.Kind == ValueKind.Array) lift = true;
-                    else if (v.IsError && !f.AcceptsErrors) { ArrayMode = mode; return v; }
+                    else if (v.IsError && !f.AcceptsErrors && failed is null) (failed, failedAt) = (v, i);
                     o = v;
                 }
                 args[i] = o;
             }
             ArrayMode = mode;
-            return lift ? Lift(f, args) : Run(f, args);
+            if (f.TakesGrids && Array.Exists(args, x => x.Grid is not null)) return Lift(f, args);
+            // With an array among the arguments an error is one of its size.
+            if (lift) return Lift(f, args);
+            if (failed is not { } error) return Run(f, args);
+            // Arguments are read from left to right: ROUND("x",#N/A) is #VALUE!.
+            return f.ReadsInOrder && Array.Exists(args[..failedAt], x => x.Ref is null && x.Value.Kind is ValueKind.Text or ValueKind.Number) && !Array.Exists(args[(failedAt + 1)..], x => x.Value.Kind == ValueKind.Number && x.Value.Number == 0) && Run(f, args) is { Ref: null, Grid: null, Value: { IsError: true } first } ? first : error;
         }
         catch (EvalError e) { return e.Error; }
         finally { _depth--; }
+    }
+
+    /// <summary>A data table: its formulas computed again and again with the values along its edges in the input cells.</summary>
+    private Operand WhatIfTable(int kind, Node[] a)
+    {
+        var places = new Area[6];
+        for (var i = 1; i < 6; i++)
+        {
+            if (Eval(a[i]).Ref is not { Areas: [var area] }) return CellError.Ref;
+            places[i] = area;
+        }
+        Area formulas = places[3], above = places[4], beside = places[5];
+        CellValue[,] across = Read(above, 1, above.Range.Columns), down = Read(beside, beside.Range.Rows, 1);
+        Read(formulas, formulas.Range.Rows, formulas.Range.Columns); // what they depend on is up to date now
+        var result = NewArray(beside.Range.Rows, above.Range.Columns);
+        var source = new Editing.WhatIfSource(Source);
+        var engine = new CalcEngine(source, Options);
+        CellValue? first = null, second = null;
+        for (var i = 0; i < result.GetLength(0); i++)
+            for (var j = 0; j < result.GetLength(1); j++)
+            {
+                Put(places[1], kind == 0 ? Element(CellValue.Of(down), i, 0) : Element(CellValue.Of(across), 0, j), ref first);
+                if (kind == 2) Put(places[2], Element(CellValue.Of(down), i, 0), ref second);
+                result[i, j] = Single(engine.Compute(formulas.Sheet, formulas.Range.Top + (kind == 1 ? i : 0), formulas.Range.Left + (kind == 0 ? j : 0), Cancel));
+            }
+        return result;
+
+        void Put(Area input, CellValue value, ref CellValue? now)
+        {
+            if (now is { } same && same == value) return;
+            now = value;
+            source.Set(input.Sheet, input.Range.Top, input.Range.Left, value);
+            engine.CellChanged(input.Sheet, input.Range.Top, input.Range.Left);
+        }
     }
 
     /// <summary>Calls a function with arguments that are there already.</summary>
@@ -187,7 +245,7 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         var given = (Operand[])args.Clone();
         for (var i = 0; i < args.Length; i++)
         {
-            if (f.Spec[Math.Min(i, f.Spec.Length - 1)] is not ('S' or 'B' or 'W')) continue;
+            if (!f.IsSingleAt(i)) continue;
             var v = Value(args[i]);
             if (v.IsError && !f.AcceptsErrors) return v;
             lift |= v.Kind == ValueKind.Array;
@@ -206,19 +264,21 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     }
 
     /// <summary>A formula never brings the calculation down: what goes wrong inside a function is an error value (a cancelled run and a full memory are not its fault).</summary>
-    private static bool IsArithmetic(Exception e) => e is not (OperationCanceledException or OutOfMemoryException or EvalError);
+    private static bool IsArithmetic(Exception e) => e is not (OperationCanceledException or OutOfMemoryException or EvalError or NotComputed);
 
     /// <summary>A function of single values called with arrays: once per element.</summary>
     private Operand Lift(FunctionDef f, Operand[] args)
     {
         int rows = 1, columns = 1;
         for (var i = 0; i < args.Length; i++)
-            if (f.Spec[Math.Min(i, f.Spec.Length - 1)] is 'S' or 'B' or 'W' && args[i].Value.Kind == ValueKind.Array)
+            if (args[i].Grid is { } g) (rows, columns) = (Math.Max(rows, g.Cells.GetLength(0)), Math.Max(columns, g.Cells.GetLength(1)));
+            else if (f.IsSingleAt(i) && args[i].Value.Kind == ValueKind.Array)
             {
                 rows = Math.Max(rows, args[i].Value.Array.GetLength(0));
                 columns = Math.Max(columns, args[i].Value.Array.GetLength(1));
             }
         var result = NewArray(rows, columns);
+        var references = f.GivesReference ? new Operand[rows, columns] : null;
         var one = new Operand[args.Length];
         for (var r = 0; r < rows; r++)
             for (var c = 0; c < columns; c++)
@@ -227,14 +287,22 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
                 for (var i = 0; i < args.Length; i++)
                 {
                     one[i] = args[i];
-                    if (f.Spec[Math.Min(i, f.Spec.Length - 1)] is not ('S' or 'B' or 'W')) continue;
+                    if (args[i].Grid is { } g)
+                    {
+                        int row = g.Cells.GetLength(0) == 1 ? 0 : r, column = g.Cells.GetLength(1) == 1 ? 0 : c;
+                        one[i] = row < g.Cells.GetLength(0) && column < g.Cells.GetLength(1) ? g.Cells[row, column] : CellError.NA;
+                        if (one[i].Ref is null) error ??= one[i].Value;
+                        continue;
+                    }
+                    if (!f.IsSingleAt(i) || args[i].IsMissing) continue;
                     var v = Element(args[i].Value, r, c);
                     if (v.IsError && !f.AcceptsErrors) error ??= v;
                     one[i] = v;
                 }
-                result[r, c] = error ?? Single(Run(f, one));
+                if (references is not null) references[r, c] = error is { } e ? e : Run(f, one);
+                else result[r, c] = error ?? Single(Run(f, one));
             }
-        return result;
+        return references is null ? result : new Operand(new RefGrid(references));
     }
 
     public CellValue[,] NewArray(int rows, int columns)
@@ -261,7 +329,6 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     private Operand Reference(RefInfo info)
     {
         if (info.Kind == RefKind.Invalid) return CellError.Ref;
-        if (info.Book is not null) return CellError.Ref;
         var r = References.Resolve(info, Row, Column);
         var range = r.Kind switch
         {
@@ -270,9 +337,12 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
             RefKind.Cell => new CellRange(r.A.Row, r.A.Column, r.A.Row, r.A.Column),
             _ => CellRange.Between(new CellRef(r.A.Row, r.A.Column), new CellRef(r.B.Row, r.B.Column)),
         };
-        if (r.Sheet is null) return new Operand(new RefValue(new Area(Sheet, range)));
-        var first = Source.SheetIndex(r.Sheet);
+        // Cells of another workbook are values, not a reference: SUMIF and OFFSET do not take them, as in Excel while that workbook is closed.
+        if (info.Book is not null)
+            return Source.ReadLinked(info.Book, info.Sheet, range) is { } linked ? linked.Length == 1 ? linked[0, 0] : linked : CellError.Ref;
+        var first = r.Sheet is null ? Sheet : Source.SheetIndex(r.Sheet);
         if (first < 0) return CellError.Ref;
+        if (r.Trim != RefTrim.None && r.LastSheet is null) return Trimmed(new Area(first, range), r.Trim, r.Trim) is { } filled ? new Operand(new RefValue(filled)) : CellError.Ref;
         if (r.LastSheet is null) return new Operand(new RefValue(new Area(first, range)));
         var last = Source.SheetIndex(r.LastSheet);
         if (last < 0) return CellError.Ref;
@@ -282,6 +352,28 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         return new Operand(new RefValue(areas));
     }
 
+    /// <summary>A range without the empty rows and columns at its edges; null when nothing is left.</summary>
+    public Area? Trimmed(Area area, RefTrim rows, RefTrim columns)
+    {
+        Host?.Require(area);
+        int top = int.MaxValue, left = int.MaxValue, bottom = -1, right = -1;
+        Source.ForEach(area.Sheet, area.Range, (int r, int c, in CellValue v) =>
+        {
+            if (v.IsEmpty) return;
+            (top, bottom) = (Math.Min(top, r), Math.Max(bottom, r));
+            (left, right) = (Math.Min(left, c), Math.Max(right, c));
+        });
+        if (bottom < 0) return null;
+        var range = area.Range;
+        return new Area(area.Sheet, new CellRange((rows & RefTrim.Leading) != 0 ? top : range.Top, (columns & RefTrim.Leading) != 0 ? left : range.Left,
+            (rows & RefTrim.Trailing) != 0 ? bottom : range.Bottom, (columns & RefTrim.Trailing) != 0 ? right : range.Right));
+    }
+
+    /// <summary>What is computed stands in a name of the whole workbook.</summary>
+    private bool _inBookName;
+
+    public bool InBookName => _inBookName;
+
     private Operand Name(NameNode n)
     {
         if (n.Sheet is null)
@@ -289,8 +381,15 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
                 if (string.Equals(s.Name, n.Name, StringComparison.OrdinalIgnoreCase)) return s.Value;
         var sheet = n.Sheet is null ? Sheet : Source.SheetIndex(n.Sheet);
         if (sheet < 0) return CellError.Ref;
-        var text = Source.DefinedName(n.Name, sheet);
-        if (text is null && n.Sheet is null && FunctionLibrary.Find(n.Name) is { Body: not null } passed) return new Operand(new Lambda([], n, null) { BuiltIn = passed });
+        // A name of the whole workbook sees the names of the workbook first, not those of the sheet it is used on.
+        var text = _inBookName && n.Sheet is null ? Source.DefinedName(n.Name, -1) : null;
+        var ofBook = text is not null;
+        if (text is null)
+        {
+            text = Source.DefinedName(n.Name, sheet);
+            ofBook = text is not null && !Source.IsSheetName(n.Name, sheet);
+        }
+        if (text is null && n.Sheet is null && FunctionLibrary.Find(n.Name) is { Body: not null } passed && Parser.StripPrefix(n.Name).Equals(passed.Name, StringComparison.OrdinalIgnoreCase)) return new Operand(new Lambda([], n, null) { BuiltIn = passed });
         if (text is null)
         {
             // A table's name alone means its data.
@@ -300,12 +399,12 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         // Names that lead back to themselves; a LAMBDA calling itself by its name is long done here.
         if (_names >= 64) throw new EvalError(CellError.Name);
         _names++;
-        var scope = Scope;
-        Scope = null;
+        var (scope, inBookName, mode) = (Scope, _inBookName, ArrayMode);
+        (Scope, _inBookName, ArrayMode) = (null, ofBook, true); // a name computes with whole ranges, whoever asks
         try { return Eval(tree); }
         finally
         {
-            Scope = scope;
+            (Scope, _inBookName, ArrayMode) = (scope, inBookName, mode);
             _names--;
         }
     }
@@ -316,7 +415,9 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     {
         var table = s.Table is null ? TableAt(Sheet, Row, Column) : Source.TableByName(s.Table);
         if (table is null) return CellError.Ref;
-        return TableArea(table, s, Row) is { } area ? new Operand(new RefValue(area)) : CellError.Ref;
+        if (TableArea(table, s, Row) is { } area) return new Operand(new RefValue(area));
+        // "this row" beside the table is no broken reference, only no value
+        return (s.Parts & TablePart.ThisRow) != 0 && TableArea(table, s, table.Range.Top + (table.HasHeader ? 1 : 0)) is not null ? CellError.Value : CellError.Ref;
     }
 
     /// <summary>The cells a structured reference picks, null when it names nothing.</summary>
@@ -367,6 +468,13 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     /// <summary>The value of an operand: references become the cell, the intersecting cell or an array.</summary>
     public CellValue Value(in Operand o)
     {
+        if (o.Grid is { } grid)
+        {
+            var shown = NewArray(grid.Cells.GetLength(0), grid.Cells.GetLength(1));
+            for (var r1 = 0; r1 < shown.GetLength(0); r1++)
+                for (var c1 = 0; c1 < shown.GetLength(1); c1++) shown[r1, c1] = grid.Cells[r1, c1].Ref is null ? grid.Cells[r1, c1].Value : CellValue.Of(CellError.Value);
+            return CellValue.Of(shown);
+        }
         if (o.Ref is not { } r) return o.Lambda is null ? o.Value : CellValue.Of(CellError.Calc);
         if (r.Areas.Length != 1) return CellValue.Of(CellError.Value);
         var area = r.Areas[0];
@@ -438,6 +546,11 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     /// <summary>Visits the non-empty values of a reference, the elements of an array or the single value.</summary>
     public void Each(in Operand o, Action<CellValue> visit)
     {
+        if (o.Grid is { } grid)
+        {
+            foreach (var cell in grid.Cells) Each(cell, visit);
+            return;
+        }
         if (o.Ref is { } r)
         {
             foreach (var a in r.Areas)
@@ -454,13 +567,17 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     /// <summary>The numbers of arguments as SUM sees them: from references and arrays only numbers, typed arguments converted. Errors end the call.</summary>
     public void Numbers(Operand[] args, Action<double> visit, int from = 0)
     {
+        // Values given directly are read before ranges, so their error is the one that shows.
+        if (args.Length - from > 1)
+            for (var i = from; i < args.Length; i++)
+                if (args[i].Ref is null && args[i].Value.Kind is ValueKind.Text or ValueKind.Error) Number(args[i].Value);
         for (var i = from; i < args.Length; i++) Numbers(args[i], visit);
     }
 
     public void Numbers(in Operand o, Action<double> visit)
     {
         if (o.IsMissing) return;
-        if (o.Ref is not null || o.Value.Kind == ValueKind.Array)
+        if (o.Ref is not null || o.Grid is not null || o.Value.Kind == ValueKind.Array)
             Each(o, v =>
             {
                 if (v.Kind == ValueKind.Number) visit(v.Number);
@@ -583,7 +700,7 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
     private Operand Operate(BinaryNode b, in CellValue x)
     {
         var y = Value(Eval(b.Right));
-        var op = b.Code;
+        var op = ReferenceEquals(b, _last) && b.Code is '+' or '-' ? b.Code | Cleaned : b.Code;
         if (x.Kind != ValueKind.Array && y.Kind != ValueKind.Array) return Apply(op, x, y);
         int rows = 1, columns = 1;
         if (x.Kind == ValueKind.Array) (rows, columns) = (x.Array.GetLength(0), x.Array.GetLength(1));
@@ -604,28 +721,49 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         return CellValue.Of(result);
     }
 
+    private const int Cleaned = 1 << 30;
+
+    /// <summary>What is joined to more than a cell holds loses its end.</summary>
+    public static string Cut(string s) => s.Length > MaxText ? s[..MaxText] : s;
+
+    /// <summary>The result of an operator: what is too small for all its digits is 0.</summary>
+    private static CellValue Normal(double v) => CellValue.Of(Math.Abs(v) < 2.2250738585072014E-308 ? 0 : v);
+
+    /// <summary>A number, or the error that stands there or comes from text that is none. Without exceptions, which are slow by the thousand.</summary>
+    private bool TryNumber(in CellValue v, out double number, out CellValue error)
+    {
+        error = v;
+        number = v.Number;
+        switch (v.Kind)
+        {
+            case ValueKind.Number or ValueKind.Bool or ValueKind.Empty: return true;
+            case ValueKind.Text when TryNumber(v.Text, out number): return true;
+            case ValueKind.Text: error = CellValue.Of(CellError.Value); return false;
+            default: return false;
+        }
+    }
+
     private CellValue Apply(int op, in CellValue a, in CellValue b)
     {
+        if (op is ('+' | Cleaned) or ('-' | Cleaned) or '+' or '-' or '*' or '/' or '^')
+        {
+            // What stands left is read first: "x"+1/0 is #VALUE!.
+            double x, y;
+            if (a.Kind == ValueKind.Number && b.Kind == ValueKind.Number) (x, y) = (a.Number, b.Number);
+            else if (!TryNumber(a, out x, out var error) || !TryNumber(b, out y, out error)) return error;
+            return op switch
+            {
+                '+' => Normal(x + y), '-' => Normal(x - y), '*' => Normal(x * y), '/' => y == 0 ? CellValue.Of(CellError.Div0) : Normal(x / y),
+                '^' => Power(x, y), '+' | Cleaned => CellValue.Of(Values.Add(x, y)), _ => CellValue.Of(Values.Add(x, -y)),
+            };
+        }
         if (a.IsError) return a;
-        if (b.IsError) return b;
         try
         {
+            if (b.IsError) return b;
             switch (op)
             {
-                case '+': return CellValue.Of(Values.Add(Number(a), Number(b)));
-                case '-': return CellValue.Of(Values.Add(Number(a), -Number(b)));
-                case '*': return CellValue.Of(Number(a) * Number(b));
-                case '/':
-                {
-                    double n = Number(a), d = Number(b);
-                    return d == 0 ? CellValue.Of(CellError.Div0) : CellValue.Of(n / d);
-                }
-                case '^': return Power(Number(a), Number(b));
-                case '&':
-                {
-                    var s = Text(a) + Text(b);
-                    return s.Length > 32767 ? CellValue.Of(CellError.Value) : CellValue.Of(s);
-                }
+                case '&': return CellValue.Of(Cut(Text(a) + Text(b)));
                 case '=': return CellValue.Of(Values.Compare(a, b) == 0);
                 case BinaryNode.NotEqual: return CellValue.Of(Values.Compare(a, b) != 0);
                 case '<': return CellValue.Of(Values.Compare(a, b) < 0);
@@ -677,7 +815,7 @@ internal sealed partial class Evaluator(ICellSource source, CalcOptions options,
         static CellRange Common(CellRange p, CellRange q) => new(Math.Max(p.Top, q.Top), Math.Max(p.Left, q.Left), Math.Min(p.Bottom, q.Bottom), Math.Min(p.Right, q.Right));
     }
 
-    public string FormatNumber(double value, string format) => Source.FormatNumber(value, format);
+    public string? FormatNumber(double value, string format) => Source.FormatNumber(value, format);
 
     public static CultureInfo Invariant => CultureInfo.InvariantCulture;
 }
@@ -692,7 +830,7 @@ internal sealed class ParsedTexts
     public Node? Get(string text)
     {
         if (_trees.TryGetValue(text, out var tree)) return tree;
-        try { tree = Parser.Parse(text.StartsWith('=') ? text[1..] : text); }
+        try { tree = Parser.ParseName(text); }
         catch (FormulaException) { tree = null; }
         if (_trees.Count > 10000) _trees.Clear();
         _trees[text] = tree;

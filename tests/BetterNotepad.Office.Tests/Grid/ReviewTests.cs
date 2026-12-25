@@ -58,7 +58,7 @@ public sealed class ReviewTests
         var box = h.View.Surface.NoteBox(h.Sheet.NoteAt(1, 1)!);
         var l = h.View.Surface.Layout;
         var surface = GridHarness.Draw(h.View.Surface, 800, 360);
-        Assert.Equal(0xFFFFFFE1, GridHarness.Pixel(surface, (int)(box.Right - 6 + l.HeadingWidth), (int)(box.Bottom - 6 + l.HeadingHeight)));
+        Assert.Equal(0xFFFFFFE1, GridHarness.Pixel(surface, (int)(box.Right - GridHarness.Px(6) + l.HeadingWidth), (int)(box.Bottom - GridHarness.Px(6) + l.HeadingHeight)));
         r.Execute("sheet.comment.show", null);
         Assert.All(h.Sheet.Notes, n => Assert.False(n.Visible));
         h.Key(Key.Z, ctrl: true);

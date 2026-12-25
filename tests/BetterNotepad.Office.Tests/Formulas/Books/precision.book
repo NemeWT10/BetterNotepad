@@ -1,0 +1,29 @@
+# "Precision as displayed": what a cell shows is what the others compute with.
+setting precision
+[Kwoty]
+A1 ¦ Netto ¦ VAT ¦ Brutto ¦ Udział ¦ Data
+A2 ¦ 10.004 ¦ =A2*0.23 ¦ =A2+B2 ¦ =C2/C$6 ¦ =45366.7
+A3 ¦ 33.335 ¦ =A3*0.23 ¦ =A3+B3 ¦ =C3/C$6 ¦ =1/3
+A4 ¦ -7.7777 ¦ =A4*0.23 ¦ =A4+B4 ¦ =C4/C$6 ¦ =2/3
+A5 ¦ 1234.5 ¦ =A5*0.23 ¦ =A5+B5 ¦ =C5/C$6 ¦ =10/3
+A6 ¦ =SUM(A2:A5) ¦ =SUM(B2:B5) ¦ =SUM(C2:C5) ¦ =SUM(D2:D5)
+A7 ¦ =1/3 ¦ =A7*3 ¦ =2.5 ¦ =3.5 ¦ =1234567.89
+A8 ¦ =1/3 ¦ =A8*3 ¦ =A8=1/3 ¦ =ROUND(A8,4)=A8
+A9 ¦ =SEQUENCE(1,3)/3
+E9 ¦ =SUM(A9:C9)
+format B2:C6 #,##0.00
+format D2:D6 0.0%
+format E2 yyyy-mm-dd
+format E3 # ?/?
+format E4 0.00E+00
+format E5 0
+format A7 0.00
+format C7:D7 0
+format E7 0.0,
+format A9:C9 0.0
+--- an input
+set ¦ Kwoty ¦ A3 ¦ n ¦ 33.3349
+--- the setting switched off
+precision ¦ 0
+--- another input with all digits
+set ¦ Kwoty ¦ A2 ¦ n ¦ 10.006

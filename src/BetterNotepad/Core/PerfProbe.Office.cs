@@ -18,7 +18,8 @@ namespace BetterNotepad.Core;
 /// app: time to its first page and until all of it is there; <c>office</c> = memory with the files open, hidden, let go of, closed again;
 /// <c>officetray</c> = the files open (and one of each kind edited), then the tray timeline; <c>officecycle</c> = rounds of tray → back → work;
 /// <c>officeidle</c> = every file in front for a while without a hand on it; <c>officerest</c> = the same without an edit, and for presentations with the pane of animations and during a show; <c>officeleak</c> = opened and closed many times; <c>officebackup</c> = what the
-/// working copy of an edited file costs the UI thread; <c>officeshow</c> = a slide show of every presentation: until its first slide shows, memory while it runs and after it.
+/// working copy of an edited file costs the UI thread; <c>officeshow</c> = a slide show of every presentation: until its first slide shows, memory while it runs and after it;
+/// <c>officepivot</c>, <c>officegoal</c>, <c>officesave</c> = work in workbooks, and saving (PerfProbe.Sheets.cs).
 /// </summary>
 internal static partial class PerfProbe
 {
@@ -79,6 +80,15 @@ internal static partial class PerfProbe
                 break;
             case "officebackup":
                 await RunOfficeBackup(w, files);
+                break;
+            case "officepivot":
+                await RunPivot(w, files);
+                break;
+            case "officegoal":
+                await RunGoal(w, files);
+                break;
+            case "officesave":
+                await RunSaving(w, files);
                 break;
         }
     }

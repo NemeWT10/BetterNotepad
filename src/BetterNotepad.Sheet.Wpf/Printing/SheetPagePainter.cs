@@ -179,6 +179,7 @@ internal sealed class SheetPagePainter(SheetContent content, PrintSetup setup, P
     private IPiece? Piece(SheetDrawing d, Size dots)
     {
         if (_pieces.TryGetValue(d, out var known)) return known;
+        if (Pivoting.SlicerArt.Is(d)) return _pieces[d] = Pivoting.SlicerArt.Make(content.Sheet, d, new Size(dots.Width / grid.Rows.Scale * 72 / 96, dots.Height / grid.Rows.Scale * 72 / 96));
         if (drawings is null || d.Element is not { } element) return null;
         var size = new Size(Math.Round(dots.Width / grid.Rows.Scale * 72 / 96, 1), Math.Round(dots.Height / grid.Rows.Scale * 72 / 96, 1));
         return _pieces[d] = Make(element, size, d.Part ?? content.Sheet.Part ?? "");

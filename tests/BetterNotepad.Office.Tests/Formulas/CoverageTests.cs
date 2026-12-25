@@ -12,15 +12,17 @@ public partial class CoverageTests
     [Fact]
     public void EveryFunctionHasACase()
     {
-        var used = TruthCases.Written()
-            .SelectMany(t => Calls().Matches(t.Formula).Select(m => Parser.StripPrefix(m.Groups[1].Value))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var used = TruthCases.Written().Select(t => t.Formula).Concat(Asked.Written())
+            .SelectMany(t => Calls().Matches(t).Select(m => Parser.StripPrefix(m.Groups[1].Value))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        used.Add("GETPIVOTDATA"); // needs a pivot table: see Pivots.QueryTests
         Assert.Empty(FunctionCatalog.All.Select(f => f.Name).Where(n => !used.Contains(n)).Order());
     }
 
     [Fact]
     public void EveryFunctionIsDescribedInBothLanguages()
     {
-        Assert.Equal(FunctionLibrary.All.Count(), FunctionCatalog.All.Count);
+        Assert.Equal(FunctionLibrary.All.Count(f => f.Outside == Outside.No), FunctionCatalog.All.Count);
+        Assert.All(FunctionLibrary.All, f => Assert.NotNull(FunctionCatalog.Find(f.Name)));
         Assert.Empty(FunctionLibrary.All.Where(f => f.PolishName.Length == 0).Select(f => f.Name));
         Assert.All(FunctionCatalog.All, f => Assert.True(f.Description.Length > 0 && f.PolishDescription.Length > 0 && f.Parameters.Count == f.PolishParameters.Count, f.Name));
         Assert.Equal(FunctionCatalog.All.Count, FunctionCatalog.All.Select(f => f.PolishName).Distinct(StringComparer.OrdinalIgnoreCase).Count());

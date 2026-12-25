@@ -33,6 +33,8 @@ internal sealed class CellPaint
     public bool HasNote, HasComment;
     /// <summary>A filter arrow stands in the cell: 0 none, 1 plain, 2 filtered, 3 sorted up, 4 sorted down, 5 / 6 filtered and sorted.</summary>
     public byte FilterButton;
+    /// <summary>The button of an item with details in a pivot table: 0 none, 1 "+", 2 "-".</summary>
+    public byte FoldButton;
     public SparklineGroup? Sparkline;
     public double?[]? SparkValues;
     /// <summary>Text that looks like a number: Excel's green corner.</summary>

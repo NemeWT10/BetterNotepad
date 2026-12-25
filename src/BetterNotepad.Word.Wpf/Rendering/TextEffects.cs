@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using BetterNotepad.Office;
 using BetterNotepad.Office.Drawing;
 using BetterNotepad.Office.Xml;
 using BetterNotepad.Word.Model;
+using BetterNotepad.Word.Reading;
 
 namespace BetterNotepad.Word.Wpf.Rendering;
 
@@ -13,7 +13,7 @@ namespace BetterNotepad.Word.Wpf.Rendering;
 /// How letters with effects are painted: the old ones (outline, shadow, embossed, engraved) and those of WordArt (w14: fill,
 /// outline, shadow, glow, reflection). Null for ordinary text, which is drawn as glyph runs.
 /// </summary>
-internal sealed partial class TextEffects
+internal sealed class TextEffects
 {
     private static readonly ConditionalWeakTable<RunFormat, Holder> Known = [];
 
@@ -52,16 +52,7 @@ internal sealed partial class TextEffects
     private static TextEffects? Modern(RunFormat f, Theme theme)
     {
         if (f.Props.Extra is not { } raw || !raw.Contains("<w14:", StringComparison.Ordinal)) return null;
-        XElem root;
-        try
-        {
-            var xml = Attribute().Replace(Element().Replace(raw, "<$1a:"), " $1=");
-            root = XmlParser.Parse($"<bn xmlns:a=\"{Namespaces.A}\" xmlns:w=\"{Namespaces.W}\" xmlns:w14=\"{Namespaces.UriOf("w14")}\" xmlns:w15=\"{Namespaces.UriOf("w15")}\" xmlns:r=\"{Namespaces.R}\">{xml}</bn>");
-        }
-        catch (System.IO.InvalidDataException)
-        {
-            return null;
-        }
+        if (LetterEffects.Parse(raw) is not { } root) return null;
         XElem? fill = root.Child("a:textFill"), line = root.Child("a:textOutline"), shadow = root.Child("a:shadow"), glow = root.Child("a:glow"), mirror = root.Child("a:reflection");
         if (fill is null && line is null && shadow is null && glow is null && mirror is null) return null;
         var own = fill?.Children.FirstOrDefault();
@@ -130,10 +121,4 @@ internal sealed partial class TextEffects
         f.Freeze();
         return f;
     }
-
-    [GeneratedRegex(@"<(/?)w14:")]
-    private static partial Regex Element();
-
-    [GeneratedRegex(@" w14:(\w+)=")]
-    private static partial Regex Attribute();
 }

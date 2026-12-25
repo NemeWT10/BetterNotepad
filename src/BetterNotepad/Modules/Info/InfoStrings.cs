@@ -55,6 +55,7 @@ internal static class InfoStrings
         ["info.stripTitle"] = ("Wyczyścić metadane?", "Clear metadata?"),
         ["info.stripText"] = ("Z pliku „{0}” zostaną usunięte metadane: EXIF, GPS, XMP, IPTC, właściwości dokumentu i znacznik „pobrano z internetu”. Sama treść (obraz, tekst) zostaje bez zmian. Tego nie da się cofnąć.",
             "Metadata will be removed from “{0}”: EXIF, GPS, XMP, IPTC, document properties and the “downloaded from the internet” mark. The content itself (image, text) stays unchanged. This can't be undone."),
+        ["info.stripSigned"] = ("Podpis cyfrowy tego pliku straci przy tym ważność, dlatego program usunie także ten podpis.", "The digital signature of this file will no longer be valid after that, so the signature will be removed as well."),
         ["info.stripConfirm"] = ("Wyczyść", "Clear"),
         ["info.cancel"] = ("Anuluj", "Cancel"),
         ["info.stripped.one"] = ("Usunięto {0} wpis metadanych", "Removed {0} metadata entry"),

@@ -54,7 +54,7 @@ internal static class SelfTest
 
     private static async Task Run(MainWindow w, List<string> failures)
     {
-        // BETTERNOTEPAD_SELFTEST_ONLY=office / slides / markdown / html / closed: just the Word and Excel part, presentations, the Markdown preview, the HTML preview, what is left of closed tabs (quick iteration)
+        // BETTERNOTEPAD_SELFTEST_ONLY=office / formats / slides / system / markdown / html / closed: just the Word and Excel part, the other file formats, presentations, what touches Windows, the Markdown preview, the HTML preview, what is left of closed tabs (quick iteration)
         if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "markdown")
         {
             await BetterNotepad.Modules.Markdown.MarkdownSelfTest.Run(w, failures);
@@ -75,9 +75,19 @@ internal static class SelfTest
             await BetterNotepad.Modules.Office.OfficeSelfTest.Run(w, failures);
             return;
         }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "formats")
+        {
+            await BetterNotepad.Modules.Office.FormatsSelfTest.Run(w, failures);
+            return;
+        }
         if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "slides")
         {
             await BetterNotepad.Modules.Slides.SlidesSelfTest.Run(w, failures);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_ONLY") == "system")
+        {
+            await BetterNotepad.Modules.Sys.SystemSelfTest.Run(w, failures);
             return;
         }
         var group = w.Model.ActiveGroup;
@@ -237,6 +247,8 @@ internal static class SelfTest
         await BetterNotepad.Modules.Office.OfficeSelfTest.Run(w, failures);
         // after it: Word and Excel must not have loaded anything of presentations
         await BetterNotepad.Modules.Slides.SlidesSelfTest.Run(w, failures);
+        // after both: it opens files of every kind
+        await BetterNotepad.Modules.Office.FormatsSelfTest.Run(w, failures);
         // last: it opens tabs of Word, Excel and PowerPoint itself
         await ClosedTabsSelfTest.Run(w, failures);
     }

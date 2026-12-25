@@ -113,7 +113,7 @@ internal sealed partial class SheetSurface
     {
         var place = PlaceOf(d.Anchor);
         var state = StateOf(d);
-        if (d.Kind is DrawingKind.Chart or DrawingKind.Other || state.Rotation == 0) return new ObjectFrame(place, 0);
+        if (d.Kind is DrawingKind.Chart or DrawingKind.Other or DrawingKind.Slicer or DrawingKind.Timeline || state.Rotation == 0) return new ObjectFrame(place, 0);
         return new ObjectFrame(state.LiesIn(place.Width / Scale, place.Height / Scale) ? ObjectFrame.OnItsSide(place) : place, state.Rotation);
     }
 
@@ -250,9 +250,21 @@ internal sealed partial class SheetSurface
         }
     }
 
+    /// <summary>Makes slicers and timelines, whose looks change with every click.</summary>
+    public Func<SheetDrawing, Size, IPiece?>? SlicerPieces { get; set; }
+
+    /// <summary>The field buttons around a pivot chart.</summary>
+    public Func<SheetDrawing, Pivoting.ChartStrips?>? ChartStrips { get; set; }
+
     private IPiece? PieceOf(SheetDrawing d, Size pixels)
     {
         var points = PointsOf(pixels);
+        if (Pivoting.SlicerArt.Is(d)) return SlicerPieces?.Invoke(d, points);
+        return d.Kind == DrawingKind.Chart && ChartStrips?.Invoke(d) is { } strips ? strips.Around(MadePiece(d, strips.Inside(points)), points) : MadePiece(d, points);
+    }
+
+    private IPiece? MadePiece(SheetDrawing d, Size points)
+    {
         if (IsWritten(d)) return WrittenPiece(_written!, points);
         if (_pieces.TryGetValue(d, out var known) && known.Size == points) return known.Piece;
         if (DrawingFactory is not { } factory || d.Element is not { } element) return null;
@@ -313,7 +325,7 @@ internal sealed partial class SheetSurface
         return default;
     }
 
-    public bool CanTurn(SheetDrawing d) => d.Kind is not (DrawingKind.Chart or DrawingKind.Other) && _content?.IsChart != true;
+    public bool CanTurn(SheetDrawing d) => d.Kind is not (DrawingKind.Chart or DrawingKind.Other or DrawingKind.Slicer or DrawingKind.Timeline) && _content?.IsChart != true;
 
     /// <summary>How far the round handle for turning stands off its object.</summary>
     private double Stalk => Math.Round(24 * _ppd);
@@ -377,6 +389,13 @@ internal sealed partial class SheetSurface
                     if (fx != 0.5 || fy != 0.5) dc.DrawEllipse(Brushes.White, pen, new Point(r.X + r.Width * fx, r.Y + r.Height * fy), 4 * _ppd, 4 * _ppd);
         }
         if (frame.Angle != 0) dc.Pop();
+    }
+
+    /// <summary>A place on the sheet as it is on the surface now, in pixels (mirrored back like all of them).</summary>
+    public Rect OnView(Rect r)
+    {
+        var p = _panes[^1];
+        return new Rect(p.Columns.ToScreen((long)Math.Round(r.X)), p.Rows.ToScreen((long)Math.Round(r.Y)), r.Width, r.Height);
     }
 
     private Rect OnScreen(Pane p, Rect r) => Mirror(new Rect(p.Columns.ToScreen((long)Math.Round(r.X)), p.Rows.ToScreen((long)Math.Round(r.Y)), r.Width, r.Height));

@@ -1,0 +1,174 @@
+> quiet	1
+> in	A1	a
+> number	B1	1
+> in	A2	b
+> number	B2	2
+> in	A3	c
+> number	B3	3
+> in	A4	d
+> f	B4	=B1+B2
+> quiet	0
++ S1!A1 = "a" [General]
++ S1!A2 = "b" [General]
++ S1!A3 = "c" [General]
++ S1!A4 = "d" [General]
++ S1!B1 = 1 [General] "1"
++ S1!B2 = 2 [General] "2"
++ S1!B3 = 3 [General] "3"
++ S1!B4 = =B1+B2 -> 3 [General] "3"
++ ~sheets = S1
+> unlock	B1:B2
+> protect	0	0	0	0	0
+> in	B1	5
++ S1!B1 = 5 [General] "5"
++ S1!B4 = =B1+B2 -> 7 [General] "7"
+> in	B3	5
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> clear	B1	contents
+- S1!B1
++ S1!B4 = =B1+B2 -> 2 [General] "2"
+> clear	B3	contents
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> clear	A1:B2	contents
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> copy	A1	B2
++ S1!B2 = "a" [General]
++ S1!B4 = =B1+B2 -> #VALUE! [General]
+> copy	B1	C1
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> cut	B1	B2
+- S1!B2
++ S1!B4 = =B2+#REF! -> #REF! [General]
+> in	B1	4
++ S1!B1 = 4 [General] "4"
+> bold	B1	1
+! Ustawienie właściwości Bold klasy Font nie jest możliwe
+> format	B1	0.00
+! Ustawienie właściwości NumberFormat klasy Range nie jest możliwe
+> insertrows	A2
+! Pobranie właściwości Insert klasy Range nie jest możliwe
+> deleterows	A2
+! Pobranie właściwości Delete klasy Range nie jest możliwe
+> insertcolumns	A1
+! Pobranie właściwości Insert klasy Range nie jest możliwe
+> sort	B1:B2	2	0	1	B1	2	
+> filteron	A1:B4
+! Nie można użyć tego polecenia w chronionym arkuszu. Aby użyć tego polecenia, należy najpierw usunąć ochronę arkusza (karta Recenzja, grupa Chroń, przycisk Nie chroń arkusza). Może zostać wyświetlony monit o podanie hasła.
+> hiderows	A2
+! Ustawienie właściwości Hidden klasy Range nie jest możliwe
+> merge	B1:B2	0
+! Wyjątek od HRESULT: 0x800A03EC
+> note	B1	x
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> link	B1	https://example.com/		
+! Wyjątek od HRESULT: 0x800A03EC
+> check	B1	1	1	1	2
+! Wyjątek od HRESULT: 0x800A03EC
+> rule	B1	1	5	=1		FF0000	0
+! Wyjątek od HRESULT: 0x800A03EC
+> group	A1:A2
+! Nie można użyć tego polecenia w chronionym arkuszu. Aby użyć tego polecenia, należy najpierw usunąć ochronę arkusza (karta Recenzja, grupa Chroń, przycisk Nie chroń arkusza). Może zostać wyświetlony monit o podanie hasła.
+> fillseries	B1	B1:B2	0
++ S1!B2 = 4 [General] "4"
+> fillseries	B1	B1:B3	0
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> table	A1:B4	T	0
+! Funkcje tabeli są niedostępne, ponieważ arkusz jest chroniony.
+> name	N	=S1!$A$1
++ ~name N = ='S1'!$A$1
+> f	B1	=A2
++ S1!B1 = =A2 -> "b" [General]
+> unprotect
+> protect	1	1	1	1	1
+> in	B1	5
++ S1!B1 = 5 [General] "5"
+> in	B3	5
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> clear	B1	contents
+- S1!B1
+> clear	B3	contents
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> clear	A1:B2	contents
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> copy	A1	B2
++ S1!B2 = "a" [General]
++ S1!B4 = =B2+#REF! -> #VALUE! [General]
+> copy	B1	C1
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> cut	B1	B2
+- S1!B2
++ S1!B4 = =#REF!+#REF! -> #REF! [General]
+> in	B1	4
++ S1!B1 = 4 [General] "4"
+> bold	B1	1
+> format	B1	0.00
++ S1!B1 = 4 [0.00] "4,00"
+> insertrows	A2
+- S1!A2
+- S1!B3
++ S1!A3 = "b" [General]
++ S1!A4 = "c" [General]
++ S1!A5 = "d" [General]
++ S1!B4 = 3 [General] "3"
++ S1!B5 = =#REF!+#REF! -> #REF! [General]
+> deleterows	A2
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> insertcolumns	A1
+! Pobranie właściwości Insert klasy Range nie jest możliwe
+> sort	B1:B2	2	0	1	B1	2	
+> filteron	A1:B4
+! Nie można użyć tego polecenia w chronionym arkuszu. Aby użyć tego polecenia, należy najpierw usunąć ochronę arkusza (karta Recenzja, grupa Chroń, przycisk Nie chroń arkusza). Może zostać wyświetlony monit o podanie hasła.
+> hiderows	A2
+! Ustawienie właściwości Hidden klasy Range nie jest możliwe
+> merge	B1:B2	0
+! Wyjątek od HRESULT: 0x800A03EC
+> note	B1	x
+! Komórka lub wykres, które próbujesz zmienić, są w arkuszu chronionym. Aby wprowadzić zmianę, wyłącz ochronę arkusza. Może zostać wyświetlona prośba o wprowadzenie hasła.
+> link	B1	https://example.com/		
+! Wyjątek od HRESULT: 0x800A03EC
+> check	B1	1	1	1	2
+! Wyjątek od HRESULT: 0x800A03EC
+> rule	B1	1	5	=1		FF0000	0
++ S1~rule 1 = B1 type:1 stop:False Operator:5 Formula1:=1
+> group	A1:A2
+! Nie można użyć tego polecenia w chronionym arkuszu. Aby użyć tego polecenia, należy najpierw usunąć ochronę arkusza (karta Recenzja, grupa Chroń, przycisk Nie chroń arkusza). Może zostać wyświetlony monit o podanie hasła.
+> fillseries	B1	B1:B2	0
++ S1!B2 = 4 [0.00] "4,00"
++ S1~rule 1 = B1:B2 type:1 stop:False Operator:5 Formula1:=1
+> fillseries	B1	B1:B3	0
++ S1!B3 = 4 [0.00] "4,00"
++ S1~rule 1 = B1:B3 type:1 stop:False Operator:5 Formula1:=1
+> table	A1:B4	T	0
+! Funkcje tabeli są niedostępne, ponieważ arkusz jest chroniony.
+> name	N	=S1!$A$1
+> f	B1	=A2
++ S1!B1 = =A2 -> 0 [0.00] "0,00"
+> addsheet	S2
++ ~sheets = S1|S2
+> f	A1	=S1!B1
++ S2!A1 = ='S1'!B1 -> 0 [0.00] "0,00"
+> renamesheet	S1	Inny
+- S1!A1
+- S1!A3
+- S1!A4
+- S1!A5
+- S1!B1
+- S1!B2
+- S1!B3
+- S1!B4
+- S1!B5
+- S1~rule 1
++ Inny!A1 = "a" [General]
++ Inny!A3 = "b" [General]
++ Inny!A4 = "c" [General]
++ Inny!A5 = "d" [General]
++ Inny!B1 = =A2 -> 0 [0.00] "0,00"
++ Inny!B2 = 4 [0.00] "4,00"
++ Inny!B3 = 4 [0.00] "4,00"
++ Inny!B4 = 3 [General] "3"
++ Inny!B5 = =#REF!+#REF! -> #REF! [General]
++ Inny~rule 1 = B1:B3 type:1 stop:False Operator:5 Formula1:=1
++ S2!A1 = =Inny!B1 -> 0 [0.00] "0,00"
++ ~name N = =Inny!$A$1
++ ~sheets = Inny|S2
+> unprotect

@@ -6,7 +6,7 @@ namespace BetterNotepad.Sheet.Wpf;
 /// <summary>Excel's keys on the sheet (nothing with Ctrl + Alt + letter: those type Polish letters).</summary>
 public sealed partial class WorkbookView
 {
-    private bool _endMode, _extendMode;
+    private bool _endMode, _extendMode, _altDown;
     /// <summary>Where Tab started: Enter goes back under that column.</summary>
     private (CellRef At, int Column)? _tabRun;
 
@@ -45,14 +45,21 @@ public sealed partial class WorkbookView
             return over.Key(key, mods) || !alt && ScrollByKey(key, ctrl);
         }
         if (_text is not null) return TextKey(key, shift, ctrl, alt);
+        if (_picking is not null)
+        {
+            // only what selects
+            if (PickKey(key)) return true;
+            if (!(key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown or Key.Home or Key.End && !alt || key is Key.A or Key.Space && ctrl || key == Key.Space && shift)) return true;
+        }
         if (_state!.Content.IsChart && !(ctrl && key is Key.PageUp or Key.PageDown or Key.Z or Key.Y) && key != Key.F11) return false;
+        _altDown = alt;
         if (_surface.SelectedObject is { } item && ObjectKey(item, key, shift, ctrl)) return true;
         shift |= _extendMode && key is Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown or Key.Home or Key.End;
         var s = Selection!;
         switch (key)
         {
             case Key.Up or Key.Down or Key.Left or Key.Right or Key.PageUp or Key.PageDown or Key.Home or Key.End:
-                if (alt && key == Key.Down) return OpenDropDown();
+                if (alt && key == Key.Down) return OpenPivotFilterHere() || OpenDropDown();
                 if (ctrl && key is Key.PageUp or Key.PageDown && !alt)
                 {
                     ShowNextSheet(key == Key.PageUp ? -1 : 1);
@@ -60,6 +67,7 @@ public sealed partial class WorkbookView
                 }
                 if (alt && shift && key is Key.Left or Key.Right)
                 {
+                    if (GroupPivotByKey(key == Key.Right)) return true;
                     GroupSelected(key == Key.Right ? 1 : -1);
                     return true;
                 }
@@ -72,24 +80,30 @@ public sealed partial class WorkbookView
             case Key.F3 when !alt && !shift && !ctrl && _search is not null: StepFind(1); return true;
             case Key.F4 when shift: StepFind(ctrl ? -1 : 1); return true;
             case Key.F7 when !ctrl && !alt && !shift && CanSpell: CheckSpelling(); return true;
+            case Key.F6 when !ctrl && !alt && !shift && _goal is { } goal: goal.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)); return true;
             case Key.F6 when !ctrl && !alt:
-                if (shift || !VisitHint(shown: true)) _tabs.Enter();
+                if (shift || !VisitHint(shown: true) && !EnterPane()) _tabs.Enter();
                 return true;
             case Key.F10 when alt && shift: VisitHint(shown: false); return true;
             case Key.Apps or Key.F10 when key == Key.Apps || shift && !ctrl && !alt: OpenMenuByKey(); return true;
             case Key.F8: _extendMode = !_extendMode; return true;
             case Key.F9: Recalculate(); return true;
             case Key.F11 when shift: AddSheet(); return true;
+            case Key.F5 when alt && ActivePivot is not null: RefreshPivot(); return true;
+            case Key.F5 when ctrl && alt: RefreshAllPivots(); return true;
             case Key.F5: RequestDialog("goTo"); return true;
             case Key.F3 when shift: RequestDialog("insertFunction"); return true;
             case Key.F3 when ctrl: RequestDialog("names"); return true;
             case Key.Escape:
                 _extendMode = _endMode = false;
                 if (_painter is not null) StopPainter();
+                else if (_goal is not null) CloseGoal(keep: false);
                 else if (_chip is not null) CloseChip();
                 else ClearCopied();
                 return true;
-            case Key.Delete when !ctrl: ClearSelected(ClearParts.Contents); return true;
+            case Key.Delete when !ctrl:
+                if (!DeletesPivot()) ClearSelected(ClearParts.Contents);
+                return true;
             case Key.Back when ctrl: Reveal(s.Active); return true;
             case Key.Back: BeginEdit(""); return true;
             case Key.Space when ctrl && shift: s.SelectAll(); return true;
@@ -112,6 +126,7 @@ public sealed partial class WorkbookView
             case Key.Y or Key.Z: Redo(); return true;
             case Key.D when !shift: Fill(FillDirection.Down); return true;
             case Key.R when !shift: Fill(FillDirection.Right); return true;
+            case Key.E when !shift: FillByExample(); return true;
             case Key.B when !shift: Format("bold"); return true;
             case Key.I when !shift: Format("italic"); return true;
             case Key.U when !shift: Format("underline"); return true;
@@ -272,12 +287,13 @@ public sealed partial class WorkbookView
             item.Anchor.From.Row, item.Anchor.From.Column));
         var menu = new System.Windows.Controls.ContextMenu { PlacementTarget = _surface, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
             PlacementRectangle = _surface.ToDips(place) };
-        foreach (var i in _text is not null ? TextMenu() : item is null ? CellMenu() : ObjectMenu(item)) menu.Items.Add(i);
+        foreach (var i in _text is not null ? TextMenu() : item is null ? PivotMenu() ?? CellMenu() : ObjectMenu(item)) menu.Items.Add(i);
         Open(menu);
     }
 
     private bool ObjectKey(SheetDrawing item, Key key, bool shift, bool ctrl)
     {
+        if (SlicerKey(item, key, shift, ctrl, _altDown)) return true;
         if (IsCropping)
         {
             if (key is not (Key.Escape or Key.Enter)) return key is Key.Delete or Key.Back or Key.Tab or Key.Up or Key.Down or Key.Left or Key.Right;

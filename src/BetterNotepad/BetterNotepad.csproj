@@ -25,6 +25,14 @@
     <DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
   </PropertyGroup>
 
+  <!-- The pictures for checking the looks (tools\snapshot.ps1) are taken with an ordinary build: the published exe does not carry the code for them. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true' and '$(SelfTest)' != 'true'">
+    <DefineConstants>$(DefineConstants);NO_SNAPSHOTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishSingleFile)' == 'true' and '$(SelfTest)' != 'true'">
+    <Compile Remove="Core\SnapshotMode*.cs" />
+  </ItemGroup>
+
   <!-- The published exe is one compressed file. At its first start the host unpacks it once into
        %TEMP%\.net\BetterNotepad\<build id> and runs it from there, so the libraries are mapped from disk (shared, free to
        drop) instead of being unpacked into private memory on every start: measured (tools\perf.ps1) ~130 MB less committed
@@ -65,6 +73,7 @@
     <ProjectReference Include="..\BetterNotepad.Sheet.Wpf\BetterNotepad.Sheet.Wpf.csproj" />
     <ProjectReference Include="..\BetterNotepad.Slides.Wpf\BetterNotepad.Slides.Wpf.csproj" />
     <ProjectReference Include="..\BetterNotepad.Office.Legacy\BetterNotepad.Office.Legacy.csproj" />
+    <ProjectReference Include="..\BetterNotepad.OpenDocument\BetterNotepad.OpenDocument.csproj" />
   </ItemGroup>
 
   <!-- What the published exe leaves out of the runtime, and the small stand-ins for what libraries name but never use. -->
@@ -72,7 +81,7 @@
   <ItemGroup Condition="'$(PublishSingleFile)' == 'true'">
     <ProjectReference Include="..\RuntimeStubs\*\*.csproj" ReferenceOutputAssembly="false" OutputItemType="RuntimeStub" />
     <!-- used rarely or for a moment only: not worth their size compiled -->
-    <PublishReadyToRunExclude Include="BetterNotepad.Office.Legacy.dll;Microsoft.Web.WebView2.Core.dll;Microsoft.Web.WebView2.Wpf.dll" />
+    <PublishReadyToRunExclude Include="BetterNotepad.Office.Legacy.dll;BetterNotepad.OpenDocument.dll;Microsoft.Web.WebView2.Core.dll;Microsoft.Web.WebView2.Wpf.dll" />
   </ItemGroup>
   <Target Name="LeaveOutUnusedRuntimeFiles" AfterTargets="ResolveRuntimePackAssets" Condition="'$(PublishSingleFile)' == 'true'">
     <PropertyGroup>

@@ -52,7 +52,19 @@ internal static partial class FunctionLibrary
 
     private static Operand Stack(Evaluator ev, Operand[] a, bool vertical)
     {
-        var tables = a.Select(x => ev.TableOrError(x)).ToArray();
+        if (a[0].Lambda is not null)
+        {
+            Args.Require(Array.TrueForAll(a, x => x.Lambda is not null), CellError.Calc);
+            return new Operand(new FunctionList([.. a.Select(x => x.Lambda!)], vertical));
+        }
+        // VSTACK(HSTACK(SUM,COUNT),{"Total","Number"}): the names below the functions, or beside them when these stand below each other.
+        if (a is [{ Functions: { Names: null } list }, var titles] && list.Down != vertical)
+        {
+            var names = ev.Table(titles).Cast<CellValue>().Select(v => ev.Text(v)).ToArray();
+            Args.Require(names.Length == list.Items.Length, CellError.Value);
+            return new Operand(list with { Names = names });
+        }
+        var tables = a.Select(x => ev.Given(x)).ToArray();
         if (!vertical) tables = [.. tables.Select(Flip)];
         var r = ev.NewArray(tables.Sum(t => t.GetLength(0)), tables.Max(t => t.GetLength(1)));
         var row = 0;
@@ -99,7 +111,7 @@ internal static partial class FunctionLibrary
 
     private static Operand ChooseLines(Evaluator ev, Operand[] a, bool columns)
     {
-        var t = ev.Table(a[0]);
+        var t = ev.Given(a[0]);
         if (columns) t = Flip(t);
         var picks = new List<int>();
         for (var i = 1; i < a.Length; i++)
@@ -115,7 +127,7 @@ internal static partial class FunctionLibrary
 
     private static Operand Wrap(Evaluator ev, Operand[] a, bool intoRows)
     {
-        var t = ev.Table(a[0]);
+        var t = ev.Cells(a[0]);
         Args.Require(t.GetLength(0) == 1 || t.GetLength(1) == 1, CellError.Value);
         var list = t.Cast<CellValue>().ToList();
         var n = ev.Int(a, 1);
@@ -174,6 +186,7 @@ internal static partial class FunctionLibrary
             for (var i = 1; i < a.Length; i += 2)
             {
                 var by = ev.Table(a[i]);
+                if (by.Length == 1 && by[0, 0].IsError) return by[0, 0];
                 var column = by.GetLength(1) == 1 && by.GetLength(0) == t.GetLength(0);
                 var row = by.GetLength(0) == 1 && by.GetLength(1) == t.GetLength(1);
                 Args.Require(column || row, CellError.Value);
@@ -247,6 +260,13 @@ internal static partial class FunctionLibrary
         });
         Fn("TRIMRANGE", 1, 3, "RSS", (ev, a) =>
         {
+            if (a[0].Ref is { Areas: [var whole] })
+            {
+                int byRows = ev.Int(a, 1, 3), byColumns = ev.Int(a, 2, 3);
+                Args.Require(byRows is >= 0 and <= 3 && byColumns is >= 0 and <= 3, CellError.Value);
+                if (byRows == 0 && byColumns == 0) return a[0];
+                return ev.Trimmed(whole, (RefTrim)byRows, (RefTrim)byColumns) is { } filled ? new Operand(new RefValue(filled)) : CellError.Ref;
+            }
             var t = ev.Table(a[0]);
             int top = 0, bottom = t.GetLength(0) - 1, left = 0, right = t.GetLength(1) - 1;
             int rows = ev.Int(a, 1, 3), columns = ev.Int(a, 2, 3);
@@ -258,7 +278,6 @@ internal static partial class FunctionLibrary
             if ((columns & 1) != 0) while (left <= right && EmptyColumn(left)) left++;
             if ((columns & 2) != 0) while (right >= left && EmptyColumn(right)) right--;
             Args.Require(top <= bottom && left <= right, CellError.Ref);
-            if (a[0].Ref is { Areas.Length: 1 } x) return Part(x.Areas[0], top, left, bottom - top + 1, right - left + 1);
             var r = ev.NewArray(bottom - top + 1, right - left + 1);
             for (var i = 0; i < r.GetLength(0); i++)
                 for (var j = 0; j < r.GetLength(1); j++) r[i, j] = t[top + i, left + j];

@@ -131,6 +131,8 @@ public partial class MainWindow
         yield return Cmd("office.exportPictures", Glyphs.Image, shown: () => ActiveDocument is { Kind: DocumentKind.Slides });
         yield return Cmd("office.print", Glyphs.Print, shown: OfficeTab);
         yield return Cmd("office.info", Glyphs.Info, shown: OfficeTab);
+        yield return Cmd("office.openAsText", Glyphs.Text, shown: () => CanOpenAsText(ActiveDocument));
+        yield return Cmd("office.openAsDocument", Glyphs.Word, shown: () => CanOpenAsDocument(ActiveDocument));
         yield return new Separator();
         yield return Cmd("file.rename", Glyphs.Rename);
         yield return Cmd("file.toggleLock", Glyphs.Lock);
@@ -374,6 +376,8 @@ public partial class MainWindow
                 }, enabled: group.Active == doc && command?.CanExecute?.Invoke(PaletteContext()) == true, gesture: Keymap.GestureText(id)));
             }
         }
+        if (CanOpenAsText(doc)) menu.Items.Add(Item(Loc.T("cmd.office.openAsText"), Glyphs.Text, () => OpenAsText(doc)));
+        else if (CanOpenAsDocument(doc)) menu.Items.Add(Item(Loc.T("cmd.office.openAsDocument"), Glyphs.ForKind(FileTypes.KindFor(doc.FilePath)) ?? Glyphs.Word, () => OpenAsDocument(doc)));
         menu.Items.Add(new Separator());
 
         if (Model.Groups.Count < 2)

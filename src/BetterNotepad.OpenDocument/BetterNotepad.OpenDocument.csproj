@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- OpenDocument files (.odt, .ods, .odp, their templates and flat forms) turned into docx / xlsx / pptx when they are opened and written
+       again when they are saved. Loaded only when such a file is opened or saved. No UI and no other libraries. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>BetterNotepad.OpenDocument</RootNamespace>
+    <AssemblyName>BetterNotepad.OpenDocument</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterNotepad.Office\BetterNotepad.Office.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Sheet\BetterNotepad.Sheet.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Word\BetterNotepad.Word.csproj" />
+    <ProjectReference Include="..\BetterNotepad.Slides\BetterNotepad.Slides.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -12,7 +12,7 @@ namespace BetterNotepad.Sheet.Wpf;
 /// Connects the ribbon's "sheet.*" commands to a <see cref="WorkbookView"/>. The view opens its forms itself; the app
 /// adds commands of its own to the result (file pictures, spelling, printing).
 /// </summary>
-public static class SheetCommands
+public static partial class SheetCommands
 {
     private static readonly string[] Slots = ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6"];
 
@@ -146,7 +146,7 @@ public static class SheetCommands
         // ── editing ──
         r.Add("sheet.sum", () => v.AutoSum(), Cells).Add<string>("sheet.sum.insert", f => v.AutoSum(f.ToUpperInvariant()), () => new RibbonState(Cells()));
         foreach (var d in Enum.GetValues<FillDirection>()) r.Add("sheet.fill." + d.ToString().ToLowerInvariant(), () => v.Fill(d), Cells);
-        r.Add("sheet.fill.series", v.FillSeries, Cells);
+        r.Add("sheet.fill.series", v.FillSeries, Cells).Add("sheet.fill.flash", v.FillByExample, Cells);
         foreach (var (id, parts) in new[] { ("all", ClearParts.All), ("formats", ClearParts.Formats), ("contents", ClearParts.Contents), ("comments", ClearParts.Notes),
             ("links", ClearParts.Hyperlinks) }) r.Add("sheet.clear." + id, () => v.ClearSelected(parts), Cells);
         r.Add("sheet.sort.asc", () => v.Sort(false), Cells).Add("sheet.sort.desc", () => v.Sort(true), Cells).Add("sheet.sort.dialog", () => v.RequestDialog("sortDialog"), Cells);
@@ -207,6 +207,7 @@ public static class SheetCommands
 
         // ── data, review ──
         Dialogs("sheet.textcolumns", "sheet.duplicates", "sheet.validation", "sheet.subtotal");
+        r.Add("sheet.goalseek", () => v.RequestDialog("goalSeek"), Cells);
         r.Add("sheet.validation.circle", v.CircleInvalid, Cells).Add("sheet.validation.clear", v.ClearCircles, () => Cells() && v.HasCircles);
         r.Add("sheet.group.rows", () => v.GroupSelected(1), Cells).Add("sheet.ungroup.rows", () => v.GroupSelected(-1), Cells).Add("sheet.detail.show", () => v.FoldGroup(false),
             Cells).Add("sheet.detail.hide", () => v.FoldGroup(true), Cells);
@@ -216,6 +217,8 @@ public static class SheetCommands
         r.Add("sheet.comment.delete", () => v.ClearSelected(ClearParts.Notes), () => Cells() && v.Info is { } i && i.Sheet.NoteAt(i.Active.Row, i.Active.Column) is not null);
         r.Add("sheet.comment.prev", () => v.GoToNote(-1), () => v.Sheet is { } s && s.Notes.Count + s.Comments.Count > 0).Add("sheet.comment.next", () => v.GoToNote(1), () => v.Sheet is { } s
             && s.Notes.Count + s.Comments.Count > 0);
+
+        r.Toggle("sheet.protect", () => v.RequestDialog("protect"), () => v.IsProtected, Can).Toggle("sheet.protect.book", () => v.RequestDialog("protectBook"), () => v.IsWorkbookProtected, Can);
 
         // ── view ──
         r.Toggle("sheet.formulabar.show", () => v.ShowsFormulaBar = !v.ShowsFormulaBar, () => v.ShowsFormulaBar);
@@ -287,6 +290,7 @@ public static class SheetCommands
         bool HasGrid() => Chart()?.Axes.Any(a => a.Kind == ChartAxisKind.Value && a.MajorGrid is not null) == true;
         r.Add("sheet.object.text", v.EditSelected, () => Texts() && !v.IsWriting);
         r.Add("sheet.object.alt", () => v.RequestDialog("altText"), Object);
+        ConnectPivots(r, v, Can, Cells);
         return r;
 
         void Functions(string id, Func<IEnumerable<FunctionInfo>> list) => r

@@ -190,6 +190,8 @@ public static partial class RibbonTexts
         sheet.fill.up | W górę | Up
         sheet.fill.left | W lewo | Left
         sheet.fill.series | Seria danych… | Series…
+        sheet.fill.flash | Wypełnianie błyskawiczne | Flash fill
+        sheet.fill.flash.tip | Wpisz obok danych jeden lub dwa przykłady, resztę kolumny program uzupełni tak samo. | Write one or two examples beside your data, the rest of the column is made the same way.
         sheet.clear | Wyczyść | Clear
         sheet.clear.all | Wszystko | Everything
         sheet.clear.formats | Formaty | Formats
@@ -387,6 +389,10 @@ public static partial class RibbonTexts
         sheet.validation.tip | Określa, co wolno wpisać do komórki, np. wybór z listy. | Decides what may be entered in a cell, such as a choice from a list.
         sheet.validation.circle | Zakreśl błędne dane | Circle invalid data
         sheet.validation.clear | Usuń zakreślenia | Clear circles
+        sheet.whatif | Analiza warunkowa | What-if analysis
+        sheet.whatif.tip | Sprawdza, co wyjdzie z formuł przy innych liczbach. | Tries what formulas give with other numbers.
+        sheet.goalseek | Szukaj wyniku… | Goal seek…
+        sheet.goalseek.tip | Znajduje liczbę, przy której formuła da potrzebny wynik. | Finds the number that makes a formula give the result you need.
         sheet.group.rows | Grupuj | Group
         sheet.group.auto | Autokonspekt | Auto outline
         sheet.ungroup.rows | Rozgrupuj | Ungroup
@@ -403,6 +409,11 @@ public static partial class RibbonTexts
         sheet.comment.prev | Poprzedni | Previous
         sheet.comment.next | Następny | Next
         sheet.comment.show | Pokaż komentarze | Show comments
+        sheet.group.protect | Ochrona | Protect
+        sheet.protect.book | Chroń skoroszyt | Protect workbook
+        sheet.protect.book.tip | Arkuszy nie da się wtedy dodawać, usuwać, przenosić, ukrywać ani zmieniać ich nazw. | Sheets cannot be added, deleted, moved, hidden or renamed then.
+        sheet.protect | Chroń arkusz | Protect sheet
+        sheet.protect.tip | Zablokowanych komórek nie da się wtedy zmienić. Które są zablokowane, mówi „Formatuj komórki”, Ochrona. | Locked cells cannot be changed then. Which are locked is set under Format cells, Protection.
         sheet.group.show | Pokazywanie | Show
         sheet.group.zoom | Powiększenie | Zoom
         sheet.group.window | Okno | Window

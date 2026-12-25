@@ -83,7 +83,7 @@ public sealed class OverlayTests
         uint Frame()
         {
             var r = h.View.Surface.CellRect(ViewHarness.R("C3:D4"));
-            return GridHarness.Pixel(GridHarness.Draw(h.View.Surface, 900, 360), (int)r.X + 30, (int)r.Y - 1);
+            return GridHarness.Pixel(GridHarness.Draw(h.View.Surface, 900, 360), (int)(r.X + GridHarness.Px(30)), (int)r.Y - 1);
         }
         var with = Frame();
         h.View.Overlay = null;

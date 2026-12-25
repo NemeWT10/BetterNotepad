@@ -1,0 +1,386 @@
+> quiet	1
+> number	A1	1
+> in	B1	a
+> number	A2	5
+> in	B2	b
+> number	A3	9
+> in	B3	c
+> number	A4	12
+> in	B4	d
+> number	A5	3
+> in	B5	e
+> number	A6	7
+> in	B6	f
+> quiet	0
++ S1!A1 = 1 [General] "1"
++ S1!A2 = 5 [General] "5"
++ S1!A3 = 9 [General] "9"
++ S1!A4 = 12 [General] "12"
++ S1!A5 = 3 [General] "3"
++ S1!A6 = 7 [General] "7"
++ S1!B1 = "a" [General]
++ S1!B2 = "b" [General]
++ S1!B3 = "c" [General]
++ S1!B4 = "d" [General]
++ S1!B5 = "e" [General]
++ S1!B6 = "f" [General]
++ ~sheets = S1
+> rule	A1:A6	1	5	=6		FF0000	0
++ S1~rule 1 = A1:A6 type:1 stop:False Operator:5 Formula1:=6
+> rule	A1:A6	1	1	=4	=10	00FF00	0
++ S1~rule 2 = A1:A6 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
+> rule	A1:B6	2	0	=$A1=MAX($A$1:$A$6)		0000FF	1
++ S1~rule 3 = A1:B6 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$6)
+> color	A1
+= none
+> color	A2
+= 00FF00
+> color	A3
+= 0000FF
+> color	A4
+= 0000FF
+> color	B4
+= FF0000
+> color	A6
+= 0000FF
+> in	A1	20
++ S1!A1 = 20 [General] "20"
+> color	A1
+= 0000FF
+> color	A4
+= 0000FF
+> color	B4
+= none
+> color	B1
+= FF0000
+> insertrows	A3
+- S1!A3
+- S1!B3
++ S1!A4 = 9 [General] "9"
++ S1!A5 = 12 [General] "12"
++ S1!A6 = 3 [General] "3"
++ S1!A7 = 7 [General] "7"
++ S1!B4 = "c" [General]
++ S1!B5 = "d" [General]
++ S1!B6 = "e" [General]
++ S1!B7 = "f" [General]
++ S1~rule 1 = A1:A7 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 2 = A1:A7 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 3 = A1:B7 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$7)
+> color	A3
+= none
+> in	A3	8
++ S1!A3 = 8 [General] "8"
+> color	A3
+= 0000FF
+> copy	A3	D3
++ S1!D3 = 8 [General] "8"
++ S1~rule 1 = D3 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 2 = D3 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 3 = D3 type:2 stop:True Formula1:=$A3=MAX($A$1:$A$7)
++ S1~rule 4 = A1:A7 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 5 = A1:A7 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 6 = A1:B7 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$7)
+> color	D3
+= 0000FF
+> cut	A4	D4
+- S1!A4
++ S1!D4 = 9 [General] "9"
++ S1~rule 3 = A1:A3,A5:A7,D4 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 4 = A1:A3,A5:A7,D4 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 5 = A1:B3,A5:B7,B4,D3 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$7)
++ S1~rule 6 = D4 type:2 stop:True Formula1:=$D4=MAX($A$1:$A$7)
+> color	D4
+= 0000FF
+> color	A4
+= none
+> deleterows	A2
+- S1!A3
+- S1!A7
+- S1!B2
+- S1!B7
+- S1!D4
++ S1!A2 = 8 [General] "8"
++ S1!A4 = 12 [General] "12"
++ S1!A5 = 3 [General] "3"
++ S1!A6 = 7 [General] "7"
++ S1!B3 = "c" [General]
++ S1!B4 = "d" [General]
++ S1!B5 = "e" [General]
++ S1!B6 = "f" [General]
++ S1!D2 = 8 [General] "8"
++ S1!D3 = 9 [General] "9"
++ S1~rule 1 = D2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 2 = D2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 3 = A4:A6,D3,A1:A2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 4 = A4:A6,D3,A1:A2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 5 = A1:B2,A4:B6,B3,D2 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$6)
++ S1~rule 6 = D3 type:2 stop:True Formula1:=$D3=MAX($A$1:$A$6)
+> copy	A1:B1	A10:B12
++ S1!A10 = 20 [General] "20"
++ S1!A11 = 20 [General] "20"
++ S1!A12 = 20 [General] "20"
++ S1!B10 = "a" [General]
++ S1!B11 = "a" [General]
++ S1!B12 = "a" [General]
++ S1~rule 1 = A10:A12 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 2 = A10:A12 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 3 = A10:B12 type:2 stop:True Formula1:=$A10=MAX($A$1:$A$6)
++ S1~rule 4 = D2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 5 = D2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 6 = A4:A6,D3,A1:A2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 7 = A4:A6,D3,A1:A2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 8 = A1:B2,A4:B6,B3,D2 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$6)
++ S1~rule 9 = D3 type:2 stop:True Formula1:=$D3=MAX($A$1:$A$6)
+> delete	A5:A6	up
+- S1!A11
+- S1!A12
+- S1!A5
+- S1!A6
++ S1!A8 = 20 [General] "20"
++ S1!A9 = 20 [General] "20"
++ S1~rule 1 = A8:A10 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 10 = B10:B12 type:2 stop:True Formula1:=$A8=MAX($A$1:$A$4)
++ S1~rule 2 = A8:A10 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 3 = D2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 4 = D2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 5 = A4,D3,A1:A2 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 6 = A4,D3,A1:A2 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 7 = A1:B2,A4:B4,B3,D2,A8:A10 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$4)
++ S1~rule 8 = B5:B6 type:2 stop:True Formula1:=#ADR!=MAX($A$1:$A$4)
++ S1~rule 9 = D3 type:2 stop:True Formula1:=$D3=MAX($A$1:$A$4)
+> sort	A1:B6	2	0	1	A1	2	
+- S1!A4
+- S1!B3
++ S1!A2 = 12 [General] "12"
++ S1!A3 = 8 [General] "8"
++ S1!B2 = "d" [General]
++ S1!B4 = "c" [General]
+> clear	A2	formats
++ S1~rule 5 = A4,D3,A1 type:1 stop:False Operator:5 Formula1:=6
++ S1~rule 6 = A4,D3,A1 type:1 stop:False Operator:1 Formula1:=4 Formula2:=10
++ S1~rule 7 = A1:B1,A4:B4,D2,A8:A10,B2:B3 type:2 stop:True Formula1:=$A1=MAX($A$1:$A$4)
+> addsheet	K
++ ~sheets = S1|K
+> quiet	1
+> in	A1	tak
+> in	A2	nie
+> in	A3	może
+> quiet	0
++ K!A1 = "tak" [General]
++ K!A2 = "nie" [General]
++ K!A3 = "może" [General]
+> addsheet	C
++ ~sheets = S1|K|C
+> check	A1:A5	3	1	=K!$A$1:$A$3
++ C~check A1 = 3/1 ='K'!$A$1:$A$3
++ C~check A2 = 3/1 ='K'!$A$1:$A$3
++ C~check A3 = 3/1 ='K'!$A$1:$A$3
++ C~check A4 = 3/1 ='K'!$A$1:$A$3
++ C~check A5 = 3/1 ='K'!$A$1:$A$3
+> check	B1:B5	1	1	1	10
++ C~check B1 = 1/1 1 10
++ C~check B2 = 1/1 1 10
++ C~check B3 = 1/1 1 10
++ C~check B4 = 1/1 1 10
++ C~check B5 = 1/1 1 10
+> check	C1:C5	7	1	=C1>B1
++ C~check C1 = 7/1 =C1>B1
++ C~check C2 = 7/1 =C2>B2
++ C~check C3 = 7/1 =C3>B3
++ C~check C4 = 7/1 =C4>B4
++ C~check C5 = 7/1 =C5>B5
+> check	D1:D5	6	8	3
++ C~check D1 = 6/8 3
++ C~check D2 = 6/8 3
++ C~check D3 = 6/8 3
++ C~check D4 = 6/8 3
++ C~check D5 = 6/8 3
+> check	E1:E5	4	7	2024-01-01
++ C~check E1 = 4/7 1.01.2024
++ C~check E2 = 4/7 1.01.2024
++ C~check E3 = 4/7 1.01.2024
++ C~check E4 = 4/7 1.01.2024
++ C~check E5 = 4/7 1.01.2024
+> check	F1:F5	3	1	a;b;c
++ C~check F1 = 3/1 a;b;c
++ C~check F2 = 3/1 a;b;c
++ C~check F3 = 3/1 a;b;c
++ C~check F4 = 3/1 a;b;c
++ C~check F5 = 3/1 a;b;c
+> in	A1	tak
++ C!A1 = "tak" [General]
+> valid	A1
+= True
+> in	A2	TAK
++ C!A2 = "TAK" [General]
+> valid	A2
+= True
+> in	A3	inne
++ C!A3 = "inne" [General]
+> valid	A3
+= False
+> in	B1	5
++ C!B1 = 5 [General] "5"
+> valid	B1
+= True
+> in	B2	11
++ C!B2 = 11 [General] "11"
+> valid	B2
+= False
+> in	B3	2,5
++ C!B3 = 2.5 [General] "2,5"
+> valid	B3
+= False
+> in	B4	x
++ C!B4 = "x" [General]
+> valid	B4
+= False
+> in	C1	9
++ C!C1 = 9 [General] "9"
+> valid	C1
+= True
+> in	C2	1
++ C!C2 = 1 [General] "1"
+> valid	C2
+= False
+> in	D1	abc
++ C!D1 = "abc" [General]
+> valid	D1
+= True
+> in	D2	abcd
++ C!D2 = "abcd" [General]
+> valid	D2
+= False
+> in	D3	1234
++ C!D3 = 1234 [General] "1234"
+> valid	D3
+= False
+> in	E1	2024-02-01
++ C!E1 = 45323 [m/d/yyyy] "1.02.2024"
+> valid	E1
+= True
+> in	E2	2023-02-01
++ C!E2 = 44958 [m/d/yyyy] "1.02.2023"
+> valid	E2
+= False
+> in	F1	a
++ C!F1 = "a" [General]
+> valid	F1
+= True
+> in	F2	A
++ C!F2 = "A" [General]
+> valid	F2
+= False
+> in	F3	d
++ C!F3 = "d" [General]
+> valid	F3
+= False
+> valid	A5
+= True
+> insertrows	A2
+- C!A2
+- C!B2
+- C!C2
+- C!D2
+- C!E2
+- C!F2
++ C!A3 = "TAK" [General]
++ C!A4 = "inne" [General]
++ C!B3 = 11 [General] "11"
++ C!B4 = 2.5 [General] "2,5"
++ C!B5 = "x" [General]
++ C!C3 = 1 [General] "1"
++ C!D3 = "abcd" [General]
++ C!D4 = 1234 [General] "1234"
++ C!E3 = 44958 [m/d/yyyy] "1.02.2023"
++ C!F3 = "A" [General]
++ C!F4 = "d" [General]
++ C~check A6 = 3/1 ='K'!$A$1:$A$3
++ C~check B6 = 1/1 1 10
++ C~check C6 = 7/1 =C6>B6
++ C~check D6 = 6/8 3
++ C~check E6 = 4/7 1.01.2024
++ C~check F6 = 3/1 a;b;c
+> deletecolumns	B1
+- C!B4
+- C!B5
+- C!D4
+- C!F1
+- C!F3
+- C!F4
+- C~check F1
+- C~check F2
+- C~check F3
+- C~check F4
+- C~check F5
+- C~check F6
++ C!B1 = 9 [General] "9"
++ C!B3 = 1 [General] "1"
++ C!C1 = "abc" [General]
++ C!C3 = "abcd" [General]
++ C!C4 = 1234 [General] "1234"
++ C!D1 = 45323 [m/d/yyyy] "1.02.2024"
++ C!D3 = 44958 [m/d/yyyy] "1.02.2023"
++ C!E1 = "a" [General]
++ C!E3 = "A" [General]
++ C!E4 = "d" [General]
++ C~check B1 = 7/1 =B1>#ADR!
++ C~check B2 = 7/1 =B2>#ADR!
++ C~check B3 = 7/1 =B3>#ADR!
++ C~check B4 = 7/1 =B4>#ADR!
++ C~check B5 = 7/1 =B5>#ADR!
++ C~check B6 = 7/1 =B6>#ADR!
++ C~check C1 = 6/8 3
++ C~check C2 = 6/8 3
++ C~check C3 = 6/8 3
++ C~check C4 = 6/8 3
++ C~check C5 = 6/8 3
++ C~check C6 = 6/8 3
++ C~check D1 = 4/7 1.01.2024
++ C~check D2 = 4/7 1.01.2024
++ C~check D3 = 4/7 1.01.2024
++ C~check D4 = 4/7 1.01.2024
++ C~check D5 = 4/7 1.01.2024
++ C~check D6 = 4/7 1.01.2024
++ C~check E1 = 3/1 a;b;c
++ C~check E2 = 3/1 a;b;c
++ C~check E3 = 3/1 a;b;c
++ C~check E4 = 3/1 a;b;c
++ C~check E5 = 3/1 a;b;c
++ C~check E6 = 3/1 a;b;c
+> sheet	K
+> insertrows	A2
+- K!A2
++ C~check A1 = 3/1 ='K'!$A$1:$A$4
++ C~check A2 = 3/1 ='K'!$A$1:$A$4
++ C~check A3 = 3/1 ='K'!$A$1:$A$4
++ C~check A4 = 3/1 ='K'!$A$1:$A$4
++ C~check A5 = 3/1 ='K'!$A$1:$A$4
++ C~check A6 = 3/1 ='K'!$A$1:$A$4
++ K!A3 = "nie" [General]
++ K!A4 = "może" [General]
+> in	A2	chyba
++ K!A2 = "chyba" [General]
+> deleterows	A1
+- K!A4
++ C~check A1 = 3/1 ='K'!$A$1:$A$3
++ C~check A2 = 3/1 ='K'!$A$1:$A$3
++ C~check A3 = 3/1 ='K'!$A$1:$A$3
++ C~check A4 = 3/1 ='K'!$A$1:$A$3
++ C~check A5 = 3/1 ='K'!$A$1:$A$3
++ C~check A6 = 3/1 ='K'!$A$1:$A$3
++ K!A1 = "chyba" [General]
++ K!A2 = "nie" [General]
++ K!A3 = "może" [General]
+> sheet	C
+> valid	A1
+= False
+> copy	A1	H1
++ C!H1 = "tak" [General]
++ C~check H1 = 3/1 ='K'!$A$1:$A$3
+> cut	A3	H3
+- C!A3
+- C~check A3
++ C!H3 = "TAK" [General]
++ C~check H3 = 3/1 ='K'!$A$1:$A$3

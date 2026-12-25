@@ -31,6 +31,8 @@ internal sealed class FrameWriter
     public string? LegacyDrawing { get; init; }
     public IReadOnlyList<string> TableIds { get; init; } = [];
     public required Func<Hyperlink, string?> LinkId { get; init; }
+    /// <summary>The extensions that link slicers and timelines, "" = none; null = as they are.</summary>
+    public string? Slicers { get; init; }
 
     /// <param name="s">The sheet.</param>
     /// <param name="xml">Its XML with an empty sheetData.</param>
@@ -89,7 +91,7 @@ internal sealed class FrameWriter
         if (Changed(ChangeKind.Drawings)) Set("drawing", Drawing is null ? "" : Reference("drawing", Drawing));
         if (Changed(ChangeKind.Notes)) Set("legacyDrawing", LegacyDrawing is null ? "" : Reference("legacyDrawing", LegacyDrawing));
         if (Changed(ChangeKind.Tables)) Set("tableParts", TableIds.Count == 0 ? "" : $"<{_p}tableParts count=\"{TableIds.Count}\">{string.Concat(TableIds.Select(i => Reference("tablePart", i)))}</{_p}tableParts>");
-        if (Changed(ChangeKind.Rules | ChangeKind.Validations | ChangeKind.Sparklines)) Set("extLst", Extensions());
+        if (Changed(ChangeKind.Rules | ChangeKind.Validations | ChangeKind.Sparklines | ChangeKind.Slicers)) Set("extLst", Extensions());
 
         var data = Array.IndexOf(Order, "sheetData");
         StringBuilder head = new(_xml[..(_root.ContentStart > _root.Start ? _root.ContentStart : _root.End)]), tail = new();
@@ -190,8 +192,8 @@ internal sealed class FrameWriter
     {
         if (_s.Protection is not { } p) return "";
         if (p.SourceXml is { } same) return same;
-        // password and its settings stay
         var t = p.OriginXml is { } old ? StartTag.Parse(old).For(_xml) : new StartTag(_p + "sheetProtection");
+        t.Set("algorithmName", p.Key?.Algorithm).Set("hashValue", p.Key is { Algorithm: not null } key ? key.Hash : null).Set("saltValue", p.Key?.Salt).Set("spinCount", p.Key is { Algorithm: not null } spun ? spun.Spins : (int?)null).Set("password", p.Key is { Algorithm: null } plain ? plain.Hash : null);
         return t.Flag("sheet", p.Enabled).Flag("objects", !p.Objects).Flag("scenarios", !p.Scenarios).Flag("formatCells", !p.FormatCells, true).Flag("formatColumns", !p.FormatColumns, true).Flag("formatRows", !p.FormatRows, true)
             .Flag("insertColumns", !p.InsertColumns, true).Flag("insertRows", !p.InsertRows, true).Flag("insertHyperlinks", !p.InsertHyperlinks, true).Flag("deleteColumns", !p.DeleteColumns, true).Flag("deleteRows", !p.DeleteRows, true)
             .Flag("selectLockedCells", !p.SelectLocked).Flag("sort", !p.Sort, true).Flag("autoFilter", !p.AutoFilter, true).Flag("pivotTables", !p.PivotTables, true).Flag("selectUnlockedCells", !p.SelectUnlocked).Write(true);
@@ -352,6 +354,7 @@ internal sealed class FrameWriter
             foreach (var e in old.Children)
             {
                 var uri = e["uri"];
+                if (Slicers is not null && uri is "{A8765BA9-456A-4dab-B4F3-ACF838C121DE}" or "{7E03D99C-DC04-49d9-9315-930204A7B6E9}") continue;
                 if (uri is not null && (uri.Equals(RulesExt, StringComparison.OrdinalIgnoreCase) || uri.Equals(ValidationsExt, StringComparison.OrdinalIgnoreCase) || uri.Equals(SparklinesExt, StringComparison.OrdinalIgnoreCase))) continue;
                 sb.Append(_xml, e.Start, e.End - e.Start);
             }
@@ -365,6 +368,7 @@ internal sealed class FrameWriter
         var validations = ((IEnumerable<DataValidation>)_s.Validations).Where(IsExtended).ToArray();
         if (validations.Length > 0) Ext(ValidationsExt, $"<x14:dataValidations xmlns:xm=\"{Xm}\" count=\"{validations.Length}\">{string.Concat(validations.Select(v => v.SourceXml ?? Validation(v, "x14:", true)))}</x14:dataValidations>");
         if (_s.Sparklines.Count > 0) Ext(SparklinesExt, $"<x14:sparklineGroups xmlns:xm=\"{Xm}\">{string.Concat(((IEnumerable<SparklineGroup>)_s.Sparklines).Select(Sparklines))}</x14:sparklineGroups>");
+        sb.Append(_p.Length == 0 ? Slicers : Slicers?.Replace("<ext ", $"<{_p}ext ").Replace("</ext>", $"</{_p}ext>"));
         return sb.Length == 0 ? "" : $"<{_p}extLst>{sb}</{_p}extLst>";
 
         void Ext(string uri, string xml) => sb.Append($"<{_p}ext xmlns:x14=\"{X14}\" uri=\"{uri}\">").Append(xml).Append($"</{_p}ext>");

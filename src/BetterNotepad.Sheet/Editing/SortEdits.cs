@@ -1,5 +1,6 @@
 using System.Globalization;
 using BetterNotepad.Sheet.Editing;
+using BetterNotepad.Sheet.Formulas;
 using BetterNotepad.Sheet.Storage;
 
 namespace BetterNotepad.Sheet;
@@ -7,7 +8,11 @@ namespace BetterNotepad.Sheet;
 public enum SortBy : byte { Values, CellColor, FontColor }
 
 /// <summary>One level of a sort: a column (or a row when sorting left to right), by its number on the sheet. With a color: cells of that color come first (or last).</summary>
-public sealed record SortKey(int Index, bool Descending = false, SortBy By = SortBy.Values, SheetColor Color = default);
+public sealed record SortKey(int Index, bool Descending = false, SortBy By = SortBy.Values, SheetColor Color = default)
+{
+    /// <summary>An order of its own, such as the names of the months: these texts come first, in this order, everything else after them as usual.</summary>
+    public IReadOnlyList<string>? Order { get; init; }
+}
 
 /// <summary>Whether a sort was done; if not, the merged cells in its way.</summary>
 public readonly record struct SortResult(bool Done, Seq<CellRange> Merged);
@@ -25,8 +30,9 @@ public sealed partial class WorkbookEditor
         for (var grown = true; grown;)
         {
             grown = false;
-            if (r.Top > 0 && Any(new CellRange(r.Top - 1, Math.Max(0, r.Left - 1), r.Top - 1, Math.Min(CellRef.MaxColumns - 1, r.Right + 1)))) (r, grown) = (r with { Top = r.Top - 1 }, true);
-            if (r.Bottom < CellRef.MaxRows - 1 && Any(new CellRange(r.Bottom + 1, Math.Max(0, r.Left - 1), r.Bottom + 1, Math.Min(CellRef.MaxColumns - 1, r.Right + 1)))) (r, grown) = (r with { Bottom = r.Bottom + 1 }, true);
+            // up and down as far as it goes before the sides are looked at: those cost the whole height each time
+            while (r.Top > 0 && Any(new CellRange(r.Top - 1, Math.Max(0, r.Left - 1), r.Top - 1, Math.Min(CellRef.MaxColumns - 1, r.Right + 1)))) (r, grown) = (r with { Top = r.Top - 1 }, true);
+            while (r.Bottom < CellRef.MaxRows - 1 && Any(new CellRange(r.Bottom + 1, Math.Max(0, r.Left - 1), r.Bottom + 1, Math.Min(CellRef.MaxColumns - 1, r.Right + 1)))) (r, grown) = (r with { Bottom = r.Bottom + 1 }, true);
             if (r.Left > 0 && Any(new CellRange(Math.Max(0, r.Top - 1), r.Left - 1, r.Bottom + 1, r.Left - 1))) (r, grown) = (r with { Left = r.Left - 1 }, true);
             if (r.Right < CellRef.MaxColumns - 1 && Any(new CellRange(Math.Max(0, r.Top - 1), r.Right + 1, r.Bottom + 1, r.Right + 1))) (r, grown) = (r with { Right = r.Right + 1 }, true);
         }
@@ -69,7 +75,7 @@ public sealed partial class WorkbookEditor
 
     /// <summary>
     /// Sorts rows (or columns with <paramref name="leftToRight"/>) by several keys in Excel's order: numbers, texts, FALSE, TRUE, errors;
-    /// empty cells always last. Equal rows keep their order; rows hidden by a filter stay where they are. <paramref name="hasHeader"/>
+    /// empty cells always last. Equal rows keep their order; hidden rows stay where they are. <paramref name="hasHeader"/>
     /// null = look at the cells. Merged cells cannot be sorted: then nothing happens and the result names them, for
     /// <see cref="UnmergeAndFill"/>.
     /// </summary>
@@ -81,6 +87,7 @@ public sealed partial class WorkbookEditor
         Edit("Edit.Sort", s, () =>
         {
             var rows = SortedRange(s, range, hasHeader, leftToRight);
+            WatchArea(s, rows);
             SortRows(s, range, keys, hasHeader, matchCase, leftToRight);
             MarkSorted(s, rows, keys, matchCase, leftToRight);
         });
@@ -96,7 +103,7 @@ public sealed partial class WorkbookEditor
 
         AutoFilter Marked(AutoFilter f, bool all) => f with
         {
-            Conditions = !all || leftToRight || keys.Any(k => k.By != SortBy.Values) ? default : Seq<SortCondition>.Of(keys.Select(k => new SortCondition(k.Index - f.Range.Left, k.Descending, null)).DistinctBy(c => c.Column)),
+            Conditions = !all || leftToRight || keys.Any(k => k.By != SortBy.Values || k.Order is not null) ? default : Seq<SortCondition>.Of(keys.Select(k => new SortCondition(k.Index - f.Range.Left, k.Descending, null)).DistinctBy(c => c.Column)),
             SortMatchCase = all && matchCase && !leftToRight && keys.All(k => k.By == SortBy.Values),
         };
     }
@@ -119,14 +126,16 @@ public sealed partial class WorkbookEditor
         // only rows inside one table can change places, or cells outside of all
         foreach (var t in s.Tables)
             if (t.Range.Intersects(range) && (leftToRight || !Covers(t.Body, range))) throw new SheetEditException(EditError.Table);
-        foreach (var a in s.Arrays)
-            if (a.Intersects(range)) throw new SheetEditException(EditError.ArrayPart);
+        KeepBlocks(s, range);
         var lines = new List<int>();
         if (leftToRight)
-            for (var c = range.Left; c <= range.Right; c++) lines.Add(c);
+        {
+            for (var c = range.Left; c <= range.Right; c++)
+                if (!s.IsColumnHidden(c)) lines.Add(c);
+        }
         else
             for (var r = range.Top; r <= range.Bottom; r++)
-                if (!s.Store.Properties(r).Has(RowFlags.Filtered)) lines.Add(r);
+                if (!s.IsRowHidden(r)) lines.Add(r);
         var values = new SortValue[lines.Count][];
         for (var i = 0; i < lines.Count; i++)
         {
@@ -153,8 +162,19 @@ public sealed partial class WorkbookEditor
         public static int Compare(in SortValue a, in SortValue b, bool descending, CompareInfo culture, CompareOptions options)
         {
             if (a.Group == 9 || b.Group == 9) return a.Group == b.Group ? 0 : a.Group == 9 ? 1 : -1;
-            var c = a.Group != b.Group ? a.Group.CompareTo(b.Group) : a.Text is not null ? culture.Compare(a.Text, b.Text, options) : a.Number.CompareTo(b.Number);
+            var c = a.Group != b.Group ? a.Group.CompareTo(b.Group) : a.Text is not null ? Texts(a.Text, b.Text!, culture, options) : a.Number.CompareTo(b.Number);
             return descending ? -c : c;
+        }
+
+        /// <summary>Hyphens and apostrophes count only between texts that are otherwise the same: "co-op" stands right behind "coop".</summary>
+        private static int Texts(string a, string b, CompareInfo culture, CompareOptions options)
+        {
+            string x = Bare(a), y = Bare(b);
+            if (culture.Compare(x, y, options) is not 0 and var c) return c;
+            bool hyphens = a.AsSpan().IndexOfAny('-', '\'') >= 0, others = b.AsSpan().IndexOfAny('-', '\'') >= 0;
+            return hyphens != others ? hyphens ? 1 : -1 : hyphens ? culture.Compare(a, b, options) : 0;
+
+            static string Bare(string t) => t.AsSpan().IndexOfAny('-', '\'', 'ß') < 0 ? t : t.Replace("-", "").Replace("'", "").Replace("ß", "ss");
         }
     }
 
@@ -167,6 +187,9 @@ public sealed partial class WorkbookEditor
             return new SortValue(0, color == _book.Palette.Resolve(key.Color) ? 0 : 1, null);
         }
         var v = s.Value(row, column);
+        if (key.Order is { } own && v.Kind == ValueKind.Text)
+            for (var i = 0; i < own.Count; i++)
+                if (string.Equals(own[i], v.Text, StringComparison.CurrentCultureIgnoreCase)) return new SortValue(-1, i, null);
         return v.Kind switch
         {
             ValueKind.Number => new SortValue(0, v.Number, null), ValueKind.Text => new SortValue(1, 0, v.Text), ValueKind.Bool => new SortValue(2, v.Number, null),
@@ -193,8 +216,9 @@ public sealed partial class WorkbookEditor
                 for (var i = 0; i < cells.Length; i++)
                 {
                     if (cells[i].Column < range.Left || cells[i].Column > range.Right) continue;
-                    if (cells[i].Extra != 0) Template(s, cells[i].Extra, row, cells[i].Column, ref last);
-                    cells[i].Column = place[cells[i].Column - range.Left];
+                    var to = place[cells[i].Column - range.Left];
+                    if (cells[i].Extra != 0) cells[i].Extra = Carried(s, cells[i].Extra, row, cells[i].Column, row, to, ref last);
+                    cells[i].Column = to;
                 }
                 Array.Sort(cells, (x, y) => x.Column.CompareTo(y.Column));
                 rows.Add((row, cells));
@@ -207,8 +231,8 @@ public sealed partial class WorkbookEditor
                 ReadOnlySpan<Cell> own = s.Store.Row(to), other = s.Store.Row(from);
                 int l = CellStore.LowerBound(own, range.Left), r = CellStore.LowerBound(own, range.Right + 1), a = CellStore.LowerBound(other, range.Left), b = CellStore.LowerBound(other, range.Right + 1);
                 Cell[] cells = [.. own[..l], .. other[a..b], .. own[r..]];
-                foreach (var c in other[a..b])
-                    if (c.Extra != 0) Template(s, c.Extra, from, c.Column, ref last);
+                foreach (ref var c in cells.AsSpan(l, b - a))
+                    if (c.Extra != 0) c.Extra = Carried(s, c.Extra, from, c.Column, to, c.Column, ref last);
                 rows.Add((to, cells));
             }
         var change = new RowCellsChange(s, range, rows);
@@ -218,6 +242,20 @@ public sealed partial class WorkbookEditor
         SetNotes(s, s.Notes.Map(n => Map(n.Cell) is var c && c == n.Cell ? n : n with { Cell = c, Anchor = default }));
         SetComments(s, s.Comments.Map(n => Map(n.Cell) is var c && c == n.Cell ? n : n with { Cell = c }));
         SetHyperlinks(s, s.Hyperlinks.Map(h => !h.Range.IsSingle || Map(h.Range.TopLeft) is var c && c == h.Range.TopLeft ? h : h with { Range = new CellRange(Map(h.Range.TopLeft)) }));
+    }
+
+    /// <summary>A block filled by one formula cannot change places in parts; formulas that give one value can, even if they could give more.</summary>
+    private static void KeepBlocks(Worksheet s, CellRange range)
+    {
+        foreach (var a in s.Arrays)
+            if (a.Intersects(range) && !(a.IsSingle && s.Store.TryGet(a.Top, a.Left, out var c) && c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula { DataTable: null })) throw new SheetEditException(EditError.ArrayPart);
+    }
+
+    /// <summary>The side entry of a cell for another place: its formula reads as if copied there.</summary>
+    private static int Carried(Worksheet s, int extra, int row, int column, int toRow, int toColumn, ref FormulaTemplate? last)
+    {
+        if (Template(s, extra, row, column, ref last) is not null || s.Extras[extra] is not { Info: ArrayFormula a, Formula: { } f } x) return extra;
+        return s.Extras.Add(new CellExtra { Formula = References.Offset(f, toRow - row, toColumn - column), Text = x.Text, Info = a.Copy() });
     }
 
     /// <summary>Deletes rows of a range that say the same in the given columns (numbers on the sheet) as an earlier one; gives how many.</summary>
@@ -230,8 +268,7 @@ public sealed partial class WorkbookEditor
             KeepPivots(s, range);
             foreach (var m in s.Merges)
                 if (m.Intersects(range)) throw new SheetEditException(EditError.MergedCells);
-            foreach (var a in s.Arrays)
-                if (a.Intersects(range)) throw new SheetEditException(EditError.ArrayPart);
+            KeepBlocks(s, range);
             var top = range.Top + (hasHeader ? 1 : 0);
             if (s.TableAt(range.Top, range.Left) is { HasTotals: true } t && t.Range.Bottom == range.Bottom) range = range with { Bottom = range.Bottom - 1 };
             var seen = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
@@ -263,15 +300,15 @@ public sealed partial class WorkbookEditor
                     var cell = c;
                     if (c.Extra != 0)
                     {
-                        Template(s, c.Extra, from, c.Column, ref last);
-                        cell.Extra = s.Extras.Add(s.Extras[c.Extra]);
+                        cell.Extra = Carried(s, c.Extra, from, c.Column, to, c.Column, ref last);
+                        if (cell.Extra == c.Extra) cell.Extra = s.Extras.Add(s.Extras[c.Extra]);
                     }
                     Put(s, to, cell);
                 }
             }
             for (var row = top + keep.Count; row <= range.Bottom; row++)
                 foreach (var c in s.Store.Row(row).ToArray())
-                    if (c.Column >= range.Left && c.Column <= range.Right) Empty(s, row, c.Column);
+                    if (c.Column >= range.Left && c.Column <= range.Right) Remove(s, row, c.Column); // the rows moved up, with their looks
         });
         return removed;
     }
@@ -300,7 +337,7 @@ public sealed partial class WorkbookEditor
                         var c = CellAt(s, row, column);
                         Put(s, row, new Cell(column, _book.Styles.Add(_book.Styles[c.Style].WithFormat("@")), CellKind.Text, _book.Strings.Add(parts[i])));
                     }
-                    else Input(s, row, column, parts[i].Trim(), ExcelLikeInput, formulasMayFail: true);
+                    else Input(s, row, column, parts[i], ExcelLikeInput, formulasMayFail: true);
                     column++;
                 }
             }

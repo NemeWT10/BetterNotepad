@@ -3,9 +3,9 @@ namespace BetterNotepad.Sheet.Formulas;
 /// <summary>Day counting of the five bases used by YEARFRAC and the securities functions.</summary>
 internal static class DayCount
 {
-    public static double Days360(DateTime a, DateTime b, bool european)
+    public static double Days360(Day a, Day b, bool european)
     {
-        int d1 = a.Day, d2 = b.Day;
+        int d1 = a.DayOfMonth, d2 = b.DayOfMonth;
         if (european)
         {
             d1 = Math.Min(d1, 30);
@@ -13,8 +13,8 @@ internal static class DayCount
         }
         else
         {
-            var lastOfFebruary1 = a.Month == 2 && d1 == DateTime.DaysInMonth(a.Year, 2);
-            if (lastOfFebruary1 && b.Month == 2 && d2 == DateTime.DaysInMonth(b.Year, 2)) d2 = 30;
+            var lastOfFebruary1 = a.Month == 2 && a.IsLastOfMonth;
+            if (lastOfFebruary1 && b.Month == 2 && b.IsLastOfMonth) d2 = 30;
             if (d2 == 31 && d1 >= 30) d2 = 30;
             if (d1 == 31 || lastOfFebruary1) d1 = 30;
         }
@@ -22,34 +22,34 @@ internal static class DayCount
     }
 
     /// <summary>The American count of the function DAYS360, which treats the end of February a little differently.</summary>
-    public static double Days360Function(DateTime a, DateTime b)
+    public static double Days360Function(Day a, Day b)
     {
-        int d1 = a.Day, d2 = b.Day;
-        if (d1 == DateTime.DaysInMonth(a.Year, a.Month)) d1 = 30;
+        int d1 = a.DayOfMonth, d2 = b.DayOfMonth;
+        if (a.IsLastOfMonth) d1 = 30;
         if (d2 == 31 && d1 >= 30) d2 = 30;
         return (b.Year - a.Year) * 360 + (b.Month - a.Month) * 30 + d2 - d1;
     }
 
     /// <summary>Days between two dates as the basis counts them.</summary>
-    public static double Days(DateTime a, DateTime b, int basis) => basis switch
+    public static double Days(Day a, Day b, int basis) => basis switch
     {
         0 => Days360(a, b, false),
         4 => Days360(a, b, true),
-        _ => (b - a).TotalDays,
+        _ => b - a,
     };
 
-    public static double YearLength(DateTime a, DateTime b, int basis)
+    public static double YearLength(Day a, Day b, int basis)
     {
         if (basis is 0 or 2 or 4) return 360;
         if (basis == 3) return 365;
         // Actual / actual: the year's own length within a year, the average of the years spanned otherwise.
         if (b.Year == a.Year) return DateTime.IsLeapYear(a.Year) ? 366 : 365;
-        if (b.Year == a.Year + 1 && (b.Month < a.Month || b.Month == a.Month && b.Day <= a.Day))
+        if (b.Year == a.Year + 1 && (b.Month < a.Month || b.Month == a.Month && b.DayOfMonth <= a.DayOfMonth))
         {
             for (var y = a.Year; y <= b.Year; y++)
             {
                 if (!DateTime.IsLeapYear(y)) continue;
-                var leap = new DateTime(y, 2, 29);
+                var leap = Day.Of(y, 2, 29);
                 if (leap >= a && leap <= b) return 366;
             }
             return 365;
@@ -59,7 +59,7 @@ internal static class DayCount
         return total / (b.Year - a.Year + 1);
     }
 
-    public static double Fraction(DateTime a, DateTime b, int basis)
+    public static double Fraction(Day a, Day b, int basis)
     {
         if (a > b) (a, b) = (b, a);
         return a == b ? 0 : Days(a, b, basis) / YearLength(a, b, basis);
@@ -74,9 +74,9 @@ internal static partial class FunctionLibrary
         return d >= 0 && d < 2958466 ? d : throw new EvalError(CellError.Num);
     }
 
-    private static double Day(Evaluator ev, Operand[] a, int i) => Math.Floor(Serial(ev, ev.Single(a[i])));
+    private static double Whole(Evaluator ev, Operand[] a, int i) => Math.Floor(Serial(ev, ev.Single(a[i])));
 
-    private static DateTime Date(Evaluator ev, Operand[] a, int i) => Dates.ToDate(Day(ev, a, i), ev.Date1904);
+    private static Day Date(Evaluator ev, Operand[] a, int i) => Day.Of(Whole(ev, a, i), ev.Date1904);
 
     private static double AddMonths(Evaluator ev, double serial, int months, bool endOfMonth)
     {
@@ -84,7 +84,7 @@ internal static partial class FunctionLibrary
         var total = (long)y * 12 + m - 1 + months;
         Args.Require(total is >= 22800 and < 120000);
         int year = (int)(total / 12), month = (int)(total % 12) + 1;
-        var last = DateTime.DaysInMonth(year, month);
+        var last = Day.DaysIn(year, month);
         return Dates.Serial(year, month, endOfMonth ? last : Math.Min(d, last), ev.Date1904);
     }
 
@@ -122,7 +122,7 @@ internal static partial class FunctionLibrary
 
     private static Operand NetworkDays(Evaluator ev, Operand[] a, int holidaysAt, bool[] free)
     {
-        double from = Day(ev, a, 0), to = Day(ev, a, 1);
+        double from = Whole(ev, a, 0), to = Whole(ev, a, 1);
         var sign = 1;
         if (from > to) { (from, to) = (to, from); sign = -1; }
         var holidays = Holidays(ev, a, holidaysAt);
@@ -138,8 +138,8 @@ internal static partial class FunctionLibrary
 
     private static Operand WorkDay(Evaluator ev, Operand[] a, int holidaysAt, bool[] free)
     {
-        var day = Day(ev, a, 0);
-        var n = Math.Truncate(ev.Num(a, 1));
+        var day = Whole(ev, a, 0);
+        var n = Math.Floor(ev.Num(a, 1));
         Args.Require(Math.Abs(n) < 3_000_000);
         Args.Require(free.Any(f => !f), CellError.Value);
         var holidays = Holidays(ev, a, holidaysAt);
@@ -169,8 +169,11 @@ internal static partial class FunctionLibrary
         Scalar("DATE", 3, 3, (ev, a) =>
         {
             int y = ev.Int(a, 0), m = ev.Int(a, 1), d = ev.Int(a, 2);
-            if (y is >= 0 and < 1900) y += 1900;
-            Args.Require(y is >= 1900 and <= 9999 && Math.Abs(m) < 1_000_000 && Math.Abs(d) < 10_000_000);
+            if (y < 1900) y += 1900;
+            Args.Require(y is >= 0 and <= 9999);
+            // Days are kept within 16 bits.
+            d = Math.Clamp(d, -32768, 32767);
+            Args.Require(Math.Abs((long)m) < 1_000_000);
             var serial = Dates.Serial(y, m, d, ev.Date1904);
             return serial >= 0 && serial < 2958466 ? serial : CellError.Num;
         });
@@ -178,8 +181,8 @@ internal static partial class FunctionLibrary
         {
             double h = ev.Int(a, 0), m = ev.Int(a, 1), s = ev.Int(a, 2);
             Args.Require(Math.Abs(h) < 32768 && Math.Abs(m) < 32768 && Math.Abs(s) < 32768);
-            var seconds = h * 3600 + m * 60 + s;
-            return seconds < 0 ? CellError.Num : seconds % 86400 / 86400;
+            var days = (h * 3600 + m * 60 + s) / 86400;
+            return days < 0 ? CellError.Num : days - Math.Floor(days);
         });
         Scalar("YEAR", 1, 1, (ev, a) => Dates.Parts(Serial(ev, a[0].Value), ev.Date1904).Year);
         Scalar("MONTH", 1, 1, (ev, a) => Dates.Parts(Serial(ev, a[0].Value), ev.Date1904).Month);
@@ -204,23 +207,21 @@ internal static partial class FunctionLibrary
         {
             var serial = Math.Floor(Serial(ev, a[0].Value));
             var type = ev.Int(a, 1, 1);
-            var (year, month, day) = Dates.Parts(serial, ev.Date1904);
-            var date = new DateTime(year, month, 1).AddDays(day - 1);
+            var (year, _, _) = Dates.Parts(serial, ev.Date1904);
             if (type == 21) return IsoWeek(ev, serial);
-            if (serial == 0 && !ev.Date1904) return 0;
             var first = type switch { 1 or 17 => 0, 2 or 11 => 1, >= 12 and <= 16 => type - 10, _ => throw new EvalError(CellError.Num) };
-            var january = new DateTime(date.Year, 1, 1);
-            var offset = ((int)january.DayOfWeek - first + 7) % 7;
-            return (date.DayOfYear + offset - 1) / 7 + 1;
+            // By Excel's own weekdays, in which 1900-01-01 is a Sunday.
+            var january = Dates.Serial(year, 1, 1, ev.Date1904);
+            return Math.Floor((serial - january + (Dates.DayOfWeek(january, ev.Date1904) - first + 7) % 7) / 7) + 1;
         });
         Scalar("ISOWEEKNUM", 1, 1, (ev, a) => IsoWeek(ev, Serial(ev, a[0].Value)));
         Scalar("DAYS", 2, 2, (ev, a) => Math.Floor(Serial(ev, a[0].Value)) - Math.Floor(Serial(ev, a[1].Value)));
         Scalar("DAYS360", 2, 3, (ev, a) => ev.Flag(a, 2) ? DayCount.Days360(Date(ev, a, 0), Date(ev, a, 1), true) : DayCount.Days360Function(Date(ev, a, 0), Date(ev, a, 1)));
-        Scalar("EDATE", 2, 2, (ev, a) => AddMonths(ev, Day(ev, a, 0), (int)ev.Num(a, 1), false));
-        Scalar("EOMONTH", 2, 2, (ev, a) => AddMonths(ev, Day(ev, a, 0), (int)ev.Num(a, 1), true));
+        Scalar("EDATE", 2, 2, (ev, a) => AddMonths(ev, Whole(ev, a, 0), (int)ev.Num(a, 1), false));
+        Scalar("EOMONTH", 2, 2, (ev, a) => AddMonths(ev, Whole(ev, a, 0), (int)ev.Num(a, 1), true));
         Scalar("DATEDIF", 3, 3, (ev, a) =>
         {
-            double from = Day(ev, a, 0), to = Day(ev, a, 1);
+            double from = Whole(ev, a, 0), to = Whole(ev, a, 1);
             Args.Require(from <= to);
             var (y1, m1, d1) = Dates.Parts(from, ev.Date1904);
             var (y2, m2, d2) = Dates.Parts(to, ev.Date1904);
@@ -239,8 +240,9 @@ internal static partial class FunctionLibrary
                 }
                 case "YD":
                 {
-                    var year = m2 > m1 || m2 == m1 && d2 >= d1 ? y2 : y2 - 1;
-                    return to - Dates.Serial(year, m1, d1, ev.Date1904);
+                    // As if the second date lay within a year of the first.
+                    var year = m2 > m1 || m2 == m1 && d2 >= d1 ? y1 : y1 + 1;
+                    return Dates.Serial(year, m2, d2, ev.Date1904) - from;
                 }
                 default: return CellError.Num;
             }

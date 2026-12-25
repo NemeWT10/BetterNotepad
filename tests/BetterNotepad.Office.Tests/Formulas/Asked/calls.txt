@@ -1,0 +1,193 @@
+# What the arguments of each function are, for calls made up at random: "kinds: functions". The kinds are explained in pools.txt.
+# One in [brackets] may be left out or empty; what "(" begins may be left out or stand up to three times.
+num: ABS SIGN SQRT SQRTPI EXP LN LOG10 SINH COSH TANH ASINH ACOSH ATANH COTH CSCH SECH ACOT ACOTH INT EVEN ODD FACT FACTDOUBLE DEGREES RADIANS ISEVEN ISODD PHI GAUSS NORMSDIST ERFC ERF.PRECISE ERFC.PRECISE GAMMA GAMMALN GAMMALN.PRECISE FISHERINV
+unit1: ASIN ACOS ATAN FISHER NORM.S.INV NORMSINV
+angle: SIN COS TAN COT CSC SEC
+num [pos]: LOG
+num int: POWER ROUND ROUNDDOWN ROUNDUP COMBIN COMBINA PERMUT PERMUTATIONA BITLSHIFT BITRSHIFT
+num num: ATAN2 MOD QUOTIENT MROUND CEILING FLOOR BITAND BITOR BITXOR
+num [int]: TRUNC CEILING.PRECISE ISO.CEILING FLOOR.PRECISE
+num [num] [flag]: CEILING.MATH FLOOR.MATH
+num [num]: DELTA GESTEP ERF
+values (values: SUM SUMSQ PRODUCT AVERAGE AVERAGEA COUNT COUNTA MIN MAX MINA MAXA MEDIAN MODE MODE.SNGL MODE.MULT VAR VAR.S VARP VAR.P VARA VARPA STDEV STDEV.S STDEVP STDEV.P STDEVA STDEVPA DEVSQ AVEDEV GEOMEAN HARMEAN SKEW SKEW.P KURT GCD LCM MULTINOMIAL AND OR XOR
+arr (arr: SUMPRODUCT
+same same: SUMX2MY2 SUMX2PY2 SUMXMY2 CORREL PEARSON RSQ COVAR COVARIANCE.P COVARIANCE.S SLOPE INTERCEPT STEYX F.TEST FTEST CHISQ.TEST CHITEST PERCENTOF
+num same same: FORECAST FORECAST.LINEAR
+same same int int: T.TEST TTEST
+num int int coef: SERIESSUM
+int range: SUBTOTAL
+agg int range [int]: AGGREGATE
+matrix matrix: MMULT
+matrix: MDETERM MINVERSE TRANSPOSE
+small: MUNIT
+int [small]: ROMAN
+roman: ARABIC
+num radix [small]: BASE
+digits radix: DECIMAL
+small [small] [num] [num]: SEQUENCE
+range crit [range]: SUMIF AVERAGEIF
+range range crit: SUMIFS AVERAGEIFS MINIFS MAXIFS
+range range crit range crit: SUMIFS AVERAGEIFS MINIFS MAXIFS COUNTIFS
+range crit: COUNTIF COUNTIFS
+range: COUNTBLANK ISFORMULA AREAS
+arr int: LARGE SMALL QUARTILE QUARTILE.INC QUARTILE.EXC
+arr prob: PERCENTILE PERCENTILE.INC PERCENTILE.EXC TRIMMEAN
+num range [flag]: RANK RANK.EQ RANK.AVG
+arr num [int]: PERCENTRANK PERCENTRANK.INC PERCENTRANK.EXC
+arr arr: FREQUENCY
+xs ps num [num]: PROB
+same [same] [flag] [flag]: LINEST LOGEST
+same [same] [same] [flag]: TREND GROWTH
+num num pos flag: NORM.DIST NORMDIST LOGNORM.DIST
+prob num pos: NORM.INV NORMINV LOGNORM.INV LOGINV
+num flag: NORM.S.DIST
+num num pos: STANDARDIZE LOGNORMDIST
+prob pos df: CONFIDENCE CONFIDENCE.NORM CONFIDENCE.T
+pos pos flag: EXPON.DIST EXPONDIST POISSON.DIST POISSON
+pos pos pos flag: WEIBULL.DIST WEIBULL GAMMA.DIST GAMMADIST
+prob pos pos: GAMMA.INV GAMMAINV
+pos df flag: CHISQ.DIST
+pos df: CHISQ.DIST.RT CHIDIST T.DIST.2T
+prob df: CHISQ.INV CHISQ.INV.RT CHIINV T.INV T.INV.2T TINV
+prob pos pos flag [num] [num]: BETA.DIST
+prob pos pos [num] [num]: BETADIST BETA.INV BETAINV
+num df flag: T.DIST
+num df: T.DIST.RT
+pos df small: TDIST
+pos df df flag: F.DIST
+pos df df: F.DIST.RT FDIST
+prob df df: F.INV F.INV.RT FINV
+small df prob flag: BINOM.DIST BINOMDIST
+df prob small [small]: BINOM.DIST.RANGE
+df prob prob: BINOM.INV CRITBINOM
+small small prob flag: NEGBINOM.DIST
+small small prob: NEGBINOMDIST
+small df df df flag: HYPGEOM.DIST
+small df df df: HYPGEOMDIST
+arr num [pos]: Z.TEST ZTEST
+text: LEN UPPER LOWER PROPER TRIM CLEAN CODE UNICODE T VALUE DATEVALUE TIMEVALUE LENB ASC ENCODEURL
+int: CHAR UNICHAR
+text [int]: LEFT RIGHT LEFTB RIGHTB
+text int int: MID MIDB
+text text: EXACT
+text int: REPT
+part text [int]: FIND SEARCH FINDB SEARCHB
+text int int part: REPLACE REPLACEB
+text part part [int]: SUBSTITUTE
+any (any: CONCATENATE CONCAT
+part flag any (any: TEXTJOIN
+text part [part] [flag] [flag] [any]: TEXTSPLIT
+text part [int] [flag] [flag] [any]: TEXTBEFORE TEXTAFTER
+numtext [part] [part]: NUMBERVALUE
+num code: TEXT
+num [int] [flag]: FIXED
+num [int]: DOLLAR
+any [flag]: VALUETOTEXT ARRAYTOTEXT
+text regex [flag]: REGEXTEST
+text regex part [int] [flag]: REGEXREPLACE
+text regex [small] [flag]: REGEXEXTRACT
+any: ISBLANK ISERR ISERROR ISLOGICAL ISNA ISNONTEXT ISNUMBER ISTEXT ISREF N TYPE ERROR.TYPE NOT SINGLE
+any any [any]: IF
+any any: IFERROR IFNA
+flag any flag any: IFS
+any any any [any]: SWITCH
+any any any any any: SWITCH
+arr lambda1: MAP
+arr arr lambda2: MAP
+[num] arr lambda2: REDUCE SCAN
+matrix row1: BYROW BYCOL
+small small lambda2: MAKEARRAY
+key table int [flag]: VLOOKUP
+key wide int [flag]: HLOOKUP
+key list [list]: LOOKUP
+key list [mtype]: MATCH
+key list [mtype] [smode]: XMATCH
+key list list [any] [mtype] [smode]: XLOOKUP
+matrix int [int]: INDEX
+matrix [int] int: INDEX
+range int int [small] [small]: OFFSET
+int any any [any]: CHOOSE
+[range]: ROW COLUMN
+arr: ROWS COLUMNS
+int int [small] [flag] [part]: ADDRESS
+range2 mask [any]: FILTER
+range2 [small] [order] [flag]: SORT
+list list [order]: SORTBY
+range2 [flag] [flag]: UNIQUE
+range2 [int] [int]: TAKE DROP
+range2 int [int]: CHOOSEROWS CHOOSECOLS
+range2 (range2: VSTACK HSTACK
+range2 [small] [flag]: TOCOL TOROW
+line small [any]: WRAPROWS WRAPCOLS
+range2 [small] [small] [any]: EXPAND
+range2 [small] [small]: TRIMRANGE
+int int int: DATE TIME
+date: YEAR MONTH DAY HOUR MINUTE SECOND ISOWEEKNUM
+date [wtype]: WEEKDAY WEEKNUM
+date date: DAYS
+date date [flag]: DAYS360
+date int: EDATE EOMONTH
+date date dunit: DATEDIF
+date date [basis]: YEARFRAC
+date date [dates]: NETWORKDAYS
+date date [weekend] [dates]: NETWORKDAYS.INTL
+date int [dates]: WORKDAY
+date int [weekend] [dates]: WORKDAY.INTL
+rate nper money [money] [flag]: PMT FV PV
+rate money money [money] [flag]: NPER
+nper money money [money] [flag] [rate]: RATE
+rate small nper money [money] [flag]: IPMT PPMT
+rate nper pos small nper flag: CUMIPMT CUMPRINC
+rate small nper money: ISPMT
+rate values (values: NPV
+flows [rate]: IRR
+flows rate rate: MIRR
+rate flows fdates: XNPV
+flows fdates [rate]: XIRR
+money rates: FVSCHEDULE
+rate small: EFFECT NOMINAL
+rate pos pos: PDURATION
+nper pos pos: RRI
+num small: DOLLARDE DOLLARFR
+pos pos nper: SLN
+pos pos nper small: SYD
+pos pos nper small [small]: DB
+pos pos nper small [pos]: DDB
+pos pos nper small nper [pos] [flag]: VDB
+pos dateb dates2 small small rate [basis]: AMORLINC AMORDEGRC
+dateb datee freq [basis]: COUPPCD COUPNCD COUPNUM COUPDAYBS COUPDAYS COUPDAYSNC
+dateb datee rate rate price freq [basis]: PRICE
+dateb datee rate price price freq [basis]: YIELD
+dateb datee rate rate freq [basis]: DURATION MDURATION
+dateb datee price price [basis]: DISC YIELDDISC INTRATE
+dateb datee rate price [basis]: PRICEDISC
+dateb datee price rate [basis]: RECEIVED
+dateb datee datea rate rate [basis]: PRICEMAT
+dateb datee datea rate price [basis]: YIELDMAT
+dateb datee datea dates2 rate rate price freq [basis]: ODDFPRICE
+dateb datee datea dates2 rate price price freq [basis]: ODDFYIELD
+dateb datee datea rate rate price freq [basis]: ODDLPRICE
+dateb datee datea rate price price freq [basis]: ODDLYIELD
+datea datee rate [price] [basis]: ACCRINTM
+datea dates2 dateb rate price freq [basis] [flag]: ACCRINT
+dateb dates2 rate: TBILLEQ TBILLPRICE
+dateb dates2 price: TBILLYIELD
+bin [small]: BIN2HEX BIN2OCT
+bin: BIN2DEC
+int [small]: DEC2BIN DEC2HEX DEC2OCT
+hex [small]: HEX2BIN HEX2OCT
+hex: HEX2DEC
+oct [small]: OCT2BIN OCT2HEX
+oct: OCT2DEC
+num unit unit: CONVERT
+num small: BESSELI BESSELJ BESSELK BESSELY
+num num [suffix]: COMPLEX
+cplx: IMREAL IMAGINARY IMABS IMARGUMENT IMCONJUGATE IMSQRT IMEXP IMLN IMLOG10 IMLOG2 IMSIN IMCOS IMTAN IMSINH IMCOSH IMSEC IMCSC IMCOT IMSECH IMCSCH
+cplx num: IMPOWER
+cplx cplx: IMDIV IMSUB
+cplx (cplx: IMSUM IMPRODUCT
+db field dbcrit: DSUM DAVERAGE DCOUNT DCOUNTA DGET DMAX DMIN DPRODUCT DSTDEV DSTDEVP DVAR DVARP
+gkey gval agg1 [small] [small] [order]: GROUPBY
+gkey gkey gval agg1 [small] [small] [order]: PIVOTBY
+cellinfo [range]: CELL
+range: FORMULATEXT SHEET SHEETS

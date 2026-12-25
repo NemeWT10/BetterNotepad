@@ -27,11 +27,12 @@ public class LightAccentTests
         var surface = h.View.Surface;
         var picture = GridHarness.Draw(surface, 1000, 600);
         int left = (int)surface.Layout.HeadingWidth, top = (int)surface.Layout.HeadingHeight;
+        static int P(int x) => (int)GridHarness.Px(x);
         static int Dark(uint p) => 255 * 3 - (int)((p >> 16 & 255) + (p >> 8 & 255) + (p & 255));
-        Assert.True(Dark(GridHarness.Pixel(picture, left + 64 + 30, top + 20 + 30)) > 45, "the selected cells are tinted");
-        Assert.Equal(0, Dark(GridHarness.Pixel(picture, left + 64 * 4 + 30, top + 20 * 8 + 10)));
+        Assert.True(Dark(GridHarness.Pixel(picture, left + P(64 + 30), top + P(20 + 30))) > 45, "the selected cells are tinted");
+        Assert.Equal(0, Dark(GridHarness.Pixel(picture, left + P(64 * 4 + 30), top + P(20 * 8 + 10))));
         // somewhere across the left edge of the selection there is the dark frame
-        Assert.Contains(Enumerable.Range(left + 58, 12), x => Dark(GridHarness.Pixel(picture, x, top + 20 + 30)) > 450);
+        Assert.Contains(Enumerable.Range(left + P(58), P(12)), x => Dark(GridHarness.Pixel(picture, x, top + P(20 + 30))) > 450);
     });
 
     [Fact]

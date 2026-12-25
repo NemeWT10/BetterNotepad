@@ -1,0 +1,197 @@
+# A budget: one sheet for every month, a summary over all of them, sheets found by their names.
+[Sty]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12000
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -700
+A5 ¦ Jedzenie ¦ -2000 ¦ -1800
+A6 ¦ Paliwo ¦ -500 ¦ -450
+A7 ¦ Inne ¦ -800 ¦ -300.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Rok!H1+C8
+[Lut]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12050
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -663
+A5 ¦ Jedzenie ¦ -2000 ¦ -1821
+A6 ¦ Paliwo ¦ -500 ¦ -510
+A7 ¦ Inne ¦ -800 ¦ -410.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Sty!H1+C8
+[Mar]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12100
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -626
+A5 ¦ Jedzenie ¦ -2000 ¦ -1842
+A6 ¦ Paliwo ¦ -500 ¦ -570
+A7 ¦ Inne ¦ -800 ¦ -740.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Lut!H1+C8
+[Kwi]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12150
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -589
+A5 ¦ Jedzenie ¦ -2000 ¦ -1863
+A6 ¦ Paliwo ¦ -500 ¦ -630
+A7 ¦ Inne ¦ -800 ¦ -520.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Mar!H1+C8
+[Maj]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12200
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -552
+A5 ¦ Jedzenie ¦ -2000 ¦ -1884
+A6 ¦ Paliwo ¦ -500 ¦ -450
+A7 ¦ Inne ¦ -800 ¦ -520.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Kwi!H1+C8
+[Cze]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12250
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -515
+A5 ¦ Jedzenie ¦ -2000 ¦ -1905
+A6 ¦ Paliwo ¦ -500 ¦ -510
+A7 ¦ Inne ¦ -800 ¦ -740.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Maj!H1+C8
+[Lip]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12300
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -478
+A5 ¦ Jedzenie ¦ -2000 ¦ -1926
+A6 ¦ Paliwo ¦ -500 ¦ -570
+A7 ¦ Inne ¦ -800 ¦ -410.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Cze!H1+C8
+[Sie]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12350
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -441
+A5 ¦ Jedzenie ¦ -2000 ¦ -1947
+A6 ¦ Paliwo ¦ -500 ¦ -630
+A7 ¦ Inne ¦ -800 ¦ -300.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Lip!H1+C8
+[Wrz]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12400
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -404
+A5 ¦ Jedzenie ¦ -2000 ¦ -1968
+A6 ¦ Paliwo ¦ -500 ¦ -450
+A7 ¦ Inne ¦ -800 ¦ -410.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Sie!H1+C8
+[Paź]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12450
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -367
+A5 ¦ Jedzenie ¦ -2000 ¦ -1989
+A6 ¦ Paliwo ¦ -500 ¦ -510
+A7 ¦ Inne ¦ -800 ¦ -740.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Wrz!H1+C8
+[Lis]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12500
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -330
+A5 ¦ Jedzenie ¦ -2000 ¦ -2010
+A6 ¦ Paliwo ¦ -500 ¦ -570
+A7 ¦ Inne ¦ -800 ¦ -520.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Paź!H1+C8
+[Gru]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Różnica ¦ %
+A2 ¦ Pensje ¦ 12000 ¦ 12550
+A3 ¦ Czynsz ¦ -2500 ¦ -2500
+A4 ¦ Media ¦ -600 ¦ -293
+A5 ¦ Jedzenie ¦ -2000 ¦ -2031
+A6 ¦ Paliwo ¦ -500 ¦ -630
+A7 ¦ Inne ¦ -800 ¦ -520.55
+A8 ¦ Razem ¦ =SUM(B2:B7) ¦ =SUM(C2:C7) ¦ =SUM(D2:D7)
+fill D2:D7 =C2-B2
+fill E2:E8 =IF(B2=0,"",C2/B2-1)
+G1 ¦ Saldo ¦ =Lis!H1+C8
+[Rok]
+A1 ¦ Pozycja ¦ Plan ¦ Wykonanie ¦ Średnio ¦ Najwięcej ¦ Kwartał 1 ¦ Saldo początkowe ¦ 5000
+A2 ¦ Pensje
+A3 ¦ Czynsz
+A4 ¦ Media
+A5 ¦ Jedzenie
+A6 ¦ Paliwo
+A7 ¦ Inne
+A8 ¦ Razem
+fill B2:B8 =SUM(Sty:Gru!B2)
+fill C2:C8 =SUM(Sty:Gru!C2)
+fill D2:D8 =AVERAGE(Sty:Gru!C2)
+fill E2:E8 =MIN(Sty:Gru!C2)
+fill F2:F8 =SUM(Sty:Mar!C2)
+A10 ¦ Miesiąc ¦ Wynik ¦ Saldo ¦ Jedzenie ¦ Z nazwy ¦ Narastająco
+A11 ¦ Sty
+A12 ¦ Lut
+A13 ¦ Mar
+A14 ¦ Kwi
+A15 ¦ Maj
+A16 ¦ Cze
+A17 ¦ Lip
+A18 ¦ Sie
+A19 ¦ Wrz
+A20 ¦ Paź
+A21 ¦ Lis
+A22 ¦ Gru
+fill B11:B22 =INDIRECT(A11&"!C8")
+fill C11:C22 =INDIRECT("'"&A11&"'!H1")
+fill D11:D22 =SUMIF(INDIRECT(A11&"!A2:A7"),"Jedzenie",INDIRECT(A11&"!C2:C7"))
+fill E11:E22 =VLOOKUP("Me*",INDIRECT(A11&"!$A$2:$E$7"),3,FALSE)
+fill F11:F22 =SUM(B$11:B11)
+A24 ¦ Najgorszy miesiąc ¦ =INDEX(A11:A22,MATCH(MIN(B11:B22),B11:B22,0)) ¦ =TEXT(MIN(B11:B22),"# ##0,00 zł")
+A25 ¦ Na minusie ¦ =COUNTIF(B11:B22,"<0") ¦ =IFERROR(AVERAGEIF(B11:B22,"<0"),"brak")
+A26 ¦ Stolica ¦ =SUMPRODUCT(SUMIF(INDIRECT(A11:A22&"!A2:A7"),"Paliwo",INDIRECT(A11:A22&"!C2:C7")))
+A27 ¦ Wszystkie ¦ =COUNTA(Sty:Gru!A1:A8) ¦ =MAX(Sty:Gru!H1) ¦ =STDEV(Sty:Gru!C7)
+--- a cheaper March
+set ¦ Mar ¦ C5 ¦ n ¦ -900
+--- another starting balance
+set ¦ Rok ¦ H1 ¦ n ¦ -2000
+--- a sheet renamed: references follow, texts do not
+rename ¦ Maj ¦ Maj 2024
+--- the text put right
+set ¦ Rok ¦ A15 ¦ s ¦ Maj 2024
+--- a line put in on one sheet
+insrows ¦ Cze ¦ 4 ¦ 1
+--- a sheet removed from the middle
+delsheet ¦ Lip
+--- and the one at the edge of the 3-D references
+delsheet ¦ Gru
+--- a text among the numbers
+set ¦ Lut ¦ C2 ¦ s ¦ urlop

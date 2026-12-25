@@ -1,3 +1,4 @@
+using BetterNotepad.Office.Formats;
 using BetterNotepad.Office.Legacy;
 using BetterNotepad.Office.Package;
 using BetterNotepad.Office.Protection;
@@ -6,10 +7,10 @@ namespace BetterNotepad.Office.Tests.Legacy;
 
 public class LegacyConverterTests
 {
-    private static byte[] Xlsx(byte[] xls) => LegacyConverter.ConvertHere(LegacyKind.Excel, xls);
+    private static byte[] Xlsx(byte[] xls) => LegacyConverter.ConvertHere(ForeignFormat.Excel, xls);
 
-    private static LegacyProblem Problem(byte[] file, bool word = false, string? password = null) =>
-        Assert.Throws<LegacyException>(() => LegacyConverter.ConvertHere(word ? LegacyKind.Word : LegacyKind.Excel, file, password)).Problem;
+    private static ForeignProblem Problem(byte[] file, bool word = false, string? password = null) =>
+        Assert.Throws<ForeignException>(() => LegacyConverter.ConvertHere(word ? ForeignFormat.Word : ForeignFormat.Excel, file, password)).Problem;
 
     private static byte[] Compound(string name, byte[] data)
     {
@@ -48,16 +49,16 @@ public class LegacyConverterTests
     [Fact]
     public void Files_that_cannot_be_converted_say_why()
     {
-        Assert.Equal(LegacyProblem.Unsupported, Problem("plain text"u8.ToArray()));
-        Assert.Equal(LegacyProblem.Unsupported, Problem(Compound("Book", new byte[100])));
-        Assert.Equal(LegacyProblem.Unsupported, Problem(Compound("Workbook", new byte[100]), word: true));
+        Assert.Equal(ForeignProblem.Unsupported, Problem("plain text"u8.ToArray()));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(Compound("Book", new byte[100])));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(Compound("Workbook", new byte[100]), word: true));
         // a workbook protected by XOR
-        Assert.Equal(LegacyProblem.Unsupported, Problem(Compound("Workbook", [0x09, 0x08, 4, 0, 0, 6, 5, 0, 0x2F, 0, 6, 0, 0, 0, 1, 2, 3, 4])));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(Compound("Workbook", [0x09, 0x08, 4, 0, 0, 6, 5, 0, 0x2F, 0, 6, 0, 0, 0, 1, 2, 3, 4])));
         var head = new byte[512];
         (head[0], head[1], head[2]) = (0xEC, 0xA5, 0xC1);
         head[2] = 0x65; // Word 6
-        Assert.Equal(LegacyProblem.Unsupported, Problem(Compound("WordDocument", head), word: true));
-        Assert.Equal(LegacyProblem.Damaged, Problem(MicroXls.Build()[..1000]));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(Compound("WordDocument", head), word: true));
+        Assert.Equal(ForeignProblem.Damaged, Problem(MicroXls.Build()[..1000]));
     }
 
     [Theory]
@@ -69,13 +70,13 @@ public class LegacyConverterTests
         byte[] Protected(string password) => Compound("Workbook", (bits == 0 ? OldProtection.Old(password) : OldProtection.New(password, bits)).Workbook(MicroXls.Workbook()));
 
         var file = Protected("zażółć");
-        using (var package = OfficePackage.Open(LegacyConverter.ConvertHere(LegacyKind.Excel, file, "zażółć")))
+        using (var package = OfficePackage.Open(LegacyConverter.ConvertHere(ForeignFormat.Excel, file, "zażółć")))
         {
             Assert.Contains("Zażółć gęślą jaźń", package.ReadText("xl/sharedStrings.xml"));
             Assert.Contains("<f>SUM(A2:B2)</f>", package.ReadText("xl/worksheets/sheet1.xml"));
         }
-        Assert.Equal(LegacyProblem.Encrypted, Problem(file));
-        Assert.Equal(LegacyProblem.WrongPassword, Problem(file, password: "zazolc"));
+        Assert.Equal(ForeignProblem.Encrypted, Problem(file));
+        Assert.Equal(ForeignProblem.WrongPassword, Problem(file, password: "zazolc"));
         // what Excel writes when only the structure is protected: no question asked
         using (var package = OfficePackage.Open(Xlsx(Protected(OfficeCrypto.ExcelDefaultPassword))))
             Assert.Contains("name=\"Dane\"", package.ReadText("xl/workbook.xml"));
@@ -102,7 +103,7 @@ public class LegacyConverterTests
         // the flags of the first shared string: it claims parts that are not there
         var at = file.AsSpan().IndexOf<byte>([0xFC, 0x00]) + 4 + 8 + 2;
         file[at] = 0xFF;
-        Assert.Equal(LegacyProblem.Damaged, Problem(file));
+        Assert.Equal(ForeignProblem.Damaged, Problem(file));
     }
 
     [Fact]
@@ -118,7 +119,7 @@ public class LegacyConverterTests
             {
                 Xlsx(bytes);
             }
-            catch (LegacyException)
+            catch (ForeignException)
             {
             }
         }

@@ -158,8 +158,8 @@ public class StyleTruthTests
         // the colors of the workbook Excel was asked with
         var colors = string.Concat("dk1 000000 lt1 FFFFFF dk2 0E2841 lt2 E8E8E8 accent1 156082 accent2 E97132 accent3 196B24 accent4 0F9ED5 accent5 A02B93 accent6 4EA72E".Split(' ').Chunk(2).Select(c => $"<a:{c[0]}><a:srgbClr val=\"{c[1]}\"/></a:{c[0]}>"));
         w.Palette = new Palette(BetterNotepad.Office.Drawing.Theme.Parse(BetterNotepad.Office.Xml.XmlParser.Parse($"<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"><a:themeElements><a:clrScheme name=\"x\">{colors}</a:clrScheme></a:themeElements></a:theme>")));
-        PivotLine Data(int level) => new(PivotLineKind.Data, level);
-        PivotLine[] Groups(int count) => [.. Enumerable.Range(0, 4).SelectMany(_ => (PivotLine[])[Data(0), .. Enumerable.Repeat(Data(1), count - 1), new PivotLine(PivotLineKind.Subtotal, 0)]), new PivotLine(PivotLineKind.Grand, 0)];
+        PivotLookLine Data(int level) => new(PivotLookKind.Data, level);
+        PivotLookLine[] Groups(int count) => [.. Enumerable.Range(0, 4).SelectMany(_ => (PivotLookLine[])[Data(0), .. Enumerable.Repeat(Data(1), count - 1), new PivotLookLine(PivotLookKind.Subtotal, 0)]), new PivotLookLine(PivotLookKind.Grand, 0)];
         var layout = new PivotLayout { RowHeaders = true, ColumnHeaders = true, LastColumn = true, HeaderRows = 3, FirstHeaderRow = 1, LabelColumns = 2, Rows = Groups(3), Columns = Groups(5) };
         foreach (var (style, cell, look) in Known)
         {

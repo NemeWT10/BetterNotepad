@@ -34,10 +34,10 @@ public static class InputParser
         var s = text.Trim();
         if (s.Length is 0 or > 64) return new ParsedInput(CellValue.Of(text));
         if (Word(s, culture) is { } word) return new ParsedInput(word) { Kind = word.IsError ? InputKind.Error : InputKind.Boolean };
-        var found = Number(s, culture) ?? Date(s, culture, date1904, today ?? DateTime.Today, careful);
+        var found = (format.Category is FormatCategory.General or FormatCategory.Date or FormatCategory.Time ? null : BareFraction(s)) ?? Number(s, culture, careful) ?? Date(s, culture, date1904, today ?? DateTime.Today, careful);
         if (found is { } p)
         {
-            p = p with { Kind = KindOf(p.BuiltInFormat) };
+            p = p with { Kind = p.Format is null ? KindOf(p.BuiltInFormat) : InputKind.Currency };
             if (careful && p.BuiltInFormat == 15) p = p with { BuiltInFormat = 14 }; // the year was typed in full: 12.03.2026, not 12.mar.26
             if (careful && format.IsGeneral && !Keeps(s, p.Kind, culture)) return new ParsedInput(CellValue.Of(text), QuotePrefix: true) { KeptFrom = p.Kind };
             // a percent cell takes 5 as 5 % and 0.05 as 5 %, but "5%" as it is
@@ -45,7 +45,7 @@ public static class InputParser
             return p;
         }
         // "-A1", "+B2*3" are formulas, "-" and "+48 …" are not
-        if (text[0] is '+' or '-' && text.Length > 1 && (char.IsAsciiLetter(text[1]) || text[1] is '(' or '$') && LooksLikeFormula(text)) return new ParsedInput(CellValue.Of(text)) { IsFormula = true, Kind = InputKind.Formula };
+        if (text[0] is '+' or '-' && text.Length > 1 && (char.IsAsciiLetter(text[1]) || text[1] is '(' or '$') && text.Any(char.IsAsciiLetter) && LooksLikeFormula(text)) return new ParsedInput(CellValue.Of(text)) { IsFormula = true, Kind = InputKind.Formula };
         return new ParsedInput(CellValue.Of(text));
     }
 
@@ -83,6 +83,7 @@ public static class InputParser
                 if (digits.Length > 1 && digits[0] == '0' && char.IsAsciiDigit(digits[1])) return false;
                 var point = digits.IndexOf(c.DecimalSeparator, StringComparison.Ordinal);
                 return digits.AsSpan(0, point < 0 ? digits.Length : point).Count('0', '9') + (point < 0 ? 0 : digits.AsSpan(point).TrimEnd('0').Count('0', '9')) <= 15;
+            case InputKind.Time: return !s.EndsWith(':');
             default: return true;
         }
     }
@@ -115,9 +116,16 @@ public static class InputParser
 
     // ───────────── numbers ─────────────
 
-    private static ParsedInput? Number(string s, SheetCulture c)
+    /// <summary>"1/2" where numbers are expected is a half and no date.</summary>
+    private static ParsedInput? BareFraction(string s)
     {
-        bool negative = false, percent = false, money = false;
+        var negative = s[0] == '-';
+        return s.Contains('/') && !s.Contains(' ') ? Fraction("0 " + (negative ? s[1..] : s), negative) : null;
+    }
+
+    private static ParsedInput? Number(string s, SheetCulture c, bool careful)
+    {
+        bool negative = false, percent = false, money = false, signed = false, euro = false;
         if (s.Length > 2 && s[0] == '(' && s[^1] == ')')
         {
             negative = true;
@@ -127,8 +135,9 @@ public static class InputParser
         for (var changed = true; changed && s.Length > 0;)
         {
             changed = false;
-            if (s[0] is '-' or '+' or '\u2212' && !money)
+            if (s[0] is '-' or '+' or '\u2212' && !signed)
             {
+                signed = true;
                 if (s[0] != '+') negative = !negative;
                 s = s[1..].TrimStart();
                 changed = true;
@@ -139,7 +148,8 @@ public static class InputParser
                 s = (s[0] == '%' ? s[1..] : s[..^1]).Trim();
                 changed = true;
             }
-            if (!money && Currency(ref s, c)) money = changed = true;
+            if (!money && Currency(ref s, c.Currency)) money = changed = true;
+            if (!money && Currency(ref s, "€")) money = euro = changed = true;
         }
         if (s.Length == 0 || !(char.IsAsciiDigit(s[0]) || s.StartsWith(c.DecimalSeparator, StringComparison.Ordinal))) return null;
         if (!money && !percent && Fraction(s, negative) is { } f) return f;
@@ -159,14 +169,14 @@ public static class InputParser
             }
             else if (decimals < 0 && s.AsSpan(i).StartsWith(c.DecimalSeparator))
             {
-                if (group > 0 && sinceGroup != 3) return null;
+                if (group > 0 && Bad()) return null;
                 decimals = 0;
                 digits.Append('.');
                 i += c.DecimalSeparator.Length;
             }
             else if (decimals < 0 && IsGroup(s, i, c, out var length) && i + length < s.Length)
             {
-                if (group > 0 ? sinceGroup != 3 : sinceGroup is 0 or > 3) return null;
+                if (group > 0 ? Bad() : sinceGroup == 0 || careful && sinceGroup > 3 && c.GroupSeparator is "," or ".") return null;
                 group++;
                 sinceGroup = 0;
                 i += length;
@@ -182,14 +192,30 @@ public static class InputParser
             }
             else return null;
         }
-        if (group > 0 && decimals < 0 && sinceGroup != 3) return null;
+        if (group > 0 && decimals < 0 && Bad()) return null;
+        Cut15(digits);
         if (!double.TryParse(digits.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var v) || !double.IsFinite(v)) return null;
         if (percent) v = double.Parse(v.ToString("R", CultureInfo.InvariantCulture) + (exponent ? "" : "E-2"), NumberStyles.Float, CultureInfo.InvariantCulture) / (exponent ? 100 : 1);
         var value = CellValue.Of(negative ? -v : v);
         if (percent) return new ParsedInput(value, decimals > 0 ? 10 : 9);
+        if (euro) return new ParsedInput(value, Format: decimals > 0 ? "#,##0.00\\ [$€-1]" : "#,##0\\ [$€-1]");
         if (money) return new ParsedInput(value, decimals > 0 ? 8 : 6);
         if (exponent) return new ParsedInput(value, 11);
         return group > 0 ? new ParsedInput(value, decimals > 0 ? 4 : 3) : new ParsedInput(value);
+
+        // Excel takes longer groups as well ("1,0000"); where the sign could be meant as a decimal one, that is not certain enough
+        bool Bad() => careful ? sinceGroup != 3 : sinceGroup < 3;
+    }
+
+    /// <summary>Numbers have 15 digits: what is typed beyond them becomes zeros, as in Excel.</summary>
+    private static void Cut15(System.Text.StringBuilder digits)
+    {
+        var seen = 0;
+        for (var i = 0; i < digits.Length && digits[i] is not ('e' or 'E'); i++)
+        {
+            if (!char.IsAsciiDigit(digits[i]) || seen == 0 && digits[i] == '0') continue;
+            if (++seen > 15) digits[i] = '0';
+        }
     }
 
     private static bool IsGroup(string s, int i, SheetCulture c, out int length)
@@ -200,9 +226,8 @@ public static class InputParser
         return length > 0 && s.AsSpan(i).StartsWith(c.GroupSeparator);
     }
 
-    private static bool Currency(ref string s, SheetCulture c)
+    private static bool Currency(ref string s, string symbol)
     {
-        var symbol = c.Currency;
         if (s.StartsWith(symbol, StringComparison.OrdinalIgnoreCase))
         {
             s = s[symbol.Length..].TrimStart();
@@ -236,6 +261,8 @@ public static class InputParser
         // the time part is what has colons (and AM / PM)
         double time = 0;
         int? timeFormat = null;
+        // "14:30 2024-01-31": the time may stand first
+        if (s.IndexOf(' ') is > 0 and var gap && s.AsSpan(0, gap).Contains(':') && !s.AsSpan(gap).Contains(':') && s[(gap + 1)..].Trim() is { Length: > 5 } day) s = day + " " + s[..gap];
         var datePart = s;
         var colon = s.IndexOf(':');
         var half = Half(ref datePart, c);
@@ -270,6 +297,7 @@ public static class InputParser
 
     private static (double, int)? Time(string s, bool? pm, SheetCulture c, bool withDate)
     {
+        if (s.EndsWith(':') && s.Count(x => x == ':') == 1 && !withDate) s += "00"; // "12:"
         var parts = s.Split(':');
         if (parts.Length > 3) return null;
         Span<double> v = stackalloc double[3];
@@ -306,7 +334,7 @@ public static class InputParser
         Span<int> n = stackalloc int[3];
         var count = 0;
         var month = 0; // from a name
-        int monthAt = -1, firstLength = 0;
+        int monthAt = -1, firstLength = 0, lastLength = 0;
         var i = 0;
         while (i < s.Length)
         {
@@ -316,6 +344,7 @@ public static class InputParser
                 while (i < s.Length && char.IsAsciiDigit(s[i])) i++;
                 if (count == 3 || i - from > 4) return null;
                 if (count == 0) firstLength = i - from;
+                lastLength = i - from;
                 n[count++] = int.Parse(s.AsSpan(from, i - from), CultureInfo.InvariantCulture);
             }
             else if (char.IsLetter(s[i]))
@@ -345,8 +374,8 @@ public static class InputParser
                 return Make(Year(y), month, d, 15);
             }
             if (count != 1) return null;
-            // 31-Jan of this year; Jan-24, January 2024
-            if (n[0] <= DateTime.DaysInMonth(today.Year, month) && firstLength <= 2 && n[0] > 0) return Make(today.Year, month, n[0], 16);
+            // 31-Jan of this year; Jan-24, January 2024 (where the day comes first "sty 24" can only be a year)
+            if (!(monthAt == 0 && c.Order == DateOrder.DayMonthYear) && n[0] <= DateTime.DaysInMonth(today.Year, month) && firstLength <= 2 && n[0] > 0) return Make(today.Year, month, n[0], 16);
             return Make(Year(n[0]), month, 1, 17);
         }
         if (count == 3)
@@ -360,8 +389,8 @@ public static class InputParser
                 _ => Make(Year(n[2]), n[1], n[0], 14),
             };
         }
-        if (count != 2) return null;
-        if (firstLength == 4) return Make(n[0], n[1], 1, 17);
+        if (count != 2 || lastLength == 3) return null;
+        if (firstLength == 4) return c.Order == DateOrder.DayMonthYear ? null : Make(n[0], n[1], 1, 17); // "2024/01" is as often a number of a document
         if (n[1] > 31) return Make(Year(n[1]), n[0], 1, 17); // 5/2024
         var (a, b) = c.Order == DateOrder.DayMonthYear ? (n[1], n[0]) : (n[0], n[1]);
         return Make(today.Year, a, b, 16) ?? (n[1] is >= 0 and < 100 ? Make(Year(n[1]), n[0], 1, 17) : null);

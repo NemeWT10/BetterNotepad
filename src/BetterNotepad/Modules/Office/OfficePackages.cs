@@ -16,11 +16,20 @@ internal static class OfficePackages
 
     public static OfficePackage Open(OfficeSource source) => source.Bytes is { } b ? OfficePackage.Open(b) : OfficePackage.Open(source.CopyPath!);
 
-    /// <summary>The format by the content, not the name; null for something that is no Word, Excel or PowerPoint document. Damaged → InvalidDataException.</summary>
+    /// <summary>The format by the content, not the name; null for something that is no document of these kinds. Damaged → InvalidDataException.</summary>
     public static OfficeFileType? TypeOf(OfficeSource source)
     {
-        using var p = Open(source);
-        return TypeOf(p);
+        // OpenDocument is a zip too, but no package of parts; its first file normally says so
+        if (OfficeSniffer.OpenDocumentStart(source.Head(160)) is { } odf) return odf;
+        try
+        {
+            using var p = Open(source);
+            return TypeOf(p);
+        }
+        catch (InvalidDataException) when (OfficeSniffer.OpenDocumentPackage(source) is { } other)
+        {
+            return other;
+        }
     }
 
     private static OfficeFileType? TypeOf(OfficePackage p)
@@ -43,9 +52,33 @@ internal static class OfficePackages
             SlidesMacroPrefix + "presentation.macroEnabled.main+xml" => OfficeFileType.Pptm,
             SlidesMacroPrefix + "template.macroEnabled.main+xml" => OfficeFileType.Potm,
             SlidesMacroPrefix + "slideshow.macroEnabled.main+xml" => OfficeFileType.Ppsm,
+            "application/vnd.ms-excel.sheet.binary.macroEnabled.main" => OfficeFileType.Xlsb,
             // written by other programs with a sloppy content type: the part's place says enough
-            _ => In("word/") ? OfficeFileType.Docx : In("xl/") && !main.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) ? OfficeFileType.Xlsx : In("ppt/") ? OfficeFileType.Pptx : null,
+            _ when In("xl/") && main.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) => OfficeFileType.Xlsb,
+            _ => In("word/") ? OfficeFileType.Docx : In("xl/") ? OfficeFileType.Xlsx : In("ppt/") ? OfficeFileType.Pptx : null,
         };
+    }
+
+    private const string Signatures = "_xmlsignatures/";
+
+    public static bool IsSigned(OfficeSource source)
+    {
+        using var p = Open(source);
+        return p.PartNames.Any(static n => n.StartsWith(Signatures, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Without what has no place in a file for others: what a converter keeps for its own format, and a digital signature, which is for
+    /// the document as it was before.
+    /// </summary>
+    public static byte[] ForFile(byte[] package)
+    {
+        using var p = OfficePackage.Open(package);
+        var parts = p.PartNames.Where(static n => n.StartsWith(BetterNotepad.Office.Formats.ForeignFormats.KeepFolder, StringComparison.OrdinalIgnoreCase) || n.StartsWith(Signatures, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (parts.Count == 0) return package;
+        foreach (var rel in p.RelsOf("").Where(static r => r.Type.Contains("/digital-signature/", StringComparison.Ordinal)).ToList()) p.RemoveRel("", rel.Id);
+        foreach (var n in parts) p.RemovePart(n);
+        return p.ToBytes();
     }
 
     private static string MainContentType(OfficeFileType t) => t switch

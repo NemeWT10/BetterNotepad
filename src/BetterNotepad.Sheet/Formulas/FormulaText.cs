@@ -31,6 +31,13 @@ public static class FormulaText
                         i++;
                         break;
                     }
+                    // _xlfn._TRO_TRAILING(A1:B9) is shown as A1:.B9.
+                    if (ReferenceText.TrimOf(bare) is not RefTrim.None and var trim && i + 3 < tokens.Count && tokens[i + 1].Kind == TokenKind.OpenParen && tokens[i + 2].Kind == TokenKind.Reference && tokens[i + 3].Kind == TokenKind.CloseParen)
+                    {
+                        sb.Append(ReferenceText.Write(tokens[i + 2].Ref! with { Trim = trim }));
+                        i += 3;
+                        break;
+                    }
                     if (FunctionLibrary.Find(s) is { } def) sb.Append(locale.Polish ? def.PolishName : def.Name);
                     else sb.Append(bare);
                     break;
@@ -60,6 +67,7 @@ public static class FormulaText
                     sb.Append(Bool(b, locale.Polish));
                     break;
                 case TokenKind.Error: sb.Append(Error(s, locale.Polish)); break;
+                case TokenKind.Reference when locale.Polish && t.Ref!.Kind == RefKind.Invalid: sb.Append(s, 0, s.Length - 5).Append("#ADR!"); break;
                 case TokenKind.Structured: sb.Append(Structured(s, locale, table, true)); break;
                 default: sb.Append(s); break;
             }
@@ -135,9 +143,12 @@ public static class FormulaText
                 // Written as such, Excel does not open the file.
                 case TokenKind.Error when CellValue.ParseError(s.ToUpperInvariant()) is CellError.Spill or CellError.Calc or CellError.GettingData: throw new FormulaException(FormulaError.UnexpectedToken, t.Start, s);
                 case TokenKind.Error: sb.Append(Error(s, false)); break;
-                case TokenKind.Reference: sb.Append(ReferenceText.Write(t.Ref!)); break;
+                case TokenKind.Reference when ReferenceText.TrimFunction(t.Ref!.Trim) is { } trim: sb.Append("_xlfn.").Append(trim).Append('(').Append(ReferenceText.Write(InOrder(t.Ref with { Trim = RefTrim.None }))).Append(')'); break;
+                case TokenKind.Reference: sb.Append(ReferenceText.Write(InOrder(t.Ref!))); break;
                 case TokenKind.Structured:
                     if (s[0] == '[' && optional.Contains(s[1..^1])) sb.Append("_xlop.").Append(s, 1, s.Length - 2);
+                    // a table there is not: Excel does not take the formula, nor open a file that has it
+                    else if (isTable is not null && (s[0] == '[' ? table is null : !isTable(s[..s.IndexOf('[')]))) throw new FormulaException(FormulaError.UnexpectedToken, t.Start, s);
                     else sb.Append(Structured(s, FormulaLocale.English, table, false));
                     break;
                 case TokenKind.Operator when s is "@" or "#" && wraps.Exists(w => w.At == t.Start): break;
@@ -149,6 +160,9 @@ public static class FormulaText
         return sb.ToString();
     }
 
+    /// <summary>"B9:A1" is written as "A1:B9".</summary>
+    private static RefInfo InOrder(RefInfo r) => r.Kind is RefKind.Cell or RefKind.Invalid ? r : References.Ordered(r);
+
     /// <summary>A structured reference in the user's words ("[@Price]", "[#Dane]") or in the file's ("Sales[[#This Row],[Price]]").</summary>
     private static string Structured(string s, FormulaLocale locale, string? table, bool display)
     {
@@ -158,7 +172,7 @@ public static class FormulaText
         catch (FormulaException) { return s; }
         var own = node.Table is null || string.Equals(node.Table, table, StringComparison.OrdinalIgnoreCase);
         if (!display) node = node with { Table = node.Table ?? table };
-        else if (own && (node.Parts & TablePart.ThisRow) != 0) node = node with { Table = null };
+        else if (own && ((node.Parts & TablePart.ThisRow) != 0 || node.Parts == TablePart.None && node.FirstColumn is not null)) node = node with { Table = null };
         var sb = new StringBuilder();
         PrintStructured(sb, node, locale.Polish, display);
         return sb.ToString();

@@ -195,6 +195,7 @@ internal static partial class IconSet
             ["picture.replace"] = "s:" + PictureCut + "|A:O8 9 1.6|a:M14 15 H21 M19 13 L21 15 L19 17 M21 19 H14 M16 17 L14 19 L16 21",
             ["picture.reset"] = "s:" + PictureCut + "|A:O8 9 1.6|a:M16.25 12.5 L13.75 15 L16.25 17.5 M13.75 15 H18.75 A2.75 2.75 0 0 1 18.75 20.5 H16",
             ["crop"] = "s:M7 3 V15 A2 2 0 0 0 9 17 H21|a:M3 7 H15 A2 2 0 0 1 17 9 V21",
+            ["lock.book"] = "s:M11 20.5 H6 A2 2 0 0 1 4 18.5 V5.5 A2 2 0 0 1 6 3.5 H18 A2 2 0 0 1 20 5.5 V8.5 M4 9 H12 M9 9 V20.5|a:R13 14.5 8.5 6.5 1.4 M15 14.5 V13 A2.25 2.25 0 0 1 19.5 13 V14.5",
             ["lock"] = "s:R5.5 10.5 13 10 2 M8.5 10.5 V7.5 A3.5 3.5 0 0 1 15.5 7.5 V10.5|A:O12 15.5 1.4",
             ["wrap.inline"] = "a:R3.5 8.5 7 7 1|b:R3.5 8.5 7 7 1|s:M13.5 15.5 H20.5|d:M3.5 4.5 H20.5 M3.5 19.5 H20.5",
             ["wrap.left"] = "a:R3.5 4.5 8 9 1|b:R3.5 4.5 8 9 1|s:M14.5 4.5 H20.5 M14.5 9 H20.5 M14.5 13.5 H20.5 M3.5 18.5 H20.5",
@@ -308,6 +309,9 @@ internal static partial class IconSet
             ["text.columns"] = "s:M3.5 5 H9.5 M3.5 9 H8 M3.5 13 H9.5|a:M4.5 18.5 H10 M7.75 16.25 L10 18.5 L7.75 20.75|s:R12.5 4 8.5 16 1.5 M16.75 4 V20 M12.5 9.33 H21 M12.5 14.67 H21",
             ["duplicates"] = "s:R3 3.5 13 4.5 1.2 R3 10 9.5 4.5 1.2 R3 16.5 9.5 4.5 1.2|a:M16 13 L21 18 M21 13 L16 18",
             ["validation"] = "s:M20 11 V17.5 A2 2 0 0 1 18 19.5 H5 A2 2 0 0 1 3 17.5 V8.5 A2 2 0 0 1 5 6.5 H12|a:M9 11.5 L12.5 15 L21 5",
+            ["whatif"] = "s:R3 3.5 18 17 2 M3 9 H21 M9 3.5 V20.5|a:M12.9 12.6 A2.1 2.1 0 1 1 15.75 14.6 V15.6|F:O15.75 17.9 0.9",
+            ["fill.flash"] = "s:M13 3.5 H6 A2 2 0 0 0 4 5.5 V18.5 A2 2 0 0 0 6 20.5 H11 M4 9 H12 M4 14.5 H9.5|a:M17.5 7 L12.5 14.5 H16.5 L15.5 20.5 L20.5 12.5 H16.5 Z",
+            ["goalseek"] = "s:O11 13 8 O11 13 4.25|a:M11 13 L20.5 3.5 M16.75 3.5 H20.5 V7.25|F:O11 13 1.1",
             ["group"] = "s:R10 4 11 4 1 R10 10 11 4 1 R10 16 11 4 1|a:M7.5 6 H5 A1 1 0 0 0 4 7 V17 A1 1 0 0 0 5 18 H7.5",
             ["ungroup"] = "s:R10 4 11 4 1 R10 10 11 4 1 R10 16 11 4 1|a:M3 9.75 L7.5 14.25 M7.5 9.75 L3 14.25",
             ["detail.show"] = "s:M12 6 H20.5 M12 12 H20.5 M12 18 H20.5|a:R3 8.75 6.5 6.5 1 M6.25 10.75 V13.25 M5 12 H7.5",
@@ -364,6 +368,7 @@ internal static partial class IconSet
         foreach (var (name, data) in Shapes) d["shape." + name] = "s:" + data;
         AddSlides(d);
         AddShow(d);
+        AddPivot(d);
         return d;
     }
 

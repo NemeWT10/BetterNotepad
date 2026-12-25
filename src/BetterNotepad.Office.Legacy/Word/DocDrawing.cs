@@ -17,7 +17,7 @@ internal sealed class DocDrawing
     private const string Names = "xmlns:wp=\"http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"";
     private const string PictureUri = "http://schemas.openxmlformats.org/drawingml/2006/picture", ShapeUri = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape", GroupUri = "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup";
 
-    private readonly DocFile _file;
+    private readonly DocFile? _file;
     private readonly List<EscherPicture?> _pictures = [];
     private readonly Dictionary<int, (EscherRecord Record, int Order)> _shapes = [];
     private readonly Func<EscherPicture, string> _add;
@@ -50,6 +50,22 @@ internal sealed class DocDrawing
         }
     }
 
+    /// <summary>For shapes that come from somewhere else than a .doc: RTF describes the same ones in words.</summary>
+    /// <param name="add">Stores a picture and gives its relationship in the part being written.</param>
+    /// <param name="boxText">The text of a box by its number, as paragraphs.</param>
+    public DocDrawing(Func<EscherPicture, string> add, Func<int, string?> boxText, DocIds ids)
+    {
+        (_add, _boxText, _ids) = (add, boxText, ids);
+        _look = new ShapeLook(_ => null, n => PictureAt(n) is { } p ? _add(p) : null);
+    }
+
+    /// <summary>A picture shapes may name by the number it gets.</summary>
+    public int Store(EscherPicture picture)
+    {
+        _pictures.Add(picture);
+        return _pictures.Count;
+    }
+
     private EscherPicture? PictureAt(int number) => number >= 1 && number <= _pictures.Count ? _pictures[number - 1] : null;
 
     private static EscherRecord? Head(EscherRecord r) => r.Type == EscherRecord.Shape ? r : r.Type == EscherRecord.Group ? r.Children.FirstOrDefault(c => c.Type == EscherRecord.Shape) : null;
@@ -62,15 +78,20 @@ internal sealed class DocDrawing
     /// <summary>The same picture for a bullet, which has to be written in the older drawing language.</summary>
     public string? Bullet(int place)
     {
-        if (Stored(place) is not { Picture: { } picture } p) return null;
+        return Stored(place) is { Picture: { } picture } p ? Bullet(place, p.Width, p.Height, _add(picture)) : null;
+    }
+
+    public static string Bullet(int number, long width, long height, string rel)
+    {
         string Points(long emu) => (emu / 12700.0).ToString("0.##", CultureInfo.InvariantCulture);
-        return $"<w:pict><v:shape xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" id=\"bullet{place}\" style=\"width:{Points(p.Width)}pt;height:{Points(p.Height)}pt\" o:bullet=\"t\"><v:imagedata {ShapeLook.RelNames} r:id=\"{_add(picture)}\" o:title=\"\"/></v:shape></w:pict>";
+        return $"<w:pict><v:shape xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" id=\"bullet{number}\" style=\"width:{Points(width)}pt;height:{Points(height)}pt\" o:bullet=\"t\"><v:imagedata {ShapeLook.RelNames} r:id=\"{rel}\" o:title=\"\"/></v:shape></w:pict>";
     }
 
     private sealed record Drawing(long Width, long Height, EscherOptions Options, string Body, string Uri, EscherPicture? Picture);
 
     private Drawing? Stored(int place)
     {
+        if (_file is null) return null;
         var d = _file.Data.AsMemory();
         if (place < 0 || place + 68 > d.Length) return null;
         d = d[place..];
@@ -116,14 +137,29 @@ internal sealed class DocDrawing
 
     // ───────────── floating ─────────────
 
-    public string? Floating(DocAnchor a)
+    public string? Floating(DocAnchor a) => _shapes.TryGetValue(a.Shape, out var found) ? Floating(a, found.Record, found.Order) : null;
+
+    /// <summary>A shape that stands in the text like a character.</summary>
+    public string? Inline(EscherRecord record, long width, long height)
     {
-        if (!_shapes.TryGetValue(a.Shape, out var found) || Head(found.Record) is not { } head) return null;
+        if (Head(record) is not { } head) return null;
+        var options = new EscherOptions(head);
+        var (body, uri) = Any(record, head, (0, 0, width, height), options, head.Child(EscherRecord.ShapeInfo)?.Int(4) ?? 0);
+        return body.Length == 0 ? null : Frame(width, height, options, body, uri);
+    }
+
+    /// <summary>A picture that stands in the text like a character.</summary>
+    public string Inline(EscherPicture picture, long width, long height, EscherOptions options, string line) =>
+        Frame(width, height, options, PictureXml(_add(picture), (0, 0, width, height), options, 0, line.Length > 0 ? line : options.Flag(0x1FF, 8, false) ? _look.Line(options) : ""), PictureUri);
+
+    public string? Floating(DocAnchor a, EscherRecord record, int order)
+    {
+        if (Head(record) is not { } head) return null;
         var options = new EscherOptions(head);
         if (options.Flag(0x3BF, 2, false)) return null;
         var flags = head.Child(EscherRecord.ShapeInfo)?.Int(4) ?? 0;
         (long X, long Y, long W, long H) box = ShapeLook.Frame((a.Left * EmuPerTwip, a.Top * EmuPerTwip, Math.Max(0, (long)a.Right - a.Left) * EmuPerTwip, Math.Max(0, (long)a.Bottom - a.Top) * EmuPerTwip), options);
-        var (body, uri) = Any(found.Record, head, (0, 0, (a.Right - (long)a.Left) * EmuPerTwip, (a.Bottom - (long)a.Top) * EmuPerTwip), options, flags);
+        var (body, uri) = Any(record, head, (0, 0, (a.Right - (long)a.Left) * EmuPerTwip, (a.Bottom - (long)a.Top) * EmuPerTwip), options, flags);
         if (body.Length == 0) return null;
         int Gap(int property, int otherwise) => Math.Max(0, options.Get(property, otherwise));
         var wrap = a.Flags >> 5 & 15;
@@ -141,7 +177,7 @@ internal sealed class DocDrawing
             $"<wp:position{axis} relativeFrom=\"{froms[Math.Clamp(from, 0, froms.Length - 1)]}\">{(kind >= 1 && kind <= aligns.Length ? $"<wp:align>{aligns[kind - 1]}</wp:align>" : $"<wp:posOffset>{offset}</wp:posOffset>")}</wp:position{axis}>";
         var horizontal = Position("H", options.Get(0x38F), options.Has(0x390) ? options.Get(0x390) : a.Flags >> 1 & 3, box.X, ["margin", "page", "column", "character"], ["left", "center", "right", "inside", "outside"]);
         var vertical = Position("V", options.Get(0x391), options.Has(0x392) ? options.Get(0x392) : a.Flags >> 3 & 3, box.Y, ["margin", "page", "paragraph", "line"], ["top", "center", "bottom", "inside", "outside"]);
-        return Choice(uri, $"<w:drawing><wp:anchor {Names} distT=\"{Gap(0x385, 0)}\" distB=\"{Gap(0x387, 0)}\" distL=\"{Gap(0x384, 114300)}\" distR=\"{Gap(0x386, 114300)}\" simplePos=\"0\" relativeHeight=\"{251658240L + found.Order * 1024}\" "
+        return Choice(uri, $"<w:drawing><wp:anchor {Names} distT=\"{Gap(0x385, 0)}\" distB=\"{Gap(0x387, 0)}\" distL=\"{Gap(0x384, 114300)}\" distR=\"{Gap(0x386, 114300)}\" simplePos=\"0\" relativeHeight=\"{251658240L + order * 1024L}\" "
             + $"behindDoc=\"{(behind ? 1 : 0)}\" locked=\"{a.Flags >> 15 & 1}\" layoutInCell=\"{(options.Flag(0x3BF, 0x8000, true) ? 1 : 0)}\" allowOverlap=\"{(options.Flag(0x3BF, 0x200, true) ? 1 : 0)}\"><wp:simplePos x=\"0\" y=\"0\"/>{horizontal}{vertical}"
             + $"<wp:extent cx=\"{box.W}\" cy=\"{box.H}\"/>{ShapeLook.Overhang(box.W, box.H, options)}{around}{Properties(options)}<wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri=\"{uri}\">{body}</a:graphicData></a:graphic></wp:anchor></w:drawing>");
     }
@@ -205,7 +241,8 @@ internal sealed class DocDrawing
         var line = ShapeXml.IsLine(type);
         // text drawn as a picture ("WordArt", watermarks) becomes text stretched over the box
         var art = type is >= 136 and <= 175 && options.Text(0xC0) is { Length: > 0 } letters ? letters : null;
-        var look = art is null ? ShapeLook.Geometry(type, options) + (line ? "" : _look.Fill(options)) + _look.Line(options) + _look.Shadow(options) : "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln>";
+        var own = ShapeLook.Frame(box, options);
+        var look = art is null ? ShapeLook.Geometry(type, options, own.W, own.H) + (line ? "" : _look.Fill(options)) + _look.Line(options) + _look.Shadow(options) : "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln>";
         if (art is not null) text = ArtXml(art, options);
         var anchor = options.Get(0x87) switch { 1 or 4 => "ctr", 2 or 5 => "b", _ => "t" };
         var turn = options.Get(0x88) switch { 1 or 5 => " vert=\"eaVert\"", 2 => " vert=\"vert270\"", 3 => " vert=\"vert\"", _ => "" };
@@ -223,7 +260,11 @@ internal sealed class DocDrawing
         if (font.Length > 0) foreach (var script in (string[])["ascii", "hAnsi", "cs"]) r.Attr("rFonts", script, font);
         if (options.Flag(0xFF, 0x20, false)) r.Flag("b", true);
         if (options.Flag(0xFF, 0x10, false)) r.Flag("i", true);
-        r.Val("color", _look.Rgb(options.Get(0x181, 0xFFFFFF)).ToString("X6", CultureInfo.InvariantCulture));
+        // letters know no transparency: a watermark becomes as pale as it looks on white paper
+        var opacity = Math.Clamp(options.Get(0x182, 65536) / 65536.0, 0, 1);
+        var rgb = _look.Rgb(options.Get(0x181, 0xFFFFFF));
+        uint Pale(int shift) => (uint)Math.Round(255 - (255 - (rgb >> shift & 0xFF)) * opacity) << shift;
+        r.Val("color", (Pale(16) | Pale(8) | Pale(0)).ToString("X6", CultureInfo.InvariantCulture));
         r.Val("sz", Math.Clamp((int)(size * 2), 2, 3276));
         return string.Concat(letters.Split('\r', '\n').Select(l => $"<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\"/><w:jc w:val=\"center\"/></w:pPr><w:r><w:rPr>{r.ToXml()}</w:rPr><w:t xml:space=\"preserve\">{DocLook.Attr(l)}</w:t></w:r></w:p>"));
     }

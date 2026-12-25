@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="BetterNotepad.Sheet.Wpf" />
+    <InternalsVisibleTo Include="BetterNotepad.OpenDocument" />
     <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
   </ItemGroup>
 

@@ -30,9 +30,11 @@ internal static class SheetCorpus
         return Path.Combine(to, name);
     }
 
-    public static Workbook Open(string path, SheetCulture? culture = null)
+    public static Workbook Open(string path, SheetCulture? culture = null) => Open(OfficePackage.Open(path), culture);
+
+    public static Workbook Open(OfficePackage package, SheetCulture? culture = null)
     {
-        var w = Workbook.Open(OfficePackage.Open(path), culture ?? SheetCulture.Polish);
+        var w = Workbook.Open(package, culture ?? SheetCulture.Polish);
         w.DigitWidth = Digit(w.Styles.NormalFont);
         return w;
     }

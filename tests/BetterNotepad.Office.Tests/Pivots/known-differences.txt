@@ -1,0 +1,76 @@
+cases | badsource big calculated calculated2 charts charts2 datefilters details fields filters folding forms functions getpivot2 getpivotdata groups groups2 groups3 growing hand lists moving names odd odd2 order refresh rest rules showas slicers slicers2 sorting subtotals times times2 versions wide
+# What is meant to differ from the files Excel saved, or is left open. Each line: test | file | findings | reason
+# compute = the report computed from the definition and data in the file; refresh = the source read again.
+# The first line names the folders that are compared; files of newer batches wait until they are added there.
+# The number of findings is exact: more is a new fault, fewer means that a line here is out of date.
+#
+# A report without room is a single #SPILL! cell in the newest Excel. We refuse such a change and ask; a file that holds one is shown as it is.
+compute | growing\02-* | 3 | #SPILL! instead of the report
+compute | growing\03-* | 3 | #SPILL! instead of the report
+compute | growing\04-* | 5 | #SPILL! instead of the report
+compute | growing\05-* | 5 | #SPILL! instead of the report
+compute | growing\06-* | 5 | #SPILL! instead of the report
+# Copying a sheet loses the marks of the filter buttons in Excel's own file.
+compute | moving\11-copied.xlsx | 3 | button marks of the copy
+compute | moving\12-deleted.xlsx | 3 | button marks of the copy
+compute | slicers2\02-* | 3 | button marks of the copy
+# Names of days and months of several custom lists in one field: Excel's order contradicts itself (a < b < c < a).
+compute | order\02-* | 19 | days and months mixed
+compute | order\03-* | 19 | days and months mixed
+# Own subtotals "maximum" of an inner field: Excel writes 0 into the grand total column, we write the maximum.
+compute | subtotals\05-* | 10 | 0 for the maximum
+compute | subtotals\07-* | 10 | 0 for the maximum
+compute | subtotals\08-* | 10 | 0 for the maximum
+#
+# Reading the source again. These sources cannot be read, in Excel neither; the reason is said and the report stays.
+refresh | badsource\01-no-name.xlsx | 1 | the source has no usable header or is gone
+refresh | badsource\02-no-rows.xlsx | 1 | the source has no usable header or is gone
+refresh | badsource\03-number-headers.xlsx | 1 | the source has no usable header or is gone
+refresh | badsource\04-empty-rows.xlsx | 1 | the source has no usable header or is gone
+refresh | badsource\05-whole-columns.xlsx | 1 | the source has no usable header or is gone
+refresh | refresh\17-table-gone.xlsx | 1 | the source has no usable header or is gone
+# The report did not fit in Excel (see above); here covering other cells was allowed.
+refresh | growing\02-grows-right-over-text.xlsx | 45 | #SPILL! instead of the report
+refresh | growing\03-grows-down-over-text.xlsx | 105 | #SPILL! instead of the report
+refresh | growing\04-page-over-text.xlsx | 105 | #SPILL! instead of the report
+refresh | growing\05-page-without-room.xlsx | 105 | #SPILL! instead of the report
+refresh | growing\06-over-other-pivot.xlsx | 105 | #SPILL! instead of the report
+# The source was changed after Excel had refreshed these tables for the last time (each has data of its own); the one refreshed in step 07 agrees.
+refresh | groups2\07-years-refreshed.xlsx | 406 | source changed later
+refresh | groups2\08-years-ungrouped.xlsx | 406 | source changed later
+refresh | groups2\09-integers-with-decimals.xlsx | 406 | source changed later
+refresh | groups2\10-integer-data-odd-end.xlsx | 406 | source changed later
+refresh | groups2\11-fraction-end.xlsx | 406 | source changed later
+refresh | groups2\12-by-hand.xlsx | 406 | source changed later
+refresh | groups2\13-by-hand-second.xlsx | 406 | source changed later
+refresh | groups2\14-by-hand-names.xlsx | 406 | source changed later
+refresh | groups2\15-by-hand-new-town.xlsx | 406 | source changed later
+refresh | groups2\16-group-of-groups.xlsx | 406 | source changed later
+refresh | groups2\17-group-of-groups-off.xlsx | 406 | source changed later
+refresh | groups2\18-by-hand-ungrouped.xlsx | 406 | source changed later
+refresh | groups2\19-texts-cannot.xlsx | 406 | source changed later
+refresh | groups2\20-blanks-in-dates.xlsx | 839 | source changed later
+refresh | groups2\21-text-in-dates.xlsx | 905 | source changed later
+refresh | moving\07-rows-inserted.xlsx | 58 | source changed later
+refresh | moving\08-row-through-pivot.xlsx | 58 | source changed later
+refresh | moving\09-formats-kept.xlsx | 58 | source changed later
+refresh | moving\10-formats-follow.xlsx | 58 | source changed later
+refresh | moving\11-copied.xlsx | 119 | source changed later
+refresh | moving\12-deleted.xlsx | 119 | source changed later
+refresh | odd2\04-* | 7 | source changed later
+refresh | odd2\05-* | 7 | source changed later
+refresh | odd2\06-* | 7 | source changed later
+refresh | odd2\07-* | 7 | source changed later
+refresh | odd2\08-* | 7 | source changed later
+refresh | odd2\09-* | 7 | source changed later
+refresh | odd2\10-* | 7 | source changed later
+refresh | groups3\05-* | 7 | source changed later
+refresh | groups3\06-* | 7 | source changed later
+refresh | groups3\07-* | 7 | source changed later
+# As in computing.
+refresh | slicers2\02-* | 3 | button marks of the copy
+refresh | order\02-texts-auto.xlsx | 19 | days and months mixed
+refresh | order\03-texts-down.xlsx | 19 | days and months mixed
+refresh | subtotals\05-inner-too.xlsx | 10 | 0 for the maximum
+refresh | subtotals\07-innermost-off.xlsx | 10 | 0 for the maximum
+refresh | subtotals\08-tabular.xlsx | 10 | 0 for the maximum

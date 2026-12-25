@@ -77,6 +77,9 @@ public sealed partial class Workbook : ICellSource, IDisposable
     /// <summary>Calculation was switched to manual in the file.</summary>
     public bool ManualCalculation { get; internal set; }
 
+    /// <summary>The lock of the workbook; null = the file says nothing of one.</summary>
+    public WorkbookProtection? Protection { get; internal set; }
+
     /// <summary>The file asks for computing everything when it is opened.</summary>
     internal bool FullCalculationOnLoad { get; set; }
 
@@ -221,6 +224,15 @@ public sealed partial class Workbook : ICellSource, IDisposable
 
     CellRange? ICellSource.Used(int sheet) => Full(sheet).UsedRange;
 
+    /// <summary>What the file remembers of other workbooks.</summary>
+    internal LinkedBooks? Linked { get; set; }
+
+    bool ICellSource.KnowsLinked(string book, string? sheet) => Linked?.Knows(book, sheet) == true;
+
+    CellValue[,]? ICellSource.ReadLinked(string book, string? sheet, CellRange range) => Linked?.Read(book, sheet, range);
+
+    bool ICellSource.IsSheetName(string name, int sheet) => (uint)sheet < (uint)_sheets.Count && Name(name, _sheets[sheet])?.Sheet is not null;
+
     string? ICellSource.DefinedName(string name, int fromSheet) => Name(name, (uint)fromSheet < (uint)_sheets.Count ? _sheets[fromSheet] : null)?.Formula;
 
     TableInfo? ICellSource.TableByName(string name) => Table(name, out var s) is { } t ? Info(t, s!.Index) : null;
@@ -232,14 +244,18 @@ public sealed partial class Workbook : ICellSource, IDisposable
         return onlyByFilter ? p.Has(RowFlags.Hidden) && p.Has(RowFlags.Filtered) : p.Has(RowFlags.Hidden);
     }
 
-    string? ICellSource.Formula(int sheet, int row, int column) => Full(sheet).Formula(row, column);
+    string? ICellSource.Formula(int sheet, int row, int column)
+    {
+        var s = Full(sheet);
+        return s.Formula(row, column) ?? (s.Store.TryGet(row, column, out var c) && c.Extra != 0 ? TableFormula(s, c, row) : null);
+    }
 
-    void ICellSource.SetResult(int sheet, int row, int column, CellValue value) => Editor.TakeResult(_sheets[sheet], row, column, value);
+    void ICellSource.SetResult(int sheet, int row, int column, CellValue value) => Editor.TakeResult(_sheets[sheet], row, column, PrecisionAsShown ? AsShown(_sheets[sheet], row, column, value) : value);
 
     FormulaMode ICellSource.Mode(int sheet, int row, int column, out CellRange area)
     {
         var s = Full(sheet);
-        if (s.Store.TryGet(row, column, out var c) && c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula { DataTable: null } a)
+        if (s.Store.TryGet(row, column, out var c) && c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula a)
         {
             area = a.At(row, column);
             return a.Dynamic ? FormulaMode.Dynamic : FormulaMode.Array;
@@ -255,7 +271,7 @@ public sealed partial class Workbook : ICellSource, IDisposable
             var s = Full(i);
             for (var row = s.Store.NextRow(0); row >= 0; row = s.Store.NextRow(row + 1))
                 foreach (var c in s.Store.Row(row))
-                    if (c.Extra != 0 && s.FormulaOf(c, row, c.Column) is { } f) visit(i, row, c.Column, f);
+                    if (c.Extra != 0 && (s.FormulaOf(c, row, c.Column) ?? TableFormula(s, c, row)) is { } f) visit(i, row, c.Column, f);
         }
     }
 
@@ -271,8 +287,9 @@ public sealed partial class Workbook : ICellSource, IDisposable
                         if (c.Extra == 0) continue;
                         var e = s.Extras[c.Extra];
                         var row = chunk.Start + r;
-                        if (e.Formula is { } own) visit(i, row, c.Column, own, own, row, c.Column);
+                        if (e.Formula is { } own) visit(i, row, c.Column, null, own, row, c.Column);
                         else if (e.Info is FormulaTemplate t) visit(i, row, c.Column, t, t.Text, t.Row, t.Column);
+                        else if (TableFormula(s, c, row) is { } table) visit(i, row, c.Column, null, table, row, c.Column);
                     }
         }
         return true;
@@ -285,9 +302,15 @@ public sealed partial class Workbook : ICellSource, IDisposable
         {
             var cells = s.Store.Row(row);
             for (var i = CellStore.LowerBound(cells, range.Left); i < cells.Length && cells[i].Column <= range.Right; i++)
-                if (cells[i].Extra != 0 && s.FormulaOf(cells[i], row, cells[i].Column) is { } f) visit(sheet, row, cells[i].Column, f);
+                if (cells[i].Extra != 0 && (s.FormulaOf(cells[i], row, cells[i].Column) ?? TableFormula(s, cells[i], row)) is { } f) visit(sheet, row, cells[i].Column, f);
         }
     }
+
+    /// <summary>A what-if table is computed like an array formula, unless the file leaves these out.</summary>
+    private string? TableFormula(Worksheet s, in Cell c, int row) => TablesByHand ? null : (s.Extras[c.Extra].Info as ArrayFormula)?.TableFormula(row, c.Column);
+
+    /// <summary>"Automatic except for data tables" (a setting of the file).</summary>
+    internal bool TablesByHand { get; set; }
 
     CellRef? ICellSource.ArrayAnchor(int sheet, int row, int column)
     {
@@ -298,7 +321,23 @@ public sealed partial class Workbook : ICellSource, IDisposable
     /// <summary>Formulas that depend on themselves are computed over and over (a setting of the file).</summary>
     internal Iteration? IterationSetting { get; set; }
 
+    /// <summary>The same two numbers whether formulas iterate or not: goal seeking stops by them.</summary>
+    internal Iteration SeekLimits { get; set; } = new(100, 0.001);
+
     Iteration? ICellSource.Iteration => IterationSetting;
+
+    /// <summary>"Set precision as displayed" (a setting of the file): results are kept as their cells show them.</summary>
+    internal bool PrecisionAsShown { get; set; }
+
+    private CellValue AsShown(Worksheet s, int row, int column, in CellValue v)
+    {
+        if (v.Kind == ValueKind.Number) return CellValue.Of(NumberFormats.Get(Styles.CodeOf(s.Style(row, column))).RoundAsShown(v.Number));
+        if (v.Kind != ValueKind.Array) return v;
+        var rounded = (CellValue[,])v.Array.Clone();
+        for (var r = 0; r < rounded.GetLength(0); r++)
+            for (var c = 0; c < rounded.GetLength(1); c++) rounded[r, c] = AsShown(s, row + r, column + c, rounded[r, c]);
+        return CellValue.Of(rounded);
+    }
 
     CellAppearance ICellSource.Look(int sheet, int row, int column)
     {
@@ -320,5 +359,5 @@ public sealed partial class Workbook : ICellSource, IDisposable
 
     private static TableInfo Info(SheetTable t, int sheet) => new(t.Name, sheet, t.Range, [.. ((IEnumerable<TableColumn>)t.Columns).Select(c => c.Name)], t.HasHeader, t.HasTotals);
 
-    string ICellSource.FormatNumber(double value, string format) => NumberFormats.Get(format).Format(value, Culture, Date1904).Text;
+    string? ICellSource.FormatNumber(double value, string format) => NumberFormats.Get(format).Format(value, Culture, Date1904) is { Overflow: false } shown ? shown.Text : null;
 }

@@ -38,7 +38,7 @@
     <UnusedRuntimeFile Include="System.Security.SecureString;System.ServiceModel.Web;System.Text.Encoding;System.Threading.Tasks;System.Threading.Tasks.Extensions" />
     <UnusedRuntimeFile Include="System.Threading.Timer;System.Transactions;System.ValueTuple;System.Web;System.Windows;System.Xml.Serialization;System.Xml.XmlDocument" />
     <UnusedRuntimeFile Include="System.Xml.XmlSerializer" />
-    <!-- the self test has a small web server -->
-    <UnusedRuntimeFile Remove="System.Net.HttpListener;System.Net.WebSockets" Condition="'$(Configuration)' == 'Debug' or '$(SelfTest)' == 'true'" />
+    <!-- the self test has a small web server, and reads the window as a screen reader does -->
+    <UnusedRuntimeFile Remove="System.Net.HttpListener;System.Net.WebSockets;UIAutomationClient;UIAutomationClientSideProviders" Condition="'$(Configuration)' == 'Debug' or '$(SelfTest)' == 'true'" />
   </ItemGroup>
 </Project>

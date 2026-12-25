@@ -25,6 +25,15 @@ public interface ICellSource
     /// <summary>The text of a defined name visible from a sheet ("Sheet1!$A$1:$B$5", a constant or a formula), null when unknown.</summary>
     string? DefinedName(string name, int fromSheet);
 
+    /// <summary>True when the file remembers cells of a sheet of another workbook ("[1]Rates!B2": book "[1]").</summary>
+    bool KnowsLinked(string book, string? sheet) => false;
+
+    /// <summary>The remembered cells, null when there are none; whole columns only as far as something is known.</summary>
+    CellValue[,]? ReadLinked(string book, string? sheet, CellRange range) => null;
+
+    /// <summary>True when the name seen from a sheet is the sheet's own and not one of the whole workbook.</summary>
+    bool IsSheetName(string name, int sheet) => false;
+
     /// <summary>A table (ListObject) by name for structured references, null when unknown.</summary>
     TableInfo? TableByName(string name);
 
@@ -45,8 +54,14 @@ public interface ICellSource
     /// <summary>Dates count from 1904 instead of 1900.</summary>
     bool Date1904 { get; }
 
-    /// <summary>A number written with an Excel format code, as a cell would show it (TEXT, DOLLAR, FIXED…).</summary>
-    string FormatNumber(double value, string format);
+    /// <summary>All pivot tables can be read; otherwise GETPIVOTDATA in a file keeps the results Excel saved.</summary>
+    bool HasReadablePivots => false;
+
+    /// <summary>What GETPIVOTDATA gives for the pivot table over a cell.</summary>
+    CellValue PivotValue(int sheet, int row, int column, string? value, CellValue[] pairs, string? words) => CellValue.Of(CellError.Ref);
+
+    /// <summary>A number written with an Excel format code, as a cell would show it (TEXT, DOLLAR, FIXED…); null when the format cannot show it (a date before 1900).</summary>
+    string? FormatNumber(double value, string format);
 
     /// <summary>
     /// How the formula of a cell behaves. <paramref name="area"/>: the range of an array formula, or the cells a dynamic formula currently fills.
@@ -140,9 +155,9 @@ public enum FormulaMode : byte
 
 public delegate void FormulaVisitor(int sheet, int row, int column, string formula);
 
-/// <param name="template">The same object for all cells sharing the formula.</param>
+/// <param name="template">The same object for all cells sharing the formula; null = the formula of this cell alone.</param>
 /// <param name="text">The formula as it reads in the template's own cell.</param>
-public delegate void TemplateVisitor(int sheet, int row, int column, object template, string text, int templateRow, int templateColumn);
+public delegate void TemplateVisitor(int sheet, int row, int column, object? template, string text, int templateRow, int templateColumn);
 
 public delegate void CellVisitor(int row, int column, in CellValue value);
 

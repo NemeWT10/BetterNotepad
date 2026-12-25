@@ -76,6 +76,19 @@ public sealed class BackupPairTests : IDisposable
         Assert.Equal(("content", "moved"), AfterRestart());
     }
 
+    /// <summary>Another program (a virus scanner) holds the file that is to be replaced: nothing is lost, the next look finishes it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_file_that_is_held_is_replaced_later(bool isNote)
+    {
+        Write("old content", "old note", 4);
+        Write("new content", "new note", isNote ? 3 : 2);
+        var p = Pair();
+        using (File.Open(isNote ? p.Note : p.Data, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.ThrowsAny<Exception>(p.Settle);
+        Assert.Equal(("new content", "new note"), AfterRestart());
+    }
+
     [Fact]
     public void No_note_without_data()
     {

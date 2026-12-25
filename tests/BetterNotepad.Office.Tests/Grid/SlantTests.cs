@@ -69,7 +69,7 @@ public sealed class SlantTests
         {
             // measured from the lower left corner of a cell
             var r = s.CellRect(new CellRange(ViewHarness.C(cell)));
-            return GridHarness.Pixel(picture, (int)(r.X + x), (int)(r.Bottom - 1 - up));
+            return GridHarness.Pixel(picture, (int)(r.X + GridHarness.Px(x)), (int)(r.Bottom - 1 - GridHarness.Px(up)));
         }
         const uint fill = 0xFFBDD7EE, paper = 0xFFFFFFFF;
         // 45 degrees: at the height of 60 the cell stands 60 further right
@@ -161,7 +161,7 @@ public sealed class SlantTests
         foreach (var cell in new[] { "B2", "B4" })
         {
             var r = h.View.Surface.CellRect(ViewHarness.R(cell));
-            Assert.Equal(0xFFE97132, GridHarness.Pixel(picture, (int)r.Right - 1, (int)r.Y + 9));
+            Assert.Equal(0xFFE97132, GridHarness.Pixel(picture, (int)r.Right - 1, (int)(r.Y + GridHarness.Px(9))));
         }
     });
 }

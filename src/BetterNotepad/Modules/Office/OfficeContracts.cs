@@ -415,6 +415,8 @@ public enum OfficeOpenError
     WrongContent,
     /// <summary>A binary .doc / .xls / .ppt this app cannot convert (from before Office 97).</summary>
     OldFormat,
+    /// <summary>Another format in a version or with a protection that is not read.</summary>
+    Unsupported,
     /// <summary>Protected in a way that is not supported.</summary>
     Protection,
     NotFound,
@@ -466,11 +468,18 @@ public interface IOfficeConverter
     byte[] Protect(byte[] package, string password);
 
     /// <summary>
-    /// .doc → docx, .xls → xlsx, .ppt → pptx. Throws <see cref="OfficePasswordException"/> when a password is needed or wrong,
-    /// <see cref="OfficeOpenException"/> when the file is too old or damaged.
+    /// A file of any format that is not Office Open XML → docx, xlsx or pptx. Throws <see cref="OfficePasswordException"/> when a password
+    /// is needed or wrong, <see cref="OfficeOpenException"/> when the file is too old or damaged.
     /// </summary>
-    byte[] Convert(OfficeSource source, DocumentKind kind, string? password, CancellationToken cancel);
+    OfficeConversion Convert(OfficeSource source, OfficeFileType from, string? password, CancellationToken cancel);
+
+    /// <summary>A plain docx / xlsx / pptx → a file of such a format (<see cref="OfficeFileTypes.IsForeign"/>). Throws NotSupportedException when it cannot be written.</summary>
+    OfficeConversion Write(byte[] package, OfficeFileType to, string? password, CancellationToken cancel);
 }
+
+/// <summary>What a conversion gave.</summary>
+/// <param name="Losses">What the one form has and the other has no place for: names of texts ("office.loss.Comments").</param>
+public sealed record OfficeConversion(byte[] Bytes, IReadOnlyList<string> Losses);
 
 /// <summary>Where the engines plug in: a module sets its factory at startup, the engine is made with the first tab that needs it.</summary>
 public static class OfficeEngines

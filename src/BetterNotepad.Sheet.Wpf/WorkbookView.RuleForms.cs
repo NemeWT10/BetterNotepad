@@ -24,7 +24,8 @@ public sealed partial class WorkbookView
             try
             {
                 var a = Selection!.Active;
-                return References.Offset(FormulaText.ToFile(typed[1..], Locale), origin.Row - a.Row, origin.Column - a.Column);
+                // Excel knows no parts of tables here
+                return References.Offset(FormulaText.ToFile(typed[1..], Locale, null, static _ => false), origin.Row - a.Row, origin.Column - a.Column);
             }
             catch (FormulaException)
             {

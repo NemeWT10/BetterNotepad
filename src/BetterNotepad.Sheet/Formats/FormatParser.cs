@@ -178,7 +178,7 @@ internal static class FormatParser
             }
             if (b[0] == '$')
             {
-                var dash = b.LastIndexOf('-');
+                var dash = b.IndexOf('-'); // "[$€-x-euro2]", "[$€-407]"
                 var symbol = dash < 0 ? b[1..] : b[1..dash];
                 if (symbol.Length > 0)
                 {

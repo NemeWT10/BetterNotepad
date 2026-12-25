@@ -258,7 +258,7 @@ internal static class SettingsSelfTest
     }
 
     /// <summary>The whole scrollable page, not just the viewport.</summary>
-    private static void RenderContent(SettingsPage page, string path)
+    internal static void RenderContent(SettingsPage page, string path)
     {
         if (page.PageContent is not { } content) return;
         content.UpdateLayout();

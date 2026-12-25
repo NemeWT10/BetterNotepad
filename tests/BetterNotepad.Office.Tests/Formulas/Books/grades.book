@@ -1,0 +1,40 @@
+# A grade book with weights, missing grades and a ranking.
+[Oceny]
+A1 ¦ Uczeń ¦ Sprawdzian ¦ Kartkówka 1 ¦ Kartkówka 2 ¦ Odpowiedź ¦ Projekt ¦ Średnia ważona ¦ Średnia ¦ Ocena ¦ Słownie ¦ Miejsce ¦ Pasek ¦ Braki
+A2 ¦ Waga ¦ 3 ¦ 1 ¦ 1 ¦ 2 ¦ 2
+A3 ¦ Adamska Zofia ¦ 5 ¦ 4 ¦ 5 ¦ 4.5 ¦ 6
+A4 ¦ Bąk Jan ¦ 3 ¦ 2 ¦ ¦ 3 ¦ 4
+A5 ¦ Czyż Ola ¦ 2 ¦ 1 ¦ 2 ¦ nb ¦ 3
+A6 ¦ Ćma Igor ¦ 4 ¦ 4 ¦ 4 ¦ 4 ¦ 4
+A7 ¦ Dudek Ewa ¦ 6 ¦ 5 ¦ 6 ¦ 5 ¦ 6
+A8 ¦ Łoś Adam ¦ ¦ ¦ ¦ ¦
+A9 ¦ Lis Kuba ¦ 4.75 ¦ 3.5 ¦ 5 ¦ 4 ¦ 5
+A10 ¦ Żuk Ala ¦ 1 ¦ 1 ¦ 1 ¦ 2 ¦ 1
+fill G3:G10 =IFERROR(SUMPRODUCT(--ISNUMBER(B3:F3),$B$2:$F$2,B3:F3)/SUMPRODUCT(--ISNUMBER(B3:F3),$B$2:$F$2),"")
+fill H3:H10 =IFERROR(AVERAGE(B3:F3),"-")
+fill I3:I10 =IF(G3="","",LOOKUP(ROUND(G3,2),{0,1.75,2.75,3.75,4.75,5.5},{1,2,3,4,5,6}))
+fill J3:J10 =IF(I3="","nieklasyfikowany",CHOOSE(I3,"niedostateczny","dopuszczający","dostateczny","dobry","bardzo dobry","celujący"))
+fill K3:K10 =IF(G3="","",COUNTIF($G$3:$G$10,">"&G3)+1)
+fill L3:L10 =IF(AND(ISNUMBER(G3),G3>=4.75,MIN(B3:F3)>=3),"TAK","")
+fill M3:M10 =COUNTBLANK(B3:F3)&"/"&COUNTIF(B3:F3,"nb")
+A12 ¦ Średnia klasy ¦ =AVERAGE(B3:B10) ¦ =AVERAGE(C3:C10) ¦ =AVERAGE(D3:D10) ¦ =AVERAGE(E3:E10) ¦ =AVERAGE(F3:F10) ¦ =AVERAGE(G3:G10)
+A13 ¦ Mediana ¦ =MEDIAN(B3:B10) ¦ =MEDIAN(C3:C10) ¦ =MEDIAN(D3:D10) ¦ =MEDIAN(E3:E10) ¦ =MEDIAN(F3:F10) ¦ =MEDIAN(G3:G10)
+A14 ¦ Odch. std. ¦ =STDEV(B3:B10) ¦ =STDEVP(C3:C10) ¦ =STDEVA(E3:E10) ¦ =STDEVPA(E3:E10) ¦ =VAR(F3:F10) ¦ =STDEV.S(G3:G10)
+A15 ¦ Najlepszy ¦ =INDEX($A$3:$A$10,MATCH(MAX($G$3:$G$10),$G$3:$G$10,0)) ¦ =XLOOKUP(MIN(G3:G10),G3:G10,A3:A10) ¦ =LARGE(G3:G10,3) ¦ =SMALL(G3:G10,2)
+O1 ¦ Ocena ¦ Liczba ¦ Procent
+series O2:O7 1 1
+array P2:P7 =FREQUENCY(I3:I10,O2:O7)
+fill Q2:Q7 =IFERROR(TEXT(P2/SUM($P$2:$P$7),"0,0%"),"")
+O9 ¦ =SORT(FILTER(A3:B10,ISNUMBER(G3:G10)))
+--- a grade made up for
+set ¦ Oceny ¦ D4 ¦ n ¦ 4
+--- grades for the one without any
+set ¦ Oceny ¦ B8 ¦ n ¦ 3
+set ¦ Oceny ¦ C8 ¦ s ¦ nb
+--- other weights
+set ¦ Oceny ¦ B2 ¦ n ¦ 5
+set ¦ Oceny ¦ F2 ¦ n ¦ 0
+--- sorted by name, in Polish order
+sort ¦ Oceny ¦ A2:F10 ¦ A2 ¦ 1
+--- a pupil leaves
+delrows ¦ Oceny ¦ 9 ¦ 1

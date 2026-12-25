@@ -132,6 +132,27 @@ internal static partial class OwnWindowInput
         await Task.Delay(80);
     }
 
+    /// <summary>A click on one of WPF's own controls: those look whether the button is down at that moment.</summary>
+    public static async Task PressAsync(FrameworkElement e, Point? at = null)
+    {
+        await HoverAsync(e, at);
+        var (h, place) = (HandleOf(e), At(e, at));
+        var keys = new byte[256];
+        keys[1] = 0x80; // the left button
+        SetKeyboardState(keys);
+        try
+        {
+            PostMessage(h, LeftDown, 1, place);
+            await Task.Delay(40);
+        }
+        finally
+        {
+            SetKeyboardState(new byte[256]);
+        }
+        PostMessage(h, LeftUp, 0, place);
+        await Task.Delay(80);
+    }
+
     /// <summary>Something dragged in from another program and let go: the way it comes from OLE, through WPF's own drop target.</summary>
     public static async Task<DragDropEffects> DropAsync(FrameworkElement e, IDataObject data, Point at)
     {

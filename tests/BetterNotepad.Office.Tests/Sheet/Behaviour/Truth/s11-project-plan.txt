@@ -1,0 +1,223 @@
+> quiet	1
+> in	A1	Zadanie
+> in	B1	Początek
+> in	C1	Dni
+> in	D1	Koniec
+> in	A2	Analiza
+> in	B2	2024-05-06
+> number	C2	5
+> in	A3	Projekt
+> number	C3	8
+> in	A4	Kod
+> number	C4	15
+> in	A5	Testy
+> number	C5	6
+> in	A6	Wdrożenie
+> number	C6	2
+> quiet	0
++ S1!A1 = "Zadanie" [General]
++ S1!A2 = "Analiza" [General]
++ S1!A3 = "Projekt" [General]
++ S1!A4 = "Kod" [General]
++ S1!A5 = "Testy" [General]
++ S1!A6 = "Wdrożenie" [General]
++ S1!B1 = "Początek" [General]
++ S1!B2 = 45418 [m/d/yyyy] "6.05.2024"
++ S1!C1 = "Dni" [General]
++ S1!C2 = 5 [General] "5"
++ S1!C3 = 8 [General] "8"
++ S1!C4 = 15 [General] "15"
++ S1!C5 = 6 [General] "6"
++ S1!C6 = 2 [General] "2"
++ S1!D1 = "Koniec" [General]
++ ~sheets = S1
+> f	D2	=WORKDAY(B2,C2-1)
++ S1!D2 = =WORKDAY(B2,C2-1) -> 45422 [General] "45422"
+> f	B3	=WORKDAY(D2,1)
++ S1!B3 = =WORKDAY(D2,1) -> 45425 [General] "45425"
+> fillseries	D2	D2:D6	0
++ S1!D3 = =WORKDAY(B3,C3-1) -> 45434 [General] "45434"
++ S1!D4 = =WORKDAY(B4,C4-1) -> 19 [General] "19"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 6 [General] "6"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 2 [General] "2"
+> fillseries	B3	B3:B6	0
++ S1!B4 = =WORKDAY(D3,1) -> 45435 [General] "45435"
++ S1!B5 = =WORKDAY(D4,1) -> 45456 [General] "45456"
++ S1!B6 = =WORKDAY(D5,1) -> 45464 [General] "45464"
++ S1!D4 = =WORKDAY(B4,C4-1) -> 45455 [General] "45455"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 45463 [General] "45463"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 45467 [General] "45467"
+> f	E1	=B2
++ S1!E1 = =B2 -> 45418 [m/d/yyyy] "6.05.2024"
+> f	F1	=E1+7
++ S1!F1 = =E1+7 -> 45425 [m/d/yyyy] "########"
+> fillseries	F1	F1:L1	0
++ S1!G1 = =F1+7 -> 45432 [m/d/yyyy] "########"
++ S1!H1 = =G1+7 -> 45439 [m/d/yyyy] "########"
++ S1!I1 = =H1+7 -> 45446 [m/d/yyyy] "3.06.2024"
++ S1!J1 = =I1+7 -> 45453 [m/d/yyyy] "########"
++ S1!K1 = =J1+7 -> 45460 [m/d/yyyy] "########"
++ S1!L1 = =K1+7 -> 45467 [m/d/yyyy] "########"
+> format	E1:L1	d mmm
++ S1!E1 = =B2 -> 45418 [d mmm] "6 maj"
++ S1!F1 = =E1+7 -> 45425 [d mmm] "13 maj"
++ S1!G1 = =F1+7 -> 45432 [d mmm] "20 maj"
++ S1!H1 = =G1+7 -> 45439 [d mmm] "27 maj"
++ S1!I1 = =H1+7 -> 45446 [d mmm] "3 cze"
++ S1!J1 = =I1+7 -> 45453 [d mmm] "10 cze"
++ S1!K1 = =J1+7 -> 45460 [d mmm] "17 cze"
++ S1!L1 = =K1+7 -> 45467 [d mmm] "24 cze"
+> rule	E2:L6	2	0	=ORAZ(E$1<=$D2;E$1+6>=$B2)		5B9BD5	0
++ S1~rule 1 = E2:L6 type:2 stop:False Formula1:=ORAZ(E$1<=$D2;E$1+6>=$B2)
+> color	E2
+= D59B5B
+> color	F2
+= none
+> color	L6
+= D59B5B
+> number	C3	20
++ S1!B4 = =WORKDAY(D3,1) -> 45453 [General] "45453"
++ S1!B5 = =WORKDAY(D4,1) -> 45474 [General] "45474"
++ S1!B6 = =WORKDAY(D5,1) -> 45482 [General] "45482"
++ S1!C3 = 20 [General] "20"
++ S1!D3 = =WORKDAY(B3,C3-1) -> 45450 [General] "45450"
++ S1!D4 = =WORKDAY(B4,C4-1) -> 45471 [General] "45471"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 45481 [General] "45481"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 45483 [General] "45483"
+> color	L6
+= none
+> insertrows	A4
+- S1!A4
+- S1!B4
+- S1!C4
+- S1!D4
++ S1!A5 = "Kod" [General]
++ S1!A6 = "Testy" [General]
++ S1!A7 = "Wdrożenie" [General]
++ S1!B5 = =WORKDAY(D3,1) -> 45453 [General] "45453"
++ S1!B6 = =WORKDAY(D5,1) -> 45474 [General] "45474"
++ S1!B7 = =WORKDAY(D6,1) -> 45482 [General] "45482"
++ S1!C5 = 15 [General] "15"
++ S1!C6 = 6 [General] "6"
++ S1!C7 = 2 [General] "2"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 45471 [General] "45471"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 45481 [General] "45481"
++ S1!D7 = =WORKDAY(B7,C7-1) -> 45483 [General] "45483"
++ S1~rule 1 = E2:L7 type:2 stop:False Formula1:=ORAZ(E$1<=$D2;E$1+6>=$B2)
+> in	A4	Umowa
++ S1!A4 = "Umowa" [General]
+> number	C4	3
++ S1!C4 = 3 [General] "3"
+> down	B3:B4
++ S1!B4 = =WORKDAY(D3,1) -> 45453 [General] "45453"
+> down	D3:D4
++ S1!D4 = =WORKDAY(B4,C4-1) -> 45455 [General] "45455"
+> f	B5	=WORKDAY(D4,1)
++ S1!B5 = =WORKDAY(D4,1) -> 45456 [General] "45456"
++ S1!B6 = =WORKDAY(D5,1) -> 45477 [General] "45477"
++ S1!B7 = =WORKDAY(D6,1) -> 45485 [General] "45485"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 45476 [General] "45476"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 45484 [General] "45484"
++ S1!D7 = =WORKDAY(B7,C7-1) -> 45488 [General] "45488"
+> group	A3:A5
++ S1~row levels = 3:1,4:1,5:1
+> hiderows	A3:A5
++ S1~hidden rows = 3,4,5
+> copy	A1:D7	A10
++ S1!A10 = "Zadanie" [General]
++ S1!A11 = "Analiza" [General]
++ S1!A12 = "Projekt" [General]
++ S1!A13 = "Umowa" [General]
++ S1!A14 = "Kod" [General]
++ S1!A15 = "Testy" [General]
++ S1!A16 = "Wdrożenie" [General]
++ S1!B10 = "Początek" [General]
++ S1!B11 = 45418 [m/d/yyyy] "6.05.2024"
++ S1!B12 = =WORKDAY(D11,1) -> 45425 [General] "45425"
++ S1!B13 = =WORKDAY(D12,1) -> 45453 [General] "45453"
++ S1!B14 = =WORKDAY(D13,1) -> 45456 [General] "45456"
++ S1!B15 = =WORKDAY(D14,1) -> 45477 [General] "45477"
++ S1!B16 = =WORKDAY(D15,1) -> 45485 [General] "45485"
++ S1!C10 = "Dni" [General]
++ S1!C11 = 5 [General] "5"
++ S1!C12 = 20 [General] "20"
++ S1!C13 = 3 [General] "3"
++ S1!C14 = 15 [General] "15"
++ S1!C15 = 6 [General] "6"
++ S1!C16 = 2 [General] "2"
++ S1!D10 = "Koniec" [General]
++ S1!D11 = =WORKDAY(B11,C11-1) -> 45422 [General] "45422"
++ S1!D12 = =WORKDAY(B12,C12-1) -> 45450 [General] "45450"
++ S1!D13 = =WORKDAY(B13,C13-1) -> 45455 [General] "45455"
++ S1!D14 = =WORKDAY(B14,C14-1) -> 45476 [General] "45476"
++ S1!D15 = =WORKDAY(B15,C15-1) -> 45484 [General] "45484"
++ S1!D16 = =WORKDAY(B16,C16-1) -> 45488 [General] "45488"
+> showrows	A3:A5
+- S1~hidden rows
+> cut	A5:D5	A9
+- S1!A5
+- S1!B5
+- S1!C5
+- S1!D5
++ S1!A9 = "Kod" [General]
++ S1!B6 = =WORKDAY(D9,1) -> 45477 [General] "45477"
++ S1!B9 = =WORKDAY(D4,1) -> 45456 [General] "45456"
++ S1!C9 = 15 [General] "15"
++ S1!D9 = =WORKDAY(B9,C9-1) -> 45476 [General] "45476"
++ S1~rule 1 = E2:L4,E6:L7 type:2 stop:False Formula1:=ORAZ(E$1<=$D2;E$1+6>=$B2)
++ S1~rule 2 = E5:L5 type:2 stop:False Formula1:=ORAZ(E$1<=$D9;E$1+6>=$B9)
+> deleterows	A5
+- S1!A16
+- S1!A7
+- S1!B16
+- S1!B7
+- S1!C16
+- S1!C7
+- S1!D16
+- S1!D7
+- S1~rule 2
++ S1!A10 = "Analiza" [General]
++ S1!A11 = "Projekt" [General]
++ S1!A12 = "Umowa" [General]
++ S1!A13 = "Kod" [General]
++ S1!A14 = "Testy" [General]
++ S1!A15 = "Wdrożenie" [General]
++ S1!A5 = "Testy" [General]
++ S1!A6 = "Wdrożenie" [General]
++ S1!A8 = "Kod" [General]
++ S1!A9 = "Zadanie" [General]
++ S1!B10 = 45418 [m/d/yyyy] "6.05.2024"
++ S1!B11 = =WORKDAY(D10,1) -> 45425 [General] "45425"
++ S1!B12 = =WORKDAY(D11,1) -> 45453 [General] "45453"
++ S1!B13 = =WORKDAY(D12,1) -> 45456 [General] "45456"
++ S1!B14 = =WORKDAY(D13,1) -> 45477 [General] "45477"
++ S1!B15 = =WORKDAY(D14,1) -> 45485 [General] "45485"
++ S1!B5 = =WORKDAY(D8,1) -> 45477 [General] "45477"
++ S1!B6 = =WORKDAY(D5,1) -> 45485 [General] "45485"
++ S1!B8 = =WORKDAY(D4,1) -> 45456 [General] "45456"
++ S1!B9 = "Początek" [General]
++ S1!C10 = 5 [General] "5"
++ S1!C11 = 20 [General] "20"
++ S1!C12 = 3 [General] "3"
++ S1!C13 = 15 [General] "15"
++ S1!C14 = 6 [General] "6"
++ S1!C15 = 2 [General] "2"
++ S1!C5 = 6 [General] "6"
++ S1!C6 = 2 [General] "2"
++ S1!C8 = 15 [General] "15"
++ S1!C9 = "Dni" [General]
++ S1!D10 = =WORKDAY(B10,C10-1) -> 45422 [General] "45422"
++ S1!D11 = =WORKDAY(B11,C11-1) -> 45450 [General] "45450"
++ S1!D12 = =WORKDAY(B12,C12-1) -> 45455 [General] "45455"
++ S1!D13 = =WORKDAY(B13,C13-1) -> 45476 [General] "45476"
++ S1!D14 = =WORKDAY(B14,C14-1) -> 45484 [General] "45484"
++ S1!D15 = =WORKDAY(B15,C15-1) -> 45488 [General] "45488"
++ S1!D5 = =WORKDAY(B5,C5-1) -> 45484 [General] "45484"
++ S1!D6 = =WORKDAY(B6,C6-1) -> 45488 [General] "45488"
++ S1!D8 = =WORKDAY(B8,C8-1) -> 45476 [General] "45476"
++ S1!D9 = "Koniec" [General]
++ S1~row levels = 3:1,4:1
++ S1~rule 1 = E2:L6 type:2 stop:False Formula1:=ORAZ(E$1<=$D2;E$1+6>=$B2)
+> note	A3	czeka na klienta
++ S1~note A3 = "czeka na klienta"
+> sort	A2:D7	2	0	1	A2	1	

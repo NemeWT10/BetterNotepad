@@ -41,6 +41,14 @@ public sealed class Parser
         return Parse(text, Tokenizer.Tokenize(text, locale), row, column, locale);
     }
 
+    /// <summary>The text of a defined name, which may list several ranges without parentheses ("Sheet1!$A$1:$A$5,Sheet1!$C$1:$C$5").</summary>
+    internal static Node ParseName(string text)
+    {
+        if (text.StartsWith('=')) text = text[1..];
+        try { return Parse(text); }
+        catch (FormulaException) when (text.Contains(',')) { return Parse("(" + text + ")"); }
+    }
+
     internal static Node Parse(string text, List<Token> tokens, int row, int column, FormulaLocale locale, List<Wrap>? wraps = null)
     {
         if (text.Length > MaxLength) throw new FormulaException(FormulaError.TooLong, MaxLength);
@@ -100,14 +108,14 @@ public sealed class Parser
 
     private static bool IsReferenceLike(Node n) => n switch
     {
-        RefNode or NameNode or StructuredNode or CallNode => true,
+        RefNode or NameNode or StructuredNode or CallNode or ErrorNode { Error: CellError.Ref } => true,
         ParenNode p => IsReferenceLike(p.Inner),
         BinaryNode b => b.Operator is ":" or " " or ",",
         UnaryNode u => u.Operator is '#' or '@',
         _ => false,
     };
 
-    private static bool StartsReference(Token t) => t.Kind is TokenKind.Reference or TokenKind.Name or TokenKind.Function or TokenKind.Structured or TokenKind.OpenParen;
+    private static bool StartsReference(Token t) => t.Kind is TokenKind.Reference or TokenKind.Name or TokenKind.Function or TokenKind.Structured or TokenKind.OpenParen or TokenKind.Error;
 
     private Node Unary()
     {
@@ -251,7 +259,11 @@ public sealed class Parser
         var args = Arguments();
         if (name.Contains('!')) return new InvokeNode(Name(name), args);
         var def = FunctionLibrary.Find(name);
-        if (def is null) return new CallNode(StripPrefix(name), args);
+        if (def is null)
+        {
+            var bare = StripPrefix(name);
+            return ReferenceText.TrimOf(bare) is not RefTrim.None and var trim && args is [RefNode { Ref: var trimmed }] ? new RefNode(trimmed with { Trim = trim }) : new CallNode(bare, args);
+        }
         if (args.Length < def.Min) throw new FormulaException(FormulaError.TooFewArguments, t.Start, def.Name);
         if (args.Length > def.Max) throw new FormulaException(FormulaError.TooManyArguments, t.Start, def.Name);
         if (def.Name == "LAMBDA")
@@ -320,7 +332,7 @@ public sealed class Parser
         var i = 0;
         if (inner.Length == 0) return new StructuredNode(table, parts, null, null);
         if (inner.StartsWith('@')) { parts |= TablePart.ThisRow; i = 1; }
-        if (i < inner.Length && inner.IndexOf('[', i) < 0) Item(inner[i..]);
+        if (i < inner.Length && !HasBracket(inner, i)) Item(inner[i..]);
         else
         {
             var range = false;
@@ -357,6 +369,15 @@ public sealed class Parser
                 case "#THIS ROW" or "#TEN WIERSZ": parts |= TablePart.ThisRow; break;
                 default: first = Unescape(item); break;
             }
+        }
+
+        // An apostrophe takes the next character literally: "Price '[zł']".
+        static bool HasBracket(string v, int from)
+        {
+            for (var k = from; k < v.Length; k++)
+                if (v[k] == '\'') k++;
+                else if (v[k] == '[') return true;
+            return false;
         }
 
         static string Unescape(string v)

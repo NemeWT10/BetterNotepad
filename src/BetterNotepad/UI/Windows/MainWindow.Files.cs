@@ -53,10 +53,10 @@ public partial class MainWindow
         return doc;
     }
 
-    /// <summary>A template of PowerPoint was opened: a new presentation made from it, as PowerPoint does. The template itself is one click away.</summary>
-    private void OpenTemplate(string path, TabGroup? group, bool focus)
+    /// <summary>A template was opened: a new document made from it, as Office does. The template itself is one click away.</summary>
+    private void OpenTemplate(string path, DocumentKind kind, TabGroup? group, bool focus)
     {
-        // clicked once more in the folder tree: the new presentation nobody has touched yet is the answer
+        // clicked once more in the folder tree: the new document nobody has touched yet is the answer
         if (DocumentManager.I.Documents.FirstOrDefault(d => d is { IsUntitled: true, IsDirty: false } && FileUtil.PathEquals(d.MadeFrom, path)) is { } again && Workspace.I.Locate(again) is { } where)
         {
             where.Group.Active = again;
@@ -64,9 +64,9 @@ public partial class MainWindow
             if (focus) FocusActiveSoon();
             return;
         }
-        if (NewOfficeTab(DocumentKind.Slides, group, path, focus) is not { } made) return;
+        if (NewOfficeTab(kind, group, path, focus) is not { } made) return;
         RecentFiles.I.Add(path);
-        Toasts.Show(Loc.T("office.fromTemplate", Path.GetFileName(path)), ToastKind.Info, Loc.T("office.fromTemplate.edit"), () =>
+        Toasts.Show(Loc.T("office.fromTemplate." + kind, Path.GetFileName(path)), ToastKind.Info, Loc.T("office.fromTemplate.edit"), () =>
         {
             var place = Workspace.I.Locate(made)?.Group;
             OpenFile(path, place, itself: true);
@@ -87,7 +87,7 @@ public partial class MainWindow
         if (!Workspace.I.IsOpenAnywhere(lone)) DocumentManager.I.Close(lone);
     }
 
-    /// <summary>Opens a file in a tab (or activates its tab). <paramref name="focus"/> false keeps the keyboard where it is (the folder tree). A template of PowerPoint gives a new presentation unless it is wanted <paramref name="itself"/>.</summary>
+    /// <summary>Opens a file in a tab (or activates its tab). <paramref name="focus"/> false keeps the keyboard where it is (the folder tree). A template gives a new document unless it is wanted <paramref name="itself"/>.</summary>
     public void OpenFile(string path, TabGroup? group = null, bool focus = true, bool itself = false)
     {
         if (string.IsNullOrWhiteSpace(path) || Directory.Exists(path)) return;
@@ -115,9 +115,9 @@ public partial class MainWindow
         }
 
         var office = Modules.Office.OfficeFileTypes.FromName(path);
-        if (!itself && office is { } t && Modules.Office.OfficeFileTypes.IsSlidesTemplate(t))
+        if (!itself && office is { } t && Modules.Office.OfficeFileTypes.IsTemplate(t))
         {
-            OpenTemplate(FileUtil.Normalize(path), group, focus);
+            OpenTemplate(FileUtil.Normalize(path), Modules.Office.OfficeFileTypes.Kind(t), group, focus);
             return;
         }
 
@@ -507,11 +507,16 @@ public partial class MainWindow
                 FileStateStore.I.SetLocked(oldPath, false);
                 FileStateStore.I.SetLocked(target, true);
             }
+            if (FileStateStore.I.Get(oldPath).KeepFormat)
+            {
+                FileStateStore.I.Update(oldPath, static f => f with { KeepFormat = false });
+                FileStateStore.I.Update(target, static f => f with { KeepFormat = true });
+            }
             RecentFiles.I.Remove(oldPath);
             RecentFiles.I.Add(target);
             FileWatchService.I.Sync();
             Toasts.Show(Loc.T("rename.done", newName), ToastKind.Success, seconds: 1.6);
-            if (otherKind) ReopenAs(doc, target);
+            if (otherKind) ReopenAs(doc, DocumentManager.I.CreateFor(target));
         }
         catch (Exception ex)
         {
@@ -521,15 +526,39 @@ public partial class MainWindow
     }
 
     /// <summary>The same file as another kind of document, in the same place of every group that shows it.</summary>
-    private static void ReopenAs(Document old, string path)
+    private static void ReopenAs(Document old, Document fresh)
     {
         var places = Workspace.I.AllGroups.Where(g => g.Tabs.Contains(old)).Select(g => (Group: g, Index: g.Tabs.IndexOf(old), Active: g.Active == old)).ToList();
         foreach (var (g, _, _) in places) g.Remove(old);
         DocumentManager.I.Close(old);
-        var fresh = DocumentManager.I.Open(path);
+        DocumentManager.I.Add(fresh);
         fresh.IsPinned = old.IsPinned;
         fresh.IsLocked = old.IsLocked;
         foreach (var (g, index, active) in places) g.Add(fresh, index, active);
+    }
+
+    /// <summary>A document that is text underneath (RTF, flat XML), or a file that is something else than its name says and readable as text.</summary>
+    internal static bool CanOpenAsText(Document? doc) =>
+        doc is Modules.Office.OfficeDocument { FilePath: { } path } office && File.Exists(path) && (Modules.Office.OfficeFileTypes.IsText(office.Type)
+            || office.Error == Modules.Office.OfficeOpenError.WrongContent && !DocumentManager.IsBinary(path));
+
+    /// <summary>A text tab of a file that has a document tab otherwise.</summary>
+    internal static bool CanOpenAsDocument(Document? doc) => doc is TextDocument { FilePath: { } path } && FileTypes.IsOffice(FileTypes.KindFor(path)) && File.Exists(path);
+
+    public void OpenAsText(Document doc) => ReopenAs(doc, static path => new TextDocument(path));
+
+    public void OpenAsDocument(Document doc) => ReopenAs(doc, static path => DocumentManager.I.CreateFor(path));
+
+    private void ReopenAs(Document doc, Func<string, Document> make)
+    {
+        if (doc.IsDirty)
+        {
+            Toasts.Show(Loc.T("office.asText.dirty"), ToastKind.Warning);
+            return;
+        }
+        ReopenAs(doc, make(doc.FilePath!));
+        FileWatchService.I.Sync();
+        FocusActiveSoon();
     }
 
     public void BeginRename(Document? doc = null)

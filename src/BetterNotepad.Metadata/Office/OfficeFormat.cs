@@ -7,7 +7,7 @@ using System.Xml.Linq;
 namespace BetterNotepad.Metadata;
 
 /// <summary>
-/// OOXML packages (docx/xlsx/pptx and macro / template variants). Implemented on <see cref="ZipArchive"/> + LINQ to XML
+/// OOXML packages (docx/xlsx/pptx and macro / template variants), and through <see cref="OdfProperties"/> those of OpenDocument. Implemented on <see cref="ZipArchive"/> + LINQ to XML
 /// instead of System.IO.Packaging: no WPF dependency, entries that are not touched keep their bytes and order, and the
 /// property parts are located through the package relationships (works for the psmdcp location Packaging writes too).
 /// </summary>
@@ -100,6 +100,7 @@ internal static class OfficeFormat
 
     private static bool IsOffice(ZipArchive z, string? extension)
     {
+        if (OdfProperties.Is(z)) return true;
         var ct = z.GetEntry("[Content_Types].xml");
         if (ct == null || z.GetEntry("_rels/.rels") == null) return false;
         if (extension != null && Extensions.Contains(extension, StringComparer.OrdinalIgnoreCase)) return true;
@@ -179,7 +180,9 @@ internal static class OfficeFormat
     public static void Read(MetadataReport report, ReadOnlyMemory<byte> data)
     {
         using var z = new ZipArchive(new ReadOnlyMemoryStream(data), ZipArchiveMode.Read);
+        if (OdfProperties.Is(z)) { OdfProperties.Read(report, z); return; }
         var loc = Locate(z);
+        report.IsSigned = PackageSignatures.Is(z);
         var group = new MetadataGroup(MetadataGroupId.Office);
 
         XElement? core = null, app = null;
@@ -232,6 +235,7 @@ internal static class OfficeFormat
 
     public static void Set(ZipArchive z, IReadOnlyDictionary<string, string?> changes, SetResult result)
     {
+        if (OdfProperties.Is(z)) { OdfProperties.Set(z, changes, result); return; }
         var loc = Locate(z);
         var byKey = Fields.ToDictionary(f => "office." + f.Key);
 
@@ -329,6 +333,7 @@ internal static class OfficeFormat
             SaveXml(appEntry!, appDoc);
         }
         if (customDoc != null && customEntry != null) SaveXml(customEntry, customDoc);
+        if (result.Applied.Count > 0) PackageSignatures.Remove(z);
     }
 
     private static void EnsureNamespace(XElement root, XNamespace ns)
@@ -360,6 +365,7 @@ internal static class OfficeFormat
 
     public static bool Strip(ZipArchive z, StripOptions o, List<string> removed)
     {
+        if (OdfProperties.Is(z)) return OdfProperties.Strip(z, o, removed);
         bool changed = false;
         var loc = Locate(z);
 
@@ -400,6 +406,8 @@ internal static class OfficeFormat
                 }
             }
         }
+        // a signature is for the file as it was
+        if (changed && PackageSignatures.Remove(z)) removed.Add("office.signature");
         return changed;
     }
 
@@ -426,10 +434,11 @@ internal static class OfficeFormat
         using var b = new ZipArchive(new ReadOnlyMemoryStream(output), ZipArchiveMode.Read);
         var loc = Locate(a);
         var touched = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "[Content_Types].xml", "_rels/.rels", "xl/workbook.xml" };
+        if (OdfProperties.Is(a)) touched = new HashSet<string>(OdfProperties.Touched, StringComparer.Ordinal);
         foreach (var n in new[] { loc.Core, loc.App, loc.Custom, loc.Thumbnail }) if (n != null) touched.Add(n);
         foreach (var e in a.Entries)
         {
-            if (touched.Contains(e.FullName)) continue;
+            if (touched.Contains(e.FullName) || PackageSignatures.IsPart(e.FullName)) continue;
             var f = Entry(b, e.FullName) ?? throw new MetadataException(MetadataErrorCode.VerificationFailed, "Part lost: " + e.FullName);
             if (f.Length != e.Length || f.Crc32 != e.Crc32) throw new MetadataException(MetadataErrorCode.VerificationFailed, "Part changed: " + e.FullName);
         }
@@ -451,6 +460,7 @@ internal static class OfficeFormat
     {
         var problems = new HashSet<string>();
         using var z = new ZipArchive(new ReadOnlyMemoryStream(data), ZipArchiveMode.Read);
+        if (OdfProperties.Is(z)) return OdfProperties.Problems(z);
         var ct = Entry(z, "[Content_Types].xml");
         if (ct == null) problems.Add("missing [Content_Types].xml");
         else { try { LoadXml(ct); } catch (XmlException) { problems.Add("malformed [Content_Types].xml"); } }

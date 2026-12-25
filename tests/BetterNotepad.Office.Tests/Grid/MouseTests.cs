@@ -24,7 +24,7 @@ public sealed class MouseTests
     private static Point Head(ViewHarness h, string column, bool edge = false)
     {
         var r = h.View.Surface.CellRect(ViewHarness.R(column + "1"));
-        return new Point(edge ? r.Right - 1 : r.X + r.Width / 2, 8);
+        return new Point(edge ? r.Right - 1 : r.X + r.Width / 2, GridHarness.Px(8));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class MouseTests
     {
         h.Type("B1", "długi tekst w komórce");
         var from = Head(h, "B", edge: true);
-        h.View.DragMouse(from, from + new Vector(36, 0));
+        h.View.DragMouse(from, from + new Vector(GridHarness.Px(36), 0));
         Assert.Equal(100, h.Sheet.ColumnPixels(1));
         h.Key(Key.Z, ctrl: true);
         Assert.Equal(64, h.Sheet.ColumnPixels(1));
@@ -62,7 +62,7 @@ public sealed class MouseTests
         h.Select("D:F");
         h.View.UpdateLayout();
         from = Head(h, "E", edge: true);
-        h.View.DragMouse(from, from + new Vector(-24, 0));
+        h.View.DragMouse(from, from + new Vector(GridHarness.Px(-24), 0));
         Assert.Equal([40, 40, 40], new[] { 3, 4, 5 }.Select(h.Sheet.ColumnPixels));
         Assert.Same(Cursors.SizeWE, h.View.CursorAt(Head(h, "B", edge: true)));
     });
@@ -72,21 +72,21 @@ public sealed class MouseTests
     {
         h.Fill("B2", [1, 2]).Type("D5", "=B2").Select("B2:C2");
         var r = h.View.Surface.CellRect(ViewHarness.R("B2:C2"));
-        var frame = new Point(r.X + 20, r.Y);
+        var frame = new Point(r.X + GridHarness.Px(20), r.Y);
         Assert.Same(Cursors.SizeAll, h.View.CursorAt(frame));
-        h.View.DragMouse(frame, frame + new Vector(0, 60));
+        h.View.DragMouse(frame, frame + new Vector(0, GridHarness.Px(60)));
         Assert.Equal(("", "1", "B5:C5"), (h.Text("B2"), h.Text("B5"), h.Selected));
         Assert.Equal("B5", h.Formula("D5"));
         r = h.View.Surface.CellRect(ViewHarness.R("B5:C5"));
-        frame = new Point(r.X + 20, r.Y);
-        h.View.DragMouse(frame, frame + new Vector(0, 40), mods: ModifierKeys.Control);
+        frame = new Point(r.X + GridHarness.Px(20), r.Y);
+        h.View.DragMouse(frame, frame + new Vector(0, GridHarness.Px(40)), mods: ModifierKeys.Control);
         Assert.Equal(("1", "1"), (h.Text("B5"), h.Text("B7")));
         // cells in the way are only replaced after a question
         h.Answer = false;
         h.Fill("B9", ["ważne"]).Select("B5:C5");
         r = h.View.Surface.CellRect(ViewHarness.R("B5:C5"));
-        frame = new Point(r.X + 20, r.Y);
-        h.View.DragMouse(frame, frame + new Vector(0, 80));
+        frame = new Point(r.X + GridHarness.Px(20), r.Y);
+        h.View.DragMouse(frame, frame + new Vector(0, GridHarness.Px(80)));
         Assert.Single(h.Questions);
         Assert.Equal("ważne", h.Text("B9"));
     });
@@ -105,7 +105,7 @@ public sealed class MouseTests
         h.View.UpdateLayout();
         handle = h.View.Surface.HandleRect;
         grip = new Point(handle.X + 3, handle.Y + 3);
-        h.View.DragMouse(grip, grip + new Vector(0, 40));
+        h.View.DragMouse(grip, grip + new Vector(0, GridHarness.Px(40)));
         Assert.Equal("6", h.Text("B6"));
     });
 

@@ -1,0 +1,181 @@
+> quiet	1
+> in	A1	Data;Opis;Kwota;Saldo
+> in	A2	'2024-01-03;PRZELEW  PRZYCHODZĄCY;1 250,00;3 250,00
+> in	A3	'2024-01-05;ZAKUP KARTĄ BIEDRONKA;-85,43;3 164,57
+> in	A4	'2024-01-05;"OPŁATA; MIESIĘCZNA";-5,00;3 159,57
+> in	A5	'2024-01-12;PRZELEW WYCHODZĄCY;-1.200,00;1 959,57
+> in	A6	'2024-02-01;ODSETKI;0,12;1 959,69
+> quiet	0
++ S1!A1 = "Data;Opis;Kwota;Saldo" [General]
++ S1!A2 = "2024-01-03;PRZELEW  PRZYCHODZĄCY;1 250,00;3 250,00" [General] prefix
++ S1!A3 = "2024-01-05;ZAKUP KARTĄ BIEDRONKA;-85,43;3 164,57" [General] prefix
++ S1!A4 = "2024-01-05;"OPŁATA; MIESIĘCZNA";-5,00;3 159,57" [General] prefix
++ S1!A5 = "2024-01-12;PRZELEW WYCHODZĄCY;-1.200,00;1 959,57" [General] prefix
++ S1!A6 = "2024-02-01;ODSETKI;0,12;1 959,69" [General] prefix
++ ~sheets = S1
+> split	A1:A6	0	1	0	0		0
++ S1!A1 = "Data" [General]
++ S1!A2 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!A3 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!A4 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!A5 = 45303 [m/d/yyyy] "########"
++ S1!A6 = 45323 [m/d/yyyy] "1.02.2024"
++ S1!B1 = "Opis" [General]
++ S1!B2 = "PRZELEW  PRZYCHODZĄCY" [General]
++ S1!B3 = "ZAKUP KARTĄ BIEDRONKA" [General]
++ S1!B4 = "OPŁATA; MIESIĘCZNA" [General]
++ S1!B5 = "PRZELEW WYCHODZĄCY" [General]
++ S1!B6 = "ODSETKI" [General]
++ S1!C1 = "Kwota" [General]
++ S1!C2 = 1250 [#,##0.00] "1 250,00"
++ S1!C3 = -85.43 [General] "-85,43"
++ S1!C4 = -5 [General] "-5"
++ S1!C5 = "-1.200,00" [General]
++ S1!C6 = 0.12 [General] "0,12"
++ S1!D1 = "Saldo" [General]
++ S1!D2 = 3250 [#,##0.00] "3 250,00"
++ S1!D3 = 3164.57 [#,##0.00] "3 164,57"
++ S1!D4 = 3159.57 [#,##0.00] "3 159,57"
++ S1!D5 = 1959.57 [#,##0.00] "1 959,57"
++ S1!D6 = 1959.69 [#,##0.00] "1 959,69"
+> f	E2	=TRIM(B2)
++ S1!E2 = =TRIM(B2) -> "PRZELEW PRZYCHODZĄCY" [General]
+> fillseries	E2	E2:E6	0
++ S1!E3 = =TRIM(B3) -> "ZAKUP KARTĄ BIEDRONKA" [General]
++ S1!E4 = =TRIM(B4) -> "OPŁATA; MIESIĘCZNA" [General]
++ S1!E5 = =TRIM(B5) -> "PRZELEW WYCHODZĄCY" [General]
++ S1!E6 = =TRIM(B6) -> "ODSETKI" [General]
+> f	F2	=PROPER(E2)
++ S1!F2 = =PROPER(E2) -> "Przelew Przychodzący" [General]
+> fillseries	F2	F2:F6	0
++ S1!F3 = =PROPER(E3) -> "Zakup Kartą Biedronka" [General]
++ S1!F4 = =PROPER(E4) -> "Opłata; Miesięczna" [General]
++ S1!F5 = =PROPER(E5) -> "Przelew Wychodzący" [General]
++ S1!F6 = =PROPER(E6) -> "Odsetki" [General]
+> replace	C2:C6	.		0	0
+= True
++ S1!C5 = -1200 [General] "-1200"
+> replace	C2:C6	 		0	0
+= True
+> f	G2	=IF(C2<0,"wydatek","wpływ")
++ S1!G2 = =IF(C2<0,"wydatek","wpływ") -> "wpływ" [General]
+> fillseries	G2	G2:G6	0
++ S1!G3 = =IF(C3<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!G4 = =IF(C4<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!G5 = =IF(C5<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!G6 = =IF(C6<0,"wydatek","wpływ") -> "wpływ" [General]
+> format	C2:D6	#,##0.00
++ S1!C3 = -85.43 [#,##0.00] "-85,43"
++ S1!C4 = -5 [#,##0.00] "-5,00"
++ S1!C5 = -1200 [#,##0.00] "-1 200,00"
++ S1!C6 = 0.12 [#,##0.00] "0,12"
+> f	C8	=SUM(C2:C6)
++ S1!C8 = =SUM(C2:C6) -> -40.310000000000066 [#,##0.00] "-40,31"
+> f	D8	=SUMIF(G2:G6,"wydatek",C2:C6)
++ S1!D8 = =SUMIF(G2:G6,"wydatek",C2:C6) -> -1290.43 [General] "-1290,43"
+> sort	A1:G6	1	0	1	C1	1	
++ S1!A2 = 45303 [m/d/yyyy] "########"
++ S1!A5 = 45323 [m/d/yyyy] "1.02.2024"
++ S1!A6 = 45294 [m/d/yyyy] "3.01.2024"
++ S1!B2 = "PRZELEW WYCHODZĄCY" [General]
++ S1!B5 = "ODSETKI" [General]
++ S1!B6 = "PRZELEW  PRZYCHODZĄCY" [General]
++ S1!C2 = -1200 [#,##0.00] "-1 200,00"
++ S1!C5 = 0.12 [#,##0.00] "0,12"
++ S1!C6 = 1250 [#,##0.00] "1 250,00"
++ S1!C8 = =SUM(C2:C6) -> -40.310000000000173 [#,##0.00] "-40,31"
++ S1!D2 = 1959.57 [#,##0.00] "1 959,57"
++ S1!D5 = 1959.69 [#,##0.00] "1 959,69"
++ S1!D6 = 3250 [#,##0.00] "3 250,00"
++ S1!E2 = =TRIM(B2) -> "PRZELEW WYCHODZĄCY" [General]
++ S1!E5 = =TRIM(B5) -> "ODSETKI" [General]
++ S1!E6 = =TRIM(B6) -> "PRZELEW PRZYCHODZĄCY" [General]
++ S1!F2 = =PROPER(E2) -> "Przelew Wychodzący" [General]
++ S1!F5 = =PROPER(E5) -> "Odsetki" [General]
++ S1!F6 = =PROPER(E6) -> "Przelew Przychodzący" [General]
++ S1!G2 = =IF(C2<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!G5 = =IF(C5<0,"wydatek","wpływ") -> "wpływ" [General]
+> filter	A1:G6	7	wydatek
++ S1~filter = A1:G6
++ S1~hidden rows = 5,6
+> f	C9	=SUBTOTAL(109,C2:C6)
++ S1!C9 = =SUBTOTAL(109,C2:C6) -> -1290.43 [General] "-1290,43"
+> copy	A1:C6	J1
++ S1!J1 = "Data" [General]
++ S1!J2 = 45303 [m/d/yyyy] "########"
++ S1!J3 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!J4 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!K1 = "Opis" [General]
++ S1!K2 = "PRZELEW WYCHODZĄCY" [General]
++ S1!K3 = "ZAKUP KARTĄ BIEDRONKA" [General]
++ S1!K4 = "OPŁATA; MIESIĘCZNA" [General]
++ S1!L1 = "Kwota" [General]
++ S1!L2 = -1200 [#,##0.00] "-1 200,00"
++ S1!L3 = -85.43 [#,##0.00] "-85,43"
++ S1!L4 = -5 [#,##0.00] "-5,00"
+> filteroff
+- S1~filter
+- S1~hidden rows
++ S1!C9 = =SUBTOTAL(109,C2:C6) -> -40.310000000000173 [General] "-40,31"
+> deletecolumns	E1
+- S1!G2
+- S1!G3
+- S1!G4
+- S1!G5
+- S1!G6
+- S1!L1
+- S1!L2
+- S1!L3
+- S1!L4
++ S1!D8 = =SUMIF(F2:F6,"wydatek",C2:C6) -> -1290.43 [General] "-1290,43"
++ S1!E2 = =PROPER(#REF!) -> #REF! [General]
++ S1!E3 = =PROPER(#REF!) -> #REF! [General]
++ S1!E4 = =PROPER(#REF!) -> #REF! [General]
++ S1!E5 = =PROPER(#REF!) -> #REF! [General]
++ S1!E6 = =PROPER(#REF!) -> #REF! [General]
++ S1!F2 = =IF(C2<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!F3 = =IF(C3<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!F4 = =IF(C4<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!F5 = =IF(C5<0,"wydatek","wpływ") -> "wpływ" [General]
++ S1!F6 = =IF(C6<0,"wydatek","wpływ") -> "wpływ" [General]
++ S1!I1 = "Data" [General]
++ S1!I2 = 45303 [m/d/yyyy] "########"
++ S1!I3 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!I4 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!J1 = "Opis" [General]
++ S1!J2 = "PRZELEW WYCHODZĄCY" [General]
++ S1!J3 = "ZAKUP KARTĄ BIEDRONKA" [General]
++ S1!J4 = "OPŁATA; MIESIĘCZNA" [General]
++ S1!K1 = "Kwota" [General]
++ S1!K2 = -1200 [#,##0.00] "-1 200,00"
++ S1!K3 = -85.43 [#,##0.00] "-85,43"
++ S1!K4 = -5 [#,##0.00] "-5,00"
+> f	H2	=TEXT(A2,"rrrr-mm")
++ S1!H2 = =TEXT(A2,"rrrr-mm") -> "2024-01" [General]
+> f	H3	=LEFT(B3,3)&"…"
++ S1!H3 = =LEFT(B3,3)&"…" -> "ZAK…" [General]
+> hidecolumns	D1
++ S1!D2 = 1959.57 [#,##0.00] ""
++ S1!D3 = 3164.57 [#,##0.00] ""
++ S1!D4 = 3159.57 [#,##0.00] ""
++ S1!D5 = 1959.69 [#,##0.00] ""
++ S1!D6 = 3250 [#,##0.00] ""
++ S1!D8 = =SUMIF(F2:F6,"wydatek",C2:C6) -> -1290.43 [General] ""
++ S1~hidden columns = D
+> copy	A1:F3	A12
++ S1!A12 = "Data" [General]
++ S1!A13 = 45303 [m/d/yyyy] "########"
++ S1!A14 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!B12 = "Opis" [General]
++ S1!B13 = "PRZELEW WYCHODZĄCY" [General]
++ S1!B14 = "ZAKUP KARTĄ BIEDRONKA" [General]
++ S1!C12 = "Kwota" [General]
++ S1!C13 = -1200 [#,##0.00] "-1 200,00"
++ S1!C14 = -85.43 [#,##0.00] "-85,43"
++ S1!D12 = "Saldo" [General]
++ S1!D13 = 1959.57 [#,##0.00] ""
++ S1!D14 = 3164.57 [#,##0.00] ""
++ S1!E13 = =PROPER(#REF!) -> #REF! [General]
++ S1!E14 = =PROPER(#REF!) -> #REF! [General]
++ S1!F13 = =IF(C13<0,"wydatek","wpływ") -> "wydatek" [General]
++ S1!F14 = =IF(C14<0,"wydatek","wpływ") -> "wydatek" [General]

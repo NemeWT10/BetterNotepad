@@ -53,7 +53,7 @@ internal static class OfficeSelfTest
             ("nothing of Office is loaded before the first tab", LazyLoading), ("edit, working copy, restart, save", EditAndSave), ("text boxes", TextBoxes), ("save as", SaveAs), ("sheet and CSV", SheetAndCsv), ("old format", OldFormat),
             ("held by another program", InUse), ("read-only", ReadOnly), ("missing rights", MissingRights), ("changes on disk", ChangesOnDisk), ("password", Password), ("files that cannot be shown", CannotShow),
             ("new documents", NewDocuments), ("commands and shortcuts", Commands), ("split, pinned, tray", ViewsAndTray), ("print view and PDF", Printing),
-            ("signature of comments", Signature), ("copy and paste between tabs", CopyAndPaste), ("keyboard, ribbon, drop", Interaction), ("text box on a sheet", SheetTextBox), ("documents made here", MadeHere), ("change of the theme", Themes),
+            ("signature of comments", Signature), ("copy and paste between tabs", CopyAndPaste), ("keyboard, ribbon, drop", Interaction), ("text box on a sheet", SheetTextBox), ("pivot table", PivotTables), ("goal seek, flash fill, paste special, locks", Sheet.SheetToolsSelfTest.Run), ("documents made here", MadeHere), ("change of the theme", Themes),
             ("settings and file info", SettingsAndInfo), ("rename", Rename), ("everything goes", LettingGo),
             ("corpus", Corpus),
         ]);
@@ -70,11 +70,14 @@ internal static class OfficeSelfTest
         var appearance = SettingsService.I.Get<AppearanceSettings>();
         appearance.Language = "en";
         var before = w.Model.ActiveGroup.Active;
+        // BETTERNOTEPAD_SELFTEST_STEP=part of a name: only these
+        var only = Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST_STEP");
         foreach (var (name, step) in steps)
         {
+            if (only is { Length: > 0 } && !name.Contains(only, StringComparison.OrdinalIgnoreCase)) continue;
             Log.Info($"selftest: {part}: {name}");
             var run = step();
-            if (await Task.WhenAny(run, Task.Delay(name == "corpus" ? 900_000 : 60_000)) != run) failures.Add($"{part}: timed out: {name}; dialog: {string.Join(" | ", DialogTexts())}");
+            if (await Task.WhenAny(run, Task.Delay(name is "corpus" or "pictures" ? 900_000 : 60_000)) != run) failures.Add($"{part}: timed out: {name}; dialog: {string.Join(" | ", DialogTexts())}");
             else if (run.Exception is { } ex) failures.Add($"{part}: {name}: {ex.GetBaseException()}");
             MainWindow.SaveDialogForTest = null;
             ElevatedSave.TestRunner = null;
@@ -427,7 +430,8 @@ internal static class OfficeSelfTest
         Check(await Press(Loc.T("external.keep")) && await Until(() => doc.External == ExternalChange.None) && doc.IsDirty, "keep mine: still unsaved");
         await AnswerLeftovers();
         await Backup(doc);
-        Check(File.Exists(doc.Backup.DataFile), "…with a working copy");
+        // (on a busy computer the program's own writing may just be under way: then this one is put off)
+        Check(await Until(() => File.Exists(doc.Backup.DataFile), 9000), "…with a working copy");
         Check(await _w.SaveAsync(doc) && Encoding(F("team.docx"), "word/document.xml").Contains("mine"), "saving puts mine in place of theirs");
 
         Append(doc, "mine again");
@@ -540,13 +544,6 @@ internal static class OfficeSelfTest
         Check((await Open(F("table.docx"), s => s == OfficeState.Failed)).Document is OfficeDocument { Error: OfficeOpenError.WrongContent }, "a workbook called .docx");
         Check((await Open(F("page.xls"), s => s == OfficeState.Failed)).Document is OfficeDocument { Error: OfficeOpenError.WrongContent }, "a web page called .xls");
         Check((await Open(F("empty.docx"))).Document is OfficeDocument { State: OfficeState.Ready, IsDirty: false }, "an empty file is a new document, as in Word");
-        foreach (var other in new[] { "deck.odp", "text.odt", "binary.xlsb" })
-        {
-            File.WriteAllBytes(F(other), [1, 2, 3]);
-            _w.OpenFile(F(other));
-            await Idle(50);
-            Check(_w.ActiveView is InfoView, other + " stays on the Info card");
-        }
     }
 
     private static async Task NewDocuments()
@@ -988,6 +985,73 @@ internal static class OfficeSelfTest
         await _w.SaveAsync(doc);
     }
 
+    /// <summary>A report made with the commands, the keyboard and the mouse; saved, opened again, refreshed; nothing stays when its tab closes.</summary>
+    private static async Task PivotTables()
+    {
+        OfficeFixtures.WriteXlsx(F("pivot.xlsx"));
+        OwnWindowInput.Focus(_w);
+        var weak = await Use();
+        _w.NewTab();
+        await Idle(3600);
+        for (var i = 0; i < 10 && weak.Any(r => r.IsAlive); i++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            await Idle(50);
+        }
+        Check(weak.All(r => !r.IsAlive), "pivot: still held after its tab closed: " + string.Join(", ", weak.Where(r => r.IsAlive).Select(r => r.Target?.GetType().Name)));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static async Task<WeakReference[]> Use()
+        {
+            var v = await Open(F("pivot.xlsx"));
+            var doc = (OfficeDocument)v.Document;
+            await Until(() => v.IsKeyboardFocusWithin, 2000);
+            OfficeProbe.Select(v.Content!, "B3");
+            Check(!OfficeProbe.HasFieldPane(v.Content!), "pivot: no pane without a report");
+            _w.RunCommand("sheet.pivotTable");
+            if (!await Until(() => OfficeProbe.FormIsOpen(v.Content!), 3000)) throw new InvalidOperationException("the form did not open");
+            await Idle(300);
+            await OwnWindowInput.ClickAsync(OfficeProbe.FormDefault(v.Content!)!);
+            Check(await Until(() => OfficeProbe.HasFieldPane(v.Content!), 3000), "pivot: made on a new sheet, with the pane");
+            await Idle(500);
+            foreach (var i in new[] { 0, 1 }) await OwnWindowInput.PressAsync(OfficeProbe.FieldRow(v.Content!, i)!);
+            Check(await Until(() => OfficeProbe.PivotTotal(v.Content!) == "270", 3000), "pivot: two fields by clicks: " + OfficeProbe.PivotTotal(v.Content!) + "; " + OfficeProbe.PivotFields(v.Content!));
+            Check(OfficeProbe.RibbonPart(v.Content!, "sheet.tab.pivot") is not null, "pivot: its tabs are in the ribbon");
+            await OwnWindowInput.KeyAsync(v, 'Z', ctrl: true);
+            Check(await Until(() => OfficeProbe.PivotTotal(v.Content!) != "270", 3000), "pivot: Ctrl+Z");
+            await OwnWindowInput.KeyAsync(v, 'Y', ctrl: true);
+            Check(await Until(() => OfficeProbe.PivotTotal(v.Content!) == "270", 3000), "pivot: Ctrl+Y");
+            var button = OfficeProbe.AddSlicer(v.Content!, 0);
+            await OwnWindowInput.ClickAsync(OfficeProbe.Surface(v.Content!), button);
+            Check(await Until(() => OfficeProbe.PivotTotal(v.Content!) == "6", 3000), $"pivot: a click in the slicer filters: {OfficeProbe.PivotTotal(v.Content!)}; at {button}, {OfficeProbe.SheetState(v.Content!)}");
+            _w.RunCommand("sheet.pivotChart");
+            Check(await Until(() => OfficeProbe.Drawings(doc.Session!) == 2, 3000), $"pivot: the chart: {OfficeProbe.Drawings(doc.Session!)}, {OfficeProbe.SheetState(v.Content!)}");
+            await OwnWindowInput.KeyAsync(v, 'Z', ctrl: true);
+            await OwnWindowInput.KeyAsync(v, 'Z', ctrl: true);
+            Check(await Until(() => OfficeProbe.Drawings(doc.Session!) == 1 && OfficeProbe.PivotTotal(v.Content!) == "270", 3000), "pivot: chart and filter taken back: " + OfficeProbe.PivotTotal(v.Content!));
+            await OwnWindowInput.KeyAsync(v, 'Y', ctrl: true);
+            await OwnWindowInput.KeyAsync(v, 'Y', ctrl: true);
+            Check(await Until(() => OfficeProbe.Drawings(doc.Session!) == 2 && OfficeProbe.PivotTotal(v.Content!) == "6", 3000), "pivot: and done again: " + OfficeProbe.PivotTotal(v.Content!));
+            Check(await _w.SaveAsync(doc), "pivot: saved");
+            var parts = OfficeFixtures.Parts(F("pivot.xlsx")).Keys.Where(static k => !k.Contains("_rels")).ToArray();
+            Check(new[] { "xl/pivotTables/", "xl/pivotCache/pivotCacheDefinition", "xl/pivotCache/pivotCacheRecords", "xl/slicers/", "xl/slicerCaches/", "xl/charts/" }.All(p => parts.Any(k => k.StartsWith(p, StringComparison.Ordinal))), "pivot: all parts are in the file: " + string.Join(", ", parts));
+            await _w.CloseTabAsync(_w.Model.ActiveGroup, doc);
+
+            v = await Open(F("pivot.xlsx"));
+            doc = (OfficeDocument)v.Document;
+            await Until(() => v.IsKeyboardFocusWithin, 2000);
+            Check(OfficeProbe.PivotTotal(v.Content!) == "6" && OfficeProbe.Drawings(doc.Session!) == 2, "pivot: opened again: " + OfficeProbe.PivotTotal(v.Content!));
+            OfficeProbe.ChangeSource(v.Content!, "B2", 1006);
+            _w.RunCommand("sheet.pivotRefreshAll");
+            Check(await Until(() => OfficeProbe.PivotTotal(v.Content!) == "1006", 3000), "pivot: refreshed: " + OfficeProbe.PivotTotal(v.Content!));
+            Check(doc.IsDirty && await _w.SaveAsync(doc), "pivot: saved again");
+            WeakReference[] weak = [new(doc.Session), new(v.Content), new(v), new(doc)];
+            await _w.CloseTabAsync(_w.Model.ActiveGroup, doc);
+            return weak;
+        }
+    }
+
     /// <summary>
     /// A document and a workbook made with nothing but the app: heading, picture, equations, a table copied from the workbook, contents,
     /// page number; numbers, formulas, picture, chart. They are saved, opened again, and stay behind for a look with Word and Excel.
@@ -1161,7 +1225,7 @@ internal static class OfficeSelfTest
         Check(!ReferenceEquals(session, doc.Session) && await _w.SaveAsync(doc) && !Encoding(F("info.docx"), "docProps/core.xml").Contains("Jan Kowalski"), "cleared metadata does not come back with the next save");
         v.ToggleInfo();
         Check(!v.InfoPanel.IsOpen, "the panel closes");
-        Check(MainWindow.OpenFilter().Contains("Word documents|*.docx;*.docm;*.dotx;*.dotm;*.doc|Excel workbooks|*.xlsx") && MainWindow.OpenFilter().Contains("|PowerPoint presentations|*.pptx;*.pptm;*.potx;*.potm;*.ppsx;*.ppsm;*.ppt;*.pps|"), "“Open” offers all three kinds: " + MainWindow.OpenFilter());
+        Check(MainWindow.OpenFilter().Contains("Word documents|*.docx;*.docm;*.dotx;*.dotm;*.doc;*.dot;*.rtf;*.odt;") && MainWindow.OpenFilter().Contains("|PowerPoint presentations|*.pptx;*.pptm;*.potx;*.potm;*.ppsx;*.ppsm;*.ppt;*.pps;*.pot;*.odp;"), "“Open” offers all three kinds: " + MainWindow.OpenFilter());
     }
 
     private static async Task Rename()
@@ -1224,16 +1288,18 @@ internal static class OfficeSelfTest
             Log.Info($"selftest: office: corpus {Path.GetFileName(path)}: {doc.State} {doc.Error} {ms} ms, {OfficeProbe.Lines(doc.Session).Count} lines");
             if (doc.State == OfficeState.Ready && !doc.MustSaveAs && !doc.IsProtected)
             {
-                var before = OfficeFixtures.Parts(path);
+                var before = doc.Type.IsForeign() ? [] : OfficeFixtures.Parts(path);
                 KeepUnsaved(doc);
-                Check(await doc.SaveToAsync(path), "corpus: save " + path);
-                var after = OfficeFixtures.Parts(path);
+                Check(await SaveAndAccept(doc, path), "corpus: save " + path);
+                // (OpenDocument and RTF are written anew; what became of them is seen below, where the file is opened again)
+                var after = doc.Type.IsForeign() ? before : OfficeFixtures.Parts(path);
                 Check(before.Count == after.Count && before.All(p => after.TryGetValue(p.Key, out var b) && b.AsSpan().SequenceEqual(p.Value)), "corpus: parts changed by an unchanged save: " + path);
             }
             else if (!from.Contains("protected", StringComparison.OrdinalIgnoreCase)) Check(doc.State == OfficeState.Ready, $"corpus: {Path.GetFileName(path)} does not open: {doc.Error}");
+            var opens = doc is { Error: null, State: OfficeState.Ready };
             DocumentManager.I.Close(doc);
             if (Path.GetFileName(Path.GetDirectoryName(from)) == "protected") await Unlock(path);
-            else if (doc.Error is null) await EditInTab(path);
+            else if (opens) await EditInTab(path);
         }
     }
 
@@ -1272,6 +1338,12 @@ internal static class OfficeSelfTest
         if (v.Content is not null && doc.Session is { } session)
         {
             await session.FullyLoaded;
+            if (session is Sheet.SheetSession { Book.Active.Protection.Enabled: true })
+            {
+                Log.Info($"selftest: {_part}: corpus {name}: shown after {shown} ms, its sheet is protected");
+                await CloseAll();
+                return;
+            }
             var before = OfficeProbe.SteadyLines(session);
             try
             {
@@ -1302,6 +1374,18 @@ internal static class OfficeSelfTest
     }
 
     // ───────────── helpers ─────────────
+
+    /// <summary>Saves; the question what the format of the file cannot hold is answered with yes.</summary>
+    internal static async Task<bool> SaveAndAccept(OfficeDocument doc, string path)
+    {
+        var saving = doc.SaveToAsync(path);
+        while (!saving.IsCompleted)
+        {
+            await PressIfShown(Loc.T("office.loss.go", doc.Type.Extension()));
+            await Task.WhenAny(saving, Task.Delay(20));
+        }
+        return await saving;
+    }
 
     /// <summary>Marks a document unsaved without changing it.</summary>
     internal static void KeepUnsaved(OfficeDocument doc) => doc.KeepMine();

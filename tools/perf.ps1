@@ -10,7 +10,8 @@
   Word and Excel (Core\PerfProbe.Office.cs), with -Files: start = files on the command line, open = opened one after the
   other, office = memory open / hidden / closed, officetray, officecycle (-Rounds), officeidle, officerest = nobody touches
   a presentation, its panel of animations, its show, officeleak (-Rounds; BETTERNOTEPAD_PERF_HEAP=1 names who holds memory),
-  officebackup = cost of the working copy.
+  officebackup = cost of the working copy, officepivot = a pivot table made, refreshed, sliced, officegoal = goal seeking while it runs and stopped,
+  officesave = changed and saved in the format of the file.
   The light tray mode after an autostart is measured by tools\stub-test.ps1 (from outside the process).
   Numbers (private working set = Task Manager "Memory", working set, private bytes, GC heap, threads, handles, CPU
   in the idle window, dispatcher operations, restore latency, private-WS breakdown) go to tests\output\perf\report.md.

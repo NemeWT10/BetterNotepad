@@ -222,6 +222,7 @@ internal sealed partial class SheetSurface
             return;
         }
         var ink = Theme;
+        DrawEmptyReports(dc, p);
         Breaks(dc, p);
         DrawCircles(dc, p);
         DrawNotes(dc, p);
@@ -239,6 +240,7 @@ internal sealed partial class SheetSurface
                 dc.DrawRectangle(brush, null, Mirror(new Rect(corner.X - dot / 2 - _ppd / 2, corner.Y - dot / 2 - _ppd / 2, dot, dot)));
         }
         if (_fillTo is { } f) Dashes(dc, RectIn(f, p.Rows, p.Columns), ink.Mark);
+        DrawInsertMark(dc, p);
         if (_dropAt is { } d) Frame(dc, RectIn(d, p.Rows, p.Columns), ink.Mark, Math.Round(2 * _ppd));
         DrawWritten(dc, p);
         DrawObjectHandles(dc, p);

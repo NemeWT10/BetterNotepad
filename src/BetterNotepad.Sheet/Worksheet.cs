@@ -87,7 +87,7 @@ public sealed partial class Worksheet
     public bool SummaryBelow { get; internal set; } = true;
     public bool SummaryRight { get; internal set; } = true;
 
-    /// <summary>Ranges of array formulas and of formulas that spill; the formula is in the first cell.</summary>
+    /// <summary>Ranges of array formulas and of formulas that spill, those with more than one cell; the formula is in the first.</summary>
     public Seq<CellRange> Arrays { get; internal set; }
 
     /// <summary>There may be array formulas although the list is empty (they were deleted and may come back).</summary>
@@ -269,7 +269,7 @@ public sealed partial class Worksheet
             if (n.Sheet != this || !n.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) continue;
             var list = new List<CellRange>();
             foreach (var t in Formulas.Tokenizer.Tokenize(n.Formula))
-                if (t is { Kind: Formulas.TokenKind.Reference, Ref: { Book: null } r })
+                if (t is { Kind: Formulas.TokenKind.Reference, Ref: { Book: null, Kind: not Formulas.RefKind.Invalid } r })
                     list.Add(r.Kind switch
                     {
                         Formulas.RefKind.Columns => new CellRange(0, r.A.Column, CellRef.MaxRows - 1, r.B.Column), Formulas.RefKind.Rows => new CellRange(r.A.Row, 0, r.B.Row, CellRef.MaxColumns - 1),

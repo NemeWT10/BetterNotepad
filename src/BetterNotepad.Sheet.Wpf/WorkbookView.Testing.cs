@@ -59,6 +59,24 @@ public sealed partial class WorkbookView
     /// <summary>Letters from the keyboard while a drawing is selected or written in.</summary>
     internal void TypeLetters(string letters) => TypeIntoShape(letters);
 
+    /// <summary>Enter in the goal seeking panel.</summary>
+    internal void HandleKeyInGoal(Key key)
+    {
+        if (key == Key.Enter) GoalTask = AcceptGoalAsync();
+    }
+
+    /// <summary>Replaces in a range what the find bar would; how many cells changed.</summary>
+    internal int ReplaceIn(CellRange range, string what, string with, bool whole, bool matchCase)
+    {
+        var q = new Search(what, matchCase, whole, Formulas: true, Book: false);
+        Selection!.Select(range);
+        var n = 0;
+        using (Editor.Group("Edit.Replace"))
+            foreach (var at in Places(q).OfType<(Worksheet Sheet, CellRef Cell)>().ToArray())
+                if (ReplaceIn(at.Sheet, at.Cell, q, with)) n++;
+        return n;
+    }
+
     internal bool HintShown => _hint.IsOpen;
 
     internal View.SheetSurface Surface => _surface;

@@ -668,11 +668,13 @@ public sealed class ShapeTextTests
             h.Key(Key.Escape);
             if (turn > 0) h.View.RotateObject(turn);
             h.View.ToggleText("bold");
+            var across = 0;
             byte[] Picture()
             {
                 h.View.UpdateLayout();
                 for (var i = 0; i < 40; i++) GridHarness.Pump();
                 var b = GridHarness.Draw(h.View.Surface, 1000, 600);
+                across = b.PixelWidth;
                 var pixels = new byte[b.PixelWidth * b.PixelHeight * 4];
                 b.CopyPixels(pixels, b.PixelWidth * 4, 0);
                 return pixels;
@@ -684,8 +686,8 @@ public sealed class ShapeTextTests
             h.Key(Key.Escape);
             Assert.True(before.AsSpan().SequenceEqual(Picture()));
             // only the caret is new
-            var other = Enumerable.Range(0, before.Length / 4).Where(i => Math.Abs(before[i * 4 + 1] - inside[i * 4 + 1]) > 40).Select(i => (X: i % 1000, Y: i / 1000)).ToArray();
-            Assert.True(other.Length < 60, $"{turn}: {other.Length} points between {other.FirstOrDefault()} and {other.LastOrDefault()}");
+            var other = Enumerable.Range(0, before.Length / 4).Where(i => Math.Abs(before[i * 4 + 1] - inside[i * 4 + 1]) > 40).Select(i => (X: i % across, Y: i / across)).ToArray();
+            Assert.True(other.Length < 60 * ScreenScale.Value * Math.Ceiling(ScreenScale.Value), $"{turn}: {other.Length} points between {other.FirstOrDefault()} and {other.LastOrDefault()}");
             h.View.DeleteObject(Shape(h));
         }
     });
@@ -819,8 +821,8 @@ public sealed class ShapeTextTests
             var without = GridHarness.Draw(h.View.Surface, 1000, 600);
             var at = At(h, 0, 0);
             // down the left edge of the text: what is only there while the caret is
-            var found = Enumerable.Range(0, 30).SelectMany(y => Enumerable.Range(4, 12), (y, x) => (X: (int)at.X + x, Y: (int)at.Y + y)).Where(p => GridHarness.Pixel(with, p.X, p.Y) != GridHarness.Pixel(without, p.X, p.Y)).ToArray();
-            Assert.InRange(found.Length, 8, 40);
+            var found = Enumerable.Range(0, (int)GridHarness.Px(30)).SelectMany(y => Enumerable.Range((int)GridHarness.Px(4), (int)GridHarness.Px(12)), (y, x) => (X: (int)at.X + x, Y: (int)at.Y + y)).Where(p => GridHarness.Pixel(with, p.X, p.Y) != GridHarness.Pixel(without, p.X, p.Y)).ToArray();
+            Assert.InRange(found.Length, 8 * ScreenScale.Value, 40 * ScreenScale.Value * Math.Ceiling(ScreenScale.Value));
             Assert.Equal(light ? 0xFFFFFFFF : 0xFF000000, GridHarness.Pixel(with, found[found.Length / 2].X, found[found.Length / 2].Y));
         }
     });

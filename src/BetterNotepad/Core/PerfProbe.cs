@@ -95,6 +95,7 @@ internal static partial class PerfProbe
     private static async Task RunTray(MainWindow w, string? label)
     {
         if (label is not null) Line($"tray: {label}");
+        Loaded();
         var views = WeakViews(w);
         var before = ViewState(w);
         EnterTrayLikeTheApp(w, startedHidden: Scenario == "hidden");

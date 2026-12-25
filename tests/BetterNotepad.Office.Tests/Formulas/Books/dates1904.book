@@ -1,0 +1,31 @@
+# A workbook that counts its days from 1904, as those from the Mac did: dates, working days, negative times.
+setting date1904
+[Daty]
+A1 ¦ Dzień ¦ Rok ¦ Miesiąc ¦ Tekst ¦ Koniec miesiąca ¦ Za kwartał ¦ Dzień tygodnia ¦ Tydzień ¦ ISO
+A2 ¦ 43904
+A3 ¦ 0
+A4 ¦ 1
+A5 ¦ 43889.75
+A6 ¦ 44196
+A7 ¦ 365
+fill B2:B7 =YEAR(A2)
+fill C2:C7 =MONTH(A2)
+fill D2:D7 =TEXT(A2,"dd.mm.rrrr gg:mm")
+fill E2:E7 =EOMONTH(A2,0)
+fill F2:F7 =EDATE(A2,3)
+fill G2:G7 =WEEKDAY(A2,2)
+fill H2:H7 =WEEKNUM(A2)
+fill I2:I7 =ISOWEEKNUM(A2)
+A10 ¦ =DATE(2024,3,15) ¦ =DATE(1904,1,1) ¦ =DATE(1903,12,31) ¦ =DATE(3,1,1) ¦ =DATEVALUE("2024-03-15") ¦ =VALUE("15.03.2024") ¦ ="15.03.2024"+0
+A11 ¦ =NETWORKDAYS(A2,A6) ¦ =WORKDAY(A2,10) ¦ =DATEDIF(A2,A6,"m") ¦ =DATEDIF(A2,A6,"md") ¦ =DAYS360(A2,A6) ¦ =YEARFRAC(A2,A6,1) ¦ =DAYS("2024-12-31",A2)
+A12 ¦ =COUNTIF(A2:A7,">2024-01-01") ¦ =COUNTIF(A2:A7,"15.03.2024") ¦ =SUMIFS(A2:A7,A2:A7,">="&DATE(2024,1,1)) ¦ =TEXT(A2,"dddd, d mmmm") ¦ =A2=DATE(2024,3,15) ¦ =DAY(A5) ¦ =HOUR(A5)
+A14 ¦ Od ¦ Do ¦ Czas ¦ Na opak
+A15 ¦ 0.25 ¦ 0.75 ¦ =B15-A15 ¦ =TEXT(A15-B15,"[g]:mm") ¦ =TEXT(A15-B15,"g:mm") ¦ =A15-B15 ¦ =TEXT(-1.5,"dd.mm.rrrr")
+A16 ¦ =PRICE(DATE(2024,2,15),DATE(2030,8,31),0.045,0.052,100,2,1) ¦ =COUPDAYBS(DATE(2024,2,15),DATE(2030,8,31),2,1) ¦ =XNPV(0.08,{-1000,600,600},{43000,43365,43730}) ¦ =TBILLPRICE(DATE(2024,3,31),DATE(2024,6,1),0.09)
+A17 ¦ =TEXT(0,"rrrr-mm-dd") ¦ =TEXT(59,"d mmm rr") ¦ =TEXT(60,"d mmm rr") ¦ =YEAR(-1) ¦ =TIME(25,0,0) ¦ =DATE(2024,2,30)
+A19 ¦ =SEQUENCE(3,1,DATE(2024,2,28)) ¦ =TEXT(A19#,"d.mm")
+--- another day
+set ¦ Daty ¦ A2 ¦ n ¦ 43888
+--- the last day of a leap year
+set ¦ Daty ¦ A6 ¦ n ¦ 44195
+set ¦ Daty ¦ B15 ¦ n ¦ 0.125

@@ -76,10 +76,13 @@ public sealed partial class WorkbookEditor
     public void DeleteSheet(Worksheet s) => Edit("Edit.DeleteSheet", s, () =>
     {
         if (s.Visibility == SheetVisibility.Visible && _book.Sheets.Count(x => x.Visibility == SheetVisibility.Visible) < 2) throw new SheetEditException(EditError.LastVisibleSheet);
+        if (s.Pivots.Count > 0) DropPivots(s, _ => true);
+        foreach (var name in ((IEnumerable<Pivots.SheetSlicer>)s.Slicers).Select(x => x.Name).Concat(((IEnumerable<Pivots.SheetTimeline>)s.Timelines).Select(x => x.Name)).ToArray()) DeleteSlicer(s, name);
         var i = s.Index;
         var change = new DeleteSheet(s.Name, [.. _book.Sheets.Select(x => x.Name)]);
         SetNames(_book.Names.Where(n => n.Sheet != s));
         var tables = ((IEnumerable<SheetTable>)s.Tables).Select(t => t.Name).ToArray();
+        _open!.TablesGone.UnionWith(tables);
         var next = _book.SheetList.ToList();
         next.RemoveAt(i);
         var active = _book.Active == s ? next.Skip(i).Concat(next.Take(i).Reverse()).First(x => x.Visibility == SheetVisibility.Visible) : _book.Active;
@@ -102,9 +105,12 @@ public sealed partial class WorkbookEditor
     public void MoveSheet(Worksheet s, int to) => Edit("Edit.MoveSheet", null, () =>
     {
         var list = _book.SheetList.ToList();
+        string[] before = [.. list.Select(x => x.Name)];
         list.Remove(s);
         list.Insert(Math.Clamp(to, 0, list.Count), s);
+        var change = new MoveSheet(s.Name, before, [.. list.Select(x => x.Name)]);
         SetSheets(list);
+        if (!before.SequenceEqual(change.After)) RewriteAll((f, sheet) => References.Adjust(f, sheet, change), f => !f.Contains(':') || !f.Contains('!'));
     });
 
     /// <summary>A copy of a sheet with everything on it, named "Name (2)".</summary>
@@ -151,7 +157,7 @@ public sealed partial class WorkbookEditor
                 copy.Store.SetRow(row, cells);
             }
             (copy.TabColor, copy.View, copy.Defaults, copy.Columns, copy.Merges) = (s.TabColor, s.View, s.Defaults, s.Columns, s.Merges);
-            (copy.Page, copy.Protection, copy.SummaryBelow, copy.SummaryRight, copy.Arrays) = (s.Page, s.Protection is { } sp ? sp with { } : null, s.SummaryBelow, s.SummaryRight, s.Arrays);
+            (copy.Page, copy.Protection, copy.SummaryBelow, copy.SummaryRight, copy.HadArrays, copy.Arrays) = (s.Page, s.Protection is { } sp ? sp with { } : null, s.SummaryBelow, s.SummaryRight, s.HadArrays, s.Arrays);
             // copies of the items have no XML of their own: they are written anew into the new part
             copy.Hyperlinks = Fresh(s.Hyperlinks, h => h with { });
             copy.Validations = Fresh(s.Validations, v => v with { Formula1 = v.Formula1 is { } a ? Own(a) : null, Formula2 = v.Formula2 is { } z ? Own(z) : null });
@@ -159,14 +165,17 @@ public sealed partial class WorkbookEditor
             copy.Comments = Seq<ThreadedComment>.Of(Renumbered(s.Comments, c => c));
             copy.Notes = Fresh(s.Notes, n => n.IsConversation && copy.ThreadAt(n.Cell.Row, n.Cell.Column) is { Count: > 0 } thread ? PlainConversation(thread, n) : n with { });
             copy.Sparklines = Fresh(s.Sparklines, g => g with { });
-            copy.Drawings = Fresh(s.Drawings, d => d.Kind == DrawingKind.Chart ? _book.CopyChart(d, s.Name, name) : d with { });
+            copy.Drawings = Fresh(s.Drawings.Where(d => d.Kind is not (DrawingKind.Slicer or DrawingKind.Timeline)), d => d.Kind == DrawingKind.Chart ? _book.CopyChart(d, s.Name, name) : d with { });
             copy.Filter = s.Filter is { } filter ? filter with { } : null;
             copy.Tables = Seq<SheetTable>.Of(tables.Select(t => TableFormulas(t, Own)));
             copy.IsDirty = true;
             var list = _book.SheetList.ToList();
             list.Insert(Math.Clamp(at, 0, list.Count), copy);
             SetSheets(list);
-            SetNames(Join(_book.Names, ((IEnumerable<DefinedName>)_book.Names).Where(n => n.Sheet == s).Select(n => n with { Sheet = copy, Formula = References.Adjust(n.Formula, s.Name, new RenameSheet(s.Name, name)) })));
+            if (s.Pivots.Count + s.Slicers.Count + s.Timelines.Count > 0) CopyPivots(s, copy);
+            // names of the sheet itself, and those of the workbook that point at it: the copy means its own cells by them
+            var all = (IEnumerable<DefinedName>)_book.Names;
+            SetNames(Join(_book.Names, all.Where(n => n.Sheet == s || n.Sheet is null && References.Adjust(n.Formula, s.Name, new RenameSheet(s.Name, name)) != n.Formula && !all.Any(o => o.Sheet == s && o.Name.Equals(n.Name, StringComparison.OrdinalIgnoreCase))).Select(n => n with { Sheet = copy, Formula = References.Adjust(n.Formula, s.Name, new RenameSheet(s.Name, name)) })));
             SetActive(copy);
         });
         return copy;
@@ -205,7 +214,7 @@ public sealed partial class WorkbookEditor
     /// <summary>Remembers selection, scroll place and zoom for the next saving; this is no change of the document.</summary>
     public void RememberView(Worksheet s, SheetSelection selection, CellRef topLeft, int zoom)
     {
-        _book.HoldStill();
+        _book.WaitForWriting();
         var others = s.View.Selections.Where(x => x.Pane != selection.Pane);
         s.View = s.View with { Selections = others.Add(selection), Zoom = zoom, TopLeft = s.View.Pane is null ? topLeft : s.View.TopLeft, Pane = s.View.Pane is { } p ? p with { TopLeft = topLeft } : null };
         s.Dirty |= ChangeKind.View;
@@ -238,6 +247,9 @@ public sealed partial class WorkbookEditor
         SetNames(formula is null ? names : names.Add(new DefinedName(name, formula, s)));
     }
 
+    /// <summary>Locks or opens the structure of the workbook.</summary>
+    public void SetWorkbookProtection(WorkbookProtection? p) => Edit("Edit.WorkbookProtection", null, () => Set(null, ChangeKind.Sheets, () => _book.Protection, x => _book.Protection = x, p));
+
     public void SetProtection(Worksheet s, SheetProtection? p) => Edit("Edit.Protection", s, () => Set(s, ChangeKind.Protection, () => s.Protection, x => s.Protection = x, p));
 
     // ───────────── names ─────────────
@@ -268,21 +280,37 @@ public sealed partial class WorkbookEditor
         RecalculateUsers(name.Name);
     });
 
-    private void RecalculateUsers(string name)
+    /// <summary>Formulas that read a name (or a table), also by way of other names, are computed again.</summary>
+    private void RecalculateUsers(params IEnumerable<string> changed)
     {
-        _open!.Rewritten = true;
+        var names = changed.ToList();
+        if (names.Count == 0) return;
+        for (var i = 0; i < names.Count; i++)
+            foreach (var n in _book.Names)
+                if (!names.Contains(n.Name, StringComparer.OrdinalIgnoreCase) && n.Formula.Contains(names[i], StringComparison.OrdinalIgnoreCase)) names.Add(n.Name);
+        var known = new Dictionary<FormulaTemplate, bool>(ReferenceEqualityComparer.Instance); // formulas filled over many cells are looked at once
         foreach (var s in _book.Sheets)
         {
             s.WaitLoaded();
             for (var row = s.Store.NextRow(0); row >= 0; row = s.Store.NextRow(row + 1))
                 foreach (var c in s.Store.Row(row))
-                    if (c.Extra != 0 && s.FormulaOf(c, row, c.Column)?.Contains(name, StringComparison.OrdinalIgnoreCase) == true)
+                    if (c.Extra != 0 && Mentions(s.Extras[c.Extra]))
                     {
+                        _open!.Rewritten = true;
                         var at = (s, new CellRange(row, c.Column, row, c.Column));
                         _open.Before.Add(at);
                         _open.After.Add(at);
                     }
         }
+
+        bool Mentions(in CellExtra x)
+        {
+            if (x.Formula is { } own) return Any(own);
+            if (x.Info is not FormulaTemplate t) return false;
+            return known.TryGetValue(t, out var does) ? does : known[t] = Any(t.Text);
+        }
+
+        bool Any(string f) => names.Exists(n => f.Contains(n, StringComparison.OrdinalIgnoreCase));
     }
 
     private static string RenameIn(string formula, string from, string to)

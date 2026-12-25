@@ -42,7 +42,7 @@ public sealed partial class Workbook
     /// </summary>
     public void UpdateParts()
     {
-        HoldStill();
+        WaitForWriting();
         if (ManualCalculation && CalculateOnSave && Editor.IsWaiting) Editor.RecalculateAll();
         WriteChanges();
     }
@@ -55,7 +55,7 @@ public sealed partial class Workbook
     /// </summary>
     public Task<OfficePackage> ForkUpdatedAsync()
     {
-        HoldStill();
+        WaitForWriting();
         if (ManualCalculation && CalculateOnSave && Editor.IsWaiting) Editor.RecalculateAll(); // tells the views: here
         var job = Task.Run(() =>
         {
@@ -66,11 +66,20 @@ public sealed partial class Workbook
         return job;
     }
 
-    /// <summary>Before anything in the workbook changes: waits for a writing that reads it.</summary>
+    /// <summary>Before anything in the workbook changes: ends a search that reads it, and waits for a writing.</summary>
     internal void HoldStill()
+    {
+        Seeking?.Abandon();
+        WaitForWriting();
+    }
+
+    internal void WaitForWriting()
     {
         if (!_writing.IsCompleted) Task.WaitAny(_writing); // what went wrong there is told where it was asked for
     }
+
+    /// <summary>The goal seek that is reading the workbook on another thread now.</summary>
+    internal GoalSeek? Seeking { get; set; }
 
     private void WriteChanges()
     {
@@ -92,11 +101,14 @@ public sealed partial class Workbook
         _chartsApplied = ChartChanges.Count;
         var strings = new List<int>();
         var formulas = false;
+        SettlePivotCaches();
         foreach (var s in sheets)
         {
             formulas |= (s.Dirty & (ChangeKind.Values | ChangeKind.Structure)) != 0 || s.Part is null;
             WriteSheet(s, parts, strings);
         }
+        WritePivotCaches();
+        WriteSlicerFilters();
         if (strings.Count > 0) WriteStrings(strings);
         WriteStyles();
         ActiveTab(out var tabChanged);
@@ -206,13 +218,14 @@ public sealed partial class Workbook
         {
             Drawing = drawings ? parts.Drawings(s) : null, LegacyDrawing = notes ? parts.Notes(s) : null, TableIds = tables ? parts.Tables(s, probe) : [],
             LinkId = h => h.Target is null ? null : Package.AddRel(part, "hyperlink", h.Target, true),
+            Slicers = isNew || (s.Dirty & ChangeKind.Slicers) != 0 ? SlicerPart(s, false) + SlicerPart(s, true) : null,
         };
         if (isNew || (s.Dirty & (ChangeKind.Hyperlinks | ChangeKind.Structure)) != 0)
             foreach (var r in Package.RelsOf(part).Where(r => r is { Kind: "hyperlink", External: true } && s.Hyperlinks.IndexOf(h => h.Target == r.Target) < 0).ToArray()) Package.RemoveRel(part, r.Id);
         var (head, tail) = writer.Write();
         var o = new Utf8Buffer(old.Length + old.Length / 64 + 64 * 1024);
         o.Raw(head);
-        var dynamic = s.Arrays.Count > 0 ? DynamicMetadata() : 0;
+        var dynamic = s.HadArrays ? DynamicMetadata() : 0;
         var rows = new RowsWriter(s, old, from, to, writer.ElementPrefix, i => StringIndex(i, strings), dynamic);
         rows.Write(o);
         _calculateOnLoad |= rows.LosesErrors;
@@ -423,6 +436,7 @@ public sealed partial class Workbook
 
         var sb = new StringBuilder(xml[..root.ContentStart]);
         var wroteNames = false;
+        var protection = Protection?.Write(p) ?? "";
         if (root.Child("x:calcPr") is null && (ManualCalculation || _calculateOnLoad)) definedNames += new StartTag(p + "calcPr").Set("calcId", "191029").Set("calcMode", ManualCalculation ? "manual" : null).Set("fullCalcOnLoad", _calculateOnLoad ? "1" : null).Write(true);
         foreach (var e in root.Children)
         {
@@ -432,8 +446,14 @@ public sealed partial class Workbook
                 sb.Append(definedNames);
                 wroteNames = true;
             }
+            if (e.Name is "x:bookViews" or "x:sheets")
+            {
+                sb.Append(protection);
+                protection = "";
+            }
             switch (e.Name)
             {
+                case "x:workbookProtection": break;
                 case "x:sheets":
                     if (view is null) sb.Append($"<{p}bookViews>{viewTag.Write(true)}</{p}bookViews>");
                     sb.Append(sheets);

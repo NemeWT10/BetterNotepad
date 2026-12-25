@@ -234,12 +234,17 @@ public sealed record PivotArea(string Name, CellRange Range) : SheetItem
     /// <summary>Rows of <see cref="Range"/> above the table itself: its page filters and the empty row below them.</summary>
     internal int PageRows { get; init; }
     internal PivotLayout? Layout { get; init; }
+    /// <summary>The definition with its fields, read when somebody asks for it.</summary>
+    internal Lazy<Pivots.PivotState?>? State { get; init; }
+
+    /// <summary>What stands where in it; null when its description in the file is damaged: then its cells are only shown.</summary>
+    public Pivots.PivotTable? Table => State?.Value?.Table;
 }
 
-internal enum PivotLineKind : byte { Data, Heading, Subtotal, Blank, Grand }
+internal enum PivotLookKind : byte { Data, Heading, Subtotal, Blank, Grand }
 
 /// <summary>What a row or column of a pivot table is; <see cref="Level"/> = depth of its group, 0 = outermost.</summary>
-internal readonly record struct PivotLine(PivotLineKind Kind, int Level);
+internal readonly record struct PivotLookLine(PivotLookKind Kind, int Level);
 
 /// <summary>Which rows and columns of a pivot table are what, and the style they get.</summary>
 internal sealed class PivotLayout
@@ -254,8 +259,8 @@ internal sealed class PivotLayout
     public int HeaderRows { get; init; }
     public int FirstHeaderRow { get; init; }
     public int LabelColumns { get; init; }
-    public PivotLine[] Rows { get; init; } = [];
-    public PivotLine[] Columns { get; init; } = [];
+    public PivotLookLine[] Rows { get; init; } = [];
+    public PivotLookLine[] Columns { get; init; } = [];
     public int PageFields { get; init; }
     public int PageFieldRows { get; init; }
     /// <summary>The labels of several levels share one column: they stand further in, Excel leaves room for the buttons that fold groups.</summary>
@@ -360,7 +365,7 @@ public sealed record CellNote(CellRef Cell, string Author, RichText Text) : Shee
 /// </summary>
 public sealed record ThreadedComment(CellRef Cell, string Id, string Author, string Text, DateTime? Time, string? ParentId, bool Done) : SheetItem;
 
-public enum DrawingKind : byte { Picture, Shape, Connector, Group, Chart, Other }
+public enum DrawingKind : byte { Picture, Shape, Connector, Group, Chart, Other, Slicer, Timeline }
 
 public enum AnchorKind : byte { TwoCell, OneCell, Absolute }
 
@@ -507,5 +512,12 @@ public sealed record SheetProtection : SheetItem
     public bool PivotTables { get; init; }
     public bool Objects { get; init; } = true;
     public bool Scenarios { get; init; } = true;
-    public bool HasPassword { get; init; }
+    public bool HasPassword => Key is not null;
+    internal SheetKey? Key { get; init; }
+
+    /// <summary>The same with a password (null or empty = without one).</summary>
+    public SheetProtection WithPassword(string? password) => this with { Key = string.IsNullOrEmpty(password) ? null : SheetKey.Of(password) };
+
+    /// <summary>Whether this password ends the protection; null when the file keeps it in a way not known here.</summary>
+    public bool? Opens(string password) => Key is null ? true : Key.Fits(password);
 }

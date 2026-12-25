@@ -81,6 +81,8 @@ public sealed partial class WorkbookEditor
     {
         sheet?.WaitLoaded();
         _book.HoldStill();
+        GuardStructure(action);
+        if (_depth == 0) Guard(action, sheet);
         var own = _open is null;
         var step = _open ??= new UndoStep(action);
         if (_depth == 0) step.Edits++;
@@ -109,11 +111,13 @@ public sealed partial class WorkbookEditor
     private void Finish()
     {
         var step = _open!;
+        _guarded = null; // what follows from the edit is not the user's
         if (step.Changes.Count == 0)
         {
             _open = null;
             return;
         }
+        ForgetTables(step);
         SyncTables(step);
         EndCoveredFilters(step);
         ForgetLooks(step); // rows are measured below
@@ -153,7 +157,10 @@ public sealed partial class WorkbookEditor
         from.RemoveAt(from.Count - 1);
         step.Swap(undo);
         foreach (var c in step.Changes)
+        {
             if ((c.Kind & (ChangeKind.Drawings | ChangeKind.Sheets)) != 0) _book.ReviveParts(c.Sheet);
+            _book.SlicersTouched |= (c.Kind & (ChangeKind.Pivots | ChangeKind.Slicers)) != 0;
+        }
         to.Add(step);
         Recalculate(step, undo);
         Announce(step, undo);
@@ -326,7 +333,7 @@ public sealed partial class WorkbookEditor
         // a function this program does not know: what Excel had computed is better than #NAME? (a formula typed here has nothing yet)
         if (value is { Kind: ValueKind.Error, Error: CellError.Name } && cell.Kind is not (CellKind.Blank or CellKind.Error) && s.FormulaOf(cell, row, column) is { } f
             && Formulas.Tokenizer.Tokenize(f).Exists(t => t.Kind == Formulas.TokenKind.Function && Formulas.FunctionLibrary.Find(t.In(f)) is null)) return;
-        if (s.Extras[cell.Extra].Info is not ArrayFormula { DataTable: null } a)
+        if (s.Extras[cell.Extra].Info is not ArrayFormula a)
         {
             Result(s, row, column, value.Kind == ValueKind.Array ? value.Array[0, 0] : value);
             return;
@@ -343,7 +350,7 @@ public sealed partial class WorkbookEditor
                 s.Store.MarkDirty(row); // its first value may be the same, but the file also says how far it reaches
                 s.IsDirty = true;
             }
-            if (s.Arrays.IndexOf(x => x == now) < 0) SetArrays(s, now, now);
+            if (now != old || !now.IsSingle && s.Arrays.IndexOf(x => x == now) < 0) SetArrays(s, now, now);
         }
         var area = a.At(row, column);
         for (var r = area.Top; r <= area.Bottom; r++)
@@ -368,7 +375,7 @@ public sealed partial class WorkbookEditor
     {
         var list = s.Arrays;
         if (old is { } o && list.IndexOf(a => a.Top == o.Top && a.Left == o.Left) is >= 0 and var i) list = list.RemoveAt(i);
-        s.Arrays = now is { } n ? list.Add(n) : list;
+        s.Arrays = now is { IsSingle: false } n ? list.Add(n) : list;
     }
 
     private void Result(Worksheet s, int row, int column, CellValue v)
@@ -434,15 +441,18 @@ public sealed partial class WorkbookEditor
     {
         var exists = s.Store.TryGet(row, cell.Column, out var old);
         if (exists && old.Same(cell)) return;
+        var values = old.Kind != cell.Kind || old.Extra != cell.Extra || !old.Number.Equals(cell.Number);
+        if (values) Watch(s, exists ? old.Style : DefaultStyle(s, row, cell.Column));
         var log = CellsOf(s);
         log.Add(row, cell.Column, exists, old);
-        if (old.Kind != cell.Kind || old.Extra != cell.Extra || !old.Number.Equals(cell.Number)) log.TouchesValues();
+        if (values) log.TouchesValues();
         PutQuietly(s, row, cell);
     }
 
     private void Remove(Worksheet s, int row, int column)
     {
         if (!s.Store.TryGet(row, column, out var old)) return;
+        if (!old.IsPlainBlank) Watch(s, old.Style);
         var log = CellsOf(s);
         log.Add(row, column, true, old);
         if (!old.IsPlainBlank) log.TouchesValues();
@@ -456,7 +466,8 @@ public sealed partial class WorkbookEditor
         s.Store.Set(row, cell);
         if (cell.Extra == 0 || s.Extras[cell.Extra].Info is not ArrayFormula a) return;
         var column = cell.Column;
-        if (s.Arrays.IndexOf(x => x.Top == row && x.Left == column) < 0) SetArrays(s, null, a.At(row, column));
+        s.HadArrays = true;
+        if (a.Rows * a.Columns > 1 && s.Arrays.IndexOf(x => x.Top == row && x.Left == column) < 0) SetArrays(s, null, a.At(row, column));
     }
 
     internal void RemoveQuietly(Worksheet s, int row, int column)
@@ -491,6 +502,15 @@ public sealed partial class WorkbookEditor
         }
     }
 
+    /// <summary>Before contents come back to a cell a formula has spilled into since: its results go, or they would be taken for contents and the contents for a result.</summary>
+    internal void FreeSpillOver(Worksheet s, int row, int column)
+    {
+        if (s.ArrayAt(row, column) is not { IsSingle: false } a || a.Top == row && a.Left == column || !s.Store.TryGet(a.Top, a.Left, out var c) || c.Extra == 0 || s.Extras[c.Extra].Info is not ArrayFormula { Dynamic: true } info) return;
+        EmptySpill(s, a, new CellRange(a.TopLeft));
+        info.Rows = info.Columns = 1;
+        SetArrays(s, a, new CellRange(a.TopLeft));
+    }
+
     /// <summary>Reads the list of array formulas from the cells again (after cells went to other places).</summary>
     internal static void FindArrays(Worksheet s)
     {
@@ -500,7 +520,7 @@ public sealed partial class WorkbookEditor
         foreach (var chunk in s.Store.Chunks)
             for (var i = 0; i < chunk.RowCount; i++)
                 foreach (var c in chunk.CellsOf(i))
-                    if (c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula a) list.Add(a.At(chunk.Start + i, c.Column));
+                    if (c.Extra != 0 && s.Extras[c.Extra].Info is ArrayFormula a && a.Rows * a.Columns > 1) list.Add(a.At(chunk.Start + i, c.Column));
         s.Arrays = Seq<CellRange>.Of(list);
     }
 
@@ -547,7 +567,12 @@ public sealed partial class WorkbookEditor
     private void SetHyperlinks(Worksheet s, Seq<Hyperlink> v) => Set(s, ChangeKind.Hyperlinks, () => s.Hyperlinks, x => s.Hyperlinks = x, v);
     private void SetNotes(Worksheet s, Seq<CellNote> v) => Set(s, ChangeKind.Notes, () => s.Notes, x => s.Notes = x, v);
     private void SetComments(Worksheet s, Seq<ThreadedComment> v) => Set(s, ChangeKind.Notes, () => s.Comments, x => s.Comments = x, v);
-    private void SetTables(Worksheet s, Seq<SheetTable> v) => Set(s, ChangeKind.Tables, () => s.Tables, x => s.Tables = x, v);
+    private void SetTables(Worksheet s, Seq<SheetTable> v)
+    {
+        foreach (var t in s.Tables)
+            if (v.IndexOf(x => x.Id == t.Id) < 0) _open!.TablesGone.Add(t.Name);
+        Set(s, ChangeKind.Tables, () => s.Tables, x => s.Tables = x, v);
+    }
     private void SetPivots(Worksheet s, Seq<PivotArea> v) => Set(s, ChangeKind.Tables, () => s.Pivots, x => s.Pivots = x, v);
     private void SetFilter(Worksheet s, AutoFilter? v) => Set(s, ChangeKind.Filter, () => s.Filter, x => s.Filter = x, v);
     private void SetDrawings(Worksheet s, Seq<SheetDrawing> v) => Set(s, ChangeKind.Drawings, () => s.Drawings, x => s.Drawings = x, v);

@@ -44,7 +44,7 @@ public sealed class ObjectTests
     {
         h.View.UpdateLayout();
         var f = Frame(h);
-        var p = new Point(f.Box.X + f.Box.Width * x, f.Box.Y + f.Box.Height * y - above);
+        var p = new Point(f.Box.X + f.Box.Width * x, f.Box.Y + f.Box.Height * y - GridHarness.Px(above));
         p = new RotateTransform(f.Angle, f.Center.X, f.Center.Y).Transform(p);
         var l = h.View.Surface.Layout;
         return new Point(p.X + l.MainColumns.Start - l.MainColumns.Scroll, p.Y + l.MainRows.Start - l.MainRows.Scroll);
@@ -75,7 +75,7 @@ public sealed class ObjectTests
         Assert.Equal((90.0, before.Center, before.Box.Size), (turned.Angle, turned.Center, turned.Box.Size));
         // the cells it is anchored to are those the lying box covers, as Excel does it
         var place = h.View.Surface.PlaceOf(h.View.Info!.Drawing!.Anchor);
-        Assert.Equal((80.0, 160.0), (place.Width, place.Height));
+        Assert.Equal((GridHarness.Px(80), GridHarness.Px(160)), (place.Width, place.Height));
         Assert.Equal((Red, Green, Blue), (Color(h, 0.2, 0.2), Color(h, 0.8, 0.2), Color(h, 0.2, 0.8)));
         r.Execute("sheet.object.rotate.left", null);
         Assert.Equal(before, Frame(h));
@@ -111,16 +111,16 @@ public sealed class ObjectTests
         // pulled to the right of the middle: a quarter, held by Shift in steps of 15 degrees
         var f = Frame(h);
         var middle = At(h, 0.5, 0.5);
-        h.View.DragMouse(handle, middle + new Vector(100, 3));
+        h.View.DragMouse(handle, middle + new Vector(GridHarness.Px(100), GridHarness.Px(3)));
         Assert.Equal((90.0, f.Center), (Frame(h).Angle, Frame(h).Center)); // three degrees beside straight is straight
-        h.View.DragMouse(At(h, 0.5, 0, above: 24), At(h, 0.5, 0.5) + new Vector(50, -45), mods: ModifierKeys.Shift);
+        h.View.DragMouse(At(h, 0.5, 0, above: 24), At(h, 0.5, 0.5) + new Vector(GridHarness.Px(50), GridHarness.Px(-45)), mods: ModifierKeys.Shift);
         Assert.Equal(45, Frame(h).Angle);
         // no room above at the edge of the sheet: it hangs below, and pulls the same way
         h.View.RotateObject(-45);
         h.View.AlignObject("top");
         handle = At(h, 0.5, 1, above: -24);
         Assert.Same(Cursors.Hand, h.View.CursorAt(handle));
-        h.View.DragMouse(handle, At(h, 0.5, 0.5) + new Vector(-100, 0));
+        h.View.DragMouse(handle, At(h, 0.5, 0.5) + new Vector(GridHarness.Px(-100), 0));
         Assert.Equal(90, Frame(h).Angle);
     });
 
@@ -134,9 +134,9 @@ public sealed class ObjectTests
         Point TopLeft() => At(h, 0, 0);
         var fixedCorner = TopLeft();
         // its right side points down on the screen now
-        h.View.DragMouse(At(h, 1, 0.5), At(h, 1, 0.5) + new Vector(0, 40));
+        h.View.DragMouse(At(h, 1, 0.5), At(h, 1, 0.5) + new Vector(0, GridHarness.Px(40)));
         var n = Frame(h);
-        Assert.Equal((f.Box.Width + 40, f.Box.Height, 90.0), (n.Box.Width, n.Box.Height, n.Angle));
+        Assert.Equal((f.Box.Width + GridHarness.Px(40), f.Box.Height, 90.0), (n.Box.Width, n.Box.Height, n.Angle));
         Assert.True((TopLeft() - fixedCorner).Length < 1.5, "the other side has to stay where it is");
         h.Key(Key.Z, ctrl: true);
         Assert.Equal(f, h.View.Surface.FrameOf(h.Sheet.Drawings[0]));
@@ -172,11 +172,11 @@ public sealed class ObjectTests
         h.Key(Key.Enter);
         Assert.False(h.View.IsCropping);
         var cut = Frame(h);
-        Assert.Equal((new Rect(f.Box.X + 80, f.Box.Y, 80, 80), 0.5), (cut.Box, Math.Round(SheetSurface.StateOf(h.View.Info!.Drawing!).Crop.Left, 3)));
+        Assert.Equal((new Rect(f.Box.X + GridHarness.Px(80), f.Box.Y, GridHarness.Px(80), GridHarness.Px(80)), 0.5), (cut.Box, Math.Round(SheetSurface.StateOf(h.View.Info!.Drawing!).Crop.Left, 3)));
         Assert.Equal((Green, Yellow), (Color(h, 0.5, 0.2), Color(h, 0.5, 0.8)));
         // the whole picture is still there: opened wider again
         r.Execute("sheet.picture.crop", null);
-        h.View.DragMouse(At(h, 0, 0.5), At(h, 0, 0.5) + new Vector(-80, 0));
+        h.View.DragMouse(At(h, 0, 0.5), At(h, 0, 0.5) + new Vector(GridHarness.Px(-80), 0));
         h.Key(Key.Enter);
         Assert.Equal((f, 0.0), (Frame(h), SheetSurface.StateOf(h.View.Info!.Drawing!).Crop.Left));
         // Esc gives up, and each cropping was one step
@@ -212,14 +212,14 @@ public sealed class ObjectTests
         h.View.ReplacePicture(Quarters(40, 20), "png");
         Assert.Equal(f, Frame(h));
         h.View.ReplacePicture(Quarters(50, 50), "png");
-        Assert.Equal((new Size(80, 80), f.Center), (Frame(h).Box.Size, Frame(h).Center));
+        Assert.Equal((new Size(GridHarness.Px(80), GridHarness.Px(80)), f.Center), (Frame(h).Box.Size, Frame(h).Center));
         Assert.Equal(Red, Color(h, 0.2, 0.2));
         r.Execute("sheet.object.outline", new RibbonColor(new Rgba(0xFF00B050)));
         r.Execute("sheet.object.outline.width", 3.0);
         r.Execute("sheet.object.rotate.right", null);
         Assert.Equal(3.0, r.State("sheet.object.outline.width").Value);
         r.Execute("sheet.picture.reset", null);
-        Assert.Equal((new Size(50, 50), 0.0, null), (Frame(h).Box.Size, Frame(h).Angle, h.View.SelectedObjectState!.LineWidth));
+        Assert.Equal((new Size(50 * ScreenScale.Value, 50 * ScreenScale.Value), 0.0, null), (Frame(h).Box.Size, Frame(h).Angle, h.View.SelectedObjectState!.LineWidth));
     });
 
     [Fact]

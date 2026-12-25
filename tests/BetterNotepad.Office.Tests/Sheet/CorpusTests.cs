@@ -36,7 +36,14 @@ public class CorpusTests
     private static (int All, int Same, string Log) Compare(string file, string truth)
     {
         using var w = SheetCorpus.Open(file);
+        return Compare(w, truth);
+    }
+
+    /// <param name="widths">Another record to take the column widths from; "" = they are not compared. Excel's widths depend on the scaling of the screen it ran on.</param>
+    internal static (int All, int Same, string Log) Compare(Workbook w, string truth, string? widths = null)
+    {
         using var json = JsonDocument.Parse(File.ReadAllText(truth));
+        using var other = widths is { Length: > 0 } ? JsonDocument.Parse(File.ReadAllText(widths)) : null;
         int all = 0, same = 0;
         var log = new StringBuilder();
         foreach (var js in json.RootElement.GetProperty("sheets").EnumerateArray())
@@ -48,7 +55,8 @@ public class CorpusTests
                 continue;
             }
             sheet.EnsureLoaded();
-            foreach (var c in js.GetProperty("columns").EnumerateArray())
+            JsonElement[] columns = widths is null ? [js] : other is null ? [] : [.. other.RootElement.GetProperty("sheets").EnumerateArray().Where(o => o.GetProperty("name").GetString() == sheet.Name)];
+            foreach (var c in columns.SelectMany(static o => o.GetProperty("columns").EnumerateArray()))
             {
                 var i = c.GetProperty("c").GetInt32() - 1;
                 var px = c.GetProperty("hidden").GetBoolean() ? 0 : c.GetProperty("pixels").GetInt32();
@@ -74,7 +82,7 @@ public class CorpusTests
                     for (var k = m.Left; k <= m.Right; k++) width += sheet.ColumnPixels(k);
                 }
                 var t = sheet.TextInside(row, column, width - 3, s => SheetCorpus.Measure(s, font));
-                Check(Same(t, text), $"{sheet.Name} {new CellRef(row, column)}: '{t.Text}', Excel '{text}' ({width} px, {w.Styles.FormatOf(sheet.StyleId(row, column)).Code}, {sheet.Value(row, column)})");
+                Check(Same(t, text) || (widths is "" && t.Overflow), $"{sheet.Name} {new CellRef(row, column)}: '{t.Text}', Excel '{text}' ({width} px, {w.Styles.FormatOf(sheet.StyleId(row, column)).Code}, {sheet.Value(row, column)})");
             }
         }
         return (all, same, log.ToString());

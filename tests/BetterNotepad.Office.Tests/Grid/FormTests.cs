@@ -20,7 +20,7 @@ public sealed class FormTests
         "rowHeight", "columnWidth", "goTo", "link", "comment", "names", "createNames", "sortDialog", "duplicates", "textcolumns", "subtotal", "makeTable", "moveSheet", "paste.dialog",
             "insertFunction", "formatCells", "format.font", "format.align", "format.number", "format.border",
         "pageSetup", "pageSetup.margins", "pageSetup.header", "pageSetup.sheet", "validation", "cf.greater", "cf.less", "cf.between", "cf.equal", "cf.text", "cf.date", "cf.duplicates", "cf.top10",
-            "cf.top10percent", "cf.bottom10", "cf.bottom10percent", "cf.above", "cf.below", "cf.new", "cf.manage",
+            "cf.top10percent", "cf.bottom10", "cf.bottom10percent", "cf.above", "cf.below", "cf.new", "cf.manage", "protect", "protectBook",
     ];
 
     [Theory]
@@ -175,7 +175,7 @@ public sealed class FormTests
         Assert.Equal(["7", "1"], new[] { "B4", "B5" }.Select(h.Text));
 
         Assert.Null(h.Form("subtotal", ("by", 0), ("columns", (IReadOnlyList<int>)[1])));
-        Assert.Equal(["Gdańsk — razem", "Kraków — razem", "Suma końcowa"], new[] { "A4", "A7", "A8" }.Select(h.Text));
+        Assert.Equal(["Gdańsk Suma", "Kraków Suma", "Suma końcowa"], new[] { "A4", "A7", "A8" }.Select(h.Text));
         Assert.Equal(["10", "8", "18"], new[] { "B4", "B7", "B8" }.Select(h.Text));
         Assert.Equal((2, 1, 0), (h.Sheet.RowOutline(1), h.Sheet.RowOutline(3), h.Sheet.RowOutline(7)));
         h.Key(Key.Z, ctrl: true);

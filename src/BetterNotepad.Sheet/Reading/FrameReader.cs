@@ -183,7 +183,7 @@ internal static class FrameReader
             Enabled = e.Bool("sheet") ?? false, FormatCells = Free("formatCells", true), FormatColumns = Free("formatColumns", true), FormatRows = Free("formatRows", true), InsertColumns = Free("insertColumns", true),
             InsertRows = Free("insertRows", true), InsertHyperlinks = Free("insertHyperlinks", true), DeleteColumns = Free("deleteColumns", true), DeleteRows = Free("deleteRows", true),
             SelectLocked = Free("selectLockedCells", false), SelectUnlocked = Free("selectUnlockedCells", false), Sort = Free("sort", true), AutoFilter = Free("autoFilter", true), PivotTables = Free("pivotTables", true),
-            Objects = Free("objects", false), Scenarios = Free("scenarios", false), HasPassword = e["password"] is { Length: > 0 } || e["hashValue"] is { Length: > 0 },
+            Objects = Free("objects", false), Scenarios = Free("scenarios", false), Key = e["hashValue"] is { Length: > 0 } hash ? new SheetKey(e["algorithmName"] ?? "", hash, e["saltValue"], e.Int("spinCount") ?? 0) : e["password"] is { Length: > 0 } old ? new SheetKey(null, old) : null,
         };
         p.SetSource(xml[e.Start..e.End]);
         return p;

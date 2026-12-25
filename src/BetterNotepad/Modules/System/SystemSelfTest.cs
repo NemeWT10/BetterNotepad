@@ -256,6 +256,19 @@ internal static class SystemSelfTest
         Check(failures, FileAssociations.AllExtensions.All(e => e.StartsWith('.') && e == e.ToLowerInvariant()), "extension list");
         Check(failures, FileAssociations.AllExtensions.Count() == FileAssociations.AllExtensions.Distinct().Count(), "an extension belongs to two groups");
 
+        foreach (var g in FileAssociations.Groups)
+        {
+            Check(failures, SysEnv.RegGet(SysEnv.ClassesRoot + @"\" + g.ProgId) is string { Length: > 0 } name && !name.StartsWith("assoc.", StringComparison.Ordinal), g.Id + " has no name");
+            foreach (var ext in g.Extensions)
+                Check(failures, SysEnv.RegGet(SysEnv.CapabilitiesKey + @"\FileAssociations", ext) as string == g.ProgId && SysEnv.RegGet(SysEnv.ClassesRoot + @"\" + ext + @"\OpenWithProgids", g.ProgId) is not null, ext + " is not registered");
+        }
+        // as an older version left it: fewer types, the same exe
+        SysEnv.RegDeleteTree(SysEnv.ClassesRoot + @"\BetterNotepad.OdfText");
+        SysEnv.RegDeleteValue(SysEnv.CapabilitiesKey + @"\FileAssociations", ".odt");
+        Check(failures, FileAssociations.IsRegistered && !FileAssociations.IsComplete, "a missing type is noticed");
+        FileAssociations.Refresh();
+        Check(failures, FileAssociations.IsComplete && SysEnv.RegGet(SysEnv.ClassesRoot + @"\BetterNotepad.OdfText\shell\open\command") as string == $"\"{exe}\" \"%1\"", "…and added");
+
         var appearance = SettingsService.I.Get<AppearanceSettings>();
         appearance.Language = "pl";
         Check(failures, SysEnv.RegGet(SysEnv.ClassesRoot + @"\*\shell\BetterNotepad") as string == "Otwórz w BetterNotepad", "context verb follows the language (pl)");

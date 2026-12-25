@@ -226,7 +226,7 @@ internal static class Samples
         return OfficePackage.Open(q.ToBytes());
     }
 
-    private static readonly string? CorpusFolder = FindCorpus();
+    public static readonly string? CorpusFolder = FindCorpus();
 
     /// <summary>The corpus lies next to the sources (not in the repository) on machines that have it.</summary>
     private static string? FindCorpus()

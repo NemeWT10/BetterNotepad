@@ -102,6 +102,7 @@ public sealed partial class WorkbookView
             return;
         }
         var p = _surface.ToPixels(e.GetPosition(_surface));
+        if (WheelSlicer(p, e.Delta)) return;
         var sideways = mods.HasFlag(ModifierKeys.Shift);
         var l = _surface.Layout;
         var t = sideways ? l.ColumnTrackAt(p.X) : l.RowTrackAt(p.Y);

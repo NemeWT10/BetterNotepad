@@ -54,13 +54,20 @@ public sealed class WorkbookViewOptions
 
     /// <summary>Who new notes are from; empty = unsigned. Notes that are there keep their author.</summary>
     public Func<string> Author { get; init; } = static () => "";
+
+    /// <summary>How the pane of pivot tables is arranged, shared by all workbooks; null = remembered by the view alone.</summary>
+    public PivotMemory? Pivots { get; set; }
 }
 
 /// <summary>What the ribbon and the status bar show about the selection.</summary>
 /// <param name="Style">Format of the active cell.</param>
 /// <param name="Table">The table the active cell is in.</param>
 /// <param name="Drawing">The selected picture, shape or chart; null = cells are selected.</param>
-public sealed record SheetSelectionInfo(Worksheet Sheet, CellRef Active, IReadOnlyList<CellRange> Ranges, CellStyle Style, SheetTable? Table, SheetDrawing? Drawing, bool IsEditing);
+public sealed record SheetSelectionInfo(Worksheet Sheet, CellRef Active, IReadOnlyList<CellRange> Ranges, CellStyle Style, SheetTable? Table, SheetDrawing? Drawing, bool IsEditing)
+{
+    /// <summary>The pivot table the active cell is in, or the one behind the selected pivot chart.</summary>
+    public Pivots.PivotTable? Pivot { get; init; }
+}
 
 /// <summary>Count, sum and so on of the selected cells; numbers already in the format of the active cell. null = nothing to say.</summary>
 public sealed record SheetSummary(long Count, long Numbers, double Sum, double Min, double Max, string? AverageText, string? SumText, string? MinText, string? MaxText);
@@ -114,10 +121,13 @@ public sealed partial class WorkbookView : UserControl, IDisposable
         _bar = new FormulaBar(_l);
         _tabs = new SheetTabStrip(_l, _options.Animated);
 
-        var root = new Grid();
+        var root = _outer = new Grid();
+        root.ColumnDefinitions.Add(new ColumnDefinition());
+        root.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto }); // the fields of a pivot table
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition());
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetColumnSpan(_bar, 2);
         root.Children.Add(_bar);
 
         var middle = new Grid();
@@ -168,6 +178,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
             _surface.InvalidateOver();
         };
         SetUpMouse();
+        (_surface.SlicerPieces, _surface.ChartStrips) = (SlicerPieceOf, StripsOf);
         SetUpEditing();
         _surface.ObjectSelected += OnObjectSelected;
         SetUpBar();
@@ -210,6 +221,8 @@ public sealed partial class WorkbookView : UserControl, IDisposable
             CancelEdit();
             DropText();
             CloseWindows();
+            ForgetPivots();
+            _slicers.Clear();
             if (_book is not null) _book.Changed -= OnBookChanged;
             _book = value;
             _states.Clear();
@@ -248,6 +261,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
             if (value) LeaveText();
             _readOnly = value;
             if (value) CancelEdit();
+            if (value) CloseGoal(keep: true);
             _bar.IsReadOnly = value;
             _tabs.IsReadOnly = value || Overlay is not null;
             _surface.ShowsHandle = !value;
@@ -270,12 +284,14 @@ public sealed partial class WorkbookView : UserControl, IDisposable
                 LeaveText();
                 if (IsEditing && !CommitEdit()) CancelEdit();
                 CloseFind();
+                CloseGoal(keep: true);
                 CloseHover();
                 CloseChip();
                 CloseColumnChip();
             }
             EndDrag(commit: false);
             _surface.Overlay = value;
+            UpdatePane();
             _bar.IsEnabled = value is null;
             _tabs.IsReadOnly = _readOnly || value is not null;
             _surface.Cursor = null;
@@ -352,7 +368,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
         {
             if (_state is not { } s) return null;
             var a = s.Selection.Active;
-            return new SheetSelectionInfo(s.Content.Sheet, a, s.Selection.Ranges, s.Content.Sheet.Style(a.Row, a.Column), s.Content.Sheet.TableAt(a.Row, a.Column), _surface.SelectedObject, IsEditing);
+            return new SheetSelectionInfo(s.Content.Sheet, a, s.Selection.Ranges, s.Content.Sheet.Style(a.Row, a.Column), s.Content.Sheet.TableAt(a.Row, a.Column), _surface.SelectedObject, IsEditing) { Pivot = ActivePivot };
         }
     }
 
@@ -403,6 +419,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
             if (sheet.State == LoadState.NotLoaded) _ = _book.LoadAsync(sheet, OnLoading);
         }
         _state = next;
+        _slicers.Clear();
         _book.Active = sheet;
         _usedKnown = false;
         _surface.SelectedObject = null;
@@ -414,6 +431,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
         _tabs.Update(_book, sheet);
         _autoBreaks = ([], []);
         ShowPrintArea();
+        UpdateEmptyReports();
         UpdateMarks();
         PlaceEditor();
         _surface.InvalidateOver();
@@ -498,6 +516,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
             _surface.InvalidateCells();
             _surface.InvalidateObjects();
             ShowPrintArea();
+            UpdateEmptyReports();
         }
         UpdateBars();
         if (finished)
@@ -517,11 +536,12 @@ public sealed partial class WorkbookView : UserControl, IDisposable
         }
         if (_disposed || _book is null || !ReferenceEquals(sender, _book)) return;
         if (e.Kinds == ChangeKind.Loaded && Sheet is { } front && _reading.ContainsKey(front)) return; // comes through the reading's own reports
+        GoalAfter();
         ChipsAfter(e);
         CirclesAfter(e);
         const ChangeKind sizes = ChangeKind.Rows | ChangeKind.Columns | ChangeKind.Structure | ChangeKind.Loaded | ChangeKind.Filter;
         const ChangeKind looks = ChangeKind.Tables | ChangeKind.Notes | ChangeKind.Rules | ChangeKind.Sparklines | ChangeKind.Merges | ChangeKind.Filter | ChangeKind.Structure
-            | ChangeKind.Loaded | ChangeKind.Hyperlinks;
+            | ChangeKind.Loaded | ChangeKind.Hyperlinks | ChangeKind.Pivots;
         if ((e.Kinds & ChangeKind.Sheets) != 0)
         {
             foreach (var gone in _states.Keys.Where(s => s.Index < 0).ToArray()) _states.Remove(gone);
@@ -559,7 +579,11 @@ public sealed partial class WorkbookView : UserControl, IDisposable
                 state.Selection.SetSheet(state.Content, state.Content.Rows, state.Content.Columns);
                 continue;
             }
-            if (kinds == ChangeKind.None) continue;
+            if (kinds == ChangeKind.None)
+            {
+                if ((e.Kinds & (ChangeKind.Pivots | ChangeKind.Slicers)) != 0) SlicersChanged(); // of a report on another sheet
+                continue;
+            }
             if ((kinds & (ChangeKind.Values | sizes)) != 0) _usedKnown = false;
             if ((kinds & sizes) != 0)
             {
@@ -575,10 +599,12 @@ public sealed partial class WorkbookView : UserControl, IDisposable
                 _surface.PanesChanged();
                 _surface.InvalidateCells();
             }
-            if ((kinds & (ChangeKind.Drawings | ChangeKind.Structure)) != 0) DrawingsChanged();
+            if ((e.Kinds & (ChangeKind.Pivots | ChangeKind.Slicers)) != 0) SlicersChanged();
+            if ((kinds & (ChangeKind.Drawings | ChangeKind.Structure | ChangeKind.Slicers)) != 0) DrawingsChanged();
             if ((e.Kinds & (ChangeKind.Values | ChangeKind.Structure)) != 0 && sheet.Drawings.Count > 0) _surface.RefreshCharts();
             if ((kinds & (ChangeKind.Page | ChangeKind.Structure)) != 0 || (e.Kinds & ChangeKind.Names) != 0) ShowPrintArea();
         }
+        PivotsAfter(e);
         _tabs.Update(_book, Sheet);
         if (e.IsUndo || _redoing) ShowUndone(e);
         ChangedUnderCopy(e);
@@ -614,6 +640,8 @@ public sealed partial class WorkbookView : UserControl, IDisposable
         if (_state is null) return;
         if (!IsEditing) _bar.Show(_state.Content.IsChart ? "" : NameOfSelection(), _state.Content.IsChart || _surface.SelectedObject is not null ? "" : EditTextOf(Selection!.Active));
         UpdateDropDown();
+        UpdatePane();
+        TellPick();
         QueueSummary();
         if (UIElementAutomationPeer.FromElement(this) is WorkbookPeer peer) peer.ActiveCellChanged();
         SelectionChanged?.Invoke();
@@ -678,6 +706,7 @@ public sealed partial class WorkbookView : UserControl, IDisposable
     {
         StopScrolling();
         _surface.Release();
+        foreach (var (name, k) in _slicers.ToArray()) _slicers[name] = (k.State, null, k.Size, null);
         foreach (var s in _states.Values) s.Content.Forget();
     }
 
@@ -727,7 +756,7 @@ internal sealed class WorkbookPeer(WorkbookView view) : FrameworkElementAutomati
 
     protected override string GetClassNameCore() => nameof(WorkbookView);
 
-    protected override string GetNameCore() => view.Info is { } i ? $"{i.Active}, {(Value.Length > 0 ? Value : view.Labels["cell.empty"])}, {view.Labels.Format("grid", i.Sheet.Name)}" : "";
+    protected override string GetNameCore() => view.SpokenSlicer is { } slicer ? slicer : view.Info is { } i ? $"{i.Active}, {(Value.Length > 0 ? Value : view.Labels["cell.empty"])}, {view.Labels.Format("grid", i.Sheet.Name)}" : "";
 
     public override object? GetPattern(PatternInterface pattern) => pattern == PatternInterface.Value ? this : base.GetPattern(pattern);
 

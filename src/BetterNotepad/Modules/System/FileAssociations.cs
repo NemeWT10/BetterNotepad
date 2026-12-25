@@ -25,9 +25,13 @@ internal static class FileAssociations
             ".asm", ".s", ".html", ".htm", ".vue", ".swift"]),
         new("Markdown", [".md", ".markdown", ".mdown", ".mkd", ".mkdn"]),
         new("Pdf", [".pdf"]),
-        new("Word", [".docx", ".docm", ".dotx", ".dotm", ".doc"]),
-        new("Sheet", [".xlsx", ".xlsm", ".xltx", ".xltm", ".xls"]),
-        new("Slides", [".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".ppt", ".pps"]),
+        new("Word", [".docx", ".docm", ".dotx", ".dotm", ".doc", ".dot"]),
+        new("Sheet", [".xlsx", ".xlsm", ".xlsb", ".xltx", ".xltm", ".xls", ".xlt"]),
+        new("Slides", [".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".ppt", ".pps", ".pot"]),
+        new("Rtf", [".rtf"]),
+        new("OdfText", [".odt", ".ott", ".fodt"]),
+        new("OdfSheet", [".ods", ".ots", ".fods"]),
+        new("OdfSlides", [".odp", ".otp", ".fodp"]),
         new("Image", [".png", ".jpg", ".jpeg", ".jfif", ".gif", ".bmp", ".ico", ".tif", ".tiff", ".webp", ".svg"]),
     ];
 
@@ -49,6 +53,9 @@ internal static class FileAssociations
             return !string.IsNullOrEmpty(cmd) && SysEnv.RegKeyExists(SysEnv.CapabilitiesKey);
         }
     }
+
+    /// <summary>Every type of this version is there; an older version registered fewer.</summary>
+    public static bool IsComplete => AllExtensions.All(static ext => SysEnv.RegGet(SysEnv.CapabilitiesKey + @"\FileAssociations", ext) is string);
 
     public static bool ContextMenuRegistered => SysEnv.RegKeyExists(ContextKey);
 

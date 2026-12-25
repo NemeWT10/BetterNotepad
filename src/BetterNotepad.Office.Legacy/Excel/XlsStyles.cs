@@ -424,7 +424,7 @@ internal sealed class XlsStyles(XlsBook book)
     /// <summary>The code of a number format; null for the general one.</summary>
     public string? NumberFormatCode(int id) => id == 0 ? null : _numberFormats.GetValueOrDefault(id) ?? BuiltInFormat(id);
 
-    private static string BuiltInFormat(int id) => id switch
+    public static string BuiltInFormat(int id) => id switch
     {
         1 => "0", 2 => "0.00", 3 => "#,##0", 4 => "#,##0.00", 9 => "0%", 10 => "0.00%", 11 => "0.00E+00", 12 => "# ?/?", 13 => "# ??/??", 14 => "m/d/yyyy", 15 => "d-mmm-yy", 16 => "d-mmm",
         17 => "mmm-yy", 18 => "h:mm AM/PM", 19 => "h:mm:ss AM/PM", 20 => "h:mm", 21 => "h:mm:ss", 22 => "m/d/yyyy h:mm", 45 => "mm:ss", 46 => "[h]:mm:ss", 47 => "mm:ss.0", 49 => "@", _ => "General",

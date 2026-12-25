@@ -8,10 +8,11 @@ namespace BetterNotepad.Modules.Office;
 /// <summary>What the working copy of an unsaved document needs besides its content.</summary>
 /// <param name="Path">The file it belongs to, null = untitled.</param>
 /// <param name="Type">Format of the data ("Docx", "Xlsm"…).</param>
-/// <param name="Converted">It came from an old .doc / .xls / .ppt: saving asks for a new name.</param>
+/// <param name="Converted">It came from a format that is only read (.doc, .xlsb…): saving asks for a new name.</param>
 /// <param name="Length">Stamp of the file the content is based on (a change made meanwhile is noticed).</param>
 /// <param name="State">View state at the time of writing.</param>
-internal sealed record OfficeNote(string? Path, OfficeFileType Type, bool Converted, long Length, DateTime WriteUtc, string? State, int Version = 1);
+/// <param name="Losses">The file is OpenDocument or RTF (its name says which; the data is the docx / xlsx / pptx made from it): what of it could not be taken over. Null for other files.</param>
+internal sealed record OfficeNote(string? Path, OfficeFileType Type, bool Converted, long Length, DateTime WriteUtc, string? State, int Version = 1, string[]? Losses = null);
 
 /// <summary>
 /// Unsaved Word, Excel and PowerPoint documents on disk, next to the text backups (session\backup): "&lt;id&gt;.office.data" — the document
@@ -24,6 +25,8 @@ internal sealed class OfficeBackup(Guid id)
     private readonly Lock _lock = new();
     private readonly BackupPair _files = new(FileOf(id, "data"), FileOf(id, "json"));
     private int _epoch;
+    /// <summary>The files are to go: whoever comes to them next deletes them first.</summary>
+    private volatile bool _leaves;
 
     public string DataFile => _files.Data;
 
@@ -84,7 +87,11 @@ internal sealed class OfficeBackup(Guid id)
     {
         Directory.CreateDirectory(AppEnv.BackupDir);
         // (an announced copy is whole and must not be written over)
-        lock (_lock) _files.Settle();
+        lock (_lock)
+        {
+            Leave();
+            _files.Settle();
+        }
         var tmp = _files.NewData;
         var announced = false;
         try
@@ -114,7 +121,11 @@ internal sealed class OfficeBackup(Guid id)
     /// <summary>Only the note (the caret moved, the file's stamp changed); nothing when there is no data.</summary>
     public void UpdateNote(OfficeNote note)
     {
-        lock (_lock) _files.WriteNote(JsonSerializer.Serialize(note));
+        lock (_lock)
+        {
+            Leave();
+            _files.WriteNote(JsonSerializer.Serialize(note));
+        }
     }
 
     /// <summary>The note of an unsaved document, null when there is none (or no data with it).</summary>
@@ -126,6 +137,7 @@ internal sealed class OfficeBackup(Guid id)
             {
                 lock (_lock)
                 {
+                    Leave();
                     _files.Settle();
                     return _files.Exists ? JsonSerializer.Deserialize<OfficeNote>(File.ReadAllText(NoteFile)) : null;
                 }
@@ -142,13 +154,37 @@ internal sealed class OfficeBackup(Guid id)
         }
     }
 
+    /// <summary>
+    /// The copy is not needed any more. The window never waits for a slow disk here: is a write putting its files in place right now, they
+    /// go in the background as soon as it is done.
+    /// </summary>
     public void Delete()
     {
-        lock (_lock)
+        _leaves = true;
+        Interlocked.Increment(ref _epoch);
+        if (!_lock.TryEnter())
         {
-            _epoch++;
-            foreach (var f in _files.Leaving) TryDelete(f);
+            Task.Run(() =>
+            {
+                lock (_lock) Leave();
+            });
+            return;
         }
+        try
+        {
+            Leave();
+        }
+        finally
+        {
+            _lock.Exit();
+        }
+    }
+
+    private void Leave()
+    {
+        if (!_leaves) return;
+        _leaves = false;
+        foreach (var f in _files.Leaving) TryDelete(f);
     }
 
     /// <summary>After the session restored: working copies no open document refers to, private copies a crash left behind.</summary>

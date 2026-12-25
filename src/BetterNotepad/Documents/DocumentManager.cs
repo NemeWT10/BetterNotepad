@@ -122,7 +122,7 @@ public sealed class DocumentManager
         return new TextDocument(path, id: id);
     }
 
-    private static bool IsBinary(string path)
+    internal static bool IsBinary(string path)
     {
         try
         {

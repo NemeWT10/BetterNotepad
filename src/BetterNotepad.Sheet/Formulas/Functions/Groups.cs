@@ -17,5 +17,7 @@ internal static partial class FunctionLibrary
     static partial void RegisterInformation();
     static partial void RegisterEngineering();
     static partial void RegisterDatabase();
+    static partial void RegisterElsewhere();
+    static partial void RegisterSmoothing();
 }
 

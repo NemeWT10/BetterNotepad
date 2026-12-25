@@ -1,0 +1,32 @@
+# Hours of work, also over midnight, with breaks and overtime.
+[Godziny]
+A1 ¦ Data ¦ Od ¦ Do ¦ Przerwa ¦ Czas ¦ Normalne ¦ Nadgodziny ¦ Nocne ¦ Dzień ¦ Kwota
+A2 ¦ 45383 ¦ 0.333333333333333 ¦ 0.6875 ¦ 0.0208333333333333
+A3 ¦ 45384 ¦ 0.916666666666667 ¦ 0.25 ¦ 0.0208333333333333
+A4 ¦ 45385 ¦ 0.583333333333333 ¦ 0
+A5 ¦ 45386 ¦ 0.25 ¦ 0.791666666666667 ¦ 0.0416666666666667
+A6 ¦ 45387 ¦ ¦
+A7 ¦ 45388 ¦ 0.75 ¦ 0.125 ¦ 0.0104166666666667
+A8 ¦ 45389 ¦ '8:15 ¦ '16:45 ¦ '0:30
+fill E2:E8 =IF(OR(B2="",C2=""),0,MOD(C2-B2,1)-N(D2))
+fill F2:F8 =MIN(E2,TIME(8,0,0))
+fill G2:G8 =E2-F2
+fill H2:H8 =IF(OR(B2="",C2=""),0,MAX(0,MIN(IF(--C2<--B2,C2+1,--C2),1+6/24)-MAX(--B2,22/24))+MAX(0,MIN(--C2,6/24)-MIN(--B2,6/24)*(--C2>--B2))*(--C2>--B2))
+fill I2:I8 =TEXT(A2,"ddd")&IF(WEEKDAY(A2,2)>5,"*","")
+fill J2:J8 =ROUND((F2*24*35.5+G2*24*35.5*IF(WEEKDAY(A2,2)=7,2,1.5)+H2*24*35.5*0.2),2)
+A10 ¦ Razem ¦ ¦ ¦ ¦ =SUM(E2:E8) ¦ =SUM(F2:F8) ¦ =SUM(G2:G8) ¦ =SUM(H2:H8) ¦ ¦ =SUM(J2:J8)
+A11 ¦ Tekst ¦ =TEXT(E10,"[g]:mm") ¦ =TEXT(E10,"g:mm") ¦ =INT(E10*24)&" h "&ROUND(MOD(E10*24,1)*60,0)&" min" ¦ =HOUR(E10) ¦ =MINUTE(E10) ¦ =SECOND(E3) ¦ =TEXT(-G10,"[g]:mm")
+A12 ¦ Średnio ¦ =AVERAGEIF(E2:E8,">0") ¦ =TEXT(B12,"gg:mm:ss") ¦ =ROUND(B12*96,0)/96 ¦ =MROUND(B12,"0:15") ¦ =CEILING(B12,TIME(0,15,0)) ¦ =FLOOR(B12,1/96)
+A13 ¦ Czy 7:30 ¦ =E2=TIME(8,0,0) ¦ =ROUND(E2*1440,0)=480 ¦ =E2*24=8 ¦ =TIMEVALUE("7:30")+TIMEVALUE("0:30")=TIME(8,0,0) ¦ =(E2-TIME(8,0,0))*86400
+--- a longer day
+set ¦ Godziny ¦ C2 ¦ n ¦ 0.75
+--- a night shift instead of nothing
+set ¦ Godziny ¦ B6 ¦ n ¦ 0.958333333333333
+set ¦ Godziny ¦ C6 ¦ n ¦ 0.291666666666667
+--- hours as text
+set ¦ Godziny ¦ B4 ¦ s ¦ 22:00
+set ¦ Godziny ¦ C4 ¦ s ¦ 6:00
+--- nonsense
+set ¦ Godziny ¦ B5 ¦ s ¦ rano
+--- corrected
+set ¦ Godziny ¦ B5 ¦ n ¦ 0.25

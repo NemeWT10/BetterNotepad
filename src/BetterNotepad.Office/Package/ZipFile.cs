@@ -316,8 +316,50 @@ internal sealed class ZipOutput(Stream to)
         return packed.WrittenCount < data.Length ? packed : null;
     }
 
+    private const int Piece = 4 << 20;
+
+    /// <summary>
+    /// Large data (the XML of a sheet with 200,000 rows is 80 MB) on several processors: every piece ends on a whole byte without closing the
+    /// stream, so that the pieces one after another are one stream like any other, larger by a few bytes each.
+    /// </summary>
+    private static ArrayBufferWriter<byte>? DeflateInPieces(IReadOnlyList<ReadOnlyMemory<byte>> data)
+    {
+        var length = data.Sum(static d => (long)d.Length);
+        var pieces = new ArrayBufferWriter<byte>[data.Count];
+        var ends = new int[pieces.Length];
+        Parallel.For(0, pieces.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) }, i =>
+        {
+            var packed = pieces[i] = new ArrayBufferWriter<byte>(Math.Max(256, data[i].Length / 4));
+            using var sink = new WriterStream(packed);
+            using (var d = new DeflateStream(sink, CompressionLevel.Optimal, leaveOpen: true))
+            {
+                d.Write(data[i].Span);
+                d.Flush();
+                ends[i] = packed.WrittenCount;
+            }
+            if (i == pieces.Length - 1) ends[i] = packed.WrittenCount;
+        });
+        var total = checked(ends.Sum());
+        if (total >= length) return null;
+        var all = new ArrayBufferWriter<byte>(total);
+        for (var i = 0; i < pieces.Length; i++) all.Write(pieces[i].WrittenSpan[..ends[i]]);
+        return all;
+    }
+
     /// <summary>Compresses data as an entry of a zip holds it; null when that gives nothing.</summary>
-    public static PackedData? Pack(ReadOnlySpan<byte> data) => Deflate(data, true) is { } p ? new PackedData(p.WrittenSpan.ToArray(), Crc32(data), data.Length) : null;
+    public static PackedData? Pack(ReadOnlyMemory<byte> data) =>
+        data.Length >= 2 * Piece ? Pack([.. Enumerable.Range(0, (data.Length + Piece - 1) / Piece).Select(i => data.Slice(i * Piece, Math.Min(Piece, data.Length - i * Piece)))])
+            : Deflate(data.Span, true) is { } p ? new PackedData(p.WrittenSpan.ToArray(), Crc32(data.Span), data.Length) : null;
+
+    /// <summary>The same for data that lies in pieces of some megabytes.</summary>
+    public static PackedData? Pack(IReadOnlyList<ReadOnlyMemory<byte>> data)
+    {
+        if (data.Any(static d => d.IsEmpty)) data = [.. data.Where(static d => !d.IsEmpty)]; // an empty last one would leave the stream open
+        if (data.Count == 0 || DeflateInPieces(data) is not { } packed) return null;
+        var crc = 0u;
+        foreach (var d in data) crc = Crc32(d.Span, crc);
+        return new PackedData(packed.WrittenSpan.ToArray(), crc, checked((int)data.Sum(static d => (long)d.Length)));
+    }
 
     public void Finish()
     {
@@ -392,9 +434,10 @@ internal sealed class ZipOutput(Stream to)
         return t;
     }
 
-    internal static uint Crc32(ReadOnlySpan<byte> data)
+    /// <param name="before">The check sum of what comes before the data.</param>
+    internal static uint Crc32(ReadOnlySpan<byte> data, uint before = 0)
     {
-        var c = 0xFFFFFFFFu;
+        var c = ~before;
         var t = CrcTable.AsSpan(0, 8 * 256);
         for (; data.Length >= 8; data = data[8..])
         {

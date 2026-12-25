@@ -45,7 +45,8 @@ internal sealed class SheetDataReader(Worksheet sheet, Func<Memory<byte>, int> r
         HeadReady?.Invoke(head + "</" + RootName(head) + ">");
         if (!empty) ReadRows();
         Flush();
-        sheet.Arrays = Seq<CellRange>.Of(_arrays);
+        sheet.Arrays = Seq<CellRange>.Of(_arrays.Where(static a => !a.IsSingle));
+        sheet.HadArrays = _arrays.Count > 0;
         return head + ReadTail();
     }
 

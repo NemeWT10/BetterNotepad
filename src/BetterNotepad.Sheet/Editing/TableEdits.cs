@@ -10,7 +10,20 @@ public sealed partial class WorkbookEditor
     private void ReplaceTable(Worksheet s, SheetTable old, SheetTable now)
     {
         var i = s.Tables.IndexOf(t => t.Id == old.Id);
-        if (i >= 0) SetTables(s, s.Tables.SetAt(i, now));
+        if (i < 0) return;
+        var before = s.Tables[i];
+        SetTables(s, s.Tables.SetAt(i, now));
+        // formulas that name it read other cells now
+        if ((before.Range, before.HasHeader, before.HasTotals) != (now.Range, now.HasHeader, now.HasTotals)) RecalculateUsers(now.Name);
+    }
+
+    /// <summary>The table a formula belongs to that is typed into a cell: the one it stands in, or the one that grows over the cell by it.</summary>
+    private static SheetTable? TableFor(Worksheet s, int row, int column)
+    {
+        if (s.TableAt(row, column) is { } own) return own;
+        foreach (var t in s.Tables)
+            if (column == t.Range.Right + 1 && row >= t.Body.Top && row <= t.Body.Bottom || !t.HasTotals && row == t.Range.Bottom + 1 && column >= t.Range.Left && column <= t.Range.Right) return t;
+        return null;
     }
 
     internal string FreeTableName(string word, IEnumerable<SheetTable>? more = null)
@@ -47,13 +60,14 @@ public sealed partial class WorkbookEditor
             {
                 // headers are texts, all different
                 var name = hasHeader ? HeaderText(s, range.Top, c) : "";
-                if (name.Length == 0) name = FreeColumnName(columns, word);
+                if (name.Length == 0) name = columns.Exists(x => string.Equals(x.Name, word + (columns.Count + 1), StringComparison.OrdinalIgnoreCase)) ? FreeColumnName(columns, word) : word + (columns.Count + 1);
                 var free = name;
                 for (var i = 2; columns.Exists(x => string.Equals(x.Name, free, StringComparison.OrdinalIgnoreCase)); i++) free = name + i;
                 columns.Add(new TableColumn(columns.Count + 1, free));
                 if (s.Value(range.Top, c) is not { Kind: ValueKind.Text } v || v.Text != free || s.HasFormula(range.Top, c)) Put(s, range.Top, CellOf(s, c, CellAt(s, range.Top, c).Style, CellValue.Of(free)));
             }
             var id = _book.Sheets.SelectMany(x => (IEnumerable<SheetTable>)x.Tables).Select(t => t.Id).DefaultIfEmpty(0).Max() + 1;
+            for (var i = 0; i < columns.Count; i++) columns[i] = columns[i] with { Formula = SharedFormula(s, range with { Top = range.Top + 1 }, range.Left + i) };
             table = new SheetTable(id, FreeTableName(_book.Culture.PolishTerms ? "Tabela" : "Table"), range, Seq<TableColumn>.Of(columns)) { StyleName = style ?? _book.Styles.DefaultTableStyle, Filter = new AutoFilter(range) };
             SetTables(s, s.Tables.Add(table));
         });
@@ -161,42 +175,67 @@ public sealed partial class WorkbookEditor
         var looks = new List<(int Row, int Column, CellStyle Style)>();
         for (var row = table.Range.Top; row <= table.Range.Bottom; row++)
             for (var c = table.Range.Left; c <= table.Range.Right; c++) looks.Add((row, c, new Conditional.TableLook(s).Over(s.Style(row, c), row, c)));
-        RewriteAll((f, _) => PlainReferences(f, s, table), f => !f.Contains(table.Name, StringComparison.OrdinalIgnoreCase));
+        RewriteAll((f, _, row) => PlainReferences(f, s, table, row), f => !f.Contains(table.Name, StringComparison.OrdinalIgnoreCase));
         SetTables(s, s.Tables.Where(t => t.Id != table.Id));
         foreach (var (row, c, style) in looks) Restyle(s, row, c, _ => style);
     });
 
-    /// <summary>"Table1[Price]" → Sheet!$C$2:$C$9; only the forms without a row of their own ([@Price] keeps working as a cell of the same row is not known here and stays).</summary>
-    private static string PlainReferences(string formula, Worksheet s, SheetTable t)
+    /// <summary>"Table1[Price]" → Sheet!$C$2:$C$9, "Table1[@Price]" → Sheet!$C5 in row 5.</summary>
+    private static string PlainReferences(string formula, Worksheet s, SheetTable t, int row)
     {
         System.Text.StringBuilder? sb = null;
         var copied = 0;
+        var info = new TableInfo(t.Name, s.Index, t.Range, [.. ((IEnumerable<TableColumn>)t.Columns).Select(c => c.Name)], t.HasHeader, t.HasTotals);
         foreach (var k in Tokenizer.Tokenize(formula))
         {
             if (k.Kind is not (Formulas.TokenKind.Structured or Formulas.TokenKind.Name)) continue;
             var text = k.In(formula);
             var bracket = text.IndexOf('[');
             if (!(bracket < 0 ? text : text[..bracket]).Equals(t.Name, StringComparison.OrdinalIgnoreCase)) continue;
-            CellRange? r = null;
-            if (bracket < 0 || text[bracket..] is "[]" or "[#Data]") r = t.Body;
-            else if (text[bracket..] is "[#All]") r = t.Range;
-            else if (text[bracket..] is "[#Headers]") r = t.Range with { Bottom = t.Range.Top };
-            else if (text[bracket..] is "[#Totals]") r = t.Range with { Top = t.Range.Bottom };
+            string plain;
+            if (bracket < 0 || text[bracket..] is "[]") plain = SheetRef(s, t.Body);
             else
             {
-                var name = text[(bracket + 1)..^1].Replace("'", "");
-                var i = t.Columns.IndexOf(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
-                if (i >= 0) r = t.Body with { Left = t.Range.Left + i, Right = t.Range.Left + i };
+                var node = Parser.Structured(text, 0);
+                var ofRow = node.Parts.HasFlag(TablePart.ThisRow);
+                if (Evaluator.TableArea(info, node, ofRow ? Math.Clamp(row, t.Body.Top, t.Body.Bottom) : row) is not { } area) plain = "#REF!";
+                else if (ofRow)
+                {
+                    // the row goes along when the formula is copied
+                    var kind = area.Range.IsSingle ? RefKind.Cell : RefKind.Range;
+                    plain = ReferenceText.Write(new RefInfo(null, s.Name, null, kind, new RefPart(row, area.Range.Left, false, true), new RefPart(row, area.Range.Right, false, true)));
+                }
+                else plain = SheetRef(s, area.Range);
             }
-            if (r is not { } range) continue;
-            (sb ??= new System.Text.StringBuilder()).Append(formula, copied, k.Start - copied).Append(SheetRef(s, range));
+            (sb ??= new System.Text.StringBuilder()).Append(formula, copied, k.Start - copied).Append(plain);
             copied = k.End;
         }
         return sb is null ? formula : sb.Append(formula, copied, formula.Length - copied).ToString();
     }
 
-    /// <summary>Gives a table another range (its corner was dragged); the header stays in its row.</summary>
-    public void ResizeTable(Worksheet s, SheetTable table, CellRange range) => Edit("Edit.ResizeTable", s, () => Resize(s, table, range));
+    /// <summary>Gives a table another range (its corner was dragged), counted without the totals; the header stays in its row, and the totals go along below.</summary>
+    public void ResizeTable(Worksheet s, SheetTable table, CellRange range) => Edit("Edit.ResizeTable", s, () =>
+    {
+        if (!table.HasTotals)
+        {
+            Resize(s, table, range);
+            return;
+        }
+        int old = table.Range.Bottom, now = range.Bottom + 1;
+        if (now >= CellRef.MaxRows) throw new SheetEditException(EditError.OutOfSheet);
+        if (now < table.Range.Top + (table.HasHeader ? 2 : 1)) throw new SheetEditException(EditError.Table);
+        var with = range with { Bottom = now };
+        foreach (var x in s.Tables)
+            if (x.Id != table.Id && x.Range.Intersects(with)) throw new SheetEditException(EditError.Table);
+        if (now != old)
+        {
+            // the row of totals changes places with those it passes
+            var lines = Enumerable.Range(Math.Min(old, now), Math.Abs(old - now) + 1).ToList();
+            int[] order = now < old ? [lines.Count - 1, .. Enumerable.Range(0, lines.Count - 1)] : [.. Enumerable.Range(1, lines.Count - 1), 0];
+            Reorder(s, table.Range with { Top = lines[0], Bottom = lines[^1] }, lines, order, false);
+        }
+        Resize(s, table, with);
+    });
 
     private void Resize(Worksheet s, SheetTable t, CellRange range)
     {
@@ -222,6 +261,7 @@ public sealed partial class WorkbookEditor
     /// </summary>
     private void GrowTable(Worksheet s, int row, int column)
     {
+        if (_guarded == s) return; // as in Excel
         foreach (var t in s.Tables)
         {
             var r = t.Range;
@@ -238,6 +278,7 @@ public sealed partial class WorkbookEditor
                 for (var c = r.Left; c <= r.Right; c++)
                     if (c != column && !s.Value(row, c).IsEmpty) return;
             Resize(s, t, next);
+            if (next.Bottom > r.Bottom && row > t.Body.Top) CopyItems(s, r with { Top = row - 1, Bottom = row - 1 }, s, new CellRef(row, r.Left), PasteParts.Rules | PasteParts.Validations);
             if (next.Bottom > r.Bottom)
                 for (var c = r.Left; c <= r.Right; c++) // the new row looks and computes like the one above
                 {
@@ -245,6 +286,7 @@ public sealed partial class WorkbookEditor
                     if (c == column) Restyle(s, row, c, x => x.NumberFormat == "General" ? _book.Styles[above.Style] : x);
                     else CopyCell(s, above, row - 1, s, row, c, above.Extra != 0 && s.Extras[above.Extra].HasFormula && t.Columns[c - r.Left].Formula is not null ? PasteParts.Formulas | PasteParts.Formats : PasteParts.Formats);
                 }
+            else if (s.Tables[s.Tables.IndexOf(x => x.Id == t.Id)] is var wider && row >= wider.Body.Top && row <= wider.Body.Bottom) FillCalculatedColumn(s, wider, row, column);
             return;
         }
     }
@@ -268,6 +310,31 @@ public sealed partial class WorkbookEditor
             if (totals) SyncTotal(s, s.Tables[i], column);
             else RenameColumn(s, s.Tables[i], column);
         }
+    }
+
+    /// <summary>Formulas that name a table there is no more have lost their cells. Left as they are, Excel would not open the file.</summary>
+    private void ForgetTables(UndoStep step)
+    {
+        string[] gone = [.. step.TablesGone.Where(n => _book.Table(n, out _) is null)];
+        step.TablesGone.Clear();
+        if (gone.Length == 0) return;
+        RewriteAll((f, _) => WithoutTables(f, gone), f => !Array.Exists(gone, n => f.Contains(n, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    private static string WithoutTables(string formula, string[] gone)
+    {
+        System.Text.StringBuilder? sb = null;
+        var copied = 0;
+        foreach (var k in Tokenizer.Tokenize(formula))
+        {
+            if (k.Kind is not (Formulas.TokenKind.Structured or Formulas.TokenKind.Name)) continue;
+            var text = k.In(formula);
+            var bracket = text.IndexOf('[');
+            if (!gone.Contains(bracket < 0 ? text : text[..bracket], StringComparer.OrdinalIgnoreCase)) continue;
+            (sb ??= new System.Text.StringBuilder()).Append(formula, copied, k.Start - copied).Append("#REF!");
+            copied = k.End;
+        }
+        return sb is null ? formula : sb.Append(formula, copied, formula.Length - copied).ToString();
     }
 
     private void SyncTotal(Worksheet s, SheetTable t, int i)
@@ -333,15 +400,48 @@ public sealed partial class WorkbookEditor
         return sb is null ? formula : sb.Append(formula, copied, formula.Length - copied).ToString();
     }
 
+    /// <summary>
+    /// A formula typed into an empty column, or over the formula all cells of the column share, is meant for the whole column. Cells
+    /// with contents of their own keep them, and then nothing spreads.
+    /// </summary>
     private void FillCalculatedColumn(Worksheet s, SheetTable t, int row, int column)
     {
         if (!s.Store.TryGet(row, column, out var cell) || cell.Extra == 0 || s.FormulaOf(cell, row, column) is not { } f) return;
         var body = t.Body;
+        var shared = t.Columns[column - t.Range.Left].Formula;
         for (var r = body.Top; r <= body.Bottom; r++)
-            if (r != row && (!s.Value(r, column).IsEmpty || s.HasFormula(r, column))) return;
+            if (r != row && (s.Formula(r, column) is { } other ? shared is null || other != References.Offset(shared, r - body.Top, 0) : !s.Value(r, column).IsEmpty)) return;
         for (var r = body.Top; r <= body.Bottom; r++)
             if (r != row) CopyCell(s, cell, row, s, r, column, PasteParts.Formulas);
         ReplaceTable(s, t, t with { Columns = t.Columns.SetAt(column - t.Range.Left, t.Columns[column - t.Range.Left] with { Formula = References.Offset(f, body.Top - row, 0) }) });
+    }
+
+    /// <summary>The formula all cells of a column have, as it reads in the first one; null when they do not agree.</summary>
+    private static string? SharedFormula(Worksheet s, CellRange body, int column)
+    {
+        if (s.Formula(body.Top, column) is not { } first || s.ArrayAt(body.Top, column) is { IsSingle: false }) return null;
+        for (var r = body.Top + 1; r <= body.Bottom; r++)
+            if (s.Formula(r, column) is not { } f || f != References.Offset(first, r - body.Top, 0)) return null;
+        return first;
+    }
+
+    /// <summary>New rows inside a table compute what their columns compute.</summary>
+    private void FillNewRows(Worksheet s, CellRange rows)
+    {
+        foreach (var t in s.Tables)
+        {
+            if (!t.Body.Intersects(rows)) continue;
+            for (var i = 0; i < t.Columns.Count; i++)
+            {
+                var column = t.Range.Left + i;
+                if (t.Columns[i].Formula is not { } f || column < rows.Left || column > rows.Right) continue;
+                for (var row = Math.Max(rows.Top, t.Body.Top); row <= Math.Min(rows.Bottom, t.Body.Bottom); row++)
+                    if (s.Value(row, column).IsEmpty && !s.HasFormula(row, column)) {
+                        SetFormulaText(s, row, CellAt(s, row, column), References.Offset(f, row - t.Body.Top, 0));
+                        _open!.After.Add((s, new CellRange(new CellRef(row, column))));
+                    }
+            }
+        }
     }
 
     // ───────────── drawings ─────────────

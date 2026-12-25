@@ -20,6 +20,9 @@ public sealed partial class WorkbookView
     /// <summary>The selected ranges as edits take them.</summary>
     private Seq<CellRange> Selected => SelectionModel.Disjoint(Selection!.Ranges).ToArray();
 
+    /// <summary>The same without rows a filter hides: they are not meant when something is typed, cleared or formatted. Whole columns stay whole.</summary>
+    private Seq<CellRange> SelectedShown => SelectionModel.Disjoint(Selection!.Ranges).SelectMany(r => SelectionModel.IsWholeColumns(r) ? [r] : WorkbookEditor.Shown(Sheet!, r)).ToArray();
+
     // ───────────── undo ─────────────
 
     public bool CanUndo => (_book?.Editor.CanUndo == true || _text is { Waits: true }) && !_readOnly;
@@ -69,9 +72,18 @@ public sealed partial class WorkbookView
 
     // ───────────── content ─────────────
 
-    public void ClearSelected(ClearParts parts) => Try(() => Editor.Clear(Sheet!, Selected, parts));
+    public void ClearSelected(ClearParts parts) => Try(() => Editor.Clear(Sheet!, SelectionModel.Disjoint(Selection!.Ranges).SelectMany(r => WorkbookEditor.Shown(Sheet!, r)).ToArray(), parts));
 
     /// <summary>Fills the selection from its first row or column (one row or column: from the neighbour).</summary>
+    /// <summary>Goes on in the active column the way its filled cells were made from the cells beside them.</summary>
+    public void FillByExample()
+    {
+        IReadOnlyList<CellRef> filled = [];
+        if (!Try(() => filled = Editor.FillByExample(Sheet!, Selection!.Active))) return;
+        if (filled.Count == 0) Say("error.flash");
+        else Message?.Invoke(_l.Count("flash.done", filled.Count), false);
+    }
+
     public void Fill(FillDirection to) => Try(() =>
     {
         using var _ = Editor.Group("Edit.Fill");
@@ -189,6 +201,11 @@ public sealed partial class WorkbookView
     /// <summary>Dragged cells arrive: moved, or copied with Ctrl. Content in the way is only replaced after a question.</summary>
     private async Task DropCells(Worksheet sheet, CellRange from, CellRange to, bool copy)
     {
+        if (WholePivot(sheet, from) is { } report)
+        {
+            PutPivot(report, sheet, to.TopLeft, copy);
+            return;
+        }
         var busy = false;
         sheet.ForEachCell(to, (in SheetCell c) => busy |= !c.Value.IsEmpty && !from.Contains(c.Row, c.Column));
         if (busy && !await _options.Ask(_l["replaceData"], _l["replaceData.yes"])) return;
@@ -243,7 +260,7 @@ public sealed partial class WorkbookView
         if (!Try(() =>
             {
                 using var _ = Editor.Group(rows ? "Edit.DeleteRows" : "Edit.DeleteColumns");
-                foreach (var (first, last) in Enumerable.Reverse(Lines(rows)))
+                foreach (var (first, last) in Enumerable.Reverse(Lines(rows, shown: rows)))
                     if (rows) Editor.DeleteRows(Sheet!, first, last - first + 1);
                     else Editor.DeleteColumns(Sheet!, first, last - first + 1);
             })) return;
@@ -257,18 +274,34 @@ public sealed partial class WorkbookView
             Say("error.multi");
             return;
         }
-        Try(() =>
+        var (sheet, range) = (Sheet!, Selection.Current);
+        var torn = _readOnly ? default : WorkbookEditor.TornMerges(sheet, range, insert, vertical);
+        if (torn.Count == 0) Try(Shift);
+        else _ = UnmergeFirstAsync();
+
+        void Shift()
         {
-            if (insert) Editor.InsertCells(Sheet!, Selection.Current, vertical);
-            else Editor.DeleteCells(Sheet!, Selection.Current, vertical);
-        });
+            if (insert) Editor.InsertCells(sheet, range, vertical);
+            else Editor.DeleteCells(sheet, range, vertical);
+        }
+
+        async Task UnmergeFirstAsync()
+        {
+            if (!await _options.Ask(_l.Format("unmergeFirst", torn[0]), _l["unmergeFirst.yes"]) || !ReferenceEquals(Sheet, sheet)) return;
+            Try(() =>
+            {
+                using var _ = Editor.Group(insert ? "Edit.InsertCells" : "Edit.DeleteCells");
+                foreach (var m in torn) Editor.Unmerge(sheet, m);
+                Shift();
+            });
+        }
     }
 
     /// <summary>The rows (columns) the selection touches, without gaps doubled, in order.</summary>
-    private List<(int First, int Last)> Lines(bool rows)
+    private List<(int First, int Last)> Lines(bool rows, bool shown = false)
     {
         List<(int First, int Last)> lines = [];
-        foreach (var r in Selection!.Ranges.OrderBy(r => rows ? r.Top : r.Left))
+        foreach (var r in Selection!.Ranges.SelectMany(r => shown ? WorkbookEditor.Shown(Sheet!, r) : [r]).OrderBy(r => rows ? r.Top : r.Left))
         {
             var (a, b) = rows ? (r.Top, r.Bottom) : (r.Left, r.Right);
             if (lines.Count > 0 && a <= lines[^1].Last + 1) lines[^1] = lines[^1] with { Last = Math.Max(lines[^1].Last, b) };
@@ -329,12 +362,12 @@ public sealed partial class WorkbookView
     // ───────────── formats ─────────────
 
     /// <summary>Changes the format of all selected cells.</summary>
-    public void SetFormat(Func<CellStyle, CellStyle> change, string action = "Edit.Format") => Try(() => Editor.SetFormat(Sheet!, Selected, change, action));
+    public void SetFormat(Func<CellStyle, CellStyle> change, string action = "Edit.Format") => Try(() => Editor.SetFormat(Sheet!, SelectedShown, change, action));
 
     /// <summary>The simple switches: "bold", "italic", "underline", "strike", "wrap", "outline" (a line around).</summary>
     public void Format(string what) => Try(() =>
     {
-        var (s, r, a) = (Sheet!, Selected, Selection!.Active);
+        var (s, r, a) = (Sheet!, SelectedShown, Selection!.Active);
         switch (what)
         {
             case "bold": Editor.ToggleBold(s, r, a); break;
@@ -346,14 +379,14 @@ public sealed partial class WorkbookView
         }
     });
 
-    public void SetBorders(BorderEdges edges, BorderLine line) => Try(() => Editor.SetBorders(Sheet!, Selected, edges, line));
+    public void SetBorders(BorderEdges edges, BorderLine line) => Try(() => Editor.SetBorders(Sheet!, SelectedShown, edges, line));
 
-    public void SetNumberFormat(string code) => Try(() => Editor.SetNumberFormat(Sheet!, Selected, code));
+    public void SetNumberFormat(string code) => Try(() => Editor.SetNumberFormat(Sheet!, SelectedShown, code));
 
     /// <summary>Ctrl + Shift + ` 1 2 3 4 5 6: general, number, time, date, money, percent, scientific.</summary>
     private void NumberFormatKey(int key) => Try(() =>
     {
-        var (s, r) = (Sheet!, Selected);
+        var (s, r) = (Sheet!, SelectedShown);
         var c = _book!.Culture;
         switch (key)
         {
@@ -367,7 +400,7 @@ public sealed partial class WorkbookView
         }
     });
 
-    public void ChangeDecimals(int by) => Try(() => Editor.ChangeDecimals(Sheet!, Selected, Selection!.Active, by));
+    public void ChangeDecimals(int by) => Try(() => Editor.ChangeDecimals(Sheet!, SelectedShown, Selection!.Active, by));
 
     public void Merge(bool center, bool across = false) => _ = MergeAsync(center, across);
 
@@ -589,7 +622,11 @@ public sealed partial class WorkbookView
             LeaveText();
             item = _surface.SelectedObject ?? item;
         }
-        if (Refuses(item) || !Try(() => Editor.DeleteDrawing(Sheet!, item))) return;
+        if (Refuses(item) || !Try(() =>
+        {
+            if (Pivoting.SlicerArt.Is(item)) Editor.DeleteSlicer(Sheet!, item.Name);
+            else Editor.DeleteDrawing(Sheet!, item);
+        })) return;
         _surface.SelectedObject = null;
         AfterSelection();
     }

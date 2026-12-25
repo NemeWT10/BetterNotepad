@@ -28,6 +28,8 @@ internal sealed class CellsChange(Worksheet sheet) : Change(sheet, ChangeKind.Fo
         public Cell Cell;
         /// <summary>The row; complemented when there was no cell.</summary>
         public int Row;
+        /// <summary>It showed a result spilled from another cell: only its look belongs to the history.</summary>
+        public bool Result;
     }
 
     private Entry[] _entries = new Entry[4];
@@ -41,6 +43,7 @@ internal sealed class CellsChange(Worksheet sheet) : Change(sheet, ChangeKind.Fo
         e.Cell = old;
         if (!existed) e.Cell.Column = column;
         e.Row = existed ? row : ~row;
+        e.Result = existed && sheet.Arrays.Count > 0 && WorkbookEditor.IsResult(sheet, row, column);
         _top = Math.Min(_top, row);
         _bottom = Math.Max(_bottom, row);
         _left = Math.Min(_left, column);
@@ -57,7 +60,7 @@ internal sealed class CellsChange(Worksheet sheet) : Change(sheet, ChangeKind.Fo
 
     public override CellRange Range => new(_top, _left, _bottom, _right);
 
-    public override long Bytes => _entries.Length * 24L;
+    public override long Bytes => _entries.Length * 32L;
 
     public IEnumerable<(int Row, int Column)> Places
     {
@@ -75,12 +78,16 @@ internal sealed class CellsChange(Worksheet sheet) : Change(sheet, ChangeKind.Fo
             ref var e = ref _entries[undo ? _count - 1 - k : k];
             var row = e.Row < 0 ? ~e.Row : e.Row;
             var column = e.Cell.Column;
+            if (!e.Result && e.Row >= 0 && Sheet.Arrays.Count > 0 && !e.Cell.IsPlainBlank) editor.FreeSpillOver(Sheet, row, column);
             var exists = Sheet.Store.TryGet(row, column, out var now);
+            var result = exists && Sheet.Arrays.Count > 0 && WorkbookEditor.IsResult(Sheet, row, column);
+            if (e.Result) e.Cell = result ? now with { Style = e.Cell.Style } : new Cell(column, e.Cell.Style, CellKind.Blank, 0);
             if (e.Row < 0) editor.RemoveQuietly(Sheet, row, column);
             else editor.PutQuietly(Sheet, row, e.Cell);
             e.Cell = now;
             if (!exists) e.Cell.Column = column;
             e.Row = exists ? row : ~row;
+            e.Result = result;
         }
     }
 }
@@ -102,6 +109,7 @@ internal sealed class RowCellsChange(Worksheet sheet, CellRange range, List<(int
             Sheet.Store.SetRow(row, cells);
             rows[i] = (row, now);
         }
+        WorkbookEditor.FindArrays(Sheet!);
     }
 }
 
@@ -284,6 +292,8 @@ internal sealed class UndoStep(string action)
     public List<(Worksheet Sheet, CellRange Range)> After { get; } = [];
     /// <summary>What was put in or taken out, in this order.</summary>
     public List<(Worksheet Sheet, StructureShift Shift)> Shifts { get; } = [];
+    /// <summary>Names of tables that were taken off a sheet in this step; some may stand elsewhere now.</summary>
+    public HashSet<string> TablesGone { get; } = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Several commands in one step.</summary>
     public int Edits { get; set; }
 

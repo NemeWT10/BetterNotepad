@@ -181,7 +181,7 @@ public sealed class FormPanel : FrameworkElement, IFocusTarget
         else first.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
     }
 
-    private void Say(string? error)
+    internal void Say(string? error)
     {
         if (_error == error) return;
         _error = error;
@@ -251,8 +251,16 @@ public sealed class FormPanel : FrameworkElement, IFocusTarget
             buttons += b.DesiredSize.Width + 8;
         }
         var w = Math.Max(Math.Max(wide, buttons - 8), _labels + LabelGap + fields);
-        if (_error is not null) h += 24;
+        if (_error is not null) h += Math.Ceiling(Problem(w, Brushes.Black, scale).Height) + 8;
         return new Size(w, h + 6 + 32);
+    }
+
+    /// <summary>What is wrong, in as many lines as it takes.</summary>
+    private FormattedText Problem(double width, Brush brush, TextScale scale)
+    {
+        var t = Txt.Make(_error!, Txt.Label, brush, scale);
+        t.MaxTextWidth = Math.Max(1, width);
+        return t;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -293,6 +301,8 @@ public sealed class FormPanel : FrameworkElement, IFocusTarget
             if (!wide) Txt.Line(dc, Txt.Make(f.Label, Txt.Label, skin.Dim, scale), 0, y + el.DesiredSize.Height / 2, scale);
             y += el.DesiredSize.Height + RowGap;
         }
-        if (_error is not null) Txt.Line(dc, Txt.Make(_error, Txt.Label, skin.Danger, scale, maxWidth: ActualWidth), 0, ActualHeight - 50, scale);
+        if (_error is null) return;
+        var problem = Problem(ActualWidth, skin.Danger, scale);
+        dc.DrawText(problem, new Point(0, scale.Snap(ActualHeight - 32 - 10 - problem.Height)));
     }
 }

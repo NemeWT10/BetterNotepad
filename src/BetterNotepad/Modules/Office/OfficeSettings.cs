@@ -25,6 +25,10 @@ public sealed class OfficeSettings : SettingsSection, ISettingsSection
     private bool _capitalizeSentences;
     private bool _shrinkPictures;
     private bool _inputLikeExcel;
+    private bool _pivotPane = true;
+    private int _pivotPaneLayout;
+    private double _pivotPaneWidth = 288, _pivotFieldsPart = 0.46;
+    private bool _pivotFormulas = true;
     private string _author = "";
     private bool _authorKnown;
     private List<uint> _recentColors = [];
@@ -71,6 +75,18 @@ public sealed class OfficeSettings : SettingsSection, ISettingsSection
 
     /// <summary>Typed data is changed the way Excel does it (leading zeros go, "3-4" becomes a date); off = only when nothing of it is lost.</summary>
     public bool InputLikeExcel { get => _inputLikeExcel; set => Set(ref _inputLikeExcel, value); }
+
+    // the pane with the fields of a pivot table: shown, how it is divided, how wide
+    public bool PivotPane { get => _pivotPane; set => Set(ref _pivotPane, value); }
+
+    public int PivotPaneLayout { get => _pivotPaneLayout; set => Set(ref _pivotPaneLayout, Math.Clamp(value, 0, 4)); }
+
+    public double PivotPaneWidth { get => _pivotPaneWidth; set => Set(ref _pivotPaneWidth, Math.Clamp(value, 220, 560)); }
+
+    public double PivotFieldsPart { get => _pivotFieldsPart; set => Set(ref _pivotFieldsPart, Math.Clamp(value, 0.2, 0.8)); }
+
+    /// <summary>A value of a pivot table clicked while a formula is typed becomes GETPIVOTDATA(…); off = its address.</summary>
+    public bool PivotFormulas { get => _pivotFormulas; set => Set(ref _pivotFormulas, value); }
 
     /// <summary>The name on new comments and new documents, "" = none. It goes into files other people get: only what the user typed or picked.</summary>
     public string Author { get => _author; set => Set(ref _author, value?.Trim() ?? ""); }

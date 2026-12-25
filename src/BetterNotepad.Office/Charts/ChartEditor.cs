@@ -171,6 +171,31 @@ public sealed class ChartEditor
         if (outline) p.Set(shape, "a:ln", ObjectEditor.LineXml(Xml, shape.Child("a:ln"), false, line, width, dash), order);
     });
 
+    // ───────────── pivot charts ─────────────
+
+    private const string PivotOptionsUri = "{781A3756-C4B2-4CAC-9D66-4F8BD8637D16}";
+
+    /// <summary>The pivot table a chart takes its data from ("[Book.xlsx]Sheet1!PivotTable1"), null for an ordinary chart; and whether its field buttons are shown.</summary>
+    public static (string? Source, bool Buttons) PivotOf(string xml)
+    {
+        if (!xml.Contains("pivotSource", StringComparison.Ordinal)) return (null, false);
+        var root = XmlParser.Parse(xml);
+        if (root.Child("c:pivotSource")?.Child("c:name")?.Text is not { Length: > 0 } name) return (null, false);
+        // Excel writes the options only when something is shown; without them there are no buttons
+        var options = root.Child("c:extLst")?.Children.FirstOrDefault(static e => string.Equals(e["uri"], PivotOptionsUri, StringComparison.OrdinalIgnoreCase))?.Children.FirstOrDefault(static e => e.Local == "pivotOptions");
+        return (name, options is not null && options.Children.Any(static e => e.Local.StartsWith("dropZone", StringComparison.Ordinal) && e["val"] is not ("0" or "false")));
+    }
+
+    /// <summary>Shows or hides all field buttons of a pivot chart.</summary>
+    public ChartEditor SetFieldButtons(bool on) => Change(p =>
+    {
+        var options = on ? $"<c:ext uri=\"{PivotOptionsUri}\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:c14=\"http://schemas.microsoft.com/office/drawing/2007/8/2/chart\"><c14:pivotOptions><c14:dropZoneFilter val=\"1\"/><c14:dropZoneCategories val=\"1\"/><c14:dropZoneData val=\"1\"/><c14:dropZoneSeries val=\"1\"/><c14:dropZonesVisible val=\"1\"/></c14:pivotOptions></c:ext>" : "";
+        if (_root.Child("c:extLst") is not { } list) p.Set(_root, "c:extLst", on ? $"<c:extLst>{options}</c:extLst>" : null, SpaceOrder);
+        else if (list.Children.FirstOrDefault(static e => string.Equals(e["uri"], PivotOptionsUri, StringComparison.OrdinalIgnoreCase)) is { } old) p.Splice(old.Start, old.End, options);
+        else if (on && list.ContentStart < list.End) p.Splice(list.ContentStart, list.ContentStart, options);
+        else p.Set(_root, "c:extLst", on ? $"<c:extLst>{options}</c:extLst>" : null, SpaceOrder);
+    });
+
     // ───────────── labels and colors ─────────────
 
     /// <summary>Data labels on all series: values, or shares in pies.</summary>

@@ -18,9 +18,27 @@ internal static class OfficeProbe
         return session switch { WordSession w => LinesOf(w.Editor), SheetSession s => LinesOf(s.Book.Active), SlidesSession => SlidesProbe.Lines(session), _ => [] };
     }
 
-    /// <summary>The same without what formulas give anew every time: random numbers, the time, facts about the computer.</summary>
+    /// <summary>
+    /// The same without what formulas give anew every time (random numbers, the time, facts about the computer), and without the entries of a
+    /// table of contents, which saving brings up to date.
+    /// </summary>
     public static IReadOnlyList<string> SteadyLines(IOfficeSession session)
     {
+        if (session is WordSession { Editor: var e })
+        {
+            session.FullyLoaded.GetAwaiter().GetResult();
+            var contents = new HashSet<int>();
+            return LinesOf(e, p =>
+            {
+                var within = contents.Count > 0;
+                foreach (var m in p.Marks)
+                {
+                    if (m.Mark.FieldType == "TOC") within = contents.Add(m.Mark.Id);
+                    else if (m.Mark.Kind == MarkKind.FieldEnd && contents.Remove(m.Mark.Id) && m.Offset < p.Text.Length) within = false; // text goes on behind it
+                }
+                return !within;
+            });
+        }
         if (session is not SheetSession { Book.Active: { UsedRange: { } used } s }) return Lines(session);
         bool Changes(int row, int column) => s.Formula(row, column) is { } f && new[] { "RAND", "NOW(", "TODAY(", "INFO(", "CELL(" }.Any(x => f.Contains(x, StringComparison.OrdinalIgnoreCase));
         // the results of one array formula all change together
@@ -41,12 +59,15 @@ internal static class OfficeProbe
         else AppendTo(((SheetSession)session).Book, line);
     }
 
-    private static List<string> LinesOf(DocumentEditor e)
+    private static List<string> LinesOf(DocumentEditor e, Func<Paragraph, bool>? counts = null)
     {
         var lines = new List<string>();
         foreach (var b in e.Document.Body.Blocks)
         {
-            if (b is Paragraph p) lines.Add(TextOf(p));
+            if (b is Paragraph p)
+            {
+                if (counts?.Invoke(p) ?? true) lines.Add(TextOf(p));
+            }
             else if (b is Table t) lines.AddRange(t.Rows.Select(r => string.Join('\t', r.Cells.Select(c => string.Join(' ', c.Blocks.OfType<Paragraph>().Select(TextOf))))));
         }
         return lines;
@@ -132,6 +153,64 @@ internal static class OfficeProbe
     public static void Execute(IOfficeContent content, string command, object? value) => ((RibbonedContent)content).Execute(command, value);
 
     /// <summary>Pictures, charts and shapes on the sheet in front.</summary>
+    public static bool HasFieldPane(IOfficeContent content) => ((SheetTabContent)content).View.Pane is { IsVisible: true };
+
+    public static bool FormIsOpen(IOfficeContent content) => FormDefault(content) is not null;
+
+    /// <summary>"OK" in the open form of a sheet.</summary>
+    public static System.Windows.FrameworkElement? FormDefault(IOfficeContent content) => System.Windows.PresentationSource.CurrentSources.OfType<System.Windows.Interop.HwndSource>()
+        .Where(static s => s.RootVisual is System.Windows.FrameworkElement { Parent: System.Windows.Controls.Primitives.Popup }).SelectMany(static s => Under(s.RootVisual)).OfType<BetterNotepad.Office.Wpf.Controls.TextButton>().FirstOrDefault(static b => b.Label == "OK" && b.IsVisible);
+
+    private static IEnumerable<System.Windows.DependencyObject> Under(System.Windows.DependencyObject d)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = System.Windows.Media.VisualTreeHelper.GetChild(d, i);
+            yield return c;
+            foreach (var below in Under(c)) yield return below;
+        }
+    }
+
+    /// <summary>The check box of a field in the pane.</summary>
+    public static System.Windows.FrameworkElement? FieldRow(IOfficeContent content, int field) => ((SheetTabContent)content).View.Pane is { } pane
+        ? Under(pane).OfType<System.Windows.Controls.CheckBox>().FirstOrDefault(c => ReferenceEquals(c.DataContext, pane.Rows[field])) : null;
+
+    /// <summary>The cell in the corner of the only report of a workbook.</summary>
+    public static string PivotTotal(IOfficeContent content) => ((SheetTabContent)content).View.Book?.PivotTables.FirstOrDefault() is { } p ? p.Sheet.Text(p.Range.Bottom, p.Range.Right).Text : "";
+
+    /// <summary>What the pane has in its lists.</summary>
+    public static string PivotFields(IOfficeContent content) => ((SheetTabContent)content).View.Pane is not { } pane ? "no pane" : $"{string.Join(", ", pane.Rows.Select(static r => $"{r.Name} {r.IsChecked}"))}; report {((SheetTabContent)content).View.Book?.PivotTables.FirstOrDefault()?.Range}";
+
+    /// <summary>Slicer for a field of the report; the middle of its first button on the sheet.</summary>
+    public static System.Windows.Point AddSlicer(IOfficeContent content, int field)
+    {
+        var view = ((SheetTabContent)content).View;
+        view.AddSlicers([field], timeline: false);
+        view.UpdateLayout();
+        var d = ((IEnumerable<SheetDrawing>)view.Sheet!.Drawings).Last(static d => d.Kind == DrawingKind.Slicer);
+        var place = view.Surface.OnView(view.Surface.PlaceOf(d.Anchor));
+        var k = view.Surface.Scale * 96 / 72;
+        var piece = (BetterNotepad.Sheet.Wpf.Pivoting.SlicerPiece)BetterNotepad.Sheet.Wpf.Pivoting.SlicerArt.Make(view.Sheet, d, new System.Windows.Size(place.Width / k, place.Height / k))!;
+        var button = piece.RectOf(0);
+        var dip = view.Surface.PixelsPerDip;
+        return new((place.X + (button.X + button.Width / 2) * k) / dip, (place.Y + (button.Y + button.Height / 2) * k) / dip);
+    }
+
+    /// <summary>What is selected and where, for a failure that has to explain itself.</summary>
+    public static string SheetState(IOfficeContent content)
+    {
+        var view = ((SheetTabContent)content).View;
+        var d = ((IEnumerable<SheetDrawing>)view.Sheet!.Drawings).LastOrDefault();
+        return $"sheet {view.Sheet.Name}, surface {view.Surface.RenderSize}, last drawing {d?.Kind} {(d is null ? "" : view.Surface.OnView(view.Surface.PlaceOf(d.Anchor)))}, selected {view.Surface.SelectedObject?.Kind}, active {view.Selection!.Active}, form {FormIsOpen(content)}, writing {view.IsWriting}, report in the pane {view.PanePivot?.Name}";
+    }
+
+    public static void ChangeSource(IOfficeContent content, string cell, double value)
+    {
+        var book = ((SheetTabContent)content).View.Book!;
+        var at = CellRange.Parse(cell)!.Value;
+        book.Editor.SetValues(book.Sheets.First(static s => s.Pivots.Count == 0), at.TopLeft, new[,] { { CellValue.Of(value) } });
+    }
+
     public static int Drawings(IOfficeSession session) => ((SheetSession)session).Book.Active.Drawings.Count;
 
     /// <summary>The paragraphs of all shapes on the sheet in front.</summary>

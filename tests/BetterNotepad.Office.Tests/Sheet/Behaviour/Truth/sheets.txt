@@ -1,0 +1,112 @@
+> quiet	1
+> number	A1	1
+> number	B1	2
+> number	A2	3
+> f	B2	=A1+B1
+> quiet	0
++ S1!A1 = 1 [General] "1"
++ S1!A2 = 3 [General] "3"
++ S1!B1 = 2 [General] "2"
++ S1!B2 = =A1+B1 -> 3 [General] "3"
++ ~sheets = S1
+> name	Stawka	=S1!$A$1
++ ~name Stawka = ='S1'!$A$1
+> f	C1	=Stawka*2
++ S1!C1 = =Stawka*2 -> 2 [General] "2"
+> addsheet	Drugi arkusz
++ ~sheets = S1|Drugi arkusz
+> f	A1	=S1!A1+Stawka
++ Drugi arkusz!A1 = ='S1'!A1+Stawka -> 2 [General] "2"
+> f	A2	=SUM(S1!A1:B2)
++ Drugi arkusz!A2 = =SUM('S1'!A1:B2) -> 9 [General] "9"
+> f	A3	=SUM(S1:Drugi arkusz!B5)
++ Drugi arkusz!A3 = =SUM(S1:Drugi arkusz!B5) -> #NAME? [General]
+> addsheet	S3
++ ~sheets = S1|Drugi arkusz|S3
+> f	A1	='Drugi arkusz'!A1
++ S3!A1 = ='Drugi arkusz'!A1 -> 2 [General] "2"
+> f	A2	=SUM('S1:S3'!C5)
++ S3!A2 = =SUM('S1:S3'!C5) -> 0 [General] "0"
+> f	A3	=INDIRECT("S1!A1")
++ S3!A3 = =INDIRECT("S1!A1") -> 1 [General] "1"
+> copysheet	S1
++ S1 (2)!A1 = 1 [General] "1"
++ S1 (2)!A2 = 3 [General] "3"
++ S1 (2)!B1 = 2 [General] "2"
++ S1 (2)!B2 = =A1+B1 -> 3 [General] "3"
++ S1 (2)!C1 = =Stawka*2 -> 2 [General] "2"
++ ~name 'S1 (2)'!Stawka = ='S1 (2)'!$A$1
++ ~sheets = S1|Drugi arkusz|S3|S1 (2)
+> copysheet	Drugi arkusz
++ Drugi arkusz (2)!A1 = ='S1'!A1+Stawka -> 2 [General] "2"
++ Drugi arkusz (2)!A2 = =SUM('S1'!A1:B2) -> 9 [General] "9"
++ Drugi arkusz (2)!A3 = =SUM(S1:Drugi arkusz!B5) -> #NAME? [General]
++ ~sheets = S1|Drugi arkusz|S3|S1 (2)|Drugi arkusz (2)
+> renamesheet	S1	Ala ma
+- S1!A1
+- S1!A2
+- S1!B1
+- S1!B2
+- S1!C1
++ Ala ma!A1 = 1 [General] "1"
++ Ala ma!A2 = 3 [General] "3"
++ Ala ma!B1 = 2 [General] "2"
++ Ala ma!B2 = =A1+B1 -> 3 [General] "3"
++ Ala ma!C1 = =Stawka*2 -> 2 [General] "2"
++ Drugi arkusz (2)!A1 = ='Ala ma'!A1+Stawka -> 2 [General] "2"
++ Drugi arkusz (2)!A2 = =SUM('Ala ma'!A1:B2) -> 9 [General] "9"
++ Drugi arkusz!A1 = ='Ala ma'!A1+Stawka -> 2 [General] "2"
++ Drugi arkusz!A2 = =SUM('Ala ma'!A1:B2) -> 9 [General] "9"
++ S3!A2 = =SUM('Ala ma:S3'!C5) -> 0 [General] "0"
++ S3!A3 = =INDIRECT("S1!A1") -> #REF! [General]
++ ~name Stawka = ='Ala ma'!$A$1
++ ~sheets = Ala ma|Drugi arkusz|S3|S1 (2)|Drugi arkusz (2)
+> renamesheet	Ala ma	O'Neil
+- Ala ma!A1
+- Ala ma!A2
+- Ala ma!B1
+- Ala ma!B2
+- Ala ma!C1
++ Drugi arkusz (2)!A1 = ='O''Neil'!A1+Stawka -> 2 [General] "2"
++ Drugi arkusz (2)!A2 = =SUM('O''Neil'!A1:B2) -> 9 [General] "9"
++ Drugi arkusz!A1 = ='O''Neil'!A1+Stawka -> 2 [General] "2"
++ Drugi arkusz!A2 = =SUM('O''Neil'!A1:B2) -> 9 [General] "9"
++ O'Neil!A1 = 1 [General] "1"
++ O'Neil!A2 = 3 [General] "3"
++ O'Neil!B1 = 2 [General] "2"
++ O'Neil!B2 = =A1+B1 -> 3 [General] "3"
++ O'Neil!C1 = =Stawka*2 -> 2 [General] "2"
++ S3!A2 = =SUM('O''Neil:S3'!C5) -> 0 [General] "0"
++ ~name Stawka = ='O''Neil'!$A$1
++ ~sheets = O'Neil|Drugi arkusz|S3|S1 (2)|Drugi arkusz (2)
+> movesheet	S3	1
++ S3!A2 = =SUM('O''Neil:Drugi arkusz'!C5) -> 0 [General] "0"
++ ~sheets = S3|O'Neil|Drugi arkusz|S1 (2)|Drugi arkusz (2)
+> deletesheet	S1 (2)
+- S1 (2)!A1
+- S1 (2)!A2
+- S1 (2)!B1
+- S1 (2)!B2
+- S1 (2)!C1
+- ~name 'S1 (2)'!Stawka
++ ~sheets = S3|O'Neil|Drugi arkusz|Drugi arkusz (2)
+> deletesheet	O'Neil
+- O'Neil!A1
+- O'Neil!A2
+- O'Neil!B1
+- O'Neil!B2
+- O'Neil!C1
++ Drugi arkusz (2)!A1 = =#REF!A1+Stawka -> #REF! [General]
++ Drugi arkusz (2)!A2 = =SUM(#REF!A1:B2) -> #REF! [General]
++ Drugi arkusz!A1 = =#REF!A1+Stawka -> #REF! [General]
++ Drugi arkusz!A2 = =SUM(#REF!A1:B2) -> #REF! [General]
++ S3!A1 = ='Drugi arkusz'!A1 -> #REF! [General]
++ S3!A2 = =SUM('Drugi arkusz'!C5) -> 0 [General] "0"
++ ~name Stawka = =#REF!$A$1
++ ~sheets = S3|Drugi arkusz|Drugi arkusz (2)
+> name	Zla	=1
++ ~name Zla = =1
+> deletename	Stawka
+- ~name Stawka
+> deletename	Zla
+- ~name Zla

@@ -12,7 +12,7 @@ public static partial class RibbonTexts
     private static readonly Lazy<Dictionary<string, (string Pl, string En)>> Table = new(static () =>
     {
         var d = new Dictionary<string, (string Pl, string En)>(2100, StringComparer.Ordinal);
-        foreach (var block in new[] { Shared, Word, Sheet, Slides })
+        foreach (var block in new[] { Shared, Word, Sheet, SheetPivot, Slides })
             foreach (var line in block.AsSpan().EnumerateLines())
             {
                 if (line.IsWhiteSpace() || line[0] == '#') continue;

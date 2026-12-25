@@ -86,17 +86,38 @@ internal sealed partial class PartsWriter(Workbook book)
     public void Pivots(Worksheet s)
     {
         var part = s.Part!;
-        foreach (var p in s.Pivots)
+        for (var i = 0; i < s.Pivots.Count; i++)
         {
-            book.Revive(p.Part);
-            if (!_package.Exists(p.Part)) continue;
-            var xml = _package.ReadText(p.Part);
-            var place = (p.Range with { Top = p.Range.Top + p.PageRows }).ToString();
-            if (XmlParser.Parse(xml).Child("x:location") is { } e && e["ref"] != place) _package.SetText(p.Part, string.Concat(xml.AsSpan(0, e.Start), StartTag.Parse(xml[e.Start..e.ContentStart]).Set("ref", place).Write(e.ContentStart == e.End), xml.AsSpan(e.ContentStart)));
+            var p = s.Pivots[i];
+            if (p.Part.Length > 0) book.Revive(p.Part);
+            var place = p.Range with { Top = p.Range.Top + p.PageRows };
+            var known = p.State is { IsValueCreated: true, Value: { } state } ? state : null;
+            if (!_package.Exists(p.Part) || (known is not null && s.Pivots.IndexOf(x => string.Equals(x.Part, p.Part, StringComparison.OrdinalIgnoreCase)) < i))
+            {
+                if (known is null) continue;
+                var name = book.FreshPart("xl/pivotTables/pivotTable", ".xml");
+                _package.SetText(name, "", Main + "pivotTable+xml");
+                s.Pivots = s.Pivots.SetAt(i, p = p with { Part = name });
+            }
+            if (known is { Table: var table })
+            {
+                var cache = book.PivotCachePart(table.Cache);
+                var made = table.SourceXml is null;
+                if (made) table.SetSource(Sheet.Pivots.PivotTableWriter.Definition(table, known.Lines, place, book.FormatId));
+                var text = Placed(table.SourceXml!, place);
+                if (_package.ReadText(p.Part) != text) _package.SetText(p.Part, text); // changed here, or undo went back over a saving
+                foreach (var r in _package.RelsOf(p.Part).Where(r => r is { Kind: "pivotCacheDefinition", External: false } && !string.Equals(r.Target, cache, StringComparison.OrdinalIgnoreCase)).ToArray()) _package.RemoveRel(p.Part, r.Id);
+                _package.AddRel(p.Part, "pivotCacheDefinition", cache);
+            }
+            else if (_package.ReadText(p.Part) is var xml && Placed(xml, place) is var now && now != xml) _package.SetText(p.Part, now);
             _package.AddRel(part, "pivotTable", p.Part);
         }
-        foreach (var r in _package.RelsOf(part).Where(r => r is { Kind: "pivotTable", External: false } && s.Pivots.IndexOf(p => string.Equals(p.Part, r.Target, StringComparison.OrdinalIgnoreCase)) < 0).ToArray()) book.Unlink(part, r);
+        foreach (var r in _package.RelsOf(part).Where(r => r is { Kind: "pivotTable", External: false } && s.Pivots.IndexOf(p => string.Equals(p.Part, r.Target, StringComparison.OrdinalIgnoreCase)) < 0 && Reading.PartsReader.Whole(_package, r.Target) is not null).ToArray()) book.Unlink(part, r);
     }
+
+    /// <summary>The definition with the place the table is at now.</summary>
+    private static string Placed(string xml, CellRange place) =>
+        XmlParser.Parse(xml).Child("x:location") is not { } e || e["ref"] == place.ToString() ? xml : string.Concat(xml.AsSpan(0, e.Start), StartTag.Parse(xml[e.Start..e.ContentStart]).Set("ref", place.ToString()).Write(e.ContentStart == e.End), xml.AsSpan(e.ContentStart));
 
     // ───────────── notes ─────────────
 

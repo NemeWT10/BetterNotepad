@@ -14,12 +14,16 @@ internal static class OldProperties
     public static void Copy(IReadOnlyDictionary<string, byte[]> streams, OfficePackage package)
     {
         if (!streams.TryGetValue("\u0005SummaryInformation", out var data) || Read(data) is not { Count: > 0 } found) return;
+        Write(package, new[] { (2, "dc:title"), (3, "dc:subject"), (4, "dc:creator"), (5, "cp:keywords"), (6, "dc:description"), (8, "cp:lastModifiedBy"), (12, "dcterms:created"), (13, "dcterms:modified") }
+            .Where(p => found.TryGetValue(p.Item1, out var text) && text.Length > 0).Select(p => (p.Item2, found[p.Item1])));
+    }
+
+    /// <summary>The part with the properties, by the names of its elements.</summary>
+    public static void Write(OfficePackage package, IEnumerable<(string Name, string Value)> properties)
+    {
         var sb = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" "
             + "xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">");
-        foreach (var (id, name) in new[] { (2, "dc:title"), (3, "dc:subject"), (4, "dc:creator"), (5, "cp:keywords"), (6, "dc:description"), (8, "cp:lastModifiedBy") })
-            if (found.TryGetValue(id, out var text) && text.Length > 0) sb.Append($"<{name}>{XmlText.Content(text)}</{name}>");
-        foreach (var (id, name) in new[] { (12, "dcterms:created"), (13, "dcterms:modified") })
-            if (found.TryGetValue(id, out var time) && time.Length > 0) sb.Append($"<{name} xsi:type=\"dcterms:W3CDTF\">{time}</{name}>");
+        foreach (var (name, value) in properties) sb.Append($"<{name}{(name.StartsWith("dcterms:", StringComparison.Ordinal) ? " xsi:type=\"dcterms:W3CDTF\"" : "")}>{XmlText.Content(value)}</{name}>");
         package.SetText(Part, sb.Append("</cp:coreProperties>").ToString(), "application/vnd.openxmlformats-package.core-properties+xml");
         package.AddRel("", Kind, Part);
     }

@@ -10,6 +10,8 @@ public sealed record FileState
     public bool Locked { get; init; }
     public double[]? PinBounds { get; init; }
     public double? PinOpacity { get; init; }
+    /// <summary>Saved in its own format (OpenDocument, RTF) without asking, whatever that format has no place for.</summary>
+    public bool KeepFormat { get; init; }
     public DateTime Touched { get; init; } = DateTime.UtcNow;
 }
 
@@ -32,7 +34,7 @@ public sealed class FileStateStore
     {
         var key = Key(path);
         var next = change(Get(path)) with { Touched = DateTime.UtcNow };
-        if (next is { Locked: false, PinBounds: null, PinOpacity: null }) Map.Remove(key);
+        if (next is { Locked: false, PinBounds: null, PinOpacity: null, KeepFormat: false }) Map.Remove(key);
         else Map[key] = next;
         if (Map.Count > MaxEntries)
             foreach (var old in Map.OrderBy(kv => kv.Value.Touched).Take(Map.Count - MaxEntries).Select(kv => kv.Key).ToList())

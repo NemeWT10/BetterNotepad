@@ -18,6 +18,8 @@ internal static class ContentOps
             case MetadataFormat.WebP: WebpFormat.Read(report, data.Span); break;
             case MetadataFormat.Pdf: PdfFormat.Read(report, data); break;
             case MetadataFormat.Office: OfficeFormat.Read(report, data); break;
+            case MetadataFormat.Rtf: RtfProperties.Read(report, data.Span); break;
+            case MetadataFormat.FlatOdf: OdfProperties.ReadFlat(report, data.Span); break;
         }
     }
 
@@ -48,6 +50,8 @@ internal static class ContentOps
                 using (var z = new ZipArchive(output, ZipArchiveMode.Update, leaveOpen: true)) changed = OfficeFormat.Strip(z, o, removed);
                 return changed;
             }
+            case MetadataFormat.Rtf: return RtfProperties.Strip(data.Span, o, removed, output);
+            case MetadataFormat.FlatOdf: return OdfProperties.StripFlat(data.Span, o, removed, output);
             case MetadataFormat.Pdf:
             {
                 var doc = PdfDocument.Open(data);
@@ -78,6 +82,8 @@ internal static class ContentOps
                 OfficeFormat.Verify(result, original);
                 OfficeFormat.VerifyUntouched(original, result);
                 break;
+            case MetadataFormat.Rtf: RtfProperties.Verify(original.Span, result.Span); break;
+            case MetadataFormat.FlatOdf: OdfProperties.VerifyFlat(original.Span, result.Span); break;
             case MetadataFormat.Pdf:
                 PdfVerifier.Verify(result, PdfDocument.Open(original).PageCount());
                 break;
@@ -105,6 +111,8 @@ internal static class ContentOps
                 using (var z = new ZipArchive(output, ZipArchiveMode.Update, leaveOpen: true)) OfficeFormat.Set(z, content, result);
                 return true;
             }
+            case MetadataFormat.Rtf: return RtfProperties.Set(data.Span, content, result, output);
+            case MetadataFormat.FlatOdf: return OdfProperties.SetFlat(data.Span, content, result, output);
             case MetadataFormat.Pdf:
             {
                 var doc = PdfDocument.Open(data);
@@ -125,6 +133,8 @@ internal static class ContentOps
             case MetadataFormat.Office:
                 OfficeFormat.Verify(result, original);
                 break;
+            case MetadataFormat.Rtf: RtfProperties.Verify(original.Span, result.Span); break;
+            case MetadataFormat.FlatOdf: OdfProperties.VerifyFlat(original.Span, result.Span); break;
             case MetadataFormat.Pdf:
                 PdfVerifier.Verify(result, -1, tolerate: original);   // append-only edit: pre-existing damage is not our doing
                 break;

@@ -1,0 +1,1111 @@
+> quiet	1
+> in	A1	Nazwa
+> in	B1	Wart
+> in	C1	Data
+> in	D1	X
+> in	A2	łódź
+> number	B2	5
+> in	C2	2024-03-01
+> f	D2	=B2*2
+> in	A3	Lódź
+> number	B3	3
+> in	C3	2024-01-01
+> f	D3	=B3*2
+> in	A4	zebra
+> in	B4	tekst
+> in	C4	2023-01-01
+> f	D4	=B4*2
+> in	A5	żaba
+> in	C5	2024-05-05
+> f	D5	=B5*2
+> in	A6	źrebię
+> number	B6	-1
+> in	C6	abc
+> f	D6	=B6*2
+> in	A7	ąb
+> in	B7	PRAWDA
+> in	C7	2024-01-02
+> f	D7	=B7*2
+> in	A8	ab
+> in	B8	#N/D
+> f	D8	=B8*2
+> in	A9	Ab
+> number	B9	7
+> in	C9	2022-02-02
+> f	D9	=B9*2
+> in	A10	aB
+> number	B10	7
+> in	C10	2021-02-02
+> f	D10	=B10*2
+> in	A11	co-op
+> number	B11	2
+> f	D11	=B11*2
+> in	A12	coop
+> number	B12	2
+> f	D12	=B12*2
+> in	A13	co op
+> number	B13	2
+> f	D13	=B13*2
+> in	A14	10
+> number	B14	10
+> f	D14	=B14*2
+> in	A15	'9
+> number	B15	9
+> f	D15	=B15*2
+> in	A16	'10
+> number	B16	11
+> f	D16	=B16*2
+> in	A17	a_b
+> number	B17	1
+> f	D17	=B17*2
+> in	A18	a1
+> number	B18	1
+> f	D18	=B18*2
+> in	A19	a10
+> number	B19	1
+> f	D19	=B19*2
+> in	A20	a2
+> number	B20	1
+> f	D20	=B20*2
+> in	A21	ć
+> number	B21	1
+> f	D21	=B21*2
+> in	A22	cz
+> number	B22	1
+> f	D22	=B22*2
+> number	B23	4
+> f	D23	=B23*2
+> in	A24	ó
+> number	B24	1
+> f	D24	=B24*2
+> in	A25	o
+> number	B25	1
+> f	D25	=B25*2
+> in	A26	Ł
+> number	B26	1
+> f	D26	=B26*2
+> in	A27	-a
+> number	B27	1
+> f	D27	=B27*2
+> in	A28	'-5
+> number	B28	1
+> f	D28	=B28*2
+> in	A29	#x
+> number	B29	1
+> f	D29	=B29*2
+> in	A30	ß
+> number	B30	1
+> f	D30	=B30*2
+> in	A31	ss
+> number	B31	1
+> f	D31	=B31*2
+> in	A32	é
+> number	B32	1
+> f	D32	=B32*2
+> in	A33	e
+> number	B33	1
+> f	D33	=B33*2
+> quiet	0
++ S1!A1 = "Nazwa" [General]
++ S1!A10 = "aB" [General]
++ S1!A11 = "co-op" [General]
++ S1!A12 = "coop" [General]
++ S1!A13 = "co op" [General]
++ S1!A14 = 10 [General] "10"
++ S1!A15 = "9" [General] prefix
++ S1!A16 = "10" [General] prefix
++ S1!A17 = "a_b" [General]
++ S1!A18 = "a1" [General]
++ S1!A19 = "a10" [General]
++ S1!A2 = "łódź" [General]
++ S1!A20 = "a2" [General]
++ S1!A21 = "ć" [General]
++ S1!A22 = "cz" [General]
++ S1!A24 = "ó" [General]
++ S1!A25 = "o" [General]
++ S1!A26 = "Ł" [General]
++ S1!A27 = "-a" [General]
++ S1!A28 = "-5" [General] prefix
++ S1!A29 = "#x" [General]
++ S1!A3 = "Lódź" [General]
++ S1!A30 = "ß" [General]
++ S1!A31 = "ss" [General]
++ S1!A32 = "é" [General]
++ S1!A33 = "e" [General]
++ S1!A4 = "zebra" [General]
++ S1!A5 = "żaba" [General]
++ S1!A6 = "źrebię" [General]
++ S1!A7 = "ąb" [General]
++ S1!A8 = "ab" [General]
++ S1!A9 = "Ab" [General]
++ S1!B1 = "Wart" [General]
++ S1!B10 = 7 [General] "7"
++ S1!B11 = 2 [General] "2"
++ S1!B12 = 2 [General] "2"
++ S1!B13 = 2 [General] "2"
++ S1!B14 = 10 [General] "10"
++ S1!B15 = 9 [General] "9"
++ S1!B16 = 11 [General] "11"
++ S1!B17 = 1 [General] "1"
++ S1!B18 = 1 [General] "1"
++ S1!B19 = 1 [General] "1"
++ S1!B2 = 5 [General] "5"
++ S1!B20 = 1 [General] "1"
++ S1!B21 = 1 [General] "1"
++ S1!B22 = 1 [General] "1"
++ S1!B23 = 4 [General] "4"
++ S1!B24 = 1 [General] "1"
++ S1!B25 = 1 [General] "1"
++ S1!B26 = 1 [General] "1"
++ S1!B27 = 1 [General] "1"
++ S1!B28 = 1 [General] "1"
++ S1!B29 = 1 [General] "1"
++ S1!B3 = 3 [General] "3"
++ S1!B30 = 1 [General] "1"
++ S1!B31 = 1 [General] "1"
++ S1!B32 = 1 [General] "1"
++ S1!B33 = 1 [General] "1"
++ S1!B4 = "tekst" [General]
++ S1!B6 = -1 [General] "-1"
++ S1!B7 = TRUE [General]
++ S1!B8 = #N/A [General]
++ S1!B9 = 7 [General] "7"
++ S1!C1 = "Data" [General]
++ S1!C10 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C2 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C3 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C4 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C5 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!C6 = "abc" [General]
++ S1!C7 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C9 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!D1 = "X" [General]
++ S1!D10 = =B10*2 -> 14 [General] "14"
++ S1!D11 = =B11*2 -> 4 [General] "4"
++ S1!D12 = =B12*2 -> 4 [General] "4"
++ S1!D13 = =B13*2 -> 4 [General] "4"
++ S1!D14 = =B14*2 -> 20 [General] "20"
++ S1!D15 = =B15*2 -> 18 [General] "18"
++ S1!D16 = =B16*2 -> 22 [General] "22"
++ S1!D17 = =B17*2 -> 2 [General] "2"
++ S1!D18 = =B18*2 -> 2 [General] "2"
++ S1!D19 = =B19*2 -> 2 [General] "2"
++ S1!D2 = =B2*2 -> 10 [General] "10"
++ S1!D20 = =B20*2 -> 2 [General] "2"
++ S1!D21 = =B21*2 -> 2 [General] "2"
++ S1!D22 = =B22*2 -> 2 [General] "2"
++ S1!D23 = =B23*2 -> 8 [General] "8"
++ S1!D24 = =B24*2 -> 2 [General] "2"
++ S1!D25 = =B25*2 -> 2 [General] "2"
++ S1!D26 = =B26*2 -> 2 [General] "2"
++ S1!D27 = =B27*2 -> 2 [General] "2"
++ S1!D28 = =B28*2 -> 2 [General] "2"
++ S1!D29 = =B29*2 -> 2 [General] "2"
++ S1!D3 = =B3*2 -> 6 [General] "6"
++ S1!D30 = =B30*2 -> 2 [General] "2"
++ S1!D31 = =B31*2 -> 2 [General] "2"
++ S1!D32 = =B32*2 -> 2 [General] "2"
++ S1!D33 = =B33*2 -> 2 [General] "2"
++ S1!D4 = =B4*2 -> #VALUE! [General]
++ S1!D5 = =B5*2 -> 0 [General] "0"
++ S1!D6 = =B6*2 -> -2 [General] "-2"
++ S1!D7 = =B7*2 -> 2 [General] "2"
++ S1!D8 = =B8*2 -> #N/A [General]
++ S1!D9 = =B9*2 -> 14 [General] "14"
++ ~sheets = S1
+> sort	A1:D33	1	0	1	A1	1	
+- S1!A33
+- S1!B32
+- S1!C10
+- S1!C2
+- S1!C3
+- S1!C4
+- S1!C5
+- S1!C6
+- S1!C7
+- S1!C9
++ S1!A10 = "a10" [General]
++ S1!A11 = "a2" [General]
++ S1!A12 = "ab" [General]
++ S1!A13 = "Ab" [General]
++ S1!A14 = "aB" [General]
++ S1!A15 = "ąb" [General]
++ S1!A16 = "co op" [General]
++ S1!A17 = "coop" [General]
++ S1!A18 = "co-op" [General]
++ S1!A19 = "cz" [General]
++ S1!A2 = 10 [General] "10"
++ S1!A20 = "ć" [General]
++ S1!A21 = "e" [General]
++ S1!A22 = "é" [General]
++ S1!A23 = "Lódź" [General]
++ S1!A24 = "Ł" [General]
++ S1!A25 = "łódź" [General]
++ S1!A26 = "o" [General]
++ S1!A27 = "ó" [General]
++ S1!A28 = "ß" [General]
++ S1!A29 = "ss" [General]
++ S1!A3 = "#x" [General]
++ S1!A30 = "zebra" [General]
++ S1!A31 = "źrebię" [General]
++ S1!A32 = "żaba" [General]
++ S1!A4 = "10" [General] prefix
++ S1!A5 = "-5" [General] prefix
++ S1!A6 = "9" [General] prefix
++ S1!A7 = "-a" [General]
++ S1!A8 = "a_b" [General]
++ S1!A9 = "a1" [General]
++ S1!B10 = 1 [General] "1"
++ S1!B11 = 1 [General] "1"
++ S1!B12 = #N/A [General]
++ S1!B13 = 7 [General] "7"
++ S1!B14 = 7 [General] "7"
++ S1!B15 = TRUE [General]
++ S1!B16 = 2 [General] "2"
++ S1!B17 = 2 [General] "2"
++ S1!B18 = 2 [General] "2"
++ S1!B2 = 10 [General] "10"
++ S1!B23 = 3 [General] "3"
++ S1!B25 = 5 [General] "5"
++ S1!B3 = 1 [General] "1"
++ S1!B30 = "tekst" [General]
++ S1!B31 = -1 [General] "-1"
++ S1!B33 = 4 [General] "4"
++ S1!B4 = 11 [General] "11"
++ S1!B5 = 1 [General] "1"
++ S1!B6 = 9 [General] "9"
++ S1!B7 = 1 [General] "1"
++ S1!B8 = 1 [General] "1"
++ S1!B9 = 1 [General] "1"
++ S1!C13 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C14 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C15 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C23 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C25 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C30 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C31 = "abc" [General]
++ S1!C32 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!D10 = =B10*2 -> 2 [General] "2"
++ S1!D11 = =B11*2 -> 2 [General] "2"
++ S1!D12 = =B12*2 -> #N/A [General]
++ S1!D13 = =B13*2 -> 14 [General] "14"
++ S1!D14 = =B14*2 -> 14 [General] "14"
++ S1!D15 = =B15*2 -> 2 [General] "2"
++ S1!D16 = =B16*2 -> 4 [General] "4"
++ S1!D17 = =B17*2 -> 4 [General] "4"
++ S1!D18 = =B18*2 -> 4 [General] "4"
++ S1!D2 = =B2*2 -> 20 [General] "20"
++ S1!D23 = =B23*2 -> 6 [General] "6"
++ S1!D25 = =B25*2 -> 10 [General] "10"
++ S1!D3 = =B3*2 -> 2 [General] "2"
++ S1!D30 = =B30*2 -> #VALUE! [General]
++ S1!D31 = =B31*2 -> -2 [General] "-2"
++ S1!D32 = =B32*2 -> 0 [General] "0"
++ S1!D33 = =B33*2 -> 8 [General] "8"
++ S1!D4 = =B4*2 -> 22 [General] "22"
++ S1!D5 = =B5*2 -> 2 [General] "2"
++ S1!D6 = =B6*2 -> 18 [General] "18"
++ S1!D8 = =B8*2 -> 2 [General] "2"
++ S1!D9 = =B9*2 -> 2 [General] "2"
+> sort	A1:D33	1	0	1	A1	2	
+- S1!B2
+- S1!C13
+- S1!C14
+- S1!C15
+- S1!C23
+- S1!C25
+- S1!C30
+- S1!C31
+- S1!C32
++ S1!A10 = "Ł" [General]
++ S1!A11 = "Lódź" [General]
++ S1!A12 = "é" [General]
++ S1!A13 = "e" [General]
++ S1!A14 = "ć" [General]
++ S1!A15 = "cz" [General]
++ S1!A16 = "co-op" [General]
++ S1!A18 = "co op" [General]
++ S1!A19 = "ąb" [General]
++ S1!A2 = "żaba" [General]
++ S1!A20 = "ab" [General]
++ S1!A21 = "Ab" [General]
++ S1!A22 = "aB" [General]
++ S1!A23 = "a2" [General]
++ S1!A24 = "a10" [General]
++ S1!A25 = "a1" [General]
++ S1!A26 = "a_b" [General]
++ S1!A27 = "-a" [General]
++ S1!A28 = "9" [General] prefix
++ S1!A29 = "-5" [General] prefix
++ S1!A3 = "źrebię" [General]
++ S1!A30 = "10" [General] prefix
++ S1!A31 = "#x" [General]
++ S1!A32 = 10 [General] "10"
++ S1!A4 = "zebra" [General]
++ S1!A5 = "ß" [General]
++ S1!A6 = "ss" [General]
++ S1!A7 = "ó" [General]
++ S1!A8 = "o" [General]
++ S1!A9 = "łódź" [General]
++ S1!B11 = 3 [General] "3"
++ S1!B12 = 1 [General] "1"
++ S1!B13 = 1 [General] "1"
++ S1!B14 = 1 [General] "1"
++ S1!B15 = 1 [General] "1"
++ S1!B19 = TRUE [General]
++ S1!B20 = #N/A [General]
++ S1!B21 = 7 [General] "7"
++ S1!B22 = 7 [General] "7"
++ S1!B23 = 1 [General] "1"
++ S1!B25 = 1 [General] "1"
++ S1!B28 = 9 [General] "9"
++ S1!B3 = -1 [General] "-1"
++ S1!B30 = 11 [General] "11"
++ S1!B31 = 1 [General] "1"
++ S1!B32 = 10 [General] "10"
++ S1!B4 = "tekst" [General]
++ S1!B6 = 1 [General] "1"
++ S1!B9 = 5 [General] "5"
++ S1!C11 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C19 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C2 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!C21 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C22 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C3 = "abc" [General]
++ S1!C4 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C9 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!D11 = =B11*2 -> 6 [General] "6"
++ S1!D12 = =B12*2 -> 2 [General] "2"
++ S1!D13 = =B13*2 -> 2 [General] "2"
++ S1!D14 = =B14*2 -> 2 [General] "2"
++ S1!D2 = =B2*2 -> 0 [General] "0"
++ S1!D20 = =B20*2 -> #N/A [General]
++ S1!D21 = =B21*2 -> 14 [General] "14"
++ S1!D22 = =B22*2 -> 14 [General] "14"
++ S1!D23 = =B23*2 -> 2 [General] "2"
++ S1!D25 = =B25*2 -> 2 [General] "2"
++ S1!D28 = =B28*2 -> 18 [General] "18"
++ S1!D3 = =B3*2 -> -2 [General] "-2"
++ S1!D30 = =B30*2 -> 22 [General] "22"
++ S1!D31 = =B31*2 -> 2 [General] "2"
++ S1!D32 = =B32*2 -> 20 [General] "20"
++ S1!D4 = =B4*2 -> #VALUE! [General]
++ S1!D6 = =B6*2 -> 2 [General] "2"
++ S1!D9 = =B9*2 -> 10 [General] "10"
+> sort	A1:D33	1	1	1	A1	1	
+- S1!B32
+- S1!C11
+- S1!C19
+- S1!C2
+- S1!C21
+- S1!C22
+- S1!C3
+- S1!C4
+- S1!C9
++ S1!A10 = "a10" [General]
++ S1!A11 = "a2" [General]
++ S1!A12 = "ab" [General]
++ S1!A13 = "aB" [General]
++ S1!A14 = "Ab" [General]
++ S1!A15 = "ąb" [General]
++ S1!A16 = "co op" [General]
++ S1!A18 = "co-op" [General]
++ S1!A19 = "cz" [General]
++ S1!A2 = 10 [General] "10"
++ S1!A20 = "ć" [General]
++ S1!A21 = "e" [General]
++ S1!A22 = "é" [General]
++ S1!A23 = "Lódź" [General]
++ S1!A24 = "Ł" [General]
++ S1!A25 = "łódź" [General]
++ S1!A26 = "o" [General]
++ S1!A27 = "ó" [General]
++ S1!A28 = "ß" [General]
++ S1!A29 = "ss" [General]
++ S1!A3 = "#x" [General]
++ S1!A30 = "zebra" [General]
++ S1!A31 = "źrebię" [General]
++ S1!A32 = "żaba" [General]
++ S1!A4 = "10" [General] prefix
++ S1!A5 = "-5" [General] prefix
++ S1!A6 = "9" [General] prefix
++ S1!A7 = "-a" [General]
++ S1!A8 = "a_b" [General]
++ S1!A9 = "a1" [General]
++ S1!B11 = 1 [General] "1"
++ S1!B12 = #N/A [General]
++ S1!B13 = 7 [General] "7"
++ S1!B14 = 7 [General] "7"
++ S1!B15 = TRUE [General]
++ S1!B19 = 1 [General] "1"
++ S1!B2 = 10 [General] "10"
++ S1!B20 = 1 [General] "1"
++ S1!B21 = 1 [General] "1"
++ S1!B22 = 1 [General] "1"
++ S1!B23 = 3 [General] "3"
++ S1!B25 = 5 [General] "5"
++ S1!B28 = 1 [General] "1"
++ S1!B3 = 1 [General] "1"
++ S1!B30 = "tekst" [General]
++ S1!B31 = -1 [General] "-1"
++ S1!B4 = 11 [General] "11"
++ S1!B6 = 9 [General] "9"
++ S1!B9 = 1 [General] "1"
++ S1!C13 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C14 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C15 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C23 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C25 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C30 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C31 = "abc" [General]
++ S1!C32 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!D11 = =B11*2 -> 2 [General] "2"
++ S1!D12 = =B12*2 -> #N/A [General]
++ S1!D13 = =B13*2 -> 14 [General] "14"
++ S1!D14 = =B14*2 -> 14 [General] "14"
++ S1!D2 = =B2*2 -> 20 [General] "20"
++ S1!D20 = =B20*2 -> 2 [General] "2"
++ S1!D21 = =B21*2 -> 2 [General] "2"
++ S1!D22 = =B22*2 -> 2 [General] "2"
++ S1!D23 = =B23*2 -> 6 [General] "6"
++ S1!D25 = =B25*2 -> 10 [General] "10"
++ S1!D28 = =B28*2 -> 2 [General] "2"
++ S1!D3 = =B3*2 -> 2 [General] "2"
++ S1!D30 = =B30*2 -> #VALUE! [General]
++ S1!D31 = =B31*2 -> -2 [General] "-2"
++ S1!D32 = =B32*2 -> 0 [General] "0"
++ S1!D4 = =B4*2 -> 22 [General] "22"
++ S1!D6 = =B6*2 -> 18 [General] "18"
++ S1!D9 = =B9*2 -> 2 [General] "2"
+> sort	A1:D33	1	0	1	B1	1	
+- S1!A23
+- S1!B33
+- S1!C13
+- S1!C14
+- S1!C15
+- S1!C23
+- S1!C32
++ S1!A10 = "cz" [General]
++ S1!A11 = "ć" [General]
++ S1!A12 = "e" [General]
++ S1!A13 = "é" [General]
++ S1!A14 = "Ł" [General]
++ S1!A15 = "o" [General]
++ S1!A16 = "ó" [General]
++ S1!A17 = "ß" [General]
++ S1!A18 = "ss" [General]
++ S1!A19 = "co op" [General]
++ S1!A2 = "źrebię" [General]
++ S1!A20 = "coop" [General]
++ S1!A21 = "co-op" [General]
++ S1!A22 = "Lódź" [General]
++ S1!A24 = "łódź" [General]
++ S1!A25 = "aB" [General]
++ S1!A26 = "Ab" [General]
++ S1!A27 = "9" [General] prefix
++ S1!A28 = 10 [General] "10"
++ S1!A29 = "10" [General] prefix
++ S1!A31 = "ąb" [General]
++ S1!A32 = "ab" [General]
++ S1!A33 = "żaba" [General]
++ S1!A4 = "-5" [General] prefix
++ S1!A5 = "-a" [General]
++ S1!A6 = "a_b" [General]
++ S1!A7 = "a1" [General]
++ S1!A8 = "a10" [General]
++ S1!A9 = "a2" [General]
++ S1!B12 = 1 [General] "1"
++ S1!B13 = 1 [General] "1"
++ S1!B14 = 1 [General] "1"
++ S1!B15 = 1 [General] "1"
++ S1!B16 = 1 [General] "1"
++ S1!B17 = 1 [General] "1"
++ S1!B18 = 1 [General] "1"
++ S1!B19 = 2 [General] "2"
++ S1!B2 = -1 [General] "-1"
++ S1!B20 = 2 [General] "2"
++ S1!B21 = 2 [General] "2"
++ S1!B22 = 3 [General] "3"
++ S1!B23 = 4 [General] "4"
++ S1!B24 = 5 [General] "5"
++ S1!B25 = 7 [General] "7"
++ S1!B26 = 7 [General] "7"
++ S1!B27 = 9 [General] "9"
++ S1!B28 = 10 [General] "10"
++ S1!B29 = 11 [General] "11"
++ S1!B31 = TRUE [General]
++ S1!B32 = #N/A [General]
++ S1!B4 = 1 [General] "1"
++ S1!B6 = 1 [General] "1"
++ S1!C2 = "abc" [General]
++ S1!C22 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C24 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C25 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C26 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C31 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C33 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!D12 = =B12*2 -> 2 [General] "2"
++ S1!D13 = =B13*2 -> 2 [General] "2"
++ S1!D14 = =B14*2 -> 2 [General] "2"
++ S1!D16 = =B16*2 -> 2 [General] "2"
++ S1!D17 = =B17*2 -> 2 [General] "2"
++ S1!D18 = =B18*2 -> 2 [General] "2"
++ S1!D19 = =B19*2 -> 4 [General] "4"
++ S1!D2 = =B2*2 -> -2 [General] "-2"
++ S1!D20 = =B20*2 -> 4 [General] "4"
++ S1!D21 = =B21*2 -> 4 [General] "4"
++ S1!D22 = =B22*2 -> 6 [General] "6"
++ S1!D23 = =B23*2 -> 8 [General] "8"
++ S1!D24 = =B24*2 -> 10 [General] "10"
++ S1!D25 = =B25*2 -> 14 [General] "14"
++ S1!D26 = =B26*2 -> 14 [General] "14"
++ S1!D27 = =B27*2 -> 18 [General] "18"
++ S1!D28 = =B28*2 -> 20 [General] "20"
++ S1!D29 = =B29*2 -> 22 [General] "22"
++ S1!D31 = =B31*2 -> 2 [General] "2"
++ S1!D32 = =B32*2 -> #N/A [General]
++ S1!D33 = =B33*2 -> 0 [General] "0"
++ S1!D4 = =B4*2 -> 2 [General] "2"
++ S1!D6 = =B6*2 -> 2 [General] "2"
+> sort	A1:D33	1	0	1	B1	2		A1	1	
+- S1!A11
+- S1!C2
+- S1!C22
+- S1!C24
+- S1!C25
+- S1!C26
+- S1!C30
+- S1!C31
++ S1!A10 = "łódź" [General]
++ S1!A12 = "Lódź" [General]
++ S1!A13 = "co op" [General]
++ S1!A14 = "coop" [General]
++ S1!A15 = "co-op" [General]
++ S1!A16 = "#x" [General]
++ S1!A17 = "-5" [General] prefix
++ S1!A18 = "-a" [General]
++ S1!A19 = "a_b" [General]
++ S1!A2 = "ab" [General]
++ S1!A20 = "a1" [General]
++ S1!A21 = "a10" [General]
++ S1!A22 = "a2" [General]
++ S1!A23 = "cz" [General]
++ S1!A24 = "ć" [General]
++ S1!A25 = "e" [General]
++ S1!A26 = "é" [General]
++ S1!A27 = "Ł" [General]
++ S1!A28 = "o" [General]
++ S1!A29 = "ó" [General]
++ S1!A3 = "ąb" [General]
++ S1!A30 = "ß" [General]
++ S1!A31 = "ss" [General]
++ S1!A32 = "źrebię" [General]
++ S1!A4 = "zebra" [General]
++ S1!A5 = "10" [General] prefix
++ S1!A6 = 10 [General] "10"
++ S1!A7 = "9" [General] prefix
++ S1!A8 = "aB" [General]
++ S1!A9 = "Ab" [General]
++ S1!B10 = 5 [General] "5"
++ S1!B11 = 4 [General] "4"
++ S1!B12 = 3 [General] "3"
++ S1!B13 = 2 [General] "2"
++ S1!B14 = 2 [General] "2"
++ S1!B15 = 2 [General] "2"
++ S1!B19 = 1 [General] "1"
++ S1!B2 = #N/A [General]
++ S1!B20 = 1 [General] "1"
++ S1!B21 = 1 [General] "1"
++ S1!B22 = 1 [General] "1"
++ S1!B23 = 1 [General] "1"
++ S1!B24 = 1 [General] "1"
++ S1!B25 = 1 [General] "1"
++ S1!B26 = 1 [General] "1"
++ S1!B27 = 1 [General] "1"
++ S1!B28 = 1 [General] "1"
++ S1!B29 = 1 [General] "1"
++ S1!B3 = TRUE [General]
++ S1!B30 = 1 [General] "1"
++ S1!B31 = 1 [General] "1"
++ S1!B32 = -1 [General] "-1"
++ S1!B4 = "tekst" [General]
++ S1!B5 = 11 [General] "11"
++ S1!B6 = 10 [General] "10"
++ S1!B7 = 9 [General] "9"
++ S1!B8 = 7 [General] "7"
++ S1!B9 = 7 [General] "7"
++ S1!C10 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C12 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C3 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C32 = "abc" [General]
++ S1!C4 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C8 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C9 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!D10 = =B10*2 -> 10 [General] "10"
++ S1!D11 = =B11*2 -> 8 [General] "8"
++ S1!D12 = =B12*2 -> 6 [General] "6"
++ S1!D13 = =B13*2 -> 4 [General] "4"
++ S1!D14 = =B14*2 -> 4 [General] "4"
++ S1!D15 = =B15*2 -> 4 [General] "4"
++ S1!D19 = =B19*2 -> 2 [General] "2"
++ S1!D2 = =B2*2 -> #N/A [General]
++ S1!D20 = =B20*2 -> 2 [General] "2"
++ S1!D21 = =B21*2 -> 2 [General] "2"
++ S1!D22 = =B22*2 -> 2 [General] "2"
++ S1!D23 = =B23*2 -> 2 [General] "2"
++ S1!D24 = =B24*2 -> 2 [General] "2"
++ S1!D25 = =B25*2 -> 2 [General] "2"
++ S1!D26 = =B26*2 -> 2 [General] "2"
++ S1!D27 = =B27*2 -> 2 [General] "2"
++ S1!D28 = =B28*2 -> 2 [General] "2"
++ S1!D29 = =B29*2 -> 2 [General] "2"
++ S1!D30 = =B30*2 -> 2 [General] "2"
++ S1!D32 = =B32*2 -> -2 [General] "-2"
++ S1!D4 = =B4*2 -> #VALUE! [General]
++ S1!D5 = =B5*2 -> 22 [General] "22"
++ S1!D6 = =B6*2 -> 20 [General] "20"
++ S1!D7 = =B7*2 -> 18 [General] "18"
++ S1!D8 = =B8*2 -> 14 [General] "14"
++ S1!D9 = =B9*2 -> 14 [General] "14"
+> sort	A1:D33	1	0	1	C1	1		B1	2	
+- S1!A14
+- S1!B8
+- S1!C10
+- S1!C12
+- S1!C32
+- S1!C33
++ S1!A10 = "ab" [General]
++ S1!A11 = "10" [General] prefix
++ S1!A12 = 10 [General] "10"
++ S1!A13 = "9" [General] prefix
++ S1!A15 = "co op" [General]
++ S1!A16 = "coop" [General]
++ S1!A17 = "co-op" [General]
++ S1!A18 = "#x" [General]
++ S1!A19 = "-5" [General] prefix
++ S1!A2 = "aB" [General]
++ S1!A20 = "-a" [General]
++ S1!A21 = "a_b" [General]
++ S1!A22 = "a1" [General]
++ S1!A23 = "a10" [General]
++ S1!A24 = "a2" [General]
++ S1!A25 = "cz" [General]
++ S1!A26 = "ć" [General]
++ S1!A27 = "e" [General]
++ S1!A28 = "é" [General]
++ S1!A29 = "Ł" [General]
++ S1!A3 = "Ab" [General]
++ S1!A30 = "o" [General]
++ S1!A31 = "ó" [General]
++ S1!A32 = "ß" [General]
++ S1!A33 = "ss" [General]
++ S1!A5 = "Lódź" [General]
++ S1!A6 = "ąb" [General]
++ S1!A7 = "łódź" [General]
++ S1!A8 = "żaba" [General]
++ S1!A9 = "źrebię" [General]
++ S1!B10 = #N/A [General]
++ S1!B11 = 11 [General] "11"
++ S1!B12 = 10 [General] "10"
++ S1!B13 = 9 [General] "9"
++ S1!B14 = 4 [General] "4"
++ S1!B16 = 2 [General] "2"
++ S1!B17 = 2 [General] "2"
++ S1!B2 = 7 [General] "7"
++ S1!B3 = 7 [General] "7"
++ S1!B32 = 1 [General] "1"
++ S1!B33 = 1 [General] "1"
++ S1!B5 = 3 [General] "3"
++ S1!B6 = TRUE [General]
++ S1!B7 = 5 [General] "5"
++ S1!B9 = -1 [General] "-1"
++ S1!C2 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C3 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C5 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C6 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C7 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C8 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!C9 = "abc" [General]
++ S1!D10 = =B10*2 -> #N/A [General]
++ S1!D11 = =B11*2 -> 22 [General] "22"
++ S1!D12 = =B12*2 -> 20 [General] "20"
++ S1!D13 = =B13*2 -> 18 [General] "18"
++ S1!D14 = =B14*2 -> 8 [General] "8"
++ S1!D16 = =B16*2 -> 4 [General] "4"
++ S1!D17 = =B17*2 -> 4 [General] "4"
++ S1!D2 = =B2*2 -> 14 [General] "14"
++ S1!D3 = =B3*2 -> 14 [General] "14"
++ S1!D32 = =B32*2 -> 2 [General] "2"
++ S1!D33 = =B33*2 -> 2 [General] "2"
++ S1!D5 = =B5*2 -> 6 [General] "6"
++ S1!D6 = =B6*2 -> 2 [General] "2"
++ S1!D7 = =B7*2 -> 10 [General] "10"
++ S1!D8 = =B8*2 -> 0 [General] "0"
++ S1!D9 = =B9*2 -> -2 [General] "-2"
+> fill	A3:A4	FFFF00
+> fill	A8	00FF00
+> ink	A6	FF0000
+> sort	A1:D33	1	0	1	A1	1	fill:FFFF00	A1	1	fill:00FF00	A1	2	ink:FF0000
+- S1!A13
+- S1!B4
+- S1!C9
++ S1!A10 = "10" [General] prefix
++ S1!A11 = 10 [General] "10"
++ S1!A12 = "9" [General] prefix
++ S1!A14 = "co op" [General]
++ S1!A15 = "coop" [General]
++ S1!A16 = "co-op" [General]
++ S1!A17 = "#x" [General]
++ S1!A18 = "-5" [General] prefix
++ S1!A19 = "-a" [General]
++ S1!A2 = "Ab" [General]
++ S1!A20 = "a_b" [General]
++ S1!A21 = "a1" [General]
++ S1!A22 = "a10" [General]
++ S1!A23 = "a2" [General]
++ S1!A24 = "cz" [General]
++ S1!A25 = "ć" [General]
++ S1!A26 = "e" [General]
++ S1!A27 = "é" [General]
++ S1!A28 = "Ł" [General]
++ S1!A29 = "o" [General]
++ S1!A3 = "zebra" [General]
++ S1!A30 = "ó" [General]
++ S1!A31 = "ß" [General]
++ S1!A33 = "ąb" [General]
++ S1!A4 = "żaba" [General]
++ S1!A5 = "aB" [General]
++ S1!A6 = "Lódź" [General]
++ S1!A8 = "źrebię" [General]
++ S1!A9 = "ab" [General]
++ S1!B10 = 11 [General] "11"
++ S1!B11 = 10 [General] "10"
++ S1!B12 = 9 [General] "9"
++ S1!B13 = 4 [General] "4"
++ S1!B14 = 2 [General] "2"
++ S1!B17 = 1 [General] "1"
++ S1!B3 = "tekst" [General]
++ S1!B33 = TRUE [General]
++ S1!B5 = 7 [General] "7"
++ S1!B6 = 3 [General] "3"
++ S1!B8 = -1 [General] "-1"
++ S1!B9 = #N/A [General]
++ S1!C2 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C3 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C33 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C4 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!C5 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C6 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C8 = "abc" [General]
++ S1!D10 = =B10*2 -> 22 [General] "22"
++ S1!D11 = =B11*2 -> 20 [General] "20"
++ S1!D12 = =B12*2 -> 18 [General] "18"
++ S1!D13 = =B13*2 -> 8 [General] "8"
++ S1!D14 = =B14*2 -> 4 [General] "4"
++ S1!D17 = =B17*2 -> 2 [General] "2"
++ S1!D3 = =B3*2 -> #VALUE! [General]
++ S1!D4 = =B4*2 -> 0 [General] "0"
++ S1!D5 = =B5*2 -> 14 [General] "14"
++ S1!D6 = =B6*2 -> 6 [General] "6"
++ S1!D8 = =B8*2 -> -2 [General] "-2"
++ S1!D9 = =B9*2 -> #N/A [General]
+> sort	A1:D33	1	0	1	A1	2	fill:FFFF00
+- S1!A11
+- S1!B2
+- S1!C7
+- S1!C8
++ S1!A10 = "9" [General] prefix
++ S1!A12 = "co op" [General]
++ S1!A13 = "coop" [General]
++ S1!A14 = "co-op" [General]
++ S1!A15 = "#x" [General]
++ S1!A16 = "-5" [General] prefix
++ S1!A17 = "-a" [General]
++ S1!A18 = "a_b" [General]
++ S1!A19 = "a1" [General]
++ S1!A2 = "żaba" [General]
++ S1!A20 = "a10" [General]
++ S1!A21 = "a2" [General]
++ S1!A22 = "cz" [General]
++ S1!A23 = "ć" [General]
++ S1!A24 = "e" [General]
++ S1!A25 = "é" [General]
++ S1!A26 = "Ł" [General]
++ S1!A27 = "o" [General]
++ S1!A28 = "ó" [General]
++ S1!A29 = "ß" [General]
++ S1!A3 = "aB" [General]
++ S1!A30 = "ss" [General]
++ S1!A31 = "ąb" [General]
++ S1!A32 = "Ab" [General]
++ S1!A33 = "zebra" [General]
++ S1!A4 = "Lódź" [General]
++ S1!A5 = "łódź" [General]
++ S1!A6 = "źrebię" [General]
++ S1!A7 = "ab" [General]
++ S1!A8 = "10" [General] prefix
++ S1!A9 = 10 [General] "10"
++ S1!B10 = 9 [General] "9"
++ S1!B11 = 4 [General] "4"
++ S1!B12 = 2 [General] "2"
++ S1!B13 = 2 [General] "2"
++ S1!B15 = 1 [General] "1"
++ S1!B16 = 1 [General] "1"
++ S1!B3 = 7 [General] "7"
++ S1!B31 = TRUE [General]
++ S1!B32 = 7 [General] "7"
++ S1!B33 = "tekst" [General]
++ S1!B4 = 3 [General] "3"
++ S1!B5 = 5 [General] "5"
++ S1!B6 = -1 [General] "-1"
++ S1!B7 = #N/A [General]
++ S1!B8 = 11 [General] "11"
++ S1!B9 = 10 [General] "10"
++ S1!C2 = 45417 [m/d/yyyy] "5.05.2024"
++ S1!C3 = 44229 [m/d/yyyy] "2.02.2021"
++ S1!C31 = 45293 [m/d/yyyy] "2.01.2024"
++ S1!C32 = 44594 [m/d/yyyy] "2.02.2022"
++ S1!C33 = 44927 [m/d/yyyy] "1.01.2023"
++ S1!C4 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C5 = 45352 [m/d/yyyy] "1.03.2024"
++ S1!C6 = "abc" [General]
++ S1!D10 = =B10*2 -> 18 [General] "18"
++ S1!D11 = =B11*2 -> 8 [General] "8"
++ S1!D12 = =B12*2 -> 4 [General] "4"
++ S1!D13 = =B13*2 -> 4 [General] "4"
++ S1!D15 = =B15*2 -> 2 [General] "2"
++ S1!D16 = =B16*2 -> 2 [General] "2"
++ S1!D2 = =B2*2 -> 0 [General] "0"
++ S1!D3 = =B3*2 -> 14 [General] "14"
++ S1!D32 = =B32*2 -> 14 [General] "14"
++ S1!D33 = =B33*2 -> #VALUE! [General]
++ S1!D4 = =B4*2 -> 6 [General] "6"
++ S1!D5 = =B5*2 -> 10 [General] "10"
++ S1!D6 = =B6*2 -> -2 [General] "-2"
++ S1!D7 = =B7*2 -> #N/A [General]
++ S1!D8 = =B8*2 -> 22 [General] "22"
++ S1!D9 = =B9*2 -> 20 [General] "20"
+> addsheet	F
++ ~sheets = S1|F
+> quiet	1
+> in	A1	d
+> in	B1	m
+> in	C1	f
+> number	A2	3
+> in	B2	mar
+> f	C2	=A2+$A$2
+> number	A3	1
+> in	B3	sty
+> f	C3	=A3+A$2
+> number	A4	2
+> in	B4	lut
+> f	C4	=SUM(A2:A4)
+> number	A5	5
+> in	B5	maj
+> f	C5	=A4
+> number	A6	4
+> in	B6	kwi
+> f	C6	=A6*10
+> quiet	0
++ F!A1 = "d" [General]
++ F!A2 = 3 [General] "3"
++ F!A3 = 1 [General] "1"
++ F!A4 = 2 [General] "2"
++ F!A5 = 5 [General] "5"
++ F!A6 = 4 [General] "4"
++ F!B1 = "m" [General]
++ F!B2 = "mar" [General]
++ F!B3 = "sty" [General]
++ F!B4 = "lut" [General]
++ F!B5 = "maj" [General]
++ F!B6 = "kwi" [General]
++ F!C1 = "f" [General]
++ F!C2 = =A2+$A$2 -> 6 [General] "6"
++ F!C3 = =A3+A$2 -> 4 [General] "4"
++ F!C4 = =SUM(A2:A4) -> 6 [General] "6"
++ F!C5 = =A4 -> 2 [General] "2"
++ F!C6 = =A6*10 -> 40 [General] "40"
+> f	E1	=A2
++ F!E1 = =A2 -> 3 [General] "3"
+> f	E2	=SUM(A2:A4)
++ F!E2 = =SUM(A2:A4) -> 6 [General] "6"
+> note	A3	n
++ F~note A3 = "n"
+> bold	A5	1
+> sort	A1:C6	1	0	1	A1	1	
+- F~note A3
++ F!A2 = 1 [General] "1"
++ F!A3 = 2 [General] "2"
++ F!A4 = 3 [General] "3"
++ F!A5 = 4 [General] "4"
++ F!A6 = 5 [General] "5"
++ F!B2 = "sty" [General]
++ F!B3 = "lut" [General]
++ F!B4 = "mar" [General]
++ F!B5 = "kwi" [General]
++ F!B6 = "maj" [General]
++ F!C2 = =A2+A$2 -> 2 [General] "2"
++ F!C3 = =SUM(A1:A3) -> 3 [General] "3"
++ F!C4 = =A4+$A$2 -> 4 [General] "4"
++ F!C5 = =A5*10 -> 40 [General] "40"
++ F!C6 = =A5 -> 4 [General] "4"
++ F!E1 = =A2 -> 1 [General] "1"
++ F~note A2 = "n"
+> sort	A1:C6	1	0	1	B1	1	list:sty;lut;mar;kwi;maj
+> sort	A1:C6	1	0	1	B1	1	
+- F~note A2
++ F!A2 = 4 [General] "4"
++ F!A4 = 5 [General] "5"
++ F!A5 = 3 [General] "3"
++ F!A6 = 1 [General] "1"
++ F!B2 = "kwi" [General]
++ F!B4 = "maj" [General]
++ F!B5 = "mar" [General]
++ F!B6 = "sty" [General]
++ F!C2 = =A2*10 -> 40 [General] "40"
++ F!C3 = =SUM(A1:A3) -> 6 [General] "6"
++ F!C4 = =A3 -> 2 [General] "2"
++ F!C5 = =A5+$A$2 -> 7 [General] "7"
++ F!C6 = =A6+A$2 -> 5 [General] "5"
++ F!E1 = =A2 -> 4 [General] "4"
++ F!E2 = =SUM(A2:A4) -> 11 [General] "11"
++ F~note A6 = "n"
+> sort	A2:C4	2	0	1	A2	2	
++ F!A2 = 5 [General] "5"
++ F!A3 = 4 [General] "4"
++ F!A4 = 2 [General] "2"
++ F!B2 = "maj" [General]
++ F!B3 = "kwi" [General]
++ F!B4 = "lut" [General]
++ F!C2 = =A1 -> "d" [General]
++ F!C3 = =A3*10 -> 40 [General] "40"
++ F!C4 = =SUM(A2:A4) -> 11 [General] "11"
++ F!C5 = =A5+$A$2 -> 8 [General] "8"
++ F!C6 = =A6+A$2 -> 6 [General] "6"
++ F!E1 = =A2 -> 5 [General] "5"
+> sort	A2:A6	2	0	1	A2	1	
+- F~note A6
++ F!A2 = 1 [General] "1"
++ F!A3 = 2 [General] "2"
++ F!A4 = 3 [General] "3"
++ F!A5 = 4 [General] "4"
++ F!A6 = 5 [General] "5"
++ F!C3 = =A3*10 -> 20 [General] "20"
++ F!C4 = =SUM(A2:A4) -> 6 [General] "6"
++ F!C5 = =A5+$A$2 -> 5 [General] "5"
++ F!E1 = =A2 -> 1 [General] "1"
++ F!E2 = =SUM(A2:A4) -> 6 [General] "6"
++ F~note A2 = "n"
+> hiderows	A3
++ F~hidden rows = 3
+> sort	A1:C6	1	0	1	A1	2	
+- F~note A2
++ F!A2 = 5 [General] "5"
++ F!A4 = 4 [General] "4"
++ F!A5 = 3 [General] "3"
++ F!A6 = 1 [General] "1"
++ F!B2 = "sty" [General]
++ F!B4 = "mar" [General]
++ F!B5 = "lut" [General]
++ F!B6 = "maj" [General]
++ F!C2 = =A2+A$2 -> 10 [General] "10"
++ F!C4 = =A4+$A$2 -> 9 [General] "9"
++ F!C5 = =SUM(A3:A5) -> 9 [General] "9"
++ F!C6 = =A5 -> 3 [General] "3"
++ F!E1 = =A2 -> 5 [General] "5"
++ F!E2 = =SUM(A2:A4) -> 11 [General] "11"
++ F~note A6 = "n"
+> showrows	A3
+- F~hidden rows
+> addsheet	L
++ ~sheets = S1|F|L
+> quiet	1
+> in	A1	x
+> in	B1	c
+> in	C1	a
+> in	D1	b
+> number	A2	1
+> number	B2	3
+> number	C2	1
+> number	D2	2
+> number	A3	2
+> f	B3	=B2*2
+> f	C3	=C2*2
+> f	D3	=D2*2
+> quiet	0
++ L!A1 = "x" [General]
++ L!A2 = 1 [General] "1"
++ L!A3 = 2 [General] "2"
++ L!B1 = "c" [General]
++ L!B2 = 3 [General] "3"
++ L!B3 = =B2*2 -> 6 [General] "6"
++ L!C1 = "a" [General]
++ L!C2 = 1 [General] "1"
++ L!C3 = =C2*2 -> 2 [General] "2"
++ L!D1 = "b" [General]
++ L!D2 = 2 [General] "2"
++ L!D3 = =D2*2 -> 4 [General] "4"
+> sort	B1:D3	2	0	2	B1	1	
++ L!B1 = "a" [General]
++ L!B2 = 1 [General] "1"
++ L!B3 = =B2*2 -> 2 [General] "2"
++ L!C1 = "b" [General]
++ L!C2 = 2 [General] "2"
++ L!C3 = =C2*2 -> 4 [General] "4"
++ L!D1 = "c" [General]
++ L!D2 = 3 [General] "3"
++ L!D3 = =D2*2 -> 6 [General] "6"
+> sort	B1:D3	2	0	2	B2	2	
++ L!B1 = "c" [General]
++ L!B2 = 3 [General] "3"
++ L!B3 = =B2*2 -> 6 [General] "6"
++ L!D1 = "a" [General]
++ L!D2 = 1 [General] "1"
++ L!D3 = =D2*2 -> 2 [General] "2"
+> merge	A5:B5	0
++ L~merged = A5:B5
+> sort	A1:D6	2	0	1	A1	1	
+! Ta operacja wymaga, aby wszystkie scalane komórki miały takie same rozmiary.
+> addsheet	T
++ ~sheets = S1|F|L|T
+> quiet	1
+> in	A1	n
+> f	A2	=1/0
+> in	A3	PRAWDA
+> in	A4	FAŁSZ
+> in	A5	a
+> number	A6	2
+> in	A8	#N/D
+> in	A9	2024-01-01
+> number	A10	-3
+> in	A12	b
+> quiet	0
++ T!A1 = "n" [General]
++ T!A10 = -3 [General] "-3"
++ T!A12 = "b" [General]
++ T!A2 = =1/0 -> #DIV/0! [General]
++ T!A3 = TRUE [General]
++ T!A4 = FALSE [General]
++ T!A5 = "a" [General]
++ T!A6 = 2 [General] "2"
++ T!A8 = #N/A [General]
++ T!A9 = 45292 [m/d/yyyy] "1.01.2024"
+> sort	A1:A12	1	0	1	A1	1	
+- T!A12
++ T!A10 = #N/A [General]
++ T!A2 = -3 [General] "-3"
++ T!A3 = 2 [General] "2"
++ T!A4 = 45292 [m/d/yyyy] "1.01.2024"
++ T!A6 = "b" [General]
++ T!A7 = FALSE [General]
++ T!A8 = TRUE [General]
++ T!A9 = =1/0 -> #DIV/0! [General]
+> sort	A1:A12	1	0	1	A1	2	
++ T!A10 = -3 [General] "-3"
++ T!A2 = =1/0 -> #DIV/0! [General]
++ T!A3 = #N/A [General]
++ T!A4 = TRUE [General]
++ T!A5 = FALSE [General]
++ T!A7 = "a" [General]
++ T!A8 = 45292 [m/d/yyyy] "1.01.2024"
++ T!A9 = 2 [General] "2"

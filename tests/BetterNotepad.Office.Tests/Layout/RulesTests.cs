@@ -313,6 +313,20 @@ public sealed class RulesTests
         Assert.Equal(Top + 5 * LineHeight, l.Line_("below").Top, Exact); // the empty paragraph with the section takes no room
     }
 
+    /// <summary>The spacing of a last line may hang over the edge of a column; that must not end the search for the shortest columns, wherever on the page they begin.</summary>
+    [Fact]
+    public void Columns_are_equally_long_wherever_they_begin()
+    {
+        const string wide = "<w:spacing w:line=\"360\" w:lineRule=\"auto\" w:after=\"0\"/>";
+        var two = $"<w:p><w:pPr>{Section("<w:cols w:num=\"2\" w:space=\"720\"/>", "<w:type w:val=\"continuous\"/>")}</w:pPr></w:p>";
+        for (var above = 1; above <= 25; above++)
+        {
+            var before = string.Concat(Enumerable.Range(0, above).Select(i => P("above", $"<w:spacing w:after=\"{i * 7}\"/>")));
+            var l = Of(before + $"<w:p><w:pPr>{Section("")}</w:pPr></w:p>" + string.Concat(Enumerable.Range(0, 10).Select(i => P("L" + i, wide))) + two + P("below"), Section(start: "<w:type w:val=\"continuous\"/>"));
+            Assert.Equal((above, 5), (above, l.Pages[0].Lines.Count(x => x.ToString().StartsWith('L') && x.Left < 200)));
+        }
+    }
+
     /// <summary>The rest of a paragraph that goes on in a column of another width gets lines of its own.</summary>
     [Fact]
     public void Nothing_is_lost_between_columns_of_different_width()

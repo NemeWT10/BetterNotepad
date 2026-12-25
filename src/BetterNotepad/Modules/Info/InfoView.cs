@@ -444,7 +444,7 @@ public sealed class InfoView : Grid, IDocumentView
     {
         if (MainWindow.Of(this) is not { } w || !File.Exists(Path)) return;
         var answer = await w.DialogLayer.Show(
-            Loc.T("info.stripTitle"), Loc.T("info.stripText", _doc.Title),
+            Loc.T("info.stripTitle"), Loc.T("info.stripText", _doc.Title) + (_report is { IsSigned: true } ? "\n\n" + Loc.T("info.stripSigned") : ""),
             [
                 new DialogButton("cancel", Loc.T("info.cancel"), DialogButtonKind.Ghost, IsCancel: true),
                 new DialogButton("strip", Loc.T("info.stripConfirm"), DialogButtonKind.Danger, IsDefault: true),

@@ -1,0 +1,82 @@
+# What the kinds of calls.txt stand for: "kind<TAB>choice<TAB>choice…"; "@kind" takes over the choices of another one. "awkward" is given instead of what belongs there.
+awkward	Data!L1	"x"	""	"3"	"1,5"	"1.5"	TRUE	FALSE	#N/A	1/0	-1	0	1.7	1E+10	1E+300	-1E-300	Data!A1:A3	{1,2}	{1;2;3}		Data!C1:C10	Data!L1:L5	Data!B1	Data!C6	"2024-03-15"	"12:30"	Data!D1:F1	Data!B6	2^31	Dwa	NIEMA
+num	0	1	-1	2	3.7	-2.5	10	0.5	100	1E-10	12345.678	-0.5	1.5	2.5	7	1/3	-7.25	1000000	0.1+0.2	Data!A1	Data!A3	Data!A2	250	33.333	-100	1E+15	0.045	99.995	1.005	2.675
+unit1	0	1	-1	0.5	-0.5	0.975	0.05	1E-10	0.999999	1.5	Data!I1	0.3
+angle	0	1	PI()	PI()/2	PI()/6	-PI()/4	2*PI()	45	100	1E+5	-3	0.001	RADIANS(30)	134217727	1E+9
+pos	1	2	0.5	10	3.5	100	0.01	7	1000	25	1.7	0	-1	50000
+int	0	1	2	3	4	5	-1	-2	2.9	10	-3	1.2	7	20	65	255
+small	1	2	3	4	0	-1	2.7	5	6	10	12
+flag	TRUE	FALSE	0	1	TRUE	FALSE	2	"PRAWDA"	"x"	Data!K1
+ranges	Data!A1:A10	Data!D1:D10	Data!H1:H10	Data!C1:C10	Data!P1:P10	Data!A1:B10	Data!A3	Data!L1:L5	Data!A1:A5	Zakres	Data!K1:K10
+values	@ranges	1	2.5	"3"	TRUE	"x"	Data!B1	Data!K1	{1,2,3}	{1;"2";TRUE}	4	6	Dwa	Data!M8:M10	Data!M7	0	12	18	Data!L1
+arr	Data!A1:A10	Data!D1:D10	Data!H1:H10	Data!P1:P10	{1,2,3,4,5}	{5;3;8;1}	Data!A1:A5	Data!G1:G10	{3,3,1}	Data!A1:A10*2	7	Data!C1:C10	Data!D1:D10^2
+same	Data!A1:A10	Data!D1:D10	Data!H1:H10	Data!P1:P10	Data!G1:G10	Data!E1:E10	{1;2;3;4;5;6;7;8;9;11}	Data!H1:H10*Data!D1:D10	{2;4;8;17;30;66;130;250;520;1000}
+matrix	Data!S1:U3	Data!W1:Y3	{1,2;3,4}	{2,0;0,2}	{1,2,3;4,5,6}	{5}	Data!W1:Y4	{1;2;3}	{4,5,6}	Data!S1:U3+1
+coef	{1,-0.5,0.0417}	Data!A1:A5	{2}	{1;1;1;1}
+agg	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16	17	18	19	20	0
+roman	"XIV"	"mcmxcix"	""	"IIII"	"-X"	"XM"	"ABC"	"MMMMCM"	" X "	"VX"
+radix	2	8	10	16	36	3	1	37	7.9
+digits	"FF"	"101"	"zz"	"19"	""	"0xFF"	123	"-1"	"1.5"	"7"
+range	@ranges	Data!B1:B10	Data!F1:F10	Data!N1:N10	Data!A:A	'Ark 3'!A1:A5	Towar[Razem]
+crit	">5"	"<=7"	7	"7"	"<>7"	"apple*"	"=apple"	"*"	"?*"	"<>"	"="	""	"a~*b"	"a?b"	TRUE	"PRAWDA"	">c"	"<ł"	">=2024-01-01"	Data!A5	Data!B1	Data!L1	"1,5"	"łódź"	"#N/D"	#N/A	">0,1"	-3	"*an*"	"<>*a*"	"=7"	0	">-1"	"<>apple"	" >5"
+prob	0.5	0.1	0.95	0	1	0.025	0.999	1E-5	0.3333	1.5	-0.1	0.05	0.75
+df	1	2	5	10	30	3.9	0	100	7	12	250
+xs	Data!D1:D10	Data!A1:A10	{1,2,3}	Data!H1:H10
+ps	Data!I1:I10	{0.2,0.3,0.5}	Data!J1:J10	{0.5,0.6}
+text	"Ala ma kota"	"żółw"	""	"abc"	"  a   b  "	Data!B1	Data!B7	"JAN KOWALSKI-nowak"	"o'neil 2nd"	"12,5"	"12.5"	"1 234,5"	"15%"	"2024-03-15"	"12:30"	"a""b"	CHAR(160)&"x"	"😀x"	12.5	TRUE	Data!A1	Data!B6	"a,b;c"	"ßß"	"ǅ"	"1e3"	"15 mar 2024"	"aaa"
+numtext	"1 234,56"	"1.234,56"	"1,234.56"	""	"12%"	"3.5%%"	"1e3"	12.5	"-5"	"1,2,3"	"x"	" 7 "	"1.2.3"
+part	"a"	""	"b"	" "	","	"A"	"x"	"o"	"kot"	";"	1	"a?"	"*b"	"."	"~"	"aa"	{",",";"}
+any	1	"x"	TRUE	Data!A1	Data!B2	Data!L1	#N/A	0	""	Data!C1:C10	{1,2}	{"a";"b"}	1/0	3.5	FALSE	Data!M1	Data!A1:A3	45292	1E-20	1/3	1E+21
+code	"0"	"0,00"	"# ##0,00"	"0%"	"0,0%"	"rrrr-mm-dd"	"d mmmm rrrr"	"ddd"	"dddd"	"mmm"	"gg:mm"	"g:mm:ss"	"[g]:mm"	"0,00E+00"	"# ?/?"	"# ??/??"	"@"	""	"0;-0;zero;@"	"0,00;[Czerwony]-0,00"	"# ##0 zł"	"000"	"00-000"	"Standardowy"	"mm"	"m"	"rr"	"#"	"0,0##"	"""nr ""0"	"0,"	"# ##0"	"[>5]0,0;0"	"mm:ss,0"	"?0,0?"	"# ##0,00 zł;-# ##0,00 zł"	"mmmm"	"mmmmm"	"d.mm.rrrr gg:mm"	"0\x"	"*-0"	"_-0_-"	"##0,0E+0"	"0 0"	"0,00 "	"[mm]"	"[s]"
+regex	"[a-z]+"	"\d+"	"(a)(l)?"	"^A"	""	"("	"\w+"	"[ab]b?"	"."	"(?i)ala"	"\bk"	"x*"	"[ąćęłńóśźż]"
+key	5	7	8	"apple"	"BANANA"	"a*"	"zzz"	0	-3	22	"łódź"	TRUE	Data!D3	"7"	2.5	"b*"	Data!L1	"lis"	"ł"	1
+table	Data!D1:H10	Data!A1:B10	Data!B1:D10	Data!N1:P10	{1,"a";5,"b";9,"c"}	Towar	Data!E1:H10	Data!A:C
+wide	Data!A1:J10	{1,2,3;"a","b","c"}	Data!A5:H6	Data!1:3
+list	Data!D1:D10	Data!A1:A10	Data!B1:B10	Data!E1:E10	Data!N1:N10	Data!C1:C10	{1,5,9}	Data!H1:H10	Data!P1:P10	Data!K1:K10
+mtype	0	1	-1	0	1	-1	2
+smode	1	-1	2	-2	1	0
+order	1	-1	0	2
+range2	Data!A1:A10	Data!B1:B10	Data!A1:B5	Data!C1:C10	{3,1,2}	{1,2;3,4}	Data!N1:N10	Data!L1:L3	{"b";"a";"B";"a"}	Data!P1:P10	Data!H1:H10	Data!M1:M10	Data!K1:L10
+mask	Data!A1:A10>5	Data!K1:K10	{TRUE;FALSE;TRUE}	Data!B1:B10="apple"	{1,0,1}	Data!A1:A10	Data!C1:C10=1	{TRUE,FALSE}	Data!A1:A10>1000	TRUE
+line	Data!A1:A10	{1,2,3,4,5}	{1;2;3}	Data!B1:B7	7	Data!A1:B3
+lambda1	LAMBDA(x,x*2)	LAMBDA(x,IF(x>5,x,"m"))	LAMBDA(x,x&"!")	LAMBDA(a,b,a)	LAMBDA(x,{1,2})
+lambda2	LAMBDA(a,b,a+b)	LAMBDA(a,b,a&b)	LAMBDA(a,b,MAX(a,b))	LAMBDA(a,b,IF(b>3,a+1,a))	LAMBDA(a,a)
+row1	SUM	MAX	LAMBDA(r,SUM(r))	LAMBDA(r,INDEX(r,1))	LAMBDA(r,r)	COUNTA	LAMBDA(r,TEXTJOIN("-",TRUE,r))
+agg1	SUM	AVERAGE	COUNT	MAX	COUNTA	MEDIAN	LAMBDA(x,SUM(x)*2)	PERCENTOF	ARRAYTOTEXT	MIN
+gkey	Tab!A2:A6	Db!A2:A9	Data!K1:K10	Data!D1:D10	Db!A1:A9
+gval	Tab!B2:B6	Db!B2:B9	Data!A1:A10	Data!H1:H10	Db!E1:E9	Tab!B2:C6
+date	DATE(2024,1,31)	DATE(2024,2,29)	DATE(2023,2,28)	45292	45657.75	DATE(1999,12,31)	60	59	61	1	0	2	32.5	"2024-03-15"	"15.03.2024"	DATE(2000,2,29)	Data!F5	Data!F9	2958465	DATE(2024,6,30)	DATE(2025,1,1)	DATE(1900,3,1)	DATE(2024,12,30)
+dunit	"y"	"m"	"d"	"ym"	"md"	"yd"	"Y"	"x"
+dates	Data!F5:F8	DATE(2024,1,1)	{45292,45293}	Data!L1:L3	"2024-05-01"	Data!Q1:Q10
+dateb	DATE(2024,4,15)	DATE(2023,2,28)	DATE(2024,2,29)	DATE(2024,8,31)	DATE(2024,1,1)	DATE(2024,12,31)	DATE(2024,9,30)	45400.7	"2024-05-20"	DATE(2024,3,31)
+dates2	DATE(2024,12,31)	DATE(2025,3,1)	DATE(2024,10,15)	DATE(2025,2,28)	DATE(2024,9,30)	DATE(2025,4,14)
+datee	DATE(2027,8,31)	DATE(2030,2,28)	DATE(2025,11,15)	DATE(2034,4,15)	DATE(2025,1,31)	DATE(2028,2,29)	DATE(2024,12,15)	DATE(2026,6,30)
+datea	DATE(2023,11,15)	DATE(2024,1,31)	DATE(2023,8,31)	DATE(2022,2,28)	DATE(2024,2,29)	DATE(2021,6,30)
+fdates	Data!Q1:Q10	{39448,39508,39751}	Data!Q1:Q5
+flows	Data!G1:G10	{-100,60,70}	Data!G1:G5	{100,-50,-60}	{-1000,100,100}	Data!A1:A10
+basis	0	1	2	3	4	5	1.9
+freq	1	2	4	2	4	3	2.5
+wtype	1	2	3	11	12	13	14	15	16	17	21	0	4
+weekend	1	2	7	11	17	"0000011"	"1111111"	"0101010"	"000001"	0	8
+rate	0.05	5%/12	0.1	0	-0.05	0.0025	1	-1	0.2	1E-7	0.07
+rates	Data!J1:J10	{0.05,0.1}	0.1	Data!L1:L2	{0.09;0.11;0.1}
+nper	12	360	10	5	1	0	7.5	24	60
+money	-1000	1000	-250.5	0	200000	-5000	100	1
+price	95	100	102.5	99.875	0	1000	100
+bin	"1010"	"1111111111"	"2"	1	""	"0"	"10101010101"	"1000000000"
+hex	"FF"	"ff"	"FFFFFFFFFF"	"G"	10	""	"7FFFFFFFFF"	"FFFFFFFE00"	"1F"
+oct	"17"	"7777777777"	"8"	7	""	"4000000000"	"777"
+unit	"m"	"km"	"mi"	"ft"	"in"	"kg"	"g"	"lbm"	"C"	"F"	"K"	"l"	"gal"	"m^2"	"ha"	"J"	"kWh"	"cal"	"hr"	"day"	"sec"	"byte"	"kibit"	"m/s"	"mph"	"kn"	"Pa"	"psi"	"atm"	"x"	"KM"	"cm"	"ml"	"Rank"
+suffix	"i"	"j"	"I"	""
+cplx	"3+4i"	"1-i"	"i"	"-2,5i"	"0"	5	"3+4j"	"x"	""	"1,5e2+2i"	Data!O1	"-1-1i"	"2i+1"	" 1+i"
+db	Db!A1:E9	Db!A1:E9	Db!A1:E9	Db!A1:D5
+field	"Plon"	"zysk"	2	5	"Wysokość"	"brak"	0	"Drzewo"	6
+dbcrit	Db!G1:G2	Db!G1:G3	Db!G1:I2	Db!G1:J3	Db!H1:H2	Db!K1:K2	Db!G1:G4	Db!L1:L2	Db!G3:G4
+cellinfo	"row"	"col"	"address"	"contents"	"type"	"wiersz"	"adres"	"x"
+tv	0	1	-1	1234.567	-1234.567	0.5	0.049	1234567.891	-0.004	45366.5678	0.999988	12.345	1E+15	1E-7	59.5	60	99.995
+tc	"0"	"0,0"	"0,00"	"#"	"#,##"	"0,###"	"# ##0"	"# ##0,00"	"0%"	"0,00%"	"0,00E+00"	"0E+0"	"##0,0E+0"	"0,0,"	"# ##0  "	"# ?/?"	"# ??/??"	"?/?"	"# ?/8"	"# ??/100"	"00000"	"000-00-00"	"0""szt."""	"0 \z\ł"	"# ##0,00 zł"	"# ##0,00 ""zł"";[Czerwony]-# ##0,00 ""zł"""	"0;(0);""-"""	"0,0;-0,0;zero;@"	";;;"	"""tekst"""	"@"	"@@"	"Standardowy"	"General"	"[>100]""duże"";[<0]""minus"";""małe"""	"[Czerwony]0"	"[$€-x-euro2] # ##0,00"	"[$-415]d mmmm rrrr"	"[$-409]d mmmm rrrr"	"[$-407]dddd"	"*x0"	"_(0_)"	"?0,0??"	"0,00;"	"+0;-0;0"	"+# ##0,0"	"-0"	"a"	"0a"	"[Niebieski]"
+td	0	1	59	60	61	45366	45366.5678	0.5	0.999994	0.999995	45292.25	1.75	36526	45351.0416666667	2958465.9	-1	45657.999999
+tg	"rrrr-mm-dd"	"rr-m-d"	"dd.mm.rrrr"	"d mmm rrrr"	"d mmmm rrrr"	"dddd, d mmmm"	"ddd"	"dddd"	"mmm"	"mmmm"	"mmmmm"	"rrr"	"r"	"d"	"m"	"g:mm"	"gg:mm:ss"	"g:mm AM/PM"	"gg:mm a/p"	"[g]:mm:ss"	"[gg]:mm"	"[mm]:ss"	"[m]"	"[s]"	"[s],00"	"mm:ss"	"mm:ss,0"	"ss,00"	"gg:mm:ss,000"	"s"	"g"	"rrrr-mm-dd gg:mm"	"mm/dd/rrrr"	"m/d/rr g:mm"	"d-mmm-rr"	"""dnia"" d.mm.rrrr"	"mmmm rrrr"	"rrrr\r"	"dd mmmm rrrr ""r."""	"yyyy-mm-dd"	"hh:mm"	"e"	"b"	"bbbb"
+dt	"2024-03-15"	"15.03.2024"	"15-03-2024"	"15/03/2024"	"15.3.24"	"15.3"	"15 mar 2024"	"15 marca 2024"	"15 marzec 2024"	"mar 2024"	"marzec 2024"	"15 mar"	"3/15/2024"	"2024/3/15"	"2024.03.15"	"2024-13-01"	"30.02.2024"	"29.02.1900"	"28.02.1900"	"1900-01-01"	"31.12.1899"	"9999-12-31"	"1.1.29"	"1.1.30"	"1.1.00"	"2024-03-15 12:30"	"15.03.2024 12:30:45"	"12:30"	"12:30:45"	"25:00"	"9999:00"	"10000:00"	"12:60"	"12:5"	"12:30 PM"	"12:30 am"	"1 pm"	"0:00"	"24:00"	"12:30:45,5"	"12.30"	"mar 15, 2024"	"March 15, 2024"	"15 March 2024"	"pią 15.03.2024"	"15.03.2024 r."	"15,5"	"15.5"	"1 000"	"1 000,5"	"10 00"	"1.000"	"1,000"	"1,000.5"	"1.000,5"	" 5 "	"5-"	"-5"	"- 5"	"--5"	"+5"	"(5)"	"-(5)"	"5%"	"5 %"	"%5"	"-5%"	"(5%)"	"5%%"	"5 zł"	"5zł"	"5,50 zł"	"-5 zł"	"zł 5"	"5 PLN"	"$5"	"5 $"	"€5"	"5 €"	"£5"	"1e3"	"1E+3"	"1E-3"	"1e"	"1e400"	"1,5e2"	"0x10"	"1/2"	"1/3"	"0 1/2"	"1 1/2"	"-1 1/2"	"1 3/2"	"1 1/0"	"1 12/100"	"5 1/4%"	"TRUE"	"PRAWDA"	"prawda"	""	" "	","	"."	",5"	"5,"	"5."	"0,1,2"	"12345678901234567890"	"0,12345678901234567"	"٣"	"１２"	"½"	"1 2"	"1 234 567"	"1 23 456"	"1 234 5678"	"I"	"2024"	"13.2024"	"3.2024"	"03/2024"	"3-2024"	"5-3"	"3-5"	"32-5"	"5-32"	"2024-3"	"1-1-1"	"1-2-3-4"
+cmp	1	0	-1	"a"	"A"	"b"	""	"1"	TRUE	FALSE	Data!L1	#N/A	"ą"	"z"	"Ź"	"a-b"	"ab"	"_"	" "
+srt	{"co-op";"coop";"cop";"co op"}	{"a";"Ą";"ą";"b";"A";"B"}	{"ż";"ź";"z";"Z";"Ż";"Ź"}	{"ł";"l";"m";"Ł"}	{"1";2;"a";TRUE;FALSE;-1;"10";"9"}	{"a1";"a10";"a2";"a 1"}	{"ó";"o";"p";"Ó"}	{"-a";"a";"'a";"b";"_a"}	{"ć";"c";"d";"cz";"ch"}	{"é";"e";"f";"E"}	{"ss";"ß";"st"}	{"aa";"ab";"å";"b"}	{"x";#N/A;1;TRUE;"";"y"}	{"(a)";"a";"#1";"!";"~";"$"}

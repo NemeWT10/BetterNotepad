@@ -1,0 +1,23 @@
+# Formulas that lead back to themselves: interest on the average balance, once refused, once computed round after round.
+near Model!E1
+near Model!F1
+[Model]
+A1 ¦ Zysk brutto ¦ 1000
+A2 ¦ Stopa ¦ 0.1
+A3 ¦ Dług początkowy ¦ 5000
+A4 ¦ Odsetki ¦ =IF(D1=1,B2*(B3+B5)/2,0)
+A5 ¦ Dług końcowy ¦ =B3-(B1-B4)
+A6 ¦ Zysk netto ¦ =B1-B4
+D1 ¦ 0
+E1 ¦ =B5*2 ¦ =SUM(B1:B6)
+A8 ¦ Licznik ¦ 5
+--- the circle switched on, with iteration
+iterate ¦ 1 ¦ 100 ¦ 0.001
+set ¦ Model ¦ D1 ¦ n ¦ 1
+--- more exact
+iterate ¦ 1 ¦ 1000 ¦ 0.0000000001
+calcfull
+--- another rate
+set ¦ Model ¦ B2 ¦ n ¦ 0.2
+--- the circle switched off
+set ¦ Model ¦ D1 ¦ n ¦ 0

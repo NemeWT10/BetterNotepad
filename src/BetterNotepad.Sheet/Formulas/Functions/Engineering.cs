@@ -60,7 +60,7 @@ internal static class Units
         Add("energy", 1e-7, m, 1, "e");
         Add("energy", 4.184, m, 1, "c");
         Add("energy", 4.1868, m, 1, "cal");
-        Add("energy", 1.602176634e-19, m, 1, "eV", "ev");
+        Add("energy", 1.602176487e-19, m, 1, "eV", "ev");
         Add("energy", 2684519.537696173, n, 1, "HPh", "hh");
         Add("energy", 3600, m, 1, "Wh", "wh");
         Add("energy", 1.3558179483314, n, 1, "flb");
@@ -186,15 +186,16 @@ internal static partial class FunctionLibrary
         var rest = n < 0 ? n + half * 2 : n;
         do { s = "0123456789ABCDEF"[(int)(rest % radix)] + s; rest /= radix; }
         while (rest > 0);
-        if (n < 0 || !a.Has(placesAt)) return s;
+        if (!a.Has(placesAt)) return s;
+        // Negative numbers always take ten places, but the wish is checked all the same.
         var places = ev.Int(a, placesAt);
-        Need(places >= s.Length && places <= 10);
-        return s.PadLeft(places, '0');
+        Need(places is > 0 and <= 10 && (n < 0 || places >= s.Length));
+        return n < 0 ? s : s.PadLeft(places, '0');
     }
 
     private static void Bases(string name, int from, int to) => Scalar(name, 1, to == 10 ? 1 : 2, (ev, a) =>
     {
-        var n = from == 10 ? (long)Math.Floor(Bounded(ev.Number(a[0].Value))) : FromBase(ev, a, from);
+        var n = from == 10 ? (long)Math.Truncate(Bounded(ev.Number(a[0].Value))) : FromBase(ev, a, from);
         return to == 10 ? n : ToBase(ev, n, to, a, 1);
 
         static double Bounded(double x) => Math.Abs(x) < 1e15 ? x : throw new EvalError(CellError.Num);
@@ -210,7 +211,9 @@ internal static partial class FunctionLibrary
     private static void Shifts(string name, int direction) => Scalar(name, 2, 2, (ev, a) =>
     {
         double x = ev.Num(a, 0), by = Math.Truncate(ev.Num(a, 1)) * direction;
-        Need(x >= 0 && x < 281474976710656 && x == Math.Floor(x) && Math.Abs(by) <= 53);
+        Need(x >= 0 && x < 281474976710656 && x == Math.Floor(x));
+        if (x == 0) return 0.0;
+        Need(Math.Abs(by) <= 53);
         var r = by >= 0 ? x * Math.Pow(2, by) : Math.Floor(x / Math.Pow(2, -by));
         Need(r < 281474976710656);
         return r;
@@ -319,14 +322,16 @@ internal static partial class FunctionLibrary
             Scalar("BESSEL" + k, 2, 2, (ev, a) =>
             {
                 double x = ev.Num(a, 0), order = Math.Floor(ev.Num(a, 1));
-                Need(order >= 0 && order <= 100 && Math.Abs(x) <= 1000 && (k is 'I' or 'J' || x > 0));
+                Need(order >= 0);
+                if (k == 'K' && x > 750) return 0.0;
+                Need(order <= 100 && Math.Abs(x) <= 1000 && (k is 'I' or 'J' || x > 0));
                 return Checked(k switch { 'J' => Bessel.J(x, (int)order), 'I' => Bessel.I(x, (int)order), 'K' => Bessel.K(x, (int)order), _ => Bessel.Y(x, (int)order) });
             });
         }
 
         Scalar("COMPLEX", 2, 3, (ev, a) =>
         {
-            var suffix = ev.Str(a, 2, "i");
+            var suffix = a.Has(2) && ev.Str(a, 2) is { Length: > 0 } given ? given : "i";
             Args.Require(suffix is "i" or "j", CellError.Value);
             return WriteComplex(ev, new Complex(ev.Num(a, 0), ev.Num(a, 1)), suffix[0]);
         });

@@ -196,33 +196,8 @@ internal sealed class FakeWorkbook : ICellSource
 
     public bool Date1904 { get; set; }
 
-    /// <summary>The Polish separators and names Excel used for the recorded results.</summary>
-    private static readonly System.Globalization.CultureInfo Culture = new("pl-PL");
+    /// <summary>The settings of the Excel that gave the recorded results.</summary>
+    private static readonly SheetCulture Culture = SheetCulture.Polish with { GroupSeparator = " " };
 
-    /// <summary>Enough of Excel's number formats for the tests; the real ones have tests of their own.</summary>
-    public string FormatNumber(double value, string format)
-    {
-        if (format == "General") return value.ToString("R", Culture);
-        format = format.Replace("[Red]", "");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(format, "[ymdhs]", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-        {
-            var n = (System.Globalization.NumberFormatInfo)Culture.NumberFormat.Clone();
-            n.NumberGroupSeparator = " ";
-            return value.ToString(format, n);
-        }
-        var date = new DateTime(1899, 12, 30).AddDays(value);
-        var hours = format.Contains("[h]");
-        format = format.Replace("[h]", Math.Floor(value * 24 + 1e-9).ToString("0"));
-        return System.Text.RegularExpressions.Regex.Replace(format, "y+|m+|d+|h+|s+", t =>
-        {
-            var token = t.Value.ToLowerInvariant();
-            var minutes = token[0] == 'm' && hours;
-            hours = token[0] == 'h';
-            return token[0] switch
-            {
-                'y' => date.ToString(token.Length > 2 ? "yyyy" : "yy", Culture), 'm' when minutes => date.ToString("mm", Culture), 'm' => token.Length == 1 ? date.Month.ToString() : token.Length == 4 ? Culture.DateTimeFormat.GetMonthName(date.Month) : date.ToString(token.ToUpperInvariant(), Culture),
-                'd' => token.Length == 1 ? date.Day.ToString() : date.ToString(token, Culture), 'h' => date.Hour.ToString(new string('0', token.Length)), _ => date.Second.ToString(new string('0', token.Length)),
-            };
-        }, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-    }
+    public string? FormatNumber(double value, string format) => NumberFormats.Get(format).Format(value, Culture, Date1904) is { Overflow: false } shown ? shown.Text : null;
 }

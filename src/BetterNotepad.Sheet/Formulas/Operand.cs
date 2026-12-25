@@ -10,6 +10,18 @@ internal sealed class RefValue(params Area[] areas)
     public bool IsSingleCell => Areas.Length == 1 && Areas[0].Range.IsSingle;
 }
 
+/// <summary>
+/// What OFFSET and INDIRECT give for arrays of numbers or addresses: a reference (or an error) for each. A cell cannot show it, but
+/// SUBTOTAL, SUMIF or N work on one after another: SUMPRODUCT(SUBTOTAL(3,OFFSET(A2,ROW(A2:A9)-2,0))*…) counts what a filter lets through.
+/// </summary>
+internal sealed class RefGrid(Operand[,] cells)
+{
+    public Operand[,] Cells { get; } = cells;
+}
+
+/// <summary>HSTACK(SUM,COUNT): several functions for GROUPBY and PIVOTBY, side by side or below each other, perhaps with names for their headings.</summary>
+internal sealed record FunctionList(Lambda[] Items, bool Down, string[]? Names = null);
+
 /// <summary>Names bound by LET and LAMBDA.</summary>
 internal sealed class Scope(string name, Operand value, Scope? parent)
 {
@@ -23,6 +35,8 @@ internal sealed record Lambda(string[] Parameters, Node Body, Scope? Scope)
 {
     /// <summary>How many parameters must be given; the rest was written in brackets.</summary>
     public int Required { get; init; }
+    /// <summary>Written in a name of the whole workbook: the names in it are those of the workbook.</summary>
+    public bool OfBook { get; init; }
     /// <summary>A built-in function passed by its name instead of a body.</summary>
     public FunctionDef? BuiltIn { get; init; }
 }
@@ -36,6 +50,13 @@ internal readonly struct Operand
     public Operand(CellValue value) => Value = value;
     public Operand(RefValue reference) => _extra = reference;
     public Operand(Lambda lambda) => _extra = lambda;
+    public Operand(RefGrid grid) => _extra = grid;
+    /// <summary>A cell shows such a list as #CALC!.</summary>
+    public Operand(FunctionList functions)
+    {
+        _extra = functions;
+        Value = CellValue.Of(CellError.Calc);
+    }
 
     private Operand(object marker) => _extra = marker;
 
@@ -46,6 +67,8 @@ internal readonly struct Operand
 
     public RefValue? Ref => _extra as RefValue;
     public Lambda? Lambda => _extra as Lambda;
+    public RefGrid? Grid => _extra as RefGrid;
+    public FunctionList? Functions => _extra as FunctionList;
 
     public static implicit operator Operand(CellValue v) => new(v);
     public static implicit operator Operand(double v) => new(CellValue.Of(v));

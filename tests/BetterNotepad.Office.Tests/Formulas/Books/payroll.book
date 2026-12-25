@@ -1,0 +1,100 @@
+# Pay with social insurance, a tax threshold in the course of the year and a tax-free amount.
+[Stałe]
+A1 ¦ Emerytalna ¦ 0.0976
+A2 ¦ Rentowa ¦ 0.015
+A3 ¦ Chorobowa ¦ 0.0245
+A4 ¦ Zdrowotna ¦ 0.09
+A5 ¦ Koszty ¦ 250
+A6 ¦ Kwota zmniejszająca ¦ 300
+A8 ¦ Od dochodu ¦ Stawka
+A9 ¦ 0 ¦ 0.12
+A10 ¦ 120000 ¦ 0.32
+A12 ¦ Limit 30-krotności ¦ 234720
+name Emerytalna =Stałe!$B$1
+name Rentowa =Stałe!$B$2
+name Chorobowa =Stałe!$B$3
+name Składki =Emerytalna+Rentowa+Chorobowa
+name Progi =Stałe!$A$9:$B$10
+[Płace]
+A1 ¦ Pracownik ¦ Miesiąc ¦ Brutto ¦ Podstawa narast. ¦ ZUS ¦ Dochód ¦ Dochód narast. ¦ Zaliczka ¦ Zdrowotna ¦ Netto ¦ Próg
+A2 ¦ Anna Nowak ¦ 1 ¦ 9500
+A3 ¦ Anna Nowak ¦ 2 ¦ 9500
+A4 ¦ Anna Nowak ¦ 3 ¦ 9500
+A5 ¦ Anna Nowak ¦ 4 ¦ 9500
+A6 ¦ Anna Nowak ¦ 5 ¦ 9500
+A7 ¦ Anna Nowak ¦ 6 ¦ 9500
+A8 ¦ Anna Nowak ¦ 7 ¦ 9500
+A9 ¦ Anna Nowak ¦ 8 ¦ 9500
+A10 ¦ Anna Nowak ¦ 9 ¦ 9500
+A11 ¦ Anna Nowak ¦ 10 ¦ 9500
+A12 ¦ Anna Nowak ¦ 11 ¦ 9500
+A13 ¦ Anna Nowak ¦ 12 ¦ 9500
+A14 ¦ Jan Żak ¦ 1 ¦ 14800
+A15 ¦ Jan Żak ¦ 2 ¦ 14800
+A16 ¦ Jan Żak ¦ 3 ¦ 14800
+A17 ¦ Jan Żak ¦ 4 ¦ 14800
+A18 ¦ Jan Żak ¦ 5 ¦ 14800
+A19 ¦ Jan Żak ¦ 6 ¦ 14800
+A20 ¦ Jan Żak ¦ 7 ¦ 14800
+A21 ¦ Jan Żak ¦ 8 ¦ 14800
+A22 ¦ Jan Żak ¦ 9 ¦ 14800
+A23 ¦ Jan Żak ¦ 10 ¦ 14800
+A24 ¦ Jan Żak ¦ 11 ¦ 14800
+A25 ¦ Jan Żak ¦ 12 ¦ 14800
+A26 ¦ Ewa Lis ¦ 1 ¦ 23000
+A27 ¦ Ewa Lis ¦ 2 ¦ 23000
+A28 ¦ Ewa Lis ¦ 3 ¦ 23000
+A29 ¦ Ewa Lis ¦ 4 ¦ 23000
+A30 ¦ Ewa Lis ¦ 5 ¦ 23000
+A31 ¦ Ewa Lis ¦ 6 ¦ 23000
+A32 ¦ Ewa Lis ¦ 7 ¦ 23000
+A33 ¦ Ewa Lis ¦ 8 ¦ 23000
+A34 ¦ Ewa Lis ¦ 9 ¦ 23000
+A35 ¦ Ewa Lis ¦ 10 ¦ 23000
+A36 ¦ Ewa Lis ¦ 11 ¦ 23000
+A37 ¦ Ewa Lis ¦ 12 ¦ 23000
+A38 ¦ Piotr Ćwik ¦ 1 ¦ 4666
+A39 ¦ Piotr Ćwik ¦ 2 ¦ 4666
+A40 ¦ Piotr Ćwik ¦ 3 ¦ 4666
+A41 ¦ Piotr Ćwik ¦ 4 ¦ 4666
+A42 ¦ Piotr Ćwik ¦ 5 ¦ 4666
+A43 ¦ Piotr Ćwik ¦ 6 ¦ 4666
+A44 ¦ Piotr Ćwik ¦ 7 ¦ 4666
+A45 ¦ Piotr Ćwik ¦ 8 ¦ 4666
+A46 ¦ Piotr Ćwik ¦ 9 ¦ 4666
+A47 ¦ Piotr Ćwik ¦ 10 ¦ 4666
+A48 ¦ Piotr Ćwik ¦ 11 ¦ 4666
+A49 ¦ Piotr Ćwik ¦ 12 ¦ 4666
+fill D2:D49 =SUMIFS(C$2:C2,A$2:A2,A2)
+fill E2:E49 =ROUND(MAX(0,MIN(D2,Stałe!$B$12)-MIN(D2-C2,Stałe!$B$12))*(Emerytalna+Rentowa),2)+ROUND(C2*Chorobowa,2)
+fill F2:F49 =ROUND(C2-E2-Stałe!$B$5,0)
+fill G2:G49 =SUMIFS(F$2:F2,$A$2:$A2,$A2)
+fill H2:H49 =MAX(0,ROUND(IF(G2<=INDEX(Progi,2,1),F2*INDEX(Progi,1,2),IF(G2-F2>=INDEX(Progi,2,1),F2*INDEX(Progi,2,2),(INDEX(Progi,2,1)-(G2-F2))*INDEX(Progi,1,2)+(G2-INDEX(Progi,2,1))*INDEX(Progi,2,2)))-Stałe!$B$6,0))
+fill I2:I49 =ROUND((C2-E2)*Stałe!$B$4,2)
+fill J2:J49 =C2-E2-H2-I2
+fill K2:K49 =VLOOKUP(G2,Progi,2)
+M1 ¦ Pracownik ¦ Brutto ¦ Netto ¦ Podatek ¦ Miesiąc II progu ¦ Efektywnie ¦ Ranking
+M2 ¦ =UNIQUE(A2:A49)
+fill N2:N5 =SUMIF($A$2:$A$49,M2,$C$2:$C$49)
+fill O2:O5 =SUMIF($A$2:$A$49,M2,$J$2:$J$49)
+fill P2:P5 =SUMPRODUCT(($A$2:$A$49=M2)*$H$2:$H$49)
+fill Q2:Q5 =IFERROR(INDEX($B$2:$B$49,MATCH(1,INDEX(($A$2:$A$49=M2)*($K$2:$K$49>0.12),0),0)),"-")
+fill R2:R5 =ROUND(1-O2/N2,4)
+fill S2:S5 =RANK(O2,$O$2:$O$5)
+M7 ¦ Razem ¦ =SUM(N2:N5) ¦ =SUM(O2:O5) ¦ =SUM(P2:P5) ¦ =Składki
+M8 ¦ =TEXTJOIN("; ",TRUE,SORT(M2#)) ¦ =AVERAGE(J2:J49) ¦ =MEDIAN(J2:J49)
+--- a raise in July
+set ¦ Płace ¦ C8 ¦ n ¦ 13500
+set ¦ Płace ¦ C9 ¦ n ¦ 13500
+set ¦ Płace ¦ C10 ¦ n ¦ 13500
+--- a lower threshold
+set ¦ Stałe ¦ A10 ¦ n ¦ 85528
+--- another first rate
+set ¦ Stałe ¦ B9 ¦ n ¦ 0.17
+set ¦ Stałe ¦ B6 ¦ n ¦ 43.76
+--- somebody renamed
+set ¦ Płace ¦ A2 ¦ s ¦ Anna Kowalska
+--- a line without pay
+clear ¦ Płace ¦ C20
+--- the contributions renamed
+name ¦ Chorobowa ¦ =3/100

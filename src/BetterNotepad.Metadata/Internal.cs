@@ -228,6 +228,8 @@ internal static class FormatDetector
         if (n >= 3 && h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF) return MetadataFormat.Jpeg;
         if (n >= 8 && h[0] == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47 && h[4] == 0x0D && h[5] == 0x0A && h[6] == 0x1A && h[7] == 0x0A) return MetadataFormat.Png;
         if (n >= 12 && Bin.StartsWith(h, 0, "RIFF") && Bin.StartsWith(h, 8, "WEBP")) return MetadataFormat.WebP;
+        if (RtfProperties.Is(h)) return MetadataFormat.Rtf;
+        if (OdfProperties.IsFlat(h)) return MetadataFormat.FlatOdf;
         if (h.IndexOf("%PDF-"u8) >= 0) return MetadataFormat.Pdf;
         if (n >= 4 && h[0] == (byte)'P' && h[1] == (byte)'K' && (h[2] == 3 || h[2] == 5) && isOffice()) return MetadataFormat.Office;
         return MetadataFormat.Unknown;

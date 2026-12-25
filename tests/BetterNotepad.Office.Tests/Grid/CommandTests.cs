@@ -132,7 +132,7 @@ public sealed class CommandTests(Xunit.Abstractions.ITestOutputHelper output)
         for (var until = Environment.TickCount64 + 60000; color != 0xFFFF0000 && Environment.TickCount64 < until;)
         {
             GridHarness.Pump();
-            color = GridHarness.Pixel(GridHarness.Draw(h.View.Surface, 600, 400), (int)place.X + 20, (int)place.Y + 15);
+            color = GridHarness.Pixel(GridHarness.Draw(h.View.Surface, 600, 400), (int)(place.X + GridHarness.Px(20)), (int)(place.Y + GridHarness.Px(15)));
         }
         Assert.Equal(0xFFFF0000, color);
         h.Key(System.Windows.Input.Key.Delete);

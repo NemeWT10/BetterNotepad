@@ -1,4 +1,5 @@
 using BetterNotepad.Office.Drawing;
+using BetterNotepad.Sheet.Pivots;
 using BetterNotepad.Sheet.Storage;
 using BetterNotepad.Sheet.Wpf.Drawing;
 using BetterNotepad.Sheet.Wpf.Geometry;
@@ -190,15 +191,18 @@ internal sealed class SheetContent : ICellLooks, ICellProbe
             style = over.Style;
         }
         var button = ButtonOf(row, column, table);
+        byte fold = 0;
+        if (Sheet.Pivots.Count > 0) (button, fold) = PivotButtons(row, column, button);
+        if (fold > 0) style = CellMarks.WithFoldRoom(style, Book.Styles[styleId]);
         var note = Has(ref _notes, Sheet.Notes, n => (n.Cell.Row, n.Cell.Column), row, column);
         var comment = Has(ref _comments, Sheet.Comments, n => (n.Cell.Row, n.Cell.Column), row, column);
         var spark = SparkAt(row, column);
         // a formula giving "" shows nothing, but the text beside it stops there
         var silent = cell is { Kind: CellKind.Blank } b && Holds(b);
-        if (cell is null or { Kind: CellKind.Blank } && !silent && button == 0 && !note && !comment && spark is null && over is { Scale: null, Bar: null, Icon: null }
+        if (cell is null or { Kind: CellKind.Blank } && !silent && button == 0 && fold == 0 && !note && !comment && spark is null && over is { Scale: null, Bar: null, Icon: null }
             && style is { Fill.IsNone: true, Border.IsNone: true, Alignment.Horizontal: not HorizontalAlign.CenterContinuous }) return null;
 
-        var look = new CellPaint { Style = style, FilterButton = button, HasNote = note, HasComment = comment, ScaleColor = over.Scale, Icon = over.Icon, HideText = over.HideValue };
+        var look = new CellPaint { Style = style, FilterButton = button, FoldButton = fold, HasNote = note, HasComment = comment, ScaleColor = over.Scale, Icon = over.Icon, HideText = over.HideValue };
         if (over.Bar is { } bar) look.Bar = new BarPaint(bar.From, bar.To, bar.Axis ?? 0, bar.Color, bar.Border, bar.Gradient, bar.Negative != Sheet.View.RightToLeft, bar.Axis is null ? null
             : bar.AxisColor ?? Rgba.Black);
         if (spark is not null)
@@ -264,6 +268,18 @@ internal sealed class SheetContent : ICellLooks, ICellProbe
         foreach (var s in filter.Sorted)
             if (s.Column == column) return (byte)((s.Descending ? 4 : 3) + (filtered ? 2 : 0));
         return filtered ? (byte)2 : (byte)1;
+    }
+
+    /// <summary>The arrow of a field and the "+" or "-" of an item, when the cell is in a pivot table.</summary>
+    private (byte Filter, byte Fold) PivotButtons(int row, int column, byte plain)
+    {
+        var inside = false;
+        foreach (var p in Sheet.Pivots) inside |= p.Range.Contains(row, column);
+        if (!inside || Sheet.PivotCellAt(row, column) is not { } c) return (plain, 0);
+        var fold = c.Expanded switch { null => 0, false => 1, _ => 2 };
+        if (!c.HasFilterButton) return (plain, (byte)fold);
+        var sorted = c.Sorted switch { PivotSortOrder.Ascending => 3, PivotSortOrder.Descending => 4, _ => 0 };
+        return ((byte)(sorted > 0 ? sorted + (c.IsFiltered ? 2 : 0) : c.IsFiltered ? 2 : 1), (byte)fold);
     }
 
     /// <summary>A value or a formula.</summary>

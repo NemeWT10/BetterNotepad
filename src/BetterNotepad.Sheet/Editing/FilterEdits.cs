@@ -17,6 +17,7 @@ public sealed partial class WorkbookEditor
     /// </summary>
     public void ToggleFilter(Worksheet s, CellRange range) => Edit("Edit.Filter", s, () =>
     {
+        if (_guarded == s) throw new SheetEditException(EditError.Protected); // choosing in a filter that is there may be allowed, making one not
         if (s.TableAt(range.Top, range.Left) is { } t)
         {
             if (t.Filter is { } old)
@@ -99,6 +100,25 @@ public sealed partial class WorkbookEditor
     {
         if ((table is null ? s.Filter : table.Filter) is { } f) ApplyFilter(s, f, table?.Body ?? f.Range with { Top = f.Range.Top + 1 });
     });
+
+    /// <summary>
+    /// The parts of a range a filter does not hide: what is done to filtered cells is meant for those that are seen. Rows hidden by hand
+    /// count as seen, as in Excel.
+    /// </summary>
+    public static IReadOnlyList<CellRange> Shown(Worksheet s, CellRange r)
+    {
+        if (s.Filter?.IsActive != true && s.Tables.IndexOf(t => t.Filter?.IsActive == true) < 0) return [r];
+        List<CellRange> parts = [];
+        var top = r.Top;
+        for (var row = s.Store.NextRow(r.Top); row >= 0 && row <= r.Bottom; row = s.Store.NextRow(row + 1))
+        {
+            if (!s.Store.Properties(row).Has(RowFlags.Filtered)) continue;
+            if (row > top) parts.Add(r with { Top = top, Bottom = row - 1 });
+            top = row + 1;
+        }
+        if (top <= r.Bottom) parts.Add(top == r.Top ? r : r with { Top = top });
+        return parts;
+    }
 
     private void ShowFiltered(Worksheet s, CellRange r)
     {

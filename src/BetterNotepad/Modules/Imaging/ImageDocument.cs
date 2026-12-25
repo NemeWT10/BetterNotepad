@@ -428,7 +428,7 @@ public sealed class ImageDocument : Document, ISaveableDocument
         try
         {
             File.Copy(from, tmp, overwrite: true);
-            File.Move(tmp, to, overwrite: true);
+            FileUtil.MoveOver(tmp, to);
         }
         finally
         {

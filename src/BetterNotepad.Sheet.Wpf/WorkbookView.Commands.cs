@@ -7,15 +7,15 @@ namespace BetterNotepad.Sheet.Wpf;
 /// <summary>Commands only the ribbon and dialogs have: tables, rules, page setup, going to special cells.</summary>
 public sealed partial class WorkbookView
 {
-    public void ToggleAlignment(HorizontalAlign align) => Try(() => Editor.ToggleAlignment(Sheet!, Selected, Selection!.Active, align));
+    public void ToggleAlignment(HorizontalAlign align) => Try(() => Editor.ToggleAlignment(Sheet!, SelectedShown, Selection!.Active, align));
 
-    public void ChangeIndent(int by) => Try(() => Editor.ChangeIndent(Sheet!, Selected, by));
+    public void ChangeIndent(int by) => Try(() => Editor.ChangeIndent(Sheet!, SelectedShown, by));
 
     /// <summary>A named cell style ("Good", "Heading 1") for the selection.</summary>
     public void ApplyStyle(string name)
     {
         var i = _book?.Styles.Named.IndexOf(n => string.Equals(n.Name, name, StringComparison.OrdinalIgnoreCase)) ?? -1;
-        if (i >= 0) Try(() => Editor.ApplyNamedStyle(Sheet!, Selected, i));
+        if (i >= 0) Try(() => Editor.ApplyNamedStyle(Sheet!, SelectedShown, i));
     }
 
     public void HideSheet() => Try(() => Editor.SetVisibility(Sheet!, SheetVisibility.Hidden), cells: false);

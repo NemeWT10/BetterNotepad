@@ -91,7 +91,7 @@ internal static class SystemModule
         UpdateService.CleanupLeftovers(SysEnv.CurrentExe);
 
         Autostart.Sync(s.Autostart);
-        if (FileAssociations.IsRegistered && !SysEnv.SamePath(FileAssociations.RegisteredExe, SysEnv.EffectiveExe)) FileAssociations.Refresh();
+        if (FileAssociations.IsRegistered && (!SysEnv.SamePath(FileAssociations.RegisteredExe, SysEnv.EffectiveExe) || !FileAssociations.IsComplete)) FileAssociations.Refresh();
 
         ApplyTray(s);
         TrayStub.DropIcon(); // the light tray mode's icon, when the tray icon above did not take it over

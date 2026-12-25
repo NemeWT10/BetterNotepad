@@ -267,7 +267,9 @@ public sealed partial class CalcEngine : IEvaluationHost
         var templates = new Dictionary<object, ParsedFormula>(ReferenceEqualityComparer.Instance);
         if (_source.ForEachTemplate((sheet, row, column, template, text, templateRow, templateColumn) =>
             {
-                if (!templates.TryGetValue(template, out var parsed)) templates[template] = parsed = _cache.Get(text, templateRow, templateColumn);
+                ParsedFormula? parsed;
+                if (template is null) parsed = _cache.Get(text, row, column);
+                else if (!templates.TryGetValue(template, out parsed)) templates[template] = parsed = _cache.Get(text, templateRow, templateColumn);
                 // Where a reference would lie outside the sheet the formula really reads otherwise (#REF!).
                 if (parsed.Tree is not null && Leaves(parsed.ReadsOn(sheet, _collect), row, column) && _source.Formula(sheet, row, column) is { } own) parsed = _cache.Get(own, row, column);
                 Add(sheet, row, column, parsed, false);
@@ -411,9 +413,10 @@ public sealed partial class CalcEngine : IEvaluationHost
                     {
                         result.Volatile |= def.Volatile;
                         result.SeesHiddenRows |= def.Name is "SUBTOTAL" or "AGGREGATE";
+                        result.Unknown |= def.Name == "GETPIVOTDATA" && !_source.HasReadablePivots;
                     }
                     else if (_source.DefinedName(c.Name, sheet) is not null) Name(new NameNode(null, c.Name));
-                    else result.Unknown |= !IsBound(tree, c.Name);
+                    else if (c.Name != "TABLE") result.Unknown |= !IsBound(tree, c.Name);
                     foreach (var a in c.Arguments) work.Push(a);
                     break;
                 default:
@@ -427,7 +430,12 @@ public sealed partial class CalcEngine : IEvaluationHost
 
         void Range(RefInfo r, RefInfo? to)
         {
-            if (r.Book is not null || to?.Book is not null) { result.External = true; return; }
+            if (r.Book is not null || to?.Book is not null)
+            {
+                // Computed with what the file remembers; without that the result stays.
+                result.External |= to is not null || r.LastSheet is not null || !_source.KnowsLinked(r.Book!, r.Sheet);
+                return;
+            }
             if (r.Kind == RefKind.Invalid || to?.Kind == RefKind.Invalid) return;
             var first = r.Sheet is null ? sheet : _source.SheetIndex(r.Sheet);
             var last = r.LastSheet is null ? first : _source.SheetIndex(r.LastSheet);
@@ -441,6 +449,8 @@ public sealed partial class CalcEngine : IEvaluationHost
             if (_source.DefinedName(n.Name, on) is { } text)
             {
                 if (_evaluator.NameCache.Get(text) is { } inner) work.Push(inner);
+                // Inside of a name of the workbook another one may be meant.
+                if (_source.IsSheetName(n.Name, on) && _source.DefinedName(n.Name, -1) is { } common && _evaluator.NameCache.Get(common) is { } other) work.Push(other);
             }
             else if (_source.TableByName(n.Name) is { } table) whole.Add(table);
         }

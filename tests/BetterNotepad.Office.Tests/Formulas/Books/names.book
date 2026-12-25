@@ -1,0 +1,45 @@
+# Names of every kind: ranges, constants, formulas, relative ones, of one sheet, functions of one's own that call themselves.
+[Ark A]
+A1 ¦ 1 ¦ 2 ¦ 3
+A2 ¦ 4 ¦ 5 ¦ 6
+A3 ¦ 7 ¦ 8 ¦ 9
+name Dane ='Ark A'!$A$1:$C$3
+name Stała =10
+name Wzór =SUM(Dane)*Stała
+name Lewo ='Ark A'!A1
+name Silnia =LAMBDA(n,IF(n<=1,1,n*Silnia(n-1)))
+name Fib =LAMBDA(n,IF(n<3,1,Fib(n-1)+Fib(n-2)))
+name Odwróć =LAMBDA(t,IF(LEN(t)<=1,t,Odwróć(MID(t,2,LEN(t)))&LEFT(t,1)))
+name NWD =LAMBDA(a,b,IF(b=0,a,NWD(b,MOD(a,b))))
+name Suma3D =SUM('Ark A:Ark B'!$A$1)
+name Tekst ="zł"
+name Ostatni =INDEX('Ark A'!$A:$A,COUNTA('Ark A'!$A:$A))
+[Ark B]
+A1 ¦ 100
+A2 ¦ =Dane
+E1 ¦ =Stała ¦ =Wzór ¦ =SUM(Dane) ¦ =Silnia(6) ¦ =Fib(12) ¦ =Odwróć("zażółć") ¦ =NWD(84,36)
+E2 ¦ =Suma3D ¦ =Stała&" "&Tekst ¦ =INDEX(Dane,2,3) ¦ =ROWS(Dane)*COLUMNS(Dane) ¦ =MAP({1,2,3,4,5},LAMBDA(n,Silnia(n)))
+E3 ¦ =Ostatni ¦ =SUM(Dane Dane) ¦ =VLOOKUP(4,Dane,3,FALSE) ¦ =ISREF(Dane) ¦ =ISREF(Stała)
+E4 ¦ =Lewo ¦ =Lewo+1 ¦ =SUM(Lewo:F4)
+name ¦ Ark B!Stała ¦ =7
+E5 ¦ =Stała ¦ ='Ark A'!Stała ¦ =Wzór ¦ =NieMa ¦ =IFERROR(NieMa,"brak")
+[Ark C]
+A1 ¦ =Stała ¦ =Wzór ¦ ='Ark B'!Stała
+--- a constant changed
+name ¦ Stała ¦ =20
+--- a range that grew
+name ¦ Dane ¦ ='Ark A'!$A$1:$D$4
+set ¦ Ark A ¦ D4 ¦ n ¦ 50
+--- rows and columns put in before it
+insrows ¦ Ark A ¦ 1 ¦ 2
+inscols ¦ Ark A ¦ 1 ¦ 1
+--- a sheet renamed
+rename ¦ Ark A ¦ Źródło 1
+--- a function changed
+name ¦ Fib ¦ =Silnia
+--- a name comes into being
+name ¦ NieMa ¦ =42
+--- and goes
+delname ¦ NieMa
+--- the row a name points at is deleted
+delrows ¦ Źródło 1 ¦ 3 ¦ 4

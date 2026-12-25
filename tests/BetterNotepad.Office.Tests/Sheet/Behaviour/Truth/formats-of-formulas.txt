@@ -1,0 +1,292 @@
+> quiet	1
+> in	A1	2024-01-31
+> in	B1	5%
+> in	C1	12:30
+> in	D1	5,5 zł
+> in	E1	1 000
+> in	F1	1/2
+> number	G1	7
+> in	A2	2024-02-15
+> in	B2	7%
+> in	C2	13:00
+> in	D2	6 zł
+> in	E2	2 000
+> in	F2	1 1/2
+> number	G2	8
+> quiet	0
++ S1!A1 = 45322 [m/d/yyyy] "########"
++ S1!A2 = 45337 [m/d/yyyy] "########"
++ S1!B1 = 0.05 [0%] "5%"
++ S1!B2 = 0.07 [0%] "7%"
++ S1!C1 = 0.52083333333333337 [h:mm] "12:30"
++ S1!C2 = 0.54166666666666663 [h:mm] "13:00"
++ S1!D1 = 5.5 [$#,##0.00_);[Red]($#,##0.00)] "5,50 zł"
++ S1!D2 = 6 [$#,##0_);[Red]($#,##0)] "6 zł"
++ S1!E1 = 1000 [#,##0] "1 000"
++ S1!E2 = 2000 [#,##0] "2 000"
++ S1!F1 = 46054 [d-mmm] "1.lut"
++ S1!F2 = 1.5 [# ?/?] "1 1/2"
++ S1!G1 = 7 [General] "7"
++ S1!G2 = 8 [General] "8"
++ ~sheets = S1
+> quiet	1
+> f	I1	=A1
+> quiet	1
+> f	I2	=A1+1
+> quiet	1
+> f	I3	=A2-A1
+> quiet	1
+> f	I4	=B1
+> quiet	1
+> f	I5	=B1+B2
+> quiet	1
+> f	I6	=B1*G1
+> quiet	1
+> f	I7	=G1*B1
+> quiet	1
+> f	I8	=G1+B1
+> quiet	1
+> f	I9	=C1
+> quiet	1
+> f	I10	=C2-C1
+> quiet	1
+> f	I11	=C1+G1
+> quiet	1
+> f	I12	=D1
+> quiet	1
+> f	I13	=D1*2
+> quiet	1
+> f	I14	=D1+D2
+> quiet	1
+> f	I15	=D1/D2
+> quiet	1
+> f	I16	=D1*B1
+> quiet	1
+> f	I17	=SUM(D1:D2)
+> quiet	1
+> f	I18	=SUM(A1:A2)
+> quiet	1
+> f	I19	=AVERAGE(B1:B2)
+> quiet	1
+> f	I20	=MAX(A1:A2)
+> quiet	1
+> f	I21	=E1
+> quiet	1
+> f	I22	=E1+E2
+> quiet	1
+> f	I23	=E1*G1
+> quiet	1
+> f	I24	=F1
+> quiet	1
+> f	I25	=F1+F2
+> quiet	1
+> f	I26	=IF(G1>1,A1,B1)
+> quiet	1
+> f	I27	=IF(G1>1,G1,A1)
+> quiet	1
+> f	I28	=ROUND(D1,0)
+> quiet	1
+> f	I29	=TODAY()
+> quiet	1
+> f	I30	=NOW()
+> quiet	1
+> f	I31	=DATE(2024,1,2)
+> quiet	1
+> f	I32	=TIME(1,2,3)
+> quiet	1
+> f	I33	=EDATE(A1,1)
+> quiet	1
+> f	I34	=EOMONTH(A1,0)
+> quiet	1
+> f	I35	=DATEVALUE("2024-01-02")
+> quiet	1
+> f	I36	=A1&""
+> quiet	1
+> f	I37	=YEAR(A1)
+> quiet	1
+> f	I38	=WORKDAY(A1,5)
+> quiet	1
+> f	I39	=PMT(5%/12,12,1000)
+> quiet	1
+> f	I40	=-D1
+> quiet	1
+> f	I41	=D1-D2
+> quiet	1
+> f	I42	=G1+D1
+> quiet	1
+> f	I43	=G1-A1
+> quiet	1
+> f	I44	=A1+C1
+> quiet	1
+> f	I45	=VLOOKUP(7,G1:G2,1,0)
+> quiet	1
+> f	I46	=INDEX(A1:A2,2)
+> quiet	1
+> f	I47	=INDEX(D1:D2,2)
+> quiet	1
+> f	I48	=XLOOKUP(7,G1:G2,D1:D2)
+> quiet	1
+> f	I49	=SUMIF(G1:G2,">1",D1:D2)
+> quiet	1
+> f	I50	=COUNT(D1:D2)
+> quiet	1
+> f	I51	=ABS(D1)
+> quiet	1
+> f	I52	=INT(D1)
+> quiet	1
+> f	I53	=SQRT(D1)
+> quiet	1
+> f	I54	=(D1)
+> quiet	1
+> f	I55	=+D1
+> quiet	1
+> f	I56	=D1^2
+> quiet	1
+> f	I57	=D1&"x"
+> quiet	1
+> f	I58	=D1>1
+> quiet	1
+> f	I59	=NPV(5%,G1:G2)
+> quiet	1
+> f	I60	=RATE(12,-100,1000)
+> quiet	1
+> f	I61	=IRR(G1:G2)
+> quiet	1
+> f	I62	=FV(5%,2,-100)
+> quiet	1
+> f	I63	=IFERROR(D1,0)
+> quiet	1
+> f	I64	=MIN(B1:B2)
+> quiet	1
+> f	I65	=SUBTOTAL(9,D1:D2)
+> quiet	1
+> f	I66	=SUMPRODUCT(D1:D2,G1:G2)
+> quiet	1
+> f	I67	=MEDIAN(D1:D2)
+> quiet	1
+> f	I68	=N(D1)
+> quiet	1
+> f	I69	=CHOOSE(1,D1)
+> quiet	1
+> f	I70	=OFFSET(D1,0,0)
+> quiet	1
+> f	I71	=G1*1.23
+> quiet	1
+> f	I72	=B1/100
+> quiet	1
+> f	I73	=TRUNC(D1)
+> quiet	1
+> f	I74	=MOD(D1,2)
+> quiet	1
+> f	I75	=RATE(10,-1,5)
+> quiet	1
+> f	I76	=COUPNUM(DATE(2024,1,1),DATE(2025,1,1),2)
+> quiet	1
+> f	I77	=IPMT(1%,1,12,100)
+> quiet	1
+> f	I78	=SLN(100,10,5)
+> quiet	1
+> f	I79	=NPER(1%,-10,100)
+> quiet	1
+> f	I80	=PERCENTRANK(G1:G2,7)
+> quiet	1
+> f	I81	=HOUR(C1)
+> quiet	1
+> f	I82	=TIMEVALUE("1:00")
+> quiet	1
+> f	I83	=NETWORKDAYS(A1,A2)
+> quiet	1
+> f	I84	=PRICE(DATE(2024,1,1),DATE(2025,1,1),5%,5%,100,2)
+> quiet	1
+> f	I85	=XIRR({-100,110},{45000,45400})
+> quiet	1
+> f	I86	=DOLLAR(5)
+> quiet	0
++ S1!I1 = =A1 -> 45322 [m/d/yyyy] "########"
++ S1!I10 = =C2-C1 -> 0.020833333333333259 [h:mm] "00:30"
++ S1!I11 = =C1+G1 -> 7.520833333333333 [h:mm] "12:30"
++ S1!I12 = =D1 -> 5.5 [$#,##0.00_);[Red]($#,##0.00)] "5,50 zł"
++ S1!I13 = =D1*2 -> 11 [General] "11"
++ S1!I14 = =D1+D2 -> 11.5 [$#,##0.00_);[Red]($#,##0.00)] "11,50 zł"
++ S1!I15 = =D1/D2 -> 0.91666666666666663 [General] "0,916667"
++ S1!I16 = =D1*B1 -> 0.275 [General] "0,275"
++ S1!I17 = =SUM(D1:D2) -> 11.5 [$#,##0.00_);[Red]($#,##0.00)] "11,50 zł"
++ S1!I18 = =SUM(A1:A2) -> 90659 [m/d/yyyy] "########"
++ S1!I19 = =AVERAGE(B1:B2) -> 0.060000000000000005 [0%] "6%"
++ S1!I2 = =A1+1 -> 45323 [m/d/yyyy] "1.02.2024"
++ S1!I20 = =MAX(A1:A2) -> 45337 [m/d/yyyy] "########"
++ S1!I21 = =E1 -> 1000 [#,##0] "1 000"
++ S1!I22 = =E1+E2 -> 3000 [#,##0] "3 000"
++ S1!I23 = =E1*G1 -> 7000 [General] "7000"
++ S1!I24 = =F1 -> 46054 [d-mmm] "1.lut"
++ S1!I25 = =F1+F2 -> 46055.5 [d-mmm] "2.lut"
++ S1!I26 = =IF(G1>1,A1,B1) -> 45322 [General] "45322"
++ S1!I27 = =IF(G1>1,G1,A1) -> 7 [General] "7"
++ S1!I28 = =ROUND(D1,0) -> 6 [$#,##0.00_);[Red]($#,##0.00)] "6,00 zł"
++ S1!I29 = =TODAY() -> 46381 [m/d/yyyy] "########"
++ S1!I3 = =A2-A1 -> 15 [General] "15"
++ S1!I30 = =NOW() -> 46381.551095949071 [m/d/yyyy h:mm] "########"
++ S1!I31 = =DATE(2024,1,2) -> 45293 [m/d/yyyy] "2.01.2024"
++ S1!I32 = =TIME(1,2,3) -> 0.043090277777777776 [h:mm AM/PM] "1:02 AM"
++ S1!I33 = =EDATE(A1,1) -> 45351 [General] "45351"
++ S1!I34 = =EOMONTH(A1,0) -> 45322 [General] "45322"
++ S1!I35 = =DATEVALUE("2024-01-02") -> 45293 [General] "45293"
++ S1!I36 = =A1&"" -> "45322" [General]
++ S1!I37 = =YEAR(A1) -> 2024 [General] "2024"
++ S1!I38 = =WORKDAY(A1,5) -> 45329 [General] "45329"
++ S1!I39 = =PMT(5%/12,12,1000) -> -85.607481788467126 [$#,##0.00_);[Red]($#,##0.00)] "-85,61 zł"
++ S1!I4 = =B1 -> 0.05 [0%] "5%"
++ S1!I40 = =-D1 -> -5.5 [$#,##0.00_);[Red]($#,##0.00)] "-5,50 zł"
++ S1!I41 = =D1-D2 -> -0.5 [$#,##0.00_);[Red]($#,##0.00)] "-0,50 zł"
++ S1!I42 = =G1+D1 -> 12.5 [$#,##0.00_);[Red]($#,##0.00)] "12,50 zł"
++ S1!I43 = =G1-A1 -> -45315 [m/d/yyyy] "########"
++ S1!I44 = =A1+C1 -> 45322.520833333336 [m/d/yyyy] "########"
++ S1!I45 = =VLOOKUP(7,G1:G2,1,0) -> 7 [General] "7"
++ S1!I46 = =INDEX(A1:A2,2) -> 45337 [General] "45337"
++ S1!I47 = =INDEX(D1:D2,2) -> 6 [General] "6"
++ S1!I48 = =XLOOKUP(7,G1:G2,D1:D2) -> 5.5 [General] "5,5"
++ S1!I49 = =SUMIF(G1:G2,">1",D1:D2) -> 11.5 [General] "11,5"
++ S1!I5 = =B1+B2 -> 0.12000000000000001 [0%] "12%"
++ S1!I50 = =COUNT(D1:D2) -> 2 [General] "2"
++ S1!I51 = =ABS(D1) -> 5.5 [General] "5,5"
++ S1!I52 = =INT(D1) -> 5 [$#,##0.00_);[Red]($#,##0.00)] "5,00 zł"
++ S1!I53 = =SQRT(D1) -> 2.3452078799117149 [General] "2,345208"
++ S1!I54 = =(D1) -> 5.5 [$#,##0.00_);[Red]($#,##0.00)] "5,50 zł"
++ S1!I55 = =+D1 -> 5.5 [$#,##0.00_);[Red]($#,##0.00)] "5,50 zł"
++ S1!I56 = =D1^2 -> 30.25 [General] "30,25"
++ S1!I57 = =D1&"x" -> "5,5x" [General]
++ S1!I58 = =D1>1 -> TRUE [General]
++ S1!I59 = =NPV(5%,G1:G2) -> 13.922902494331066 [$#,##0.00_);[Red]($#,##0.00)] "13,92 zł"
++ S1!I6 = =B1*G1 -> 0.35000000000000003 [General] "0,35"
++ S1!I60 = =RATE(12,-100,1000) -> 0.02922854076913774 [0%] "3%"
++ S1!I61 = =IRR(G1:G2) -> #NUM! [0%]
++ S1!I62 = =FV(5%,2,-100) -> 205.00000000000006 [$#,##0.00_);[Red]($#,##0.00)] "205,00 zł"
++ S1!I63 = =IFERROR(D1,0) -> 5.5 [General] "5,5"
++ S1!I64 = =MIN(B1:B2) -> 0.05 [0%] "5%"
++ S1!I65 = =SUBTOTAL(9,D1:D2) -> 11.5 [General] "11,5"
++ S1!I66 = =SUMPRODUCT(D1:D2,G1:G2) -> 86.5 [General] "86,5"
++ S1!I67 = =MEDIAN(D1:D2) -> 5.75 [$#,##0.00_);[Red]($#,##0.00)] "5,75 zł"
++ S1!I68 = =N(D1) -> 5.5 [General] "5,5"
++ S1!I69 = =CHOOSE(1,D1) -> 5.5 [General] "5,5"
++ S1!I7 = =G1*B1 -> 0.35000000000000003 [General] "0,35"
++ S1!I70 = =OFFSET(D1,0,0) -> 5.5 [General] "5,5"
++ S1!I71 = =G1*1.23 -> 8.61 [General] "8,61"
++ S1!I72 = =B1/100 -> 0.0005 [General] "0,0005"
++ S1!I73 = =TRUNC(D1) -> 5 [$#,##0.00_);[Red]($#,##0.00)] "5,00 zł"
++ S1!I74 = =MOD(D1,2) -> 1.5 [$#,##0.00_);[Red]($#,##0.00)] "1,50 zł"
++ S1!I75 = =RATE(10,-1,5) -> 0.15098414476027031 [0%] "15%"
++ S1!I76 = =COUPNUM(DATE(2024,1,1),DATE(2025,1,1),2) -> 2 [General] "2"
++ S1!I77 = =IPMT(1%,1,12,100) -> -1 [$#,##0.00_);[Red]($#,##0.00)] "-1,00 zł"
++ S1!I78 = =SLN(100,10,5) -> 18 [$#,##0.00_);[Red]($#,##0.00)] "18,00 zł"
++ S1!I79 = =NPER(1%,-10,100) -> 10.588644459423231 [General] "10,58864"
++ S1!I8 = =G1+B1 -> 7.05 [0%] "705%"
++ S1!I80 = =PERCENTRANK(G1:G2,7) -> 0 [General] "0"
++ S1!I81 = =HOUR(C1) -> 12 [General] "12"
++ S1!I82 = =TIMEVALUE("1:00") -> 0.041666666666666664 [General] "0,041667"
++ S1!I83 = =NETWORKDAYS(A1,A2) -> 12 [General] "12"
++ S1!I84 = =PRICE(DATE(2024,1,1),DATE(2025,1,1),5%,5%,100,2) -> 100 [General] "100"
++ S1!I85 = =XIRR({-100,110},{45000,45400}) -> 0.090864542126655609 [General] "0,090865"
++ S1!I86 = =DOLLAR(5) -> "5,00 zł" [General]
++ S1!I9 = =C1 -> 0.52083333333333337 [h:mm] "12:30"
+> text	I1
+= "########"

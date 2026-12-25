@@ -47,11 +47,19 @@ public readonly record struct StructureShift(bool Rows, int At, int Count, int B
     /// <summary>New place of a range; null when it is gone. A range reaching out of the band stays.</summary>
     public CellRange? Map(CellRange r)
     {
-        if (Rows ? r.Left < BandFrom || r.Right > BandTo : r.Top < BandFrom || r.Bottom > BandTo) return r;
+        if (Rows ? r.Left < BandFrom || r.Right > BandTo : r.Top < BandFrom || r.Bottom > BandTo) return Trim(r);
         var max = Max;
         var (from, to) = Rows ? (r.Top, r.Bottom) : (r.Left, r.Right);
         if (from == 0 && to == max) return r; // a whole column stays one
         return Map(from, to) is { } m ? Rows ? r with { Top = m.From, Bottom = m.To } : r with { Left = m.From, Right = m.To } : null;
+    }
+
+    /// <summary>Cells taken out from a whole end of a range shorten it, although what stood beside them comes in their place.</summary>
+    private CellRange Trim(CellRange r)
+    {
+        if (Count > 0 || (Rows ? r.Top < At || r.Bottom >= At - Count : r.Left < At || r.Right >= At - Count)) return r;
+        if (Rows) return BandFrom <= r.Left && BandTo >= r.Left ? r with { Left = BandTo + 1 } : BandFrom <= r.Right && BandTo >= r.Right ? r with { Right = BandFrom - 1 } : r;
+        return BandFrom <= r.Top && BandTo >= r.Top ? r with { Top = BandTo + 1 } : BandFrom <= r.Bottom && BandTo >= r.Bottom ? r with { Bottom = BandFrom - 1 } : r;
     }
 
     public Seq<CellRange> Map(Seq<CellRange> ranges)

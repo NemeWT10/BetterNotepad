@@ -1,0 +1,115 @@
+# What is meant to be otherwise than in Excel, or was recorded otherwise than people see it: file | step | place | reason. "*" is any text.
+* | * | format | formulas take the format of what they compute in more cases: money times a number is money, dates from WORKDAY and EDATE are dates, sums by condition and looked up values look like their column
+# typing
+typing-pl | quiet 0 | S1!A102 | "1:60" is no time and stays text
+typing-pl | quiet 0 | S1!A120 | TRUE is understood beside PRAWDA
+typing-pl | quiet 0 | S1!A121 | FALSE is understood beside FAŁSZ
+typing-pl | quiet 0 | S1!A123 | English names of errors are understood
+typing-pl | quiet 0 | S1!A126 | English names of errors are understood
+typing-pl | quiet 0 | S1!A127 | English names of errors are understood
+typing-pl | quiet 0 | S1!A135 | both keep 15 digits; Excel is recorded in scientific form
+typing-pl | quiet 0 | S1!A137 | Excel's column was narrower
+typing-pl | quiet 0 | S1!A138 | Excel's column was narrower
+typing-pl | quiet 0 | S1!A166 | digits of other scripts stay text
+typing-pl | quiet 0 | S1!A167 | the typographic minus is a minus
+typing-pl | quiet 0 | S1!A18 | a number too large stays text, without a scientific format
+typing-pl | quiet 0 | S1!A187 | blanks around a date do not matter
+typing-pl | quiet 0 | S1!A34 | the currency may stand before the number
+typing-pl | quiet 0 | S1!A38 | euros keep their sign
+typing-pl | quiet 0 | S1!A39 | euros keep their sign
+typing-pl | quiet 0 | S1!A76 | a day that never was stays text
+typing-pl | quiet 0 | S1!A80 | months written out are understood
+typing-pl | quiet 0 | S1!A82 | months written out are understood
+typing-pl | quiet 0 | S1!A9? | English months are understood beside Polish ones
+typing-en | quiet 0 | S1!A21 | the sign of the currency may stand behind the number
+typing-en | quiet 0 | S1!A51 | "2024 Jan 5" is understood
+typing-formats | quiet 0 | S1!A* | 5 typed into a percent cell is 5%, as Excel does for people; through automation it is 500%
+typing-formats | quiet 0 | S1!B* | 5 typed into a percent cell is 5%, as Excel does for people; through automation it is 500%
+typing-formats | text A1 | answer | the same
+typing-formats | in N4 * | S1~link N4 | addresses become links while typing, as in Excel for people; automation does not
+typing-formats | in N5 * | S1~link N5 | addresses become links while typing, as in Excel for people; automation does not
+# filling
+fill | quiet 0 | *!?10 | short Polish days are continued as they were typed, "wt" and not "wt."
+fill | quiet 0 | *!?11 | short Polish days are continued as they were typed
+fill | quiet 0 | *!?17 | English months and days are series in every language
+fill | quiet 0 | *!?18 | English months and days are series in every language
+fill | quiet 0 | *!?19 | English months and days are series in every language
+fill | quiet 0 | *!?35 | quarters go from 4 to 1, in Polish Excel only for "Kwartał 1"
+fill | quiet 0 | *!?39 | quarters go from 4 to 1
+fill | quiet 0 | *!?47 | English ordinals are a series in every language
+fill | quiet 0 | *!?48 | English ordinals are a series in every language
+fill | quiet 0 | *!?79 | English months are series in every language
+fill | quiet 0 | kinds!?36 | two days filled by weekdays: Excel jumps by odd steps, here each next working day
+fill | quiet 0 | kinds!?37 | two days filled by months: Excel's end of the month wanders
+fill | quiet 0 | kinds!?52 | short Polish days are continued as they were typed
+fill | quiet 0 | kinds!?54 | short Polish days are continued as they were typed
+fill | quiet 0 | kinds!?55 | short Polish days are continued as they were typed
+fill | quiet 0 | kinds!?56 | short Polish days are continued as they were typed
+fill | quiet 0 | kinds!?76 | two days filled by weekdays
+filter | filter A1:D9 2 33 11 | * | the recording could not ask for "above average"
+filter | filter A1:D9 2 34 11 | * | the recording could not ask for "below average"
+filter | fillseries E2 E2:E9 0 | S1!E? | the handle does not write into rows hidden by a filter, as for people; automation does
+filter | deleterows A4:A6 | S1!E? | follows from it
+filter | deleterows A2:A9 | S1!E? | follows from it
+filter | insertrows A3 | S1!E? | follows from it
+filter | deleterows A2:A5 | S1!E? | follows from it
+filter | looks 1 | S1!F3 | follows from the format of SUBTOTAL
+s13-price-list | * | S1!C5 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!D5 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!E5 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!C6 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!D6 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!E6 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!C7 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!D7 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+s13-price-list | * | S1!E7 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
+# formulas
+formats-of-formulas | quiet 0 | S1!I30 | the time of the recording
+formats-of-formulas | text I1 | answer | the column widens for a date
+formats-of-formulas | quiet 0 | S1!I60 | last digits of a value found by trying
+formats-of-formulas | quiet 0 | S1!I75 | last digits of a value found by trying
+formats-of-formulas | quiet 0 | S1!I85 | last digits of a value found by trying
+s07-loan | * | S1!D19 | a rest of 0 instead of 0.000000000002
+# protection
+protected | sort B1:B2 * | refused | without "sort" allowed the command is off in Excel too; automation sorts
+# moving
+move-copy | cut A1 D21 | * | cells cannot be moved into the middle of merged ones, as in Excel for people
+move-copy | in E61 5 | refused | a part of an array cannot be typed over, as in Excel for people
+move-copy | copy A71 G71 | S1!G71 | a value a formula has spilled is copied as a value; Excel gives an empty cell
+# rules and checks
+rules-checks | delete A5:A6 up | S1~rules of B? | cells beside those taken out go on reading their own row; Excel leaves #REF! in some and shifts others
+rules-checks | delete A5:A6 up | S1~rules of B1? | the same
+rules-checks | * | C~check E? | the day is written as a number; Excel answers with a date
+rules-checks | * | C~check D? | the day is written as a number; Excel answers with a date
+insert-delete | delete C2:C2 up | S1~rules of D2 | cells beside those taken out go on reading their own row
+insert-delete | * | S1~rules of D? | the same
+insert-delete | * | S1~rules of C? | the same
+# tables
+tables | table A1:D2 T2 1 | * | T2 is the address of a cell and refused as a name
+tables | table F1:G3 T3 0 | * | T3 is the address of a cell and refused as a name
+tables | * | Z~table T? | follows from it
+tables | * | Z~table Tabela? | follows from it
+tables | copysheet Z | * | follows from it
+tables | unlist Dane | S1!E* | a row reference outside its table becomes the cells of its own row
+# order
+sort | sort A1:D33 * | S1!A32 | "ß" and "ss" are the same to both; the order of equals differs once
+s11-project-plan | sort A2:D7 * | * | Excel moves grouped rows as one block
+# the looks of a new workbook
+s06-inventory | color A4 | answer | new workbooks have the colors of the older Office theme
+# copies of filtered rows
+s10-grades | * | S1!E2? | copied formulas stay formulas; Excel pastes only their values when rows between them are hidden by a filter
+s10-grades | * | S1!F2? | copied formulas stay formulas; Excel pastes only their values when rows between them are hidden by a filter
+s10-grades | * | S1!G2? | copied formulas stay formulas; Excel pastes only their values when rows between them are hidden by a filter
+s10-grades | * | S1!H2? | copied formulas stay formulas; Excel pastes only their values when rows between them are hidden by a filter
+s11-project-plan | cut A5:D5 A9 | S1~rules of ?5 | rules go on reading their own row when cells beside them are moved away
+s14-mixed | name Suma * | * | automation does not take a table's column in a name
+s14-mixed | * | S1!E1 | follows from it
+s14-mixed | * | S1!D1 | follows from it
+s06-inventory | addcolumn Stany 3 | S1~check C? | a new column of a table does not inherit the list of the column on its left
+# filling by example
+flash | * | initials!B? | two initials of three names: the first and the last; Excel takes all
+flash | * | *!B6 | "Kot-Lis" stays one name
+flash | * | nonsense!B? | a text that has nothing to do with the row is no pattern; Excel repeats it
+flash | * | const!B? | a text that has nothing to do with the row is no pattern; Excel repeats it
+flash | * | numbers!B2 | 30 zł and not 30.30 zł
+flash | * | mid!B? | the month of each row; Excel repeats that of the first

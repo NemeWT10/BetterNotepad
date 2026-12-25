@@ -33,7 +33,7 @@ public sealed partial class DocumentEditor
             // the table of contents may get longer: places behind it are looked up where they were
             var page = pageOf;
             if (page is not null) RebuildContents(ref page);
-            Apply(EditKind.Field, Results(Document, page, pages, lost), Selection);
+            Refresh(EditKind.Field, Results(Document, page, pages, lost));
         }
     }
 
@@ -48,9 +48,15 @@ public sealed partial class DocumentEditor
         {
             Func<DocPosition, string?>? page = pageOf;
             RebuildContents(ref page);
-            Apply(EditKind.Contents, Results(Document, page, null, null, contentsOnly: true), Selection);
+            Refresh(EditKind.Contents, Results(Document, page, null, null, contentsOnly: true));
         });
         return !ReferenceEquals(before, Document);
+    }
+
+    /// <summary>Takes a document with other results over, unless anything but results is different.</summary>
+    private void Refresh(EditKind kind, WordDocument with)
+    {
+        if (OutsideFields.Same(Document, with)) Apply(kind, with, Selection);
     }
 
     // ───────────── contents ─────────────
@@ -68,24 +74,53 @@ public sealed partial class DocumentEditor
         {
             next = first + 1;
             if (mark.Locked) continue;
-            int from = first, to = last;
+            var asItWas = Document;
             var blocks = BlockTree.BlocksOf(Document.Body);
-            var entries = Entries(FieldCode.Words(mark.Value!), At, null, p => p.Path.Top >= from && p.Path.Top <= to, blocks[first..(last + 1)]);
-            blocks = BlockTree.BlocksOf(Document.Body);
             var (head, tail) = ((Paragraph)blocks[first], (Paragraph)blocks[last]);
-            var alone = tail.Text.Length == 0 && first != last;
-            Block[] old = blocks[first..(alone ? last : last + 1)];
-            if (SameEntries(old, entries)) continue;
+            var (endMark, endOffset) = (tail.Marks[endAt].Mark, tail.Marks[endAt].Offset);
+            // the end often stands at the beginning of the paragraph behind the table (an empty one, or the next heading): that one is not part of the table
+            var beyond = first != last && endOffset == 0;
+            // text goes on behind the end, in the paragraph of the last entry: only page numbers are brought up to date there
+            if (!beyond && endOffset < tail.Text.Length) continue;
+            var (from, to) = (first, beyond ? last - 1 : last);
+            var was = blocks[from..(to + 1)];
+            if (was.Any(static b => b is Paragraph { Section: not null })) continue; // a section ends within the table
+            var code = FieldCode.Words(mark.Value!);
+            var entries = Entries(code, At, null, p => p.Path.Top >= from && p.Path.Top <= to, was);
+            var titles = TitlesOf(was, entries, code);
+            blocks = BlockTree.BlocksOf(Document.Body); // headings may have got bookmarks
+            tail = (Paragraph)blocks[last];
+            endAt = Array.FindIndex(tail.Marks, m => m.Mark == endMark);
+            var old = blocks[(first + titles)..(to + 1)];
+            if (SameEntries([.. old.Where(static b => b is not MarkerBlock { Pair: 0 })], entries)) continue;
             // entries of a level the old table did not have get the tab stop of the others
-            if (head.Props.Tabs is { } like)
+            if (old.OfType<Paragraph>().FirstOrDefault()?.Props.Tabs is { } like)
                 entries = [.. entries.Select(e => e.Props.Tabs is { } t && t != like && t.Items[^1].Kind == "right" && like.Items[^1].Kind == "right"
                     ? e.With(props: e.Props with { Tabs = new TabStops([.. t.Items[..^1], like.Items[^1]]) }) : e)];
-            entries[0] = entries[0].With(marks: [start, .. entries[0].Marks]);
-            if (!alone) entries[^1] = entries[^1].With(marks: [.. entries[^1].Marks, new MarkAt(entries[^1].Text.Length, tail.Marks[endAt].Mark)]);
-            var with = Document.Splice(StoryId.Body, BlockPath.Root, first, old.Length, entries.ToArray<Block>());
+
+            // marks between begin and end go with the old entries, but not one end of a pair that reaches out of them
+            var startAt = Array.FindIndex(head.Marks, m => m.Mark == start.Mark);
+            var gone = old.OfType<Paragraph>().SelectMany(p => p.Marks.Where((_, i) => (p != blocks[first] || i > startAt) && (p != tail || i < endAt))).Select(static m => m.Mark).ToList();
+            var inTail = beyond ? tail.Marks[..endAt].Select(static m => m.Mark).ToList() : [];
+            var pairs = gone.Concat(inTail).Select(ParaEdit.KeyOf).Where(static k => k is not null).GroupBy(static k => k).Where(static g => g.Count() > 1).Select(static g => g.Key).ToHashSet();
+            var length = entries[^1].Text.Length;
+            var left = gone.Where(m => ParaEdit.KeyOf(m) is { } k && !pairs.Contains(k)).Select(m => new MarkAt(length, m));
+            entries[^1] = entries[^1].With(marks: beyond ? [.. entries[^1].Marks, .. left]
+                : [.. entries[^1].Marks, .. left, new MarkAt(length, endMark), .. tail.Marks[(endAt + 1)..].Select(m => new MarkAt(length, m.Mark))]);
+            if (titles == 0) entries[0] = entries[0].With(marks: [.. head.Marks[..(startAt + 1)], .. entries[0].Marks]);
+            Block[] made = [.. entries, .. old.Where(static b => b is MarkerBlock { Pair: 0 })];
+            var with = Document.Splice(StoryId.Body, BlockPath.Root, first + titles, old.Length, made);
+            if (inTail.Exists(m => pairs.Contains(ParaEdit.KeyOf(m))))
+                with = with.WithBlock(StoryId.Body, BlockPath.Root.Block(first + titles + made.Length), tail.With(marks: [.. tail.Marks.Where((m, i) => i >= endAt || !pairs.Contains(ParaEdit.KeyOf(m.Mark)))]));
+            if (!OutsideFields.Same(asItWas, with))
+            {
+                // never seen, and never to be risked: this table stays as it was
+                Apply(EditKind.Contents, asItWas, Selection);
+                continue;
+            }
             Apply(EditKind.Contents, with, Kept(Document, with, Selection));
-            moved.Add((first, old.Length, entries.Count));
-            next = first + entries.Count;
+            moved.Add((first + titles, old.Length, made.Length));
+            next = first + titles + made.Length;
         }
 
         string? At(DocPosition p)
@@ -121,6 +156,21 @@ public sealed partial class DocumentEditor
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// How many paragraphs at the beginning of a table are its title ("Contents"), which some programs put inside of the field: they stay.
+    /// A title has neither a page number nor the style of an entry, and no heading is called like it.
+    /// </summary>
+    private int TitlesOf(Block[] table, List<Paragraph> entries, List<string> code)
+    {
+        if (code.Contains("\\n")) return 0; // without page numbers nothing tells a title from an entry
+        var n = 0;
+        while (n < table.Length && table[n] is Paragraph p && !IsEntry(p)) n++;
+        return n == table.Length || table[..n].Any(b => entries.Exists(e => e.Text.Split(Paragraph.Tab).Contains(((Paragraph)b).Text))) ? 0 : n;
+
+        bool IsEntry(Paragraph p) => p.Text.Contains(Paragraph.Tab) || p.Marks.Any(static m => m.Mark.FieldType == "PAGEREF")
+            || Document.Styles.Get(p.Props.Style)?.Name is { } style && (style.StartsWith("toc ", StringComparison.OrdinalIgnoreCase) && char.IsAsciiDigit(style[^1]) || style.Equals("table of figures", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Do the entries say what stands there already? Page numbers in fields of their own are brought up to date without new entries.</summary>
@@ -265,7 +315,9 @@ public sealed partial class DocumentEditor
                     var inner = new HashSet<InlineMark>(ReferenceEqualityComparer.Instance);
                     for (var k = i + 1; k < end; k++)
                         if (ParaEdit.KeyOf(p.Marks[k].Mark) is null || ParaEdit.Partner(p.Marks, k, i + 1, end) >= 0) inner.Add(p.Marks[k].Mark);
-                    p = ParaEdit.Insert(ParaEdit.Remove(p, from, to, inner), from, text, props, i + 1);
+                    var with = ParaEdit.Insert(ParaEdit.Remove(p, from, to, inner), from, text, props, i + 1);
+                    // only the result is another one: what stands before and behind it is as it was
+                    if (with.Text == string.Concat(p.Text.AsSpan(0, from), text, p.Text.AsSpan(to))) p = with;
                 }
                 if (ReferenceEquals(p, original)) continue;
                 if (!changes.TryGetValue(story, out var c)) changes[story] = c = ([], []);

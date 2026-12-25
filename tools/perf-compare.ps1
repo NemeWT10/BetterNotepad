@@ -5,12 +5,15 @@
 .DESCRIPTION
   Runs tools\perf.ps1 again and again and prints the median of every number, with the fastest and the slowest run. Every set takes about a
   minute, so that it fits into a short pause of whoever works on this computer:
-    slides-start   a small presentation of every kind (pptx, pptm, potx, ppsx, ppt) on the command line: process start -> first slide
+    slides-start   a small presentation of every kind (pptx, pptm, potx, ppsx, ppt) on the command line: process start -> first slide,
+                   old and new exe in turns
     slides-large   150 slides, 63 MB of pictures, the same as ppt
     slides-open    all of them one after the other in the running program: first slide, thumbnails in sight, everything read
     office-start   docx and xlsx on the command line, old and new exe in turns
     office-open    docx and xlsx in the running program, old and new exe in turns
     text-start     the program with a text file, old and new exe in turns
+    formats-start, formats-open   odt, ods, odp, rtf, xlsb and doc: with the converter process
+    files-start, files-open       the files of -Files, old and new exe in turns
   The first run of each exe only unpacks it and does not count. Drawn by the processor, unless -GraphicsCard: nobody picks up the frames of the
   card on the hidden desktop the probe runs on, and WPF waits for them.
   Says before and after how busy the computer was without it: above some 10 % the times mean little.
@@ -21,9 +24,10 @@
 param(
     [Parameter(Mandatory)] [string] $New,
     [string] $Old = '',
-    [Parameter(Mandatory)] [ValidateSet('slides-start', 'slides-large', 'slides-open', 'office-start', 'office-open', 'text-start')] [string[]] $Set,
+    [Parameter(Mandatory)] [ValidateSet('slides-start', 'slides-large', 'slides-open', 'office-start', 'office-open', 'text-start', 'formats-start', 'formats-open', 'files-start', 'files-open')] [string[]] $Set,
     [int] $Rounds = 0,
     [string] $Corpus = '',
+    [string[]] $Files = @(),
     [switch] $GraphicsCard
 )
 
@@ -39,13 +43,21 @@ $text = Join-Path $root 'tests\output\perf\words.txt'
 New-Item -ItemType Directory -Force (Split-Path $text) | Out-Null
 Set-Content $text (@(1..400 | ForEach-Object { "Line $_ of a text for measuring" }) -join "`r`n") -Encoding utf8
 $report = Join-Path $root 'tests\output\perf\report.md'
+$Files = @($Files | ForEach-Object { $_ -split ';' } | Where-Object { $_ -ne '' })
 $sets = @{
-    'slides-start' = @{ Scenario = 'start'; Rounds = 3; Files = "$slides\pptx\13-sections-hidden.pptx", "$slides\pptx\23-macros.pptm", "$slides\pptx\23-template.potx", "$slides\pptx\23-show.ppsx", "$slides\old\13-sections-hidden.ppt" }
+    'slides-start' = @{ Scenario = 'start'; Rounds = 3; Compare = $true; Files = "$slides\pptx\13-sections-hidden.pptx", "$slides\pptx\23-macros.pptm", "$slides\pptx\23-template.potx", "$slides\pptx\23-show.ppsx", "$slides\old\13-sections-hidden.ppt" }
     'slides-large' = @{ Scenario = 'start'; Rounds = 3; Files = "$slides\pptx\17-long.pptx", "$slides\pptx\18-heavy-pictures.pptx", "$slides\old\17-long.ppt", "$slides\old\18-heavy-pictures.ppt" }
-    'slides-open' = @{ Scenario = 'open'; Rounds = 3; Files = "$slides\pptx\02-company-report.pptx", "$slides\pptx\23-macros.pptm", "$slides\pptx\23-template.potx", "$slides\pptx\23-show.ppsx", "$slides\pptx\17-long.pptx", "$slides\pptx\18-heavy-pictures.pptx", "$slides\old\02-company-report.ppt", "$slides\old\18-heavy-pictures.ppt" }
+    'slides-open' = @{ Scenario = 'open'; Rounds = 3; Compare = $true; Files = "$slides\pptx\02-company-report.pptx", "$slides\pptx\23-macros.pptm", "$slides\pptx\23-template.potx", "$slides\pptx\23-show.ppsx", "$slides\pptx\17-long.pptx", "$slides\pptx\18-heavy-pictures.pptx", "$slides\old\02-company-report.ppt", "$slides\old\18-heavy-pictures.ppt" }
     'office-start' = @{ Scenario = 'start'; Rounds = 4; Compare = $true; Files = "$office\docx\01-letter.docx", "$office\xlsx\01-budget.xlsx" }
     'office-open' = @{ Scenario = 'open'; Rounds = 3; Compare = $true; Files = "$office\docx\01-letter.docx", "$office\docx\03-thesis.docx", "$office\xlsx\01-budget.xlsx", "$office\xlsx\09-charts.xlsx" }
     'text-start' = @{ Scenario = 'start'; Rounds = 6; Compare = $true; Files = , $text }
+    'files-start' = @{ Scenario = 'start'; Rounds = 5; Compare = $true; Files = $Files }
+    'files-open' = @{ Scenario = 'open'; Rounds = 5; Compare = $true; Files = $Files }
+}
+$formats = "$office\odf\01-letter.odt", "$office\odf\03-thesis.odt", "$office\odf\01-budget.ods", "$slides\odf\02-company-report.odp", "$office\rtf\01-letter.rtf", "$office\xlsb\01-budget.xlsb", "$office\legacy\03-thesis.doc"
+$sets += @{
+    'formats-start' = @{ Scenario = 'start'; Rounds = 5; Files = $formats }
+    'formats-open' = @{ Scenario = 'open'; Rounds = 5; Files = $formats }
 }
 
 function Busy { [Math]::Round((Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime) }

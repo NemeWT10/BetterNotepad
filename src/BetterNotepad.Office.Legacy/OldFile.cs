@@ -13,7 +13,7 @@ internal sealed class OldFile
             // embedded objects and controls have folders of their own; their pictures are kept with the text
             if (path.Contains('/') || path.StartsWith("_VBA_PROJECT", StringComparison.OrdinalIgnoreCase)) continue;
             // streams of a broken file may share their sectors: their sum is not bounded by the size of the file
-            if ((total += file.SizeOf(path)) > 2 * LegacyConverter.MaxLength) throw new InvalidDataException("The streams are larger than the file.");
+            if ((total += file.SizeOf(path)) > 2 * FormatConverter.MaxLength) throw new InvalidDataException("The streams are larger than the file.");
             try
             {
                 Streams[path] = file.Read(path);

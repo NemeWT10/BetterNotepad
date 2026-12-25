@@ -1,0 +1,587 @@
+> quiet	1
+> in	A1	Towar
+> in	B1	Ilość
+> in	C1	Cena
+> in	A2	a
+> number	B2	2
+> number	C2	10
+> in	A3	b
+> number	B3	3
+> number	C3	20
+> in	A4	c
+> number	B4	4
+> number	C4	30
+> quiet	0
++ S1!A1 = "Towar" [General]
++ S1!A2 = "a" [General]
++ S1!A3 = "b" [General]
++ S1!A4 = "c" [General]
++ S1!B1 = "Ilość" [General]
++ S1!B2 = 2 [General] "2"
++ S1!B3 = 3 [General] "3"
++ S1!B4 = 4 [General] "4"
++ S1!C1 = "Cena" [General]
++ S1!C2 = 10 [General] "10"
++ S1!C3 = 20 [General] "20"
++ S1!C4 = 30 [General] "30"
++ ~sheets = S1
+> table	A1:C4	Dane	1
++ S1~table Dane = A1:C4 header:True totals:False columns:Towar|Ilość|Cena
+> f	D2	=[@Ilość]*[@Cena]
++ S1!D1 = "Kolumna1" [General]
++ S1!D2 = =[@Ilość]*[@Cena] -> 20 [General] "20"
++ S1!D3 = =[@Ilość]*[@Cena] -> 60 [General] "60"
++ S1!D4 = =[@Ilość]*[@Cena] -> 120 [General] "120"
++ S1~table Dane = A1:D4 header:True totals:False columns:Towar|Ilość|Cena|Kolumna1
+> in	D1	Wartość
++ S1!D1 = "Wartość" [General]
++ S1~table Dane = A1:D4 header:True totals:False columns:Towar|Ilość|Cena|Wartość
+> f	F1	=SUM(Dane[Wartość])
++ S1!F1 = =SUM(Dane[Wartość]) -> 200 [General] "200"
+> f	F2	=SUM(Dane)
++ S1!F2 = =SUM(Dane) -> 269 [General] "269"
+> f	F3	=COUNTA(Dane[#All])
++ S1!F3 = =COUNTA(Dane[#All]) -> 16 [General] "16"
+> f	F4	=Dane[[#Headers],[Cena]]
++ S1!F4 = =Dane[[#Headers],[Cena]] -> "Cena" [General]
+> f	F5	=SUM(Dane[[Ilość]:[Cena]])
++ S1!F5 = =SUM(Dane[[Ilość]:[Cena]]) -> 69 [General] "69"
+> in	A5	d
++ S1!A5 = "d" [General]
++ S1!D5 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!F3 = =COUNTA(Dane[#All]) -> 18 [General] "18"
++ S1~table Dane = A1:D5 header:True totals:False columns:Towar|Ilość|Cena|Wartość
+> in	B5	5
++ S1!B5 = 5 [General] "5"
++ S1!F2 = =SUM(Dane) -> 274 [General] "274"
++ S1!F3 = =COUNTA(Dane[#All]) -> 19 [General] "19"
++ S1!F5 = =SUM(Dane[[Ilość]:[Cena]]) -> 74 [General] "74"
+> in	C5	40
++ S1!C5 = 40 [General] "40"
++ S1!D5 = =[@Ilość]*[@Cena] -> 200 [General] "200"
++ S1!F1 = =SUM(Dane[Wartość]) -> 400 [General] "400"
++ S1!F2 = =SUM(Dane) -> 514 [General] "514"
++ S1!F3 = =COUNTA(Dane[#All]) -> 20 [General] "20"
++ S1!F5 = =SUM(Dane[[Ilość]:[Cena]]) -> 114 [General] "114"
+> totals	Dane	1
++ S1!A6 = "Suma" [General]
++ S1!D6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!F3 = =COUNTA(Dane[#All]) -> 22 [General] "22"
++ S1~table Dane = A1:D6 header:True totals:True columns:Towar|Ilość|Cena|Wartość
+> totalof	Dane	2	1
++ S1!B6 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!F3 = =COUNTA(Dane[#All]) -> 23 [General] "23"
+> totalof	Dane	3	2
++ S1!C6 = =SUBTOTAL(101,[Cena]) -> 25 [General] "25"
++ S1!F3 = =COUNTA(Dane[#All]) -> 24 [General] "24"
+> f	F6	=Dane[[#Totals],[Wartość]]
++ S1!F6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
+> addrow	Dane	
+- S1!A6
+- S1!B6
+- S1!C6
++ S1!A7 = "Suma" [General]
++ S1!B7 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!C7 = =SUBTOTAL(101,[Cena]) -> 25 [General] "25"
++ S1!D6 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!D7 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!F3 = =COUNTA(Dane[#All]) -> 25 [General] "25"
++ S1~table Dane = A1:D7 header:True totals:True columns:Towar|Ilość|Cena|Wartość
+> in	A6	e
++ S1!A6 = "e" [General]
++ S1!F3 = =COUNTA(Dane[#All]) -> 26 [General] "26"
+> addrow	Dane	1
+- S1!A2
+- S1!B2
+- S1!B7
+- S1!C2
+- S1!C7
++ S1!A3 = "a" [General]
++ S1!A4 = "b" [General]
++ S1!A5 = "c" [General]
++ S1!A6 = "d" [General]
++ S1!A7 = "e" [General]
++ S1!A8 = "Suma" [General]
++ S1!B3 = 2 [General] "2"
++ S1!B4 = 3 [General] "3"
++ S1!B5 = 4 [General] "4"
++ S1!B6 = 5 [General] "5"
++ S1!B8 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!C3 = 10 [General] "10"
++ S1!C4 = 20 [General] "20"
++ S1!C5 = 30 [General] "30"
++ S1!C6 = 40 [General] "40"
++ S1!C8 = =SUBTOTAL(101,[Cena]) -> 25 [General] "25"
++ S1!D2 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!D3 = =[@Ilość]*[@Cena] -> 20 [General] "20"
++ S1!D4 = =[@Ilość]*[@Cena] -> 60 [General] "60"
++ S1!D5 = =[@Ilość]*[@Cena] -> 120 [General] "120"
++ S1!D6 = =[@Ilość]*[@Cena] -> 200 [General] "200"
++ S1!D7 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!D8 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!F3 = =COUNTA(Dane[#All]) -> 27 [General] "27"
++ S1~table Dane = A1:D8 header:True totals:True columns:Towar|Ilość|Cena|Wartość
+> deleterow	Dane	1
+- S1!A8
+- S1!B6
+- S1!B8
+- S1!C6
+- S1!C8
+- S1!D8
++ S1!A2 = "a" [General]
++ S1!A3 = "b" [General]
++ S1!A4 = "c" [General]
++ S1!A5 = "d" [General]
++ S1!A6 = "e" [General]
++ S1!A7 = "Suma" [General]
++ S1!B2 = 2 [General] "2"
++ S1!B3 = 3 [General] "3"
++ S1!B4 = 4 [General] "4"
++ S1!B5 = 5 [General] "5"
++ S1!B7 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!C2 = 10 [General] "10"
++ S1!C3 = 20 [General] "20"
++ S1!C4 = 30 [General] "30"
++ S1!C5 = 40 [General] "40"
++ S1!C7 = =SUBTOTAL(101,[Cena]) -> 25 [General] "25"
++ S1!D2 = =[@Ilość]*[@Cena] -> 20 [General] "20"
++ S1!D3 = =[@Ilość]*[@Cena] -> 60 [General] "60"
++ S1!D4 = =[@Ilość]*[@Cena] -> 120 [General] "120"
++ S1!D5 = =[@Ilość]*[@Cena] -> 200 [General] "200"
++ S1!D6 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!D7 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!F3 = =COUNTA(Dane[#All]) -> 26 [General] "26"
++ S1~table Dane = A1:D7 header:True totals:True columns:Towar|Ilość|Cena|Wartość
+> addcolumn	Dane	2
+- S1!B2
+- S1!B3
+- S1!B4
+- S1!B5
+- S1!B7
+- S1!D6
+- S1!F1
+- S1!F2
+- S1!F3
+- S1!F4
+- S1!F5
+- S1!F6
++ S1!B1 = "Kolumna1" [General]
++ S1!C1 = "Ilość" [General]
++ S1!C2 = 2 [General] "2"
++ S1!C3 = 3 [General] "3"
++ S1!C4 = 4 [General] "4"
++ S1!C5 = 5 [General] "5"
++ S1!C7 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D1 = "Cena" [General]
++ S1!D2 = 10 [General] "10"
++ S1!D3 = 20 [General] "20"
++ S1!D4 = 30 [General] "30"
++ S1!D5 = 40 [General] "40"
++ S1!D7 = =SUBTOTAL(101,[Cena]) -> 25 [General] "25"
++ S1!E1 = "Wartość" [General]
++ S1!E2 = =[@Ilość]*[@Cena] -> 20 [General] "20"
++ S1!E3 = =[@Ilość]*[@Cena] -> 60 [General] "60"
++ S1!E4 = =[@Ilość]*[@Cena] -> 120 [General] "120"
++ S1!E5 = =[@Ilość]*[@Cena] -> 200 [General] "200"
++ S1!E6 = =[@Ilość]*[@Cena] -> 0 [General] "0"
++ S1!E7 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!G1 = =SUM(Dane[Wartość]) -> 400 [General] "400"
++ S1!G2 = =SUM(Dane) -> 514 [General] "514"
++ S1!G3 = =COUNTA(Dane[#All]) -> 27 [General] "27"
++ S1!G4 = =Dane[[#Headers],[Cena]] -> "Cena" [General]
++ S1!G5 = =SUM(Dane[[Ilość]:[Cena]]) -> 114 [General] "114"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Kolumna1|Ilość|Cena|Wartość
+> in	B1	Uwagi
++ S1!B1 = "Uwagi" [General]
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Uwagi|Ilość|Cena|Wartość
+> in	D1	Cena netto
++ S1!D1 = "Cena netto" [General]
++ S1!D7 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E2 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!E6 = =[@Ilość]*[@[Cena netto]] -> 0 [General] "0"
++ S1!G4 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1!G5 = =SUM(Dane[[Ilość]:[Cena netto]]) -> 114 [General] "114"
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> copy	F1:F5	H1
+> sort	A2:E6	2	0	1	C2	2	
++ S1!A2 = "d" [General]
++ S1!A3 = "c" [General]
++ S1!A4 = "b" [General]
++ S1!A5 = "a" [General]
++ S1!C2 = 5 [General] "5"
++ S1!C3 = 4 [General] "4"
++ S1!C4 = 3 [General] "3"
++ S1!C5 = 2 [General] "2"
++ S1!D2 = 40 [General] "40"
++ S1!D3 = 30 [General] "30"
++ S1!D4 = 20 [General] "20"
++ S1!D5 = 10 [General] "10"
++ S1!E2 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
+> totals	Dane	0
+- S1!A7
+- S1!C7
+- S1!D7
+- S1!E7
++ S1!G3 = =COUNTA(Dane[#All]) -> 23 [General] "23"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> #REF! [General]
++ S1~table Dane = A1:E6 header:True totals:False columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> totals	Dane	1
++ S1!A7 = "Suma" [General]
++ S1!C7 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D7 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E7 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!G3 = =COUNTA(Dane[#All]) -> 27 [General] "27"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> headers	Dane	0
+- S1!A1
+- S1!B1
+- S1!C1
+- S1!D1
+- S1!E1
++ S1!G3 = =COUNTA(Dane[#All]) -> 22 [General] "22"
++ S1!G4 = =Dane[[#Headers],[Cena netto]] -> #REF! [General]
++ S1~table Dane = A2:E7 header:False totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> headers	Dane	1
++ S1!A1 = "Towar" [General]
++ S1!B1 = "Uwagi" [General]
++ S1!C1 = "Ilość" [General]
++ S1!D1 = "Cena netto" [General]
++ S1!E1 = "Wartość" [General]
++ S1!G3 = =COUNTA(Dane[#All]) -> 27 [General] "27"
++ S1!G4 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> resize	Dane	A1:E5
+- S1!C7
+- S1!D7
++ S1!A6 = "Suma" [General]
++ S1!A7 = "e" [General]
++ S1!C6 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D6 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!E7 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!G3 = =COUNTA(Dane[#All]) -> 25 [General] "25"
++ S1~table Dane = A1:E6 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> insertrows	A3
+- S1!A3
+- S1!C3
+- S1!D3
+- S1!G3
++ S1!A4 = "c" [General]
++ S1!A5 = "b" [General]
++ S1!A6 = "a" [General]
++ S1!A7 = "Suma" [General]
++ S1!A8 = "e" [General]
++ S1!C4 = 4 [General] "4"
++ S1!C5 = 3 [General] "3"
++ S1!C6 = 2 [General] "2"
++ S1!C7 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D4 = 30 [General] "30"
++ S1!D5 = 20 [General] "20"
++ S1!D6 = 10 [General] "10"
++ S1!D7 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 0 [General] "0"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E6 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E7 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!E8 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!G4 = =COUNTA(Dane[#All]) -> 26 [General] "26"
++ S1!G5 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1!G6 = =SUM(Dane[[Ilość]:[Cena netto]]) -> 114 [General] "114"
++ S1!G7 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:E7 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> deleterows	A3
+- S1!A8
+- S1!C7
+- S1!D7
+- S1!E8
+- S1!G7
++ S1!A3 = "c" [General]
++ S1!A4 = "b" [General]
++ S1!A5 = "a" [General]
++ S1!A6 = "Suma" [General]
++ S1!A7 = "e" [General]
++ S1!C3 = 4 [General] "4"
++ S1!C4 = 3 [General] "3"
++ S1!C5 = 2 [General] "2"
++ S1!C6 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D3 = 30 [General] "30"
++ S1!D4 = 20 [General] "20"
++ S1!D5 = 10 [General] "10"
++ S1!D6 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!E7 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!G3 = =COUNTA(Dane[#All]) -> 25 [General] "25"
++ S1!G4 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1!G5 = =SUM(Dane[[Ilość]:[Cena netto]]) -> 114 [General] "114"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:E6 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> insertcolumns	B1
+- S1!C2
+- S1!C3
+- S1!C4
+- S1!C5
+- S1!C6
+- S1!E7
+- S1!G1
+- S1!G2
+- S1!G3
+- S1!G4
+- S1!G5
+- S1!G6
++ S1!B1 = "Kolumna1" [General]
++ S1!C1 = "Uwagi" [General]
++ S1!D1 = "Ilość" [General]
++ S1!D2 = 5 [General] "5"
++ S1!D3 = 4 [General] "4"
++ S1!D4 = 3 [General] "3"
++ S1!D5 = 2 [General] "2"
++ S1!D6 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!E1 = "Cena netto" [General]
++ S1!E2 = 40 [General] "40"
++ S1!E3 = 30 [General] "30"
++ S1!E4 = 20 [General] "20"
++ S1!E5 = 10 [General] "10"
++ S1!E6 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!F1 = "Wartość" [General]
++ S1!F2 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!F3 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!F4 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!F5 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!F6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!F7 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!H1 = =SUM(Dane[Wartość]) -> 400 [General] "400"
++ S1!H2 = =SUM(Dane) -> 514 [General] "514"
++ S1!H3 = =COUNTA(Dane[#All]) -> 26 [General] "26"
++ S1!H4 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1!H5 = =SUM(Dane[[Ilość]:[Cena netto]]) -> 114 [General] "114"
++ S1!H6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:F6 header:True totals:True columns:Towar|Kolumna1|Uwagi|Ilość|Cena netto|Wartość
+> deletecolumns	B1
+- S1!F1
+- S1!F2
+- S1!F3
+- S1!F4
+- S1!F5
+- S1!F6
+- S1!F7
+- S1!H1
+- S1!H2
+- S1!H3
+- S1!H4
+- S1!H5
+- S1!H6
++ S1!B1 = "Uwagi" [General]
++ S1!C1 = "Ilość" [General]
++ S1!C2 = 5 [General] "5"
++ S1!C3 = 4 [General] "4"
++ S1!C4 = 3 [General] "3"
++ S1!C5 = 2 [General] "2"
++ S1!C6 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D1 = "Cena netto" [General]
++ S1!D2 = 40 [General] "40"
++ S1!D3 = 30 [General] "30"
++ S1!D4 = 20 [General] "20"
++ S1!D5 = 10 [General] "10"
++ S1!D6 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E1 = "Wartość" [General]
++ S1!E2 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!E7 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!G1 = =SUM(Dane[Wartość]) -> 400 [General] "400"
++ S1!G2 = =SUM(Dane) -> 514 [General] "514"
++ S1!G3 = =COUNTA(Dane[#All]) -> 25 [General] "25"
++ S1!G4 = =Dane[[#Headers],[Cena netto]] -> "Cena netto" [General]
++ S1!G5 = =SUM(Dane[[Ilość]:[Cena netto]]) -> 114 [General] "114"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
++ S1~table Dane = A1:E6 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> f	E3	=1
++ S1!E2 = =1 -> 1 [General] "1"
++ S1!E3 = =1 -> 1 [General] "1"
++ S1!E4 = =1 -> 1 [General] "1"
++ S1!E5 = =1 -> 1 [General] "1"
++ S1!E6 = =SUBTOTAL(109,[Wartość]) -> 4 [General] "4"
++ S1!G1 = =SUM(Dane[Wartość]) -> 4 [General] "4"
++ S1!G2 = =SUM(Dane) -> 118 [General] "118"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 4 [General] "4"
+> f	E3	=[@Ilość]*[@[Cena netto]]
++ S1!E2 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!E3 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E4 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E5 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E6 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1!G1 = =SUM(Dane[Wartość]) -> 400 [General] "400"
++ S1!G2 = =SUM(Dane) -> 514 [General] "514"
++ S1!G6 = =Dane[[#Totals],[Wartość]] -> 400 [General] "400"
+> in	A2	zmiana
++ S1!A2 = "zmiana" [General]
+> copy	A2:E3	A10
++ S1!A10 = "zmiana" [General]
++ S1!A11 = "c" [General]
++ S1!C10 = 5 [General] "5"
++ S1!C11 = 4 [General] "4"
++ S1!D10 = 40 [General] "40"
++ S1!D11 = 30 [General] "30"
++ S1!E10 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
++ S1!E11 = =Dane[@Ilość]*Dane[@[Cena netto]] -> #VALUE! [General]
+> cut	A1:E6	A20
+- S1!A1
+- S1!A2
+- S1!A3
+- S1!A4
+- S1!A5
+- S1!A6
+- S1!B1
+- S1!C1
+- S1!C2
+- S1!C3
+- S1!C4
+- S1!C5
+- S1!C6
+- S1!D1
+- S1!D2
+- S1!D3
+- S1!D4
+- S1!D5
+- S1!D6
+- S1!E1
+- S1!E2
+- S1!E3
+- S1!E4
+- S1!E5
+- S1!E6
++ S1!A20 = "Towar" [General]
++ S1!A21 = "zmiana" [General]
++ S1!A22 = "c" [General]
++ S1!A23 = "b" [General]
++ S1!A24 = "a" [General]
++ S1!A25 = "Suma" [General]
++ S1!B20 = "Uwagi" [General]
++ S1!C20 = "Ilość" [General]
++ S1!C21 = 5 [General] "5"
++ S1!C22 = 4 [General] "4"
++ S1!C23 = 3 [General] "3"
++ S1!C24 = 2 [General] "2"
++ S1!C25 = =SUBTOTAL(109,[Ilość]) -> 14 [General] "14"
++ S1!D20 = "Cena netto" [General]
++ S1!D21 = 40 [General] "40"
++ S1!D22 = 30 [General] "30"
++ S1!D23 = 20 [General] "20"
++ S1!D24 = 10 [General] "10"
++ S1!D25 = =SUBTOTAL(101,[Cena netto]) -> 25 [General] "25"
++ S1!E20 = "Wartość" [General]
++ S1!E21 = =[@Ilość]*[@[Cena netto]] -> 200 [General] "200"
++ S1!E22 = =[@Ilość]*[@[Cena netto]] -> 120 [General] "120"
++ S1!E23 = =[@Ilość]*[@[Cena netto]] -> 60 [General] "60"
++ S1!E24 = =[@Ilość]*[@[Cena netto]] -> 20 [General] "20"
++ S1!E25 = =SUBTOTAL(109,[Wartość]) -> 400 [General] "400"
++ S1~table Dane = A20:E25 header:True totals:True columns:Towar|Uwagi|Ilość|Cena netto|Wartość
+> unlist	Dane
+- S1~table Dane
++ S1!C25 = =SUBTOTAL(109,'S1'!$C$21:$C$24) -> 14 [General] "14"
++ S1!D25 = =SUBTOTAL(101,'S1'!$D$21:$D$24) -> 25 [General] "25"
++ S1!E10 = ='S1'!$A21:$E24*'S1'!$A21:$E24 -> #VALUE! [General]
++ S1!E11 = ='S1'!$A21:$E24*'S1'!$A21:$E24 -> #VALUE! [General]
++ S1!E21 = ='S1'!$C21*'S1'!$D21 -> 200 [General] "200"
++ S1!E22 = ='S1'!$C22*'S1'!$D22 -> 120 [General] "120"
++ S1!E23 = ='S1'!$C23*'S1'!$D23 -> 60 [General] "60"
++ S1!E24 = ='S1'!$C24*'S1'!$D24 -> 20 [General] "20"
++ S1!E25 = =SUBTOTAL(109,'S1'!$E$21:$E$24) -> 400 [General] "400"
++ S1!E7 = ='S1'!$A21:$E24*'S1'!$A21:$E24 -> #VALUE! [General]
++ S1!G1 = =SUM('S1'!$E$21:$E$24) -> 400 [General] "400"
++ S1!G2 = =SUM('S1'!$A$21:$E$24) -> 514 [General] "514"
++ S1!G3 = =COUNTA('S1'!$A$20:$E$25) -> 25 [General] "25"
++ S1!G4 = ='S1'!$D$20 -> "Cena netto" [General]
++ S1!G5 = =SUM('S1'!$C$21:$D$24) -> 114 [General] "114"
++ S1!G6 = ='S1'!$E$25 -> 400 [General] "400"
+> addsheet	Z
++ ~sheets = S1|Z
+> quiet	1
+> in	A1	x
+> in	B1	x
+> number	D1	5
+> number	A2	1
+> number	B2	2
+> number	C2	3
+> number	D2	4
+> quiet	0
++ Z!A1 = "x" [General]
++ Z!A2 = 1 [General] "1"
++ Z!B1 = "x" [General]
++ Z!B2 = 2 [General] "2"
++ Z!C2 = 3 [General] "3"
++ Z!D1 = 5 [General] "5"
++ Z!D2 = 4 [General] "4"
+> table	A1:D2	T2	1
++ Z!B1 = "x2" [General]
++ Z!C1 = "Kolumna3" [General]
++ Z!D1 = "5" [General]
++ Z~table T2 = A1:D2 header:True totals:False columns:x|x2|Kolumna3|5
+> table	F1:G3	T3	0
++ Z!F1 = "Kolumna1" [General]
++ Z!G1 = "Kolumna2" [General]
++ Z~table T3 = F1:G4 header:True totals:False columns:Kolumna1|Kolumna2
+> in	F1	Nowa
++ Z!F1 = "Nowa" [General]
++ Z~table T3 = F1:G4 header:True totals:False columns:Nowa|Kolumna2
+> in	G1	Nowa
++ Z!G1 = "Nowa2" [General]
++ Z~table T3 = F1:G4 header:True totals:False columns:Nowa|Nowa2
+> in	G1	
++ Z!G1 = "Kolumna1" [General]
++ Z~table T3 = F1:G4 header:True totals:False columns:Nowa|Kolumna1
+> clear	F1	contents
++ Z!F1 = "Kolumna2" [General]
++ Z~table T3 = F1:G4 header:True totals:False columns:Kolumna2|Kolumna1
+> table	B1:C2	T4	1
+! Tabela nie może nakładać się na inną tabelę. 
+> f	F2	=SUM(T2[@])
+! Wyjątek od HRESULT: 0x800A03EC
+> f	H5	=T2[@x]
+! Wyjątek od HRESULT: 0x800A03EC
+> addsheet	Y
++ ~sheets = S1|Z|Y
+> f	A1	=SUM(T2[x])
+! Wyjątek od HRESULT: 0x800A03EC
+> copysheet	Z
++ Z (2)!A1 = "x" [General]
++ Z (2)!A2 = 1 [General] "1"
++ Z (2)!B1 = "x2" [General]
++ Z (2)!B2 = 2 [General] "2"
++ Z (2)!C1 = "Kolumna3" [General]
++ Z (2)!C2 = 3 [General] "3"
++ Z (2)!D1 = "5" [General]
++ Z (2)!D2 = 4 [General] "4"
++ Z (2)!F1 = "Kolumna2" [General]
++ Z (2)!G1 = "Kolumna1" [General]
++ Z (2)~table T2__5 = A1:D2 header:True totals:False columns:x|x2|Kolumna3|5
++ Z (2)~table T3__6 = F1:G4 header:True totals:False columns:Kolumna2|Kolumna1
++ ~sheets = S1|Z|Y|Z (2)
+> deletesheet	Z
+- Z!A1
+- Z!A2
+- Z!B1
+- Z!B2
+- Z!C1
+- Z!C2
+- Z!D1
+- Z!D2
+- Z!F1
+- Z!G1
+- Z~table T2
+- Z~table T3
++ ~sheets = S1|Y|Z (2)

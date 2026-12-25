@@ -21,7 +21,7 @@ internal static class PivotLook
             if (column > table.Right) continue;
             var line = row - table.Top - l.HeaderRows;
             var r = line >= 0 && line < l.Rows.Length ? l.Rows[line] : default;
-            if (l.Buttons && line >= 0 && column == table.Left && r.Kind is PivotLineKind.Data or PivotLineKind.Heading or PivotLineKind.Subtotal)
+            if (l.Buttons && line >= 0 && column == table.Left && r.Kind is PivotLookKind.Data or PivotLookKind.Heading or PivotLookKind.Subtotal)
                 own = own with { Alignment = own.Alignment with { Indent = own.Alignment.Indent + 1, Horizontal = own.Alignment.Horizontal == HorizontalAlign.General ? HorizontalAlign.Left : own.Alignment.Horizontal } };
             return style is null ? own : Styled(s, own, row, column, table, l, style);
         }
@@ -49,7 +49,7 @@ internal static class PivotLook
             if (l.ColumnStripes && field >= 0) Stripe(TableElement.ColumnStripe1, TableElement.ColumnStripe2, field, column, (from, to) => body with { Left = from, Right = to });
             if (l.RowStripes) Stripe(TableElement.RowStripe1, TableElement.RowStripe2, line, row, (from, to) => new CellRange(from, table.Left, to, table.Right));
         }
-        if (l.LastColumn && c.Kind == PivotLineKind.Grand) sum.Add(TableElement.LastColumn, down);
+        if (l.LastColumn && c.Kind == PivotLookKind.Grand) sum.Add(TableElement.LastColumn, down);
         if (l.RowHeaders && field < 0) sum.Add(TableElement.FirstColumn, table with { Right = table.Left + l.LabelColumns - 1 });
         if (l.ColumnHeaders && line < 0)
         {
@@ -59,21 +59,21 @@ internal static class PivotLook
             if (l.RowHeaders && field < 0 && line < -1) sum.Add(TableElement.FirstHeaderCell, new CellRange(table.Top, table.Left, body.Top - 2, table.Left + l.LabelColumns - 1));
         }
         var names = table.Top + l.FirstHeaderRow; // the names of columns start here, one row for each level
-        if (c.Kind == PivotLineKind.Subtotal && row >= names) sum.Add(Level(TableElement.SubtotalColumn1, c.Level), down with { Top = names });
-        if (r.Kind == PivotLineKind.Blank) sum.Add(TableElement.BlankRow, full);
-        if (r.Kind == PivotLineKind.Subtotal) sum.Add(Level(TableElement.SubtotalRow1, r.Level), full);
-        if (l.ColumnHeaders && line < 0 && field >= 0 && row >= names && (c.Kind == PivotLineKind.Data || (c.Kind == PivotLineKind.Subtotal && c.Level >= row - names))) sum.Add(Level(TableElement.ColumnSubheading1, row - names), full with { Left = table.Left + l.LabelColumns });
-        if (l.RowHeaders && r.Kind == PivotLineKind.Heading) sum.Add(Level(TableElement.RowSubheading1, r.Level), full);
+        if (c.Kind == PivotLookKind.Subtotal && row >= names) sum.Add(Level(TableElement.SubtotalColumn1, c.Level), down with { Top = names });
+        if (r.Kind == PivotLookKind.Blank) sum.Add(TableElement.BlankRow, full);
+        if (r.Kind == PivotLookKind.Subtotal) sum.Add(Level(TableElement.SubtotalRow1, r.Level), full);
+        if (l.ColumnHeaders && line < 0 && field >= 0 && row >= names && (c.Kind == PivotLookKind.Data || (c.Kind == PivotLookKind.Subtotal && c.Level >= row - names))) sum.Add(Level(TableElement.ColumnSubheading1, row - names), full with { Left = table.Left + l.LabelColumns });
+        if (l.RowHeaders && r.Kind == PivotLookKind.Heading) sum.Add(Level(TableElement.RowSubheading1, r.Level), full);
         // labels of outer groups in columns of their own
-        if (l.RowHeaders && line >= 0 && line < l.Rows.Length && r.Kind == PivotLineKind.Data && column - table.Left is var level && level < l.LabelColumns - 1)
+        if (l.RowHeaders && line >= 0 && line < l.Rows.Length && r.Kind == PivotLookKind.Data && column - table.Left is var level && level < l.LabelColumns - 1)
         {
             // over all rows of the group: those that repeat its item
             int from = line, to = line;
-            while (from > 0 && l.Rows[from].Level > level && l.Rows[from - 1].Kind == PivotLineKind.Data) from--;
-            while (to + 1 < l.Rows.Length && l.Rows[to + 1].Kind == PivotLineKind.Data && l.Rows[to + 1].Level > level) to++;
+            while (from > 0 && l.Rows[from].Level > level && l.Rows[from - 1].Kind == PivotLookKind.Data) from--;
+            while (to + 1 < l.Rows.Length && l.Rows[to + 1].Kind == PivotLookKind.Data && l.Rows[to + 1].Level > level) to++;
             sum.Add(Level(TableElement.RowSubheading1, level), new CellRange(body.Top + from, column, body.Top + to, column));
         }
-        if (r.Kind == PivotLineKind.Grand) sum.Add(TableElement.Totals, full);
+        if (r.Kind == PivotLookKind.Grand) sum.Add(TableElement.Totals, full);
 
         void Stripe(TableElement first, TableElement second, int index, int at, Func<int, int, CellRange> area)
         {

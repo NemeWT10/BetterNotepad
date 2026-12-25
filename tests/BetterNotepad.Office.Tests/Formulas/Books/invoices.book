@@ -1,0 +1,54 @@
+# Invoices in a table: structured references, ageing, months, amounts in words.
+[Faktury]
+A1 ¦ Nr ¦ Klient ¦ Data ¦ Dni ¦ Netto ¦ VAT ¦ Zapłacono
+A2 ¦ FV/1 ¦ Alfa ¦ 45300 ¦ 14 ¦ 1000 ¦ 0.23 ¦ 1230
+A3 ¦ FV/2 ¦ Beta ¦ 45310 ¦ 30 ¦ 2499.99 ¦ 0.23 ¦ 0
+A4 ¦ FV/3 ¦ Alfa ¦ 45325 ¦ 14 ¦ 80.5 ¦ 0.08 ¦ 50
+A5 ¦ FV/4 ¦ Gamma ¦ 45340 ¦ 7 ¦ 15000 ¦ 0.23 ¦ 18450
+A6 ¦ FV/5 ¦ Beta ¦ 45355 ¦ 60 ¦ 320.33 ¦ 0 ¦
+A7 ¦ FV/6 ¦ Delta & Syn ¦ 45360 ¦ 0 ¦ 0.01 ¦ 0.23 ¦
+A8 ¦ KOR/1 ¦ Beta ¦ 45361 ¦ 14 ¦ -499.99 ¦ 0.23 ¦
+H1 ¦ Brutto ¦ Termin ¦ Zostało ¦ Po terminie ¦ Stan
+table Faktury A1:L8
+name Dziś =45380
+H2 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H3 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H4 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H5 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H6 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H7 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+H8 ¦ =ROUND([@Netto]*(1+[@VAT]),2) ¦ =[@Data]+[@Dni] ¦ =[@Brutto]-[@Zapłacono] ¦ =MAX(0,Dziś-[@Termin]) ¦ =IF([@Zostało]=0,"zapłacona",IF([@[Po terminie]]>0,"po terminie "&[@[Po terminie]]&" dni","czeka"))
+[Zestawienie]
+A1 ¦ Klient ¦ Brutto ¦ Zaległe ¦ 0-30 ¦ 31-60 ¦ >60 ¦ Ostatnia
+A2 ¦ =SORT(UNIQUE(Faktury[Klient]))
+fill B2:B5 =SUMIFS(Faktury[Brutto],Faktury[Klient],A2)
+fill C2:C5 =SUMIFS(Faktury[Zostało],Faktury[Klient],$A2)
+fill D2:D5 =SUMIFS(Faktury[Zostało],Faktury[Klient],$A2,Faktury[Po terminie],">0",Faktury[Po terminie],"<=30")
+fill E2:E5 =SUMIFS(Faktury[Zostało],Faktury[Klient],$A2,Faktury[Po terminie],">30",Faktury[Po terminie],"<=60")
+fill F2:F5 =SUMIFS(Faktury[Zostało],Faktury[Klient],$A2,Faktury[Po terminie],">60")
+fill G2:G5 =TEXT(MAXIFS(Faktury[Data],Faktury[Klient],$A2),"dd.mm.rrrr")
+A8 ¦ Miesiąc ¦ Netto ¦ VAT ¦ Faktur
+A9 ¦ 45292 ¦ =SUMPRODUCT((TEXT(Faktury[Data],"rrrr-mm")=TEXT(A9,"rrrr-mm"))*Faktury[Netto]) ¦ =SUMPRODUCT((Faktury[Data]>=A9)*(Faktury[Data]<=EOMONTH(A9,0))*(Faktury[Brutto]-Faktury[Netto])) ¦ =COUNTIFS(Faktury[Data],">="&A9,Faktury[Data],"<"&EDATE(A9,1))
+A10 ¦ =EDATE(A9,1) ¦ =SUMPRODUCT((TEXT(Faktury[Data],"rrrr-mm")=TEXT(A10,"rrrr-mm"))*Faktury[Netto]) ¦ =SUMPRODUCT((Faktury[Data]>=A10)*(Faktury[Data]<=EOMONTH(A10,0))*(Faktury[Brutto]-Faktury[Netto])) ¦ =COUNTIFS(Faktury[Data],">="&A10,Faktury[Data],"<"&EDATE(A10,1))
+A11 ¦ =EDATE(A10,1) ¦ =SUMPRODUCT((TEXT(Faktury[Data],"rrrr-mm")=TEXT(A11,"rrrr-mm"))*Faktury[Netto]) ¦ =SUMPRODUCT((Faktury[Data]>=A11)*(Faktury[Data]<=EOMONTH(A11,0))*(Faktury[Brutto]-Faktury[Netto])) ¦ =COUNTIFS(Faktury[Data],">="&A11,Faktury[Data],"<"&EDATE(A11,1))
+A13 ¦ Razem ¦ =SUM(Faktury[Brutto]) ¦ =SUM(Faktury[Zostało]) ¦ =ROWS(Faktury) ¦ =COUNTIF(Faktury[Stan],"po*")
+A14 ¦ Słownie ¦ =LET(k,ROUND(ABS(B13),2),z,INT(k),t,INT(z/1000),r,MOD(z,1000),j,{"jeden","dwa","trzy","cztery","pięć","sześć","siedem","osiem","dziewięć"},IF(t>0,t&" tys. ","")&IF(MOD(r,10)=0,"zero",INDEX(j,MOD(r,10)))&" zł "&TEXT(ROUND((k-z)*100,0),"00")&"/100")
+A15 ¦ Nagłówki ¦ =TEXTJOIN(",",TRUE,Faktury[#Headers]) ¦ =INDEX(Faktury[[#All],[Klient]],1) ¦ =XLOOKUP("FV/4",Faktury[Nr],Faktury[[Netto]:[Zapłacono]])
+--- a payment
+set ¦ Faktury ¦ G3 ¦ n ¦ 3074.99
+--- another day
+name ¦ Dziś ¦ =45420
+--- a new customer name
+set ¦ Faktury ¦ B7 ¦ s ¦ Omega
+--- one row more in the table
+set ¦ Faktury ¦ A9 ¦ s ¦ FV/7
+set ¦ Faktury ¦ B9 ¦ s ¦ Alfa
+set ¦ Faktury ¦ C9 ¦ n ¦ 45365
+set ¦ Faktury ¦ D9 ¦ n ¦ 14
+set ¦ Faktury ¦ E9 ¦ n ¦ 700
+set ¦ Faktury ¦ F9 ¦ n ¦ 0.23
+resize ¦ Faktury ¦ Faktury ¦ A1:L9
+--- rows filtered
+filter ¦ Faktury ¦ A1:L9 ¦ 5 ¦ >500
+--- a row taken out
+delrows ¦ Faktury ¦ 4 ¦ 1

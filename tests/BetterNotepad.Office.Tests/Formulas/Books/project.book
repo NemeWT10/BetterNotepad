@@ -1,0 +1,41 @@
+# A project plan: working days, holidays, tasks that wait for others.
+[Plan]
+A1 ¦ Początek ¦ 45383 ¦ Weekend ¦ 1
+A3 ¦ Nr ¦ Zadanie ¦ Po zadaniu ¦ Dni ¦ Od ¦ Do ¦ Postęp ¦ Status ¦ Dni kalend.
+A4 ¦ 1 ¦ Analiza ¦ ¦ 5
+A5 ¦ 2 ¦ Projekt ¦ 1 ¦ 10
+A6 ¦ 3 ¦ Zakupy ¦ 1 ¦ 3
+A7 ¦ 4 ¦ Budowa ¦ 2,3 ¦ 20
+A8 ¦ 5 ¦ Testy ¦ 4 ¦ 7
+A9 ¦ 6 ¦ Szkolenie ¦ 4 ¦ 2
+A10 ¦ 7 ¦ Odbiór ¦ 5,6 ¦ 1
+fill E4:E10 =IF(C4="",WORKDAY.INTL($B$1-1,1,$D$1,Święta!$A$2:$A$8),WORKDAY.INTL(MAX(IFERROR(XLOOKUP(--TEXTSPLIT(C4,","),$A$4:$A$10,$F$4:$F$10),0)),1,$D$1,Święta!$A$2:$A$8))
+fill F4:F10 =WORKDAY.INTL(E4-1,D4,$D$1,Święta!$A$2:$A$8)
+G4 ¦ 1
+G5 ¦ 0.5
+fill H4:H10 =IF(G4=1,"gotowe",IF(AND(E4<=$F$1,F4<$F$1),"spóźnione",IF(E4<=$F$1,"w toku","czeka")))
+fill I4:I10 =F4-E4+1
+E1 ¦ Dziś ¦ 45400
+A12 ¦ Koniec ¦ =MAX(F4:F10) ¦ Dni roboczych ¦ =NETWORKDAYS.INTL(B1,B12,D1,Święta!A2:A8) ¦ Tydzień ISO ¦ =ISOWEEKNUM(B12) ¦ =WEEKDAY(B12,2) ¦ =TEXT(B12,"dddd, d mmmm rrrr")
+A13 ¦ Postęp ¦ =SUMPRODUCT(D4:D10,G4:G10)/SUM(D4:D10)
+K3 ¦ =SEQUENCE(1,14,B1,7)
+fill K4:X10 =IF(AND(K$3+6>=$E4,K$3<=$F4),IF(K$3<$F$1,"#","x"),"")
+fill K11:X11 =COUNTIF(K4:K10,"?")
+[Święta]
+A1 ¦ Dzień
+A2 ¦ 45383 ¦ Poniedziałek Wielkanocny
+A3 ¦ 45413 ¦ 1 maja
+A4 ¦ 45415 ¦ 3 maja
+A5 ¦ 45442 ¦ Boże Ciało
+--- the design takes longer
+set ¦ Plan ¦ D5 ¦ n ¦ 15
+--- work on Saturdays
+set ¦ Plan ¦ D1 ¦ n ¦ 11
+--- one more holiday
+set ¦ Święta ¦ A6 ¦ n ¦ 45414
+--- today moves on
+set ¦ Plan ¦ F1 ¦ n ¦ 45450
+--- training no longer waits
+clear ¦ Plan ¦ C9
+--- weekend given as text
+set ¦ Plan ¦ D1 ¦ s ¦ 0000011

@@ -27,6 +27,9 @@ public sealed record RenameSheet(string Sheet, string NewName) : StructureChange
 /// <summary>A sheet removed; sheet order (all names, before the removal) is needed to shrink 3-D references.</summary>
 public sealed record DeleteSheet(string Sheet, IReadOnlyList<string>? Order = null) : StructureChange;
 
+/// <summary>A sheet went to another place among the tabs; the orders are the names before and after.</summary>
+public sealed record MoveSheet(string Sheet, IReadOnlyList<string> Before, IReadOnlyList<string> After) : StructureChange;
+
 public sealed record RenameTable(string Table, string NewName) : StructureChange;
 
 /// <summary>Rewrites the references of formula text (file form) when cells move, are copied or filled. Spacing is kept.</summary>
@@ -71,7 +74,16 @@ public static class References
     /// The formula after a structural change. <paramref name="formulaSheet"/> is the name of the sheet the formula stood on before the change;
     /// for a moved formula cell pass where it goes in <paramref name="newFormulaSheet"/>.
     /// </summary>
-    public static string Adjust(string formula, string formulaSheet, StructureChange change, string? newFormulaSheet = null)
+    public static string Adjust(string formula, string formulaSheet, StructureChange change, string? newFormulaSheet = null) => Adjust(formula, formulaSheet, change, newFormulaSheet, null);
+
+    /// <summary>The same for a defined name. Its relative parts are counted from the cell the name is used in, so rows and columns that come or go do not concern them.</summary>
+    public static string AdjustName(string formula, string sheet, StructureChange change)
+    {
+        bool? rows = change switch { InsertRows or DeleteRows => true, InsertColumns or DeleteColumns => false, InsertCells c => c.Down, DeleteCells c => c.Up, _ => null };
+        return Adjust(formula, sheet, change, null, rows);
+    }
+
+    private static string Adjust(string formula, string formulaSheet, StructureChange change, string? newFormulaSheet, bool? onlyAbsoluteRows)
     {
         if (change is RenameTable t) return RenameTableIn(formula, t);
         return Rewrite(formula, (r, _) =>
@@ -97,10 +109,27 @@ public static class References
                     var last = Same(r.LastSheet, d.Sheet) ? order[j - 1] : r.LastSheet!;
                     return ReferenceText.Write(r with { Sheet = first, LastSheet = Same(first, last) ? null : last });
                 }
+                case MoveSheet s:
+                {
+                    // the first or last sheet of "Jan:Mar" that comes to stand on the other side of the other one is left out
+                    if (r.LastSheet is null || !Same(r.Sheet, s.Sheet) && !Same(r.LastSheet, s.Sheet)) return null;
+                    int Place(IReadOnlyList<string> order, string? name)
+                    {
+                        for (var k = 0; k < order.Count; k++)
+                            if (Same(order[k], name)) return k;
+                        return -1;
+                    }
+                    int from = Place(s.Before, r.Sheet), to = Place(s.Before, r.LastSheet);
+                    if (from < 0 || to <= from || Place(s.After, r.Sheet) < Place(s.After, r.LastSheet)) return null;
+                    var first = Same(r.Sheet, s.Sheet) ? s.Before[from + 1] : r.Sheet!;
+                    var last = Same(r.LastSheet, s.Sheet) ? s.Before[to - 1] : r.LastSheet!;
+                    return ReferenceText.Write(r with { Sheet = first, LastSheet = Same(first, last) ? null : last });
+                }
                 case MoveCells m: return Moved(r, sheet, formulaSheet, newFormulaSheet ?? formulaSheet, m);
                 default:
                 {
                     if (r.Kind == RefKind.Invalid || r.LastSheet is not null) return null;
+                    if (onlyAbsoluteRows is { } rows && !(rows ? r.A.RowAbsolute && (r.Kind == RefKind.Cell || r.B.RowAbsolute) : r.A.ColumnAbsolute && (r.Kind == RefKind.Cell || r.B.ColumnAbsolute))) return null;
                     var changed = change switch
                     {
                         InsertRows c when Same(sheet, c.Sheet) => Shift(r, true, c.Row, c.Count, 0, CellRef.MaxColumns - 1),
@@ -126,7 +155,8 @@ public static class References
 
     private static string Broken(RefInfo r) => ReferenceText.Prefix(r.Book, r.Sheet, r.LastSheet) + "#REF!";
 
-    private static RefInfo Ordered(RefInfo r)
+    /// <summary>"B9:A1" as "A1:B9"; a dollar sign goes along with its row or column.</summary>
+    internal static RefInfo Ordered(RefInfo r)
     {
         RefPart a = r.A, b = r.B;
         if (a.Row > b.Row) (a, b) = (a with { Row = b.Row, RowAbsolute = b.RowAbsolute }, b with { Row = a.Row, RowAbsolute = a.RowAbsolute });
@@ -141,7 +171,13 @@ public static class References
         // Only references lying wholly inside the shifted band move.
         int from = rows ? r.Kind == RefKind.Rows ? 0 : r.A.Column : r.Kind == RefKind.Columns ? 0 : r.A.Row;
         int to = rows ? r.Kind == RefKind.Rows ? CellRef.MaxColumns - 1 : r.B.Column : r.Kind == RefKind.Columns ? CellRef.MaxRows - 1 : r.B.Row;
-        if (from < bandFrom || to > bandTo) return r;
+        if (from < bandFrom || to > bandTo)
+        {
+            // cells taken out from a whole end of a range shorten it, although what stood beside them comes in their place
+            if (count > 0 || r.Kind != RefKind.Range || (rows ? r.A.Row < at || r.B.Row >= at - count : r.A.Column < at || r.B.Column >= at - count)) return r;
+            if (bandFrom <= from && bandTo >= from) return r with { A = rows ? r.A with { Column = bandTo + 1 } : r.A with { Row = bandTo + 1 } };
+            return bandFrom <= to && bandTo >= to ? r with { B = rows ? r.B with { Column = bandFrom - 1 } : r.B with { Row = bandFrom - 1 } } : r;
+        }
         var max = rows ? CellRef.MaxRows : CellRef.MaxColumns;
         int a = rows ? r.A.Row : r.A.Column, b = rows ? r.B.Row : r.B.Column;
         int na = a, nb = b;
@@ -199,13 +235,14 @@ public static class References
             bool columns = m.Range.Left <= left && m.Range.Right >= right, rows = m.Range.Top <= top && m.Range.Bottom >= bottom;
             if (dc == 0 && columns && r.Kind is RefKind.Range or RefKind.Rows)
             {
-                if (m.Range.Contains(bottom, left) && bottom + dr >= top) b += dr;
-                else if (m.Range.Contains(top, left) && top + dr <= bottom) t += dr;
+                // moved away from the range it grows, moved into it only the block's own rows are missing at the end
+                if (m.Range.Contains(bottom, left) && bottom + dr >= top) b = dr > 0 ? b + dr : Math.Max(m.Range.Top - 1, m.To.Row + m.Range.Rows - 1);
+                else if (m.Range.Contains(top, left) && top + dr <= bottom) t = dr < 0 ? t + dr : Math.Min(m.Range.Bottom + 1, m.To.Row);
             }
             else if (dr == 0 && rows && r.Kind is RefKind.Range or RefKind.Columns)
             {
-                if (m.Range.Contains(top, right) && right + dc >= left) e += dc;
-                else if (m.Range.Contains(top, left) && left + dc <= right) l += dc;
+                if (m.Range.Contains(top, right) && right + dc >= left) e = dc > 0 ? e + dc : Math.Max(m.Range.Left - 1, m.To.Column + m.Range.Columns - 1);
+                else if (m.Range.Contains(top, left) && left + dc <= right) l = dc < 0 ? l + dc : Math.Min(m.Range.Right + 1, m.To.Column);
             }
             if (new CellRange(t, l, b, e) != area)
                 return ReferenceText.Write(r with
@@ -213,6 +250,23 @@ public static class References
                     A = r.A with { Row = r.Kind == RefKind.Columns ? r.A.Row : t, Column = r.Kind == RefKind.Rows ? r.A.Column : l },
                     B = r.B with { Row = r.Kind == RefKind.Columns ? r.B.Row : b, Column = r.Kind == RefKind.Rows ? r.B.Column : e },
                 });
+        }
+        else if (Same(sheet, m.Sheet) && r.Kind == RefKind.Range)
+        {
+            // the end of a range that went to another sheet is missing here
+            var (t, b, l, e) = (top, bottom, left, right);
+            if (m.Range.Left <= left && m.Range.Right >= right)
+            {
+                if (m.Range.Contains(top, left)) t = m.Range.Bottom + 1;
+                else if (m.Range.Contains(bottom, left)) b = m.Range.Top - 1;
+            }
+            else if (m.Range.Top <= top && m.Range.Bottom >= bottom)
+            {
+                if (m.Range.Contains(top, left)) l = m.Range.Right + 1;
+                else if (m.Range.Contains(top, right)) e = m.Range.Left - 1;
+            }
+            if ((t, b, l, e) != (top, bottom, left, right))
+                return ReferenceText.Write(r with { A = r.A with { Row = t, Column = l }, B = r.B with { Row = b, Column = e }, Sheet = r.Sheet ?? (Same(formulaSheet, newFormulaSheet) ? null : formulaSheet) });
         }
         // What lay under the place the block went to is gone.
         if (Same(sheet, m.ToSheet))

@@ -107,6 +107,52 @@ public class ClipboardTests
         Assert.Equal((30.0, 15.0), (p.Runs[1].Picture!.Width, p.Runs[1].Picture!.Height));
     }
 
+    /// <summary>What is copied goes out as RTF and HTML and comes back the same: lists, links, tables with joined cells and tables inside of cells.</summary>
+    [Theory]
+    [InlineData("<p>raz <b>dwa</b> <i>trzy</i> zażółć {\\}</p><p><a href='https://example.com/a?b=1'>link</a> dalej</p>")]
+    [InlineData("<table border=1><tr><td>a</td><td><b>b</b></td></tr><tr><td>c</td><td>d<p>e</p></td></tr></table><p>po</p>")]
+    [InlineData("<table border=1><tr><td colspan=2>szeroka</td><td>x</td></tr><tr><td rowspan=2>wysoka</td><td>b</td><td>c</td></tr><tr><td>d</td><td>e</td></tr></table>")]
+    public void What_is_written_reads_the_same(string html)
+    {
+        var c = HtmlClip.Read(html);
+        var expected = Shape(c);
+        Assert.Equal(expected, Shape(RtfClip.Read(ClipWriter.Rtf(c))));
+        Assert.Equal(expected, Shape(HtmlClip.Read(ClipWriter.Html(c))));
+    }
+
+    [Fact]
+    public void Rtf_costs_little()
+    {
+        // as much text as is offered at all
+        var html = string.Concat(Enumerable.Repeat("<p><span style='font-size:11pt'>Źródłem rozbieżności <b>okazała się</b> różnica między jednostkami.</span></p>", 2700));
+        _ = ClipWriter.Rtf(HtmlClip.Read(html));
+        var time = System.Diagnostics.Stopwatch.StartNew();
+        _ = ClipWriter.Rtf(HtmlClip.Read(html));
+        Assert.True(time.ElapsedMilliseconds < 400, $"{html.Length} characters: {time.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
+    public void Rtf_of_a_table_has_its_columns_colors_and_joined_cells()
+    {
+        var c = HtmlClip.Read("<table border=1><tr><td width=64 rowspan=2 bgcolor=#ff0000>a</td><td width=128>b</td></tr><tr><td>c</td></tr></table>");
+        var rtf = ClipWriter.Rtf(c);
+        Assert.Contains(@"\red255\green0\blue0;", rtf);
+        Assert.Contains(@"\clvmgf", rtf);
+        Assert.Contains(@"\clvmrg", rtf);
+        Assert.Contains(@"\cellx960", rtf);
+        Assert.Contains(@"\cellx2880", rtf);
+        Assert.Equal(4, rtf.Split(@"\cell" + "\r\n").Length - 1);
+        Assert.Equal(2, rtf.Split(@"\row" + "\r\n").Length - 1);
+        var t = (ClipTable)RtfClip.Read(rtf).Blocks[0];
+        Assert.Equal([48, 96], t.Widths);
+        Assert.Equal(0xFFFF0000u, t.Rows[0].Cells[0].Fill!.Value.Value);
+        Assert.True(t.Rows[1].Cells[0].Merged);
+        // a table in a cell stays one for programs that know them, its text stays for the others
+        var inner = ClipWriter.Rtf(HtmlClip.Read("<table><tr><td>x<table><tr><td>y</td></tr></table></td></tr></table>"));
+        Assert.Contains(@"\itap2", inner);
+        Assert.Contains("y", Shape(RtfClip.Read(inner)));
+    }
+
     [Theory]
     [InlineData("<p>a")]
     [InlineData("<table><td><p></table></table></td>")]
@@ -254,47 +300,51 @@ public class ClipboardTests
         Ask();
     });
 
-    [Fact]
-    public void Commands_run_on_text_tables_and_pictures_without_failing() => ViewHarness.Run(() =>
+    /// <summary>One case for each place, so that none of them takes long.</summary>
+    [Theory]
+    [InlineData("text")]
+    [InlineData("selection")]
+    [InlineData("table")]
+    [InlineData("picture")]
+    [InlineData("header")]
+    [InlineData("locked")]
+    public void Commands_run_on_text_tables_and_pictures_without_failing(string place) => ViewHarness.Run(() =>
     {
-        foreach (var place in new[] { "text", "selection", "table", "picture", "header", "locked" })
+        using var h = ViewHarness.Of([ObjectTests.Lorem, "drugi akapit", "trzeci", "<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"3000\"/><w:gridCol w:w=\"3000\"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p/></w:tc><w:tc><w:tcPr/><w:p/></w:tc></w:tr><w:tr><w:tc><w:tcPr/><w:p/></w:tc><w:tc><w:tcPr/><w:p/></w:tc></w:tr></w:tbl>", "koniec"]);
+        h.Clipboard = Data(DataFormats.UnicodeText, "schowek");
+        var start = h.Document;
+        foreach (var c in Wpf.Ribbon.WordRibbon.Definition.Commands())
         {
-            using var h = ViewHarness.Of([ObjectTests.Lorem, "drugi akapit", "trzeci", "<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w=\"3000\"/><w:gridCol w:w=\"3000\"/></w:tblGrid><w:tr><w:tc><w:tcPr/><w:p/></w:tc><w:tc><w:tcPr/><w:p/></w:tc></w:tr><w:tr><w:tc><w:tcPr/><w:p/></w:tc><w:tc><w:tcPr/><w:p/></w:tc></w:tr></w:tbl>", "koniec"]);
-            h.Clipboard = Data(DataFormats.UnicodeText, "schowek");
-            var start = h.Document;
-            foreach (var c in Wpf.Ribbon.WordRibbon.Definition.Commands())
+            while (h.Editor.Undo()) { }
+            h.View.Options = new WordViewOptions { ReadOnly = place == "locked" };
+            h.View.LeaveHeader();
+            h.Editor.Select(ViewHarness.At(1, 3));
+            switch (place)
             {
-                while (h.Editor.Undo()) { }
-                h.View.Options = new WordViewOptions { ReadOnly = place == "locked" };
-                h.View.LeaveHeader();
-                h.Editor.Select(ViewHarness.At(1, 3));
-                switch (place)
-                {
-                    case "selection": h.Editor.Select(new DocRange(ViewHarness.At(0, 3), ViewHarness.At(2, 2))); break;
-                    case "table": h.Editor.Select(h.Document.FirstIn(StoryId.Body, BlockPath.Of(3).CellOf(1, 1))); break;
-                    case "picture": h.View.InsertPictures([(ObjectTests.Picture(80, 60), "")]); break;
-                    case "header": h.View.OpenHeader(0, false); break;
-                }
-                object? value = c.Value switch
-                {
-                    "double" => 12.0, "bool" => true, "TableSize" => new Wpf.Ribbon.TableSize(2, 3), "RibbonColor" => new Wpf.Ribbon.RibbonColor(new global::BetterNotepad.Office.Drawing.Rgba(0xFF336699), "accent1", 0.4), "choice" => h.View.Commands.Choices(c.Id).FirstOrDefault()?.Value, "string" => Values(c.Id), _ => null,
-                };
-                try
-                {
-                    h.View.RunCommand(c.Id, value);
-                    if (h.View.LastForm is { } form)
-                    {
-                        var values = form.Fields.Where(f => f.Key.Length > 0).ToDictionary(f => f.Key, f => (object)(f switch { Wpf.Controls.FormText t => t.Value.Length > 0 ? t.Value : "Abc", Wpf.Controls.FormNumber n => n.Value, Wpf.Controls.FormCheck k => k.Value, Wpf.Controls.FormChoice o => o.Value, _ => "" }));
-                        if (form.Check?.Invoke(values) is null) form.Done(values);
-                    }
-                    ViewHarness.Pump();
-                }
-                catch (Exception ex)
-                {
-                    throw new InvalidOperationException($"{c.Id} with {value} at {place}: {ex.Message}", ex);
-                }
-                if (place == "locked") Assert.False(h.Editor.IsModified, c.Id);
+                case "selection": h.Editor.Select(new DocRange(ViewHarness.At(0, 3), ViewHarness.At(2, 2))); break;
+                case "table": h.Editor.Select(h.Document.FirstIn(StoryId.Body, BlockPath.Of(3).CellOf(1, 1))); break;
+                case "picture": h.View.InsertPictures([(ObjectTests.Picture(80, 60), "")]); break;
+                case "header": h.View.OpenHeader(0, false); break;
             }
+            object? value = c.Value switch
+            {
+                "double" => 12.0, "bool" => true, "TableSize" => new Wpf.Ribbon.TableSize(2, 3), "RibbonColor" => new Wpf.Ribbon.RibbonColor(new global::BetterNotepad.Office.Drawing.Rgba(0xFF336699), "accent1", 0.4), "choice" => h.View.Commands.Choices(c.Id).FirstOrDefault()?.Value, "string" => Values(c.Id), _ => null,
+            };
+            try
+            {
+                h.View.RunCommand(c.Id, value);
+                if (h.View.LastForm is { } form)
+                {
+                    var values = form.Fields.Where(f => f.Key.Length > 0).ToDictionary(f => f.Key, f => (object)(f switch { Wpf.Controls.FormText t => t.Value.Length > 0 ? t.Value : "Abc", Wpf.Controls.FormNumber n => n.Value, Wpf.Controls.FormCheck k => k.Value, Wpf.Controls.FormChoice o => o.Value, _ => "" }));
+                    if (form.Check?.Invoke(values) is null) form.Done(values);
+                }
+                ViewHarness.Pump();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"{c.Id} with {value} at {place}: {ex.Message}", ex);
+            }
+            if (place == "locked") Assert.False(h.Editor.IsModified, c.Id);
         }
     });
 

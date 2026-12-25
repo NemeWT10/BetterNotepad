@@ -217,7 +217,7 @@ internal sealed class RowsWriter
         {
             if (a.DataTable is not null)
             {
-                o.Raw(" " + a.DataTable + "/>");
+                o.Raw(" " + a.TableAttributes(row, c.Column) + "/>");
                 return;
             }
             o.Raw($" t=\"array\" ref=\"{a.At(row, c.Column)}\"");

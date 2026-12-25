@@ -3,7 +3,7 @@ using static BetterNotepad.Office.Wpf.Ribbon.Build;
 namespace BetterNotepad.Office.Wpf.Ribbon;
 
 /// <summary>The ribbon of an Excel tab as data: which commands there are, how they are grouped and what their popups offer.</summary>
-public static class SheetRibbon
+public static partial class SheetRibbon
 {
     private static readonly Lazy<RibbonDefinition> Made = new(static () => new RibbonDefinition([Button("sheet.undo", "undo", "Ctrl+Z"), Button("sheet.redo", "redo", "Ctrl+Y")],
     [
@@ -16,6 +16,10 @@ public static class SheetRibbon
         new("sheet.tab.view", null, View),
         new("sheet.tab.table", "table", Table),
         new("sheet.tab.chart", "chart", Chart),
+        new("sheet.tab.pivot", "pivot", Pivot),
+        new("sheet.tab.pivotdesign", "pivot", PivotDesign),
+        new("sheet.tab.slicer", "slicer", Slicer),
+        new("sheet.tab.timeline", "timeline", Timeline),
         new("sheet.tab.shape", "shape", Shape),
         new("sheet.tab.picture", "picture", Picture),
     ]));
@@ -57,7 +61,7 @@ public static class SheetRibbon
                 Rows(Line, Entry("sheet.format.cells", "cells.format", "Ctrl+1")))))) { Rank = 2 },
         new RibbonGroup("sheet.group.editing", "sum",
             Stack(AutoSum(),
-                Menu("sheet.fillrange", "fill.down", Entry("sheet.fill.down", "fill.down", "Ctrl+D"), Entry("sheet.fill.right", "fill.right", "Ctrl+R"), Entry("sheet.fill.up", "fill.up"), Entry("sheet.fill.left", "fill.left"), Line, Entry("sheet.fill.series", "fill.series")),
+                Menu("sheet.fillrange", "fill.down", Entry("sheet.fill.down", "fill.down", "Ctrl+D"), Entry("sheet.fill.right", "fill.right", "Ctrl+R"), Entry("sheet.fill.up", "fill.up"), Entry("sheet.fill.left", "fill.left"), Line, Entry("sheet.fill.series", "fill.series"), Entry("sheet.fill.flash", "fill.flash", "Ctrl+E")),
                 Menu("sheet.clear", "eraser", Entry("sheet.clear.all", "eraser"), Entry("sheet.clear.formats", "clear.format"), Entry("sheet.clear.contents", "close", "Delete"), Entry("sheet.clear.comments", "comment.delete"), Entry("sheet.clear.links", "link"))),
             Big(Menu("sheet.sortfilter", "sort.filter", Entry("sheet.sort.asc", "sort"), Entry("sheet.sort.desc", "sort.desc"), Entry("sheet.sort.dialog", "sort.dialog"), Line, Entry("sheet.filter", "filter", "Ctrl+Shift+L"), Entry("sheet.filter.clear", "filter.clear"), Entry("sheet.filter.again", "filter.again"))),
             Big(Menu("sheet.findselect", "find", Entry("sheet.find", "find", "Ctrl+F"), Entry("sheet.replace", "replace", "Ctrl+H"), Entry("sheet.goto", "crossref", "Ctrl+G"), Line, Entry("sheet.select.formulas", "fx"), Entry("sheet.select.comments", "comment"), Entry("sheet.select.constants", "case"), Entry("sheet.select.blanks", "page.blank")))) { Rank = 0 },
@@ -65,12 +69,13 @@ public static class SheetRibbon
 
     private static RibbonGroup[] Insert() =>
     [
-        new RibbonGroup("sheet.group.tables", "table", Big(Button("sheet.table", "table", "Ctrl+T"))) { Rank = 2 },
+        new RibbonGroup("sheet.group.tables", "table", Big(Button("sheet.pivot.new", "pivot")), Big(Button("sheet.pivot.recommended", "pivot.recommended")), Big(Button("sheet.table", "table", "Ctrl+T"))) { Rank = 4 },
         new RibbonGroup("sheet.group.illustrations", "picture",
             Big(Split("sheet.picture", "picture", Popup(Rows(Entry("sheet.picture", "file"), Entry("sheet.picture.paste", "paste"))))), Big(Menu("sheet.shape", "shapes", Shapes("sheet.shape.insert"))), Big(Button("sheet.textbox", "textbox"))) { Rank = 1 },
         new RibbonGroup("sheet.group.charts", "chart",
             Big(ChartMenu("column", "clustered", "stacked", "percent")), Big(ChartMenu("line", "plain", "markers", "stacked")), Big(ChartMenu("pie", "plain", "doughnut")),
-            Stack(ChartMenu("bar", "clustered", "stacked", "percent"), ChartMenu("area", "plain", "stacked", "percent"), ChartMenu("scatter", "plain", "lines", "smooth"))) { Rank = 3 },
+            Stack(ChartMenu("bar", "clustered", "stacked", "percent"), ChartMenu("area", "plain", "stacked", "percent"), ChartMenu("scatter", "plain", "lines", "smooth")), Big(Button("sheet.pivot.chart", "pivot.chart"))) { Rank = 3 },
+        new RibbonGroup("sheet.group.filters", "slicer", Big(Button("sheet.pivot.slicer", "slicer")), Big(Button("sheet.pivot.timeline", "timeline"))),
         new RibbonGroup("sheet.group.links", "link", Big(Button("sheet.link", "link", "Ctrl+K"))),
         new RibbonGroup("sheet.group.comments", "comment.new", Big(Button("sheet.comment.new", "comment.new", "Shift+F2"))),
         new RibbonGroup("sheet.group.symbols", "symbol", Big(Menu("sheet.symbol", "symbol", Popup(new SymbolsPart("sheet.symbol.insert"))))),
@@ -109,8 +114,9 @@ public static class SheetRibbon
             Stack(Button("sheet.sort.asc", "sort"), Button("sheet.sort.desc", "sort.desc")), Big(Button("sheet.sort.dialog", "sort.dialog")),
             Hero(Toggle("sheet.filter", "filter", "Ctrl+Shift+L")), Stack(Button("sheet.filter.clear", "filter.clear"), Button("sheet.filter.again", "filter.again"))) { Rank = 3 },
         new RibbonGroup("sheet.group.tools", "text.columns",
-            Big(Button("sheet.numbers.convert", "text.number")), Big(Button("sheet.textcolumns", "text.columns")), Big(Button("sheet.duplicates", "duplicates")),
-            Big(Split("sheet.validation", "validation", Popup(Rows(Entry("sheet.validation", "validation"), Entry("sheet.validation.circle", "warning"), Entry("sheet.validation.clear", "eraser")))))) { Rank = 2 },
+            Big(Button("sheet.numbers.convert", "text.number")), Big(Button("sheet.textcolumns", "text.columns")), Big(Button("sheet.fill.flash", "fill.flash", "Ctrl+E")), Big(Button("sheet.duplicates", "duplicates")),
+            Big(Split("sheet.validation", "validation", Popup(Rows(Entry("sheet.validation", "validation"), Entry("sheet.validation.circle", "warning"), Entry("sheet.validation.clear", "eraser"))))),
+            Big(Menu("sheet.whatif", "whatif", Entry("sheet.goalseek", "goalseek")))) { Rank = 2 },
         new RibbonGroup("sheet.group.outline", "group",
             Big(Split("sheet.group.rows", "group", Popup(Rows(Entry("sheet.group.rows", "group", "Shift+Alt+Right"), Entry("sheet.group.auto", "group"))))),
             Big(Split("sheet.ungroup.rows", "ungroup", Popup(Rows(Entry("sheet.ungroup.rows", "ungroup", "Shift+Alt+Left"), Entry("sheet.ungroup.all", "eraser"))))),
@@ -122,6 +128,7 @@ public static class SheetRibbon
         new RibbonGroup("sheet.group.proofing", "spelling", Big(Button("sheet.spelling", "spelling", "F7")), Big(Button("sheet.stats", "count"))) { Rank = 1 },
         new RibbonGroup("sheet.group.comments", "comment",
             Big(Button("sheet.comment.new", "comment.new", "Shift+F2")), Big(Button("sheet.comment.delete", "comment.delete")), Big(Button("sheet.comment.prev", "comment.prev")), Big(Button("sheet.comment.next", "comment.next")), Big(Toggle("sheet.comment.show", "comment.show"))) { Rank = 2 },
+        new RibbonGroup("sheet.group.protect", "lock", Big(Toggle("sheet.protect", "lock")), Big(Toggle("sheet.protect.book", "lock.book"))),
     ];
 
     private static RibbonGroup[] View() =>
@@ -135,7 +142,7 @@ public static class SheetRibbon
     private static RibbonGroup[] Table() =>
     [
         new RibbonGroup("sheet.group.table.name", "table", Stack(new RibbonItem("sheet.table.name", RibbonKind.Combo, "case") { Width = 118, Editable = true }, Button("sheet.table.resize", "table.resize"))) { Rank = 3 },
-        new RibbonGroup("sheet.group.table.tools", "table.convert", Big(Button("sheet.duplicates", "duplicates")), Big(Button("sheet.table.convert", "table.convert"))) { Rank = 1 },
+        new RibbonGroup("sheet.group.table.tools", "table.convert", Big(Button("sheet.pivot.new", "pivot")), Big(Button("sheet.duplicates", "duplicates")), Big(Button("sheet.table.convert", "table.convert"))) { Rank = 1 },
         new RibbonGroup("sheet.group.table.options", "header.repeat", Stack(Check("sheet.table.header"), Check("sheet.table.total"), Check("sheet.table.banded"), Check("sheet.table.first"), Check("sheet.table.last"), Check("sheet.table.bandedcols"), Check("sheet.table.filter"))) { Rank = 2 },
         new RibbonGroup("sheet.group.table.styles", "table.style", new GalleryBlock(Gallery("sheet.table.style", "table.style", 72, 3, 12, Popup(new ChoicesPart("sheet.table.style", 7, 68, 52), Rows(Line, Entry("sheet.table.style.clear", "eraser")))))) { Rank = 4 },
     ];

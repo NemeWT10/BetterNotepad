@@ -1,0 +1,33 @@
+# What-if tables: a payment by rate and years, one by the rate alone, one that asks for several answers.
+[Kredyt]
+A1 ¦ Kwota ¦ 200000
+A2 ¦ Stopa ¦ 0.07
+A3 ¦ Lata ¦ 20
+A4 ¦ Rata ¦ =-PMT(B2/12,B3*12,B1)
+A5 ¦ Odsetki ¦ =B4*B3*12-B1
+A7 ¦ =B4 ¦ 10 ¦ 15 ¦ 20 ¦ 25 ¦ 30
+A8 ¦ 0.05
+A9 ¦ 0.06
+A10 ¦ 0.07
+A11 ¦ 0.08
+whatif B8:F11 dt2D="1" dtr="1" r1="B3" r2="B2"
+H7 ¦ Stopa ¦ =B4 ¦ =B5 ¦ =IF(B4>1500,"za dużo","dobrze")
+H8 ¦ 0.04
+H9 ¦ 0.055
+H10 ¦ 0.07
+H12 ¦ x
+whatif I8:K12 dt2D="0" dtr="0" r1="B2"
+A14 ¦ Kwota ¦ 100000 ¦ 150000 ¦ 200000
+A15 ¦ =B4
+A16 ¦ =ROUND(B5,0)
+whatif B15:D16 dt2D="0" dtr="1" r1="B1"
+A18 ¦ Razem ¦ =SUM(B8:F11) ¦ =MIN(B8:F11) ¦ =MAX(I8:I10)
+--- another amount
+set ¦ Kredyt ¦ B1 ¦ n ¦ 300000
+--- another rate and other years along the edge
+set ¦ Kredyt ¦ B2 ¦ n ¦ 0.03
+set ¦ Kredyt ¦ C7 ¦ n ¦ 12
+--- another question
+formula ¦ Kredyt ¦ A7 ¦ B5/B1
+--- a value along the edge
+set ¦ Kredyt ¦ A9 ¦ n ¦ 0.01

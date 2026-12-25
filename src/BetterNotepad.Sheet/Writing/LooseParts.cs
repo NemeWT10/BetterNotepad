@@ -77,33 +77,52 @@ public sealed partial class Workbook
         }
         else if (e["sheet"] is { } sheet && CellRange.Parse(e["ref"]) is { } range)
         {
-            var f = Formulas.ReferenceText.Write(new Formulas.RefInfo(null, sheet, null, Formulas.RefKind.Range, new Formulas.RefPart(range.Top, range.Left, true, true), new Formulas.RefPart(range.Bottom, range.Right, true, true)));
-            foreach (var c in changes) f = Formulas.References.Adjust(f, "", c);
             // a source that is gone keeps its old name: the pivot table still shows its cells
-            if (Formulas.Tokenizer.Tokenize(f) is not [{ Kind: Formulas.TokenKind.Reference, Ref: { Sheet: { } now, Kind: Formulas.RefKind.Range or Formulas.RefKind.Cell } r }]) return xml;
-            tag.Set("sheet", now).Set("ref", new CellRange(r.A.Row, r.A.Column, r.B.Row, r.B.Column).ToString());
+            if (SourceRange(sheet, range, changes) is not { } now) return xml;
+            tag.Set("sheet", now.Sheet).Set("ref", now.Range.ToString());
         }
         else return xml;
         return string.Concat(xml.AsSpan(0, e.Start), tag.Write(e.ContentStart == e.End), xml.AsSpan(e.ContentStart));
     }
 
-    private static string ChartFormulas(string xml, Formulas.StructureChange[] changes) => ChartFormula().Replace(xml, m =>
+    /// <summary>Where a range of a sheet is after some changes; null when it is gone.</summary>
+    private static (string Sheet, CellRange Range)? SourceRange(string sheet, CellRange range, Formulas.StructureChange[] changes)
+    {
+        var f = Formulas.ReferenceText.Write(new Formulas.RefInfo(null, sheet, null, Formulas.RefKind.Range, new Formulas.RefPart(range.Top, range.Left, true, true), new Formulas.RefPart(range.Bottom, range.Right, true, true)));
+        foreach (var c in changes) f = Formulas.References.Adjust(f, "", c);
+        return Formulas.Tokenizer.Tokenize(f) is [{ Kind: Formulas.TokenKind.Reference, Ref: { Sheet: { } now, Kind: Formulas.RefKind.Range or Formulas.RefKind.Cell } r }] ? (now, new CellRange(r.A.Row, r.A.Column, r.B.Row, r.B.Column)) : null;
+    }
+
+    private static string ChartFormulas(string xml, Formulas.StructureChange[] changes) => ChartFormula().Replace(PivotChartSource(xml, changes), m =>
     {
         var f = XmlText.Decode(m.Groups[2].Value);
         foreach (var c in changes) f = Formulas.References.Adjust(f, "", c);
         return m.Groups[1].Value + XmlText.Content(f) + m.Groups[3].Value;
     });
 
+    /// <summary>The name of the pivot table a chart shows has the name of its sheet in it.</summary>
+    private static string PivotChartSource(string xml, Formulas.StructureChange[] changes)
+    {
+        if (!xml.Contains("pivotSource>", StringComparison.Ordinal) || Pivots.PivotCharts.SourceOf(xml) is not { } source) return xml;
+        var sheet = source.Sheet;
+        foreach (var c in changes)
+            if (c is Formulas.RenameSheet r && string.Equals(r.Sheet, sheet, StringComparison.OrdinalIgnoreCase)) sheet = r.NewName;
+        return sheet == source.Sheet ? xml : Pivots.PivotCharts.WithSource(xml, sheet, source.Table);
+    }
+
     [System.Text.RegularExpressions.GeneratedRegex("(<(?:\\w+:)?f(?: [^>]*)?>)([^<]*)(</(?:\\w+:)?f>)")]
     private static partial System.Text.RegularExpressions.Regex ChartFormula();
 
     /// <summary>A chart for a copy of its sheet: the same look, its formulas mean the copy.</summary>
-    internal SheetDrawing CopyChart(SheetDrawing d, string from, string to)
+    internal SheetDrawing CopyChart(SheetDrawing d, string from, string to) => CopyChart(d, xml => ChartFormulas(xml, [new Formulas.RenameSheet(from, to)]));
+
+    /// <summary>The same chart with another definition; what belongs to it (colors, styles) comes along.</summary>
+    internal SheetDrawing CopyChart(SheetDrawing d, Func<string, string> change)
     {
         if (d.Target is not { } chart || !Package.Exists(chart) || !IsChart(chart)) return d with { };
         return LooseDrawing(d.Anchor, owner =>
         {
-            var id = LoosePart(owner, "chart", "xl/charts/chart", ".xml", System.Text.Encoding.UTF8.GetBytes(ChartFormulas(ChartXml(chart), [new Formulas.RenameSheet(from, to)])), Package.ContentTypeOf(chart));
+            var id = LoosePart(owner, "chart", "xl/charts/chart", ".xml", System.Text.Encoding.UTF8.GetBytes(change(ChartXml(chart))), Package.ContentTypeOf(chart));
             var copy = Package.RelById(owner, id)!.Target;
             foreach (var r in Package.RelsOf(chart).ToArray())
             {

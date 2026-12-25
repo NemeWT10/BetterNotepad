@@ -9,6 +9,9 @@ public sealed class CalcOptions
     /// <summary>Booleans that become text read PRAWDA / FAŁSZ, amounts of DOLLAR are in złoty, "rrrr" is a year in TEXT.</summary>
     public bool Polish { get; init; }
 
+    /// <summary>Thousands are set apart by a plain space, so that TEXT(1234567,"0 ") counts thousands: "1235".</summary>
+    public bool SpaceGroups { get; init; }
+
     /// <summary>The Windows code page CHAR and CODE count in: 1252 (Western) or 1250 (Central European).</summary>
     public int AnsiCodePage { get; init; } = 1252;
 

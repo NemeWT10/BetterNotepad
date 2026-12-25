@@ -33,6 +33,9 @@ public static class NumberFormats
     /// <summary>True for built-in numbers whose look follows the region: their code is asked for when a cell is shown.</summary>
     public static bool IsRegional(int id) => id is >= 14 and <= 17 or >= 20 and <= 22 or >= 5 and <= 8 or >= 37 and <= 44 or >= 27 and <= 36 or >= 50 and <= 58;
 
+    /// <summary>The number of the formats typing gives, by their English code; null for all others.</summary>
+    internal static int? TypedId(string code) => English.FirstOrDefault(p => p.Key is >= 9 and <= 22 or >= 45 and <= 47 && p.Value == code) is { Key: > 0 } known ? known.Key : null;
+
     /// <summary>The code of a built-in number in a region; "General" for a number nobody defined.</summary>
     public static string BuiltIn(int id, SheetCulture culture) => id switch
     {
@@ -50,6 +53,17 @@ public static class NumberFormats
     private static string Money(string code, SheetCulture c) => code.Replace("\"$\"", '"' + c.Currency + '"');
 
     /// <summary>The number of a code that means the same everywhere, null when it needs its own entry in the file.</summary>
+    /// <summary>Money formats have their numbers, but a file has to say the code with them: without it they show the money of whoever opens it.</summary>
+    internal static bool IsMoney(int id) => id is >= 5 and <= 8 or >= 41 and <= 44;
+
+    /// <summary>The number of a money format by its code in some region this program writes.</summary>
+    internal static int? MoneyId(string code)
+    {
+        foreach (var id in (ReadOnlySpan<int>)[5, 6, 7, 8, 41, 42, 43, 44])
+            if (English[id] == code || Polish[id] == code) return id;
+        return null;
+    }
+
     public static int? BuiltInId(string code) => Ids.TryGetValue(code, out var id) ? id : null;
 
     /// <summary>The parsed code (cached). A code that makes no sense shows numbers as General.</summary>

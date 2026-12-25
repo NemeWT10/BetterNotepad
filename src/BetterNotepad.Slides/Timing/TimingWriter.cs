@@ -14,7 +14,7 @@ namespace BetterNotepad.Slides.Timing;
 /// </summary>
 internal static class TimingWriter
 {
-    private const string Ends = "<p:prevCondLst><p:cond evt=\"onPrev\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt=\"onNext\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>";
+    internal const string Ends = "<p:prevCondLst><p:cond evt=\"onPrev\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt=\"onNext\" delay=\"0\"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst>";
 
     private static readonly Regex Nodes = new("(<p:cTn [^>]*?\\bid=\")(\\d+)(?=\")|(<p:tn val=\")(\\d+)(?=\")", RegexOptions.CultureInvariant);
 
@@ -232,7 +232,7 @@ internal static class TimingWriter
     }
 
     /// <summary>Time nodes counted from 1 in the order they stand in, as PowerPoint has them; what refers to one follows. Nodes of new effects may have the same old number as others, so each effect is looked at for itself.</summary>
-    private static string Renumbered(string timing)
+    internal static string Renumbered(string timing)
     {
         var next = 0;
         var map = new Dictionary<string, string>(StringComparer.Ordinal);

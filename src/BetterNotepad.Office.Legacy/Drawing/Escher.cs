@@ -181,6 +181,19 @@ internal sealed record EscherPicture(byte[] Data, string Extension, string Conte
         return new(Placeable(wmf, info), ".wmf", "image/x-wmf");
     }
 
+    /// <summary>A bitmap without the header its files have; null when it is damaged.</summary>
+    public static EscherPicture? Dib(byte[] dib)
+    {
+        try
+        {
+            return new(Bitmap(dib), ".bmp", "image/bmp");
+        }
+        catch (Exception e) when (e is InvalidDataException or ArgumentOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
     private static byte[] Unpack(ReadOnlyMemory<byte> data)
     {
         using var from = new ZLibStream(new MemoryStream(data.ToArray()), CompressionMode.Decompress);

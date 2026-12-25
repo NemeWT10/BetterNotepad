@@ -94,7 +94,10 @@ internal sealed class SheetSession : IOfficeSession
 
     public void CompleteLoading()
     {
-        if (_book is { NeedsCalculation: true } b) b.Editor.CalculateLoaded();
+        if (_book is not { } b) return;
+        if (b.NeedsCalculation) b.Editor.CalculateLoaded();
+        // reports whose file asks for it are read again; a workbook without them stops at the first question
+        if (b.PivotTables.Any(static p => p.Table.Cache.State == BetterNotepad.Sheet.Pivots.PivotCacheState.RefreshOnOpen)) b.Editor.RefreshLoadedPivots();
     }
 
     public bool IsModified => _book is { Editor.IsModified: true };

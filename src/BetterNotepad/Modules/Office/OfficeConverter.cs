@@ -1,11 +1,12 @@
-using System.IO;
-using BetterNotepad.Documents;
+using BetterNotepad.Core;
+using BetterNotepad.Core.Localization;
+using BetterNotepad.Office.Formats;
 using BetterNotepad.Office.Legacy;
 using BetterNotepad.Office.Protection;
 
 namespace BetterNotepad.Modules.Office;
 
-/// <summary>Protected files and old formats through BetterNotepad.Office.Protection and .Legacy (loaded with the first such file).</summary>
+/// <summary>Protected files and other formats through BetterNotepad.Office.Protection and .Legacy (loaded with the first such file).</summary>
 internal sealed class OfficeConverter : IOfficeConverter
 {
     public OfficeCompound Inspect(OfficeSource source) => FileSniffer.Detect(source.ReadAll()) switch
@@ -34,29 +35,49 @@ internal sealed class OfficeConverter : IOfficeConverter
 
     public byte[] Protect(byte[] package, string password) => OfficeCrypto.Encrypt(package, password);
 
-    public byte[] Convert(OfficeSource source, DocumentKind kind, string? password, CancellationToken cancel)
+    public OfficeConversion Convert(OfficeSource source, OfficeFileType from, string? password, CancellationToken cancel)
     {
         try
         {
-            using var from = new MemoryStream(source.ReadAll(), writable: false);
             // already on a background thread: waiting here blocks nobody
-            return (kind switch
-            {
-                DocumentKind.Word => LegacyConverter.ToDocxAsync(from, password, cancel),
-                DocumentKind.Sheet => LegacyConverter.ToXlsxAsync(from, password, cancel),
-                _ => LegacyConverter.ToPptxAsync(from, password, cancel),
-            }).GetAwaiter().GetResult();
+            return Done(FormatConverter.ReadAsync(Format(from), source.ReadAll(), Options(password), cancel).GetAwaiter().GetResult());
         }
-        catch (LegacyException ex)
+        catch (ForeignException ex)
         {
             throw ex.Problem switch
             {
-                LegacyProblem.Encrypted => new OfficePasswordException(wrong: false),
-                LegacyProblem.WrongPassword => new OfficePasswordException(wrong: true),
-                LegacyProblem.Unsupported => new OfficeOpenException(OfficeOpenError.OldFormat, ex.Message, ex),
-                LegacyProblem.Failed => new OfficeOpenException(OfficeOpenError.Converter, ex.Message, ex),
+                ForeignProblem.Encrypted => new OfficePasswordException(wrong: false),
+                ForeignProblem.WrongPassword => new OfficePasswordException(wrong: true),
+                ForeignProblem.Unsupported => new OfficeOpenException(from.IsReadOnly() && from != OfficeFileType.Xlsb ? OfficeOpenError.OldFormat : OfficeOpenError.Unsupported, ex.Message, ex),
+                ForeignProblem.Failed => new OfficeOpenException(OfficeOpenError.Converter, ex.Message, ex),
+                ForeignProblem.TooLarge => new OfficeOpenException(OfficeOpenError.TooLarge, ex.Message, ex),
                 _ => new OfficeOpenException(OfficeOpenError.Damaged, ex.Message, ex),
             };
         }
     }
+
+    public OfficeConversion Write(byte[] package, OfficeFileType to, string? password, CancellationToken cancel)
+    {
+        try
+        {
+            return Done(FormatConverter.WriteAsync(Format(to), package, Options(password), cancel).GetAwaiter().GetResult());
+        }
+        catch (ForeignException ex)
+        {
+            Log.Warn($"office: writing {to}: {ex.Problem}: {ex.Message} {ex.InnerException?.GetBaseException().Message}");
+            throw new NotSupportedException(Loc.T(ex.Problem == ForeignProblem.TooLarge ? "office.write.tooLarge" : "office.write.failed", to.Extension()), ex);
+        }
+    }
+
+    private static ForeignOptions Options(string? password) => new() { Password = password, Polish = Loc.I.IsPolish };
+
+    private static OfficeConversion Done(ForeignResult r) => new(r.Bytes, [.. r.Losses.Where(static l => l.Count > 0).Select(static l => l.Kind.ToString()).Distinct()]);
+
+    private static ForeignFormat Format(OfficeFileType t) => t switch
+    {
+        OfficeFileType.Doc or OfficeFileType.Dot => ForeignFormat.Word,
+        OfficeFileType.Xls or OfficeFileType.Xlt => ForeignFormat.Excel,
+        OfficeFileType.Ppt or OfficeFileType.Pps or OfficeFileType.Pot => ForeignFormat.PowerPoint,
+        _ => Enum.Parse<ForeignFormat>(t.ToString()), // the others have the same names
+    };
 }

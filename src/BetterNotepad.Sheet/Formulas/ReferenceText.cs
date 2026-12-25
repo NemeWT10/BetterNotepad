@@ -29,16 +29,23 @@ public static class ReferenceText
     public static string Write(RefInfo r)
     {
         var sb = new StringBuilder(Prefix(r.Book, r.Sheet, r.LastSheet));
+        var to = r.Trim switch { RefTrim.None => ":", RefTrim.Leading => ".:", RefTrim.Trailing => ":.", _ => ".:." };
         switch (r.Kind)
         {
             case RefKind.Invalid: sb.Append("#REF!"); break;
             case RefKind.Cell: Corner(sb, r.A, true, true); break;
-            case RefKind.Range: Corner(sb, r.A, true, true); sb.Append(':'); Corner(sb, r.B, true, true); break;
-            case RefKind.Columns: Corner(sb, r.A, false, true); sb.Append(':'); Corner(sb, r.B, false, true); break;
-            case RefKind.Rows: Corner(sb, r.A, true, false); sb.Append(':'); Corner(sb, r.B, true, false); break;
+            case RefKind.Range: Corner(sb, r.A, true, true); sb.Append(to); Corner(sb, r.B, true, true); break;
+            case RefKind.Columns: Corner(sb, r.A, false, true); sb.Append(to); Corner(sb, r.B, false, true); break;
+            case RefKind.Rows: Corner(sb, r.A, true, false); sb.Append(to); Corner(sb, r.B, true, false); break;
         }
         return sb.ToString();
     }
+
+    /// <summary>The function files write around a reference whose empty edges are left out.</summary>
+    internal static string? TrimFunction(RefTrim trim) => trim switch { RefTrim.Leading => "_TRO_LEADING", RefTrim.Trailing => "_TRO_TRAILING", RefTrim.Leading | RefTrim.Trailing => "_TRO_ALL", _ => null };
+
+    internal static RefTrim TrimOf(string function) =>
+        !function.StartsWith("_TRO_", StringComparison.OrdinalIgnoreCase) ? RefTrim.None : function[5..].ToUpperInvariant() switch { "LEADING" => RefTrim.Leading, "TRAILING" => RefTrim.Trailing, "ALL" => RefTrim.Leading | RefTrim.Trailing, _ => RefTrim.None };
 
     private static void Corner(StringBuilder sb, RefPart p, bool row, bool column)
     {

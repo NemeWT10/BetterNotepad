@@ -48,12 +48,18 @@ public sealed partial class WordView
         if (Writable()) Edit(() => Editor.DeleteSelection(EditKind.Cut));
     }
 
+    /// <summary>HTML up to this length is offered as RTF as well: a few milliseconds.</summary>
+    private const int MostForRtf = 300_000;
+
     /// <summary>The selection in every format others understand.</summary>
     private DataObject MakeData()
     {
         var data = new DataObject();
         data.SetData(FragmentFormat, new MemoryStream(Editor.Copy().ToBytes()));
-        data.SetData(DataFormats.Html, HtmlFormat(Editor.ToHtml()));
+        var html = Editor.ToHtml();
+        data.SetData(DataFormats.Html, HtmlFormat(html));
+        // WordPad and other old programs know only this one; of a very long text they get the letters
+        if (html.Length <= MostForRtf) data.SetData(DataFormats.Rtf, ClipWriter.Rtf(HtmlClip.Read(html)));
         if (SelectedObject is { Object: DrawingObject d } o)
         {
             if (PictureOf(o.At, d) is { } p) data.SetImage(p);

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using BetterNotepad.Office.Charts;
+using BetterNotepad.Office.Drawing;
 using BetterNotepad.Office.Wpf.Controls;
 using BetterNotepad.Office.Wpf.Ribbon;
 using BetterNotepad.Sheet.Formulas;
@@ -15,7 +16,7 @@ public sealed partial class WorkbookView
     private MenuHost? _forms;
 
     /// <summary>The form opened last (tests fill it in without a window).</summary>
-    internal FormSpec? LastForm { get; private set; }
+    internal FormSpec? LastForm { get; set; }
 
     private MenuHost Forms => _forms ??= new MenuHost(_surface, new RibbonCommands(), new RibbonLabels
     {
@@ -50,7 +51,7 @@ public sealed partial class WorkbookView
         {
             "replace" => () => OpenFind(replace: true), "rowHeight" => OpenRowHeight, "columnWidth" => OpenColumnWidth, "comment" => () => _ = OpenNoteAsync(), "link" => OpenLinkForm,
                 "names" => () => OpenNames(null), "createNames" => OpenCreateNames,
-            "sortDialog" => OpenSort, "duplicates" => OpenDuplicates, "textcolumns" => OpenTextToColumns, "subtotal" => OpenSubtotal, "makeTable" => OpenMakeTable,
+            "sortDialog" => OpenSort, "duplicates" => OpenDuplicates, "textcolumns" => OpenTextToColumns, "subtotal" => OpenSubtotal, "goalSeek" => OpenGoalSeek, "protect" => OpenProtection, "protectBook" => OpenWorkbookProtection, "makeTable" => OpenMakeTable,
                 "resizeTable" => OpenResizeTable, "unhideSheet" => OpenUnhideSheet, "moveSheet" => OpenMoveSheet,
             "altText" => OpenAltText, "style.new" => OpenNewStyle, "chartData" or "editChart" => () => OpenChartData(0), "chartData.axes" => () => OpenChartData(1),
             "chartData.colors" => () => OpenChartData(2),
@@ -58,10 +59,18 @@ public sealed partial class WorkbookView
                 "format.align" => () => OpenFormat(1), "format.font" => () => OpenFormat(2),
             "format.border" => () => OpenFormat(3), "pageSetup" => () => OpenPage(0), "pageSetup.margins" => () => OpenPage(1), "pageSetup.header" => () => OpenPage(2),
                 "pageSetup.sheet" => () => OpenPage(3), "validation" => OpenValidation,
-            "cf.manage" => OpenRules, _ when name.StartsWith("cf.", StringComparison.Ordinal) => () => OpenRule(name[3..]), _ => null,
+            "cf.manage" => OpenRules, "pivot.create" => () => OpenPivotCreate(), "pivot.suggest" => OpenPivotSuggestions, "pivot.chart" => InsertPivotChart, "pivot.options" => () => OpenPivotOptions(), "pivot.source" => OpenPivotSource,
+                "pivot.move" => OpenPivotMove, "pivot.pages" => OpenPivotPages, "pivot.calc.field" => () => OpenPivotCalculatedField(), "pivot.calc.item" => () => OpenPivotCalculatedItem(), "pivot.slicer" => () => OpenSlicers(timeline: false),
+                "pivot.timeline" => () => OpenSlicers(timeline: true), "pivot.connections" => OpenPivotConnections, "slicer.connections" => OpenSlicerConnections, "slicer.settings" => OpenSlicerSettings,
+                "pivot.field" => () =>
+                {
+                    if (ActivePivotValue is >= 0 and var value) OpenPivotValue(value);
+                    else OpenPivotField(ActivePivotField);
+                }, _ when name.StartsWith("cf.", StringComparison.Ordinal) => () => OpenRule(name[3..]), _ => null,
         };
         if (open is null) DialogRequested?.Invoke(name);
         else if (_readOnly) Say("error.readOnly");
+        else if (name is "unhideSheet" or "moveSheet" && RefusesStructure()) return;
         else open();
     }
 
@@ -220,7 +229,7 @@ public sealed partial class WorkbookView
         [
             new FormCustom("list", "", list, () => list.SelectedIndex) { Wide = true }, new FormCustom("name", _l["names.name"], name, () => name.Text),
                 new FormCustom("refers", _l["names.refers"], refers, () => refers.Text), Pick("scope", _l["names.scope"], scope),
-        ], _l["ok"], v => Try(() => Editor.SetName(new DefinedName(((string)v["name"]).Trim(), FormulaText.ToFile(((string)v["refers"]).Trim().TrimStart('='), Locale),
+        ], _l["ok"], v => Try(() => Editor.SetName(new DefinedName(((string)v["name"]).Trim(), FormulaText.ToFile(((string)v["refers"]).Trim().TrimStart('='), Locale, null, IsTable),
             (int)v["scope"] is > 0 and var i ? book.Sheets[i - 1] : null) { Comment = Old()?.Comment }, Old()), cells: false))
         {
             Check = v => !WorkbookEditor.IsValidName(((string)v["name"]).Trim()) ? _l["error.InvalidName"] : FormulaProblem((string)v["refers"]),
@@ -238,7 +247,7 @@ public sealed partial class WorkbookView
         try
         {
             if (typed.Trim().TrimStart('=') is not { Length: > 0 } f) return _l["error.formula.Empty"];
-            FormulaText.ToFile(f, Locale);
+            FormulaText.ToFile(f, Locale, null, IsTable);
             return null;
         }
         catch (FormulaException)
@@ -296,33 +305,104 @@ public sealed partial class WorkbookView
         var data = DataRange();
         var a = Selection!.Active;
         var header = WorkbookEditor.HasHeader(Sheet!, data);
-        var orders = new[] { _l["sort.up"], _l["sort.down"] };
         var levels = new List<(ComboBox Column, ComboBox Order)>();
         List<FormField> fields = [];
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
         {
+            var first = i == 0 ? 0 : 1;
             var columns = FormFields.Combo(i == 0 ? ColumnTitles(data) : ColumnTitles(data).Prepend(_l["sort.none"]), i == 0 ? Math.Clamp(a.Column - data.Left, 0, data.Columns - 1) : 0, 210);
-            var order = FormFields.Combo(orders, 0, 130);
+            var order = FormFields.Combo([], 0, 190);
             order.Margin = new Thickness(8, 0, 0, 0);
             System.Windows.Automation.AutomationProperties.SetName(order, _l["sort.order"]);
+            Offer();
+            columns.SelectionChanged += (_, _) => Offer();
             levels.Add((columns, order));
             var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { columns, order } };
             fields.Add(new FormCustom("level" + i, _l[i == 0 ? "sort.by" : "sort.then"], row, () => (columns.SelectedIndex, order.SelectedIndex)));
+
+            // up and down, the orders that suit what is in the column, and its colors
+            void Offer()
+            {
+                order.Items.Clear();
+                foreach (var o in SortOrders(data, columns.SelectedIndex - first)) order.Items.Add(OrderItem(o));
+                order.SelectedIndex = 0;
+            }
         }
+        fields.Add(new FormText("own", _l["sort.own"], ""));
         fields.Add(new FormCheck("header", _l["sort.header"], header));
         fields.Add(new FormCheck("case", _l["sort.case"], false));
         OpenForm(new FormSpec(_l["sort.title"], fields, _l["ok"], v =>
         {
             var keys = new List<SortKey>();
-            for (var i = 0; i < 3; i++)
+            string[] list = [.. ((string)v["own"]).Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+            for (var i = 0; i < 4; i++)
             {
                 var (c, o) = ((int, int))v["level" + i];
                 if (i > 0) c--;
-                if (c >= 0 && keys.All(k => k.Index != data.Left + c)) keys.Add(new SortKey(data.Left + c, o == 1));
+                if (c < 0) continue;
+                var orders = SortOrders(data, c);
+                var chosen = orders[Math.Clamp(o, 0, orders.Count - 1)];
+                var key = chosen.Key with { Index = data.Left + c };
+                if (chosen.Own) key = key with { Order = list };
+                // one column can be there several times for its colors, but only once by its values
+                if (keys.All(k => k.Index != key.Index || k.By != SortBy.Values || key.By != SortBy.Values)) keys.Add(key);
             }
+            // a list that was written and not chosen anywhere is meant for the first level
+            if (list.Length > 0 && keys.Count > 0 && keys[0].By == SortBy.Values && keys.All(static k => k.Order is null)) keys[0] = keys[0] with { Order = list };
             SortCells(data, keys, (bool)v["header"], (bool)v["case"]);
         }));
     }
+
+    private sealed record SortOrder(string Text, SortKey Key, Rgba? Swatch = null, bool Own = false);
+
+    /// <summary>Months and days of the week, those begin on Monday in Polish and on Sunday in English as in Excel.</summary>
+    private static readonly string[][] KnownOrders =
+    [
+        .. new[] { DateNames.Polish, DateNames.English }.SelectMany(static n => new[] { n.Months, n.ShortMonths, From(n.Days, n == DateNames.Polish), From(n.ShortDays, n == DateNames.Polish) }),
+    ];
+
+    private static string[] From(string[] days, bool monday) => monday ? [.. days[1..], days[0]] : days;
+
+    /// <summary>The ways one column can be sorted.</summary>
+    private List<SortOrder> SortOrders(CellRange data, int column)
+    {
+        List<SortOrder> list = [new(_l["sort.up"], new SortKey(0)), new(_l["sort.down"], new SortKey(0, true))];
+        if (column < 0 || column >= data.Columns) return list;
+        var sheet = Sheet!;
+        var at = data.Left + column;
+        var texts = new HashSet<string>(StringComparer.CurrentCultureIgnoreCase);
+        var colors = new List<(SortBy By, SheetColor Color, Rgba Shown)>();
+        var last = -1;
+        for (int row = data.Top, left = 5000; row <= data.Bottom && left > 0; row++, left--)
+        {
+            if (texts.Count < 200 && sheet.Value(row, at) is { Kind: ValueKind.Text } v) texts.Add(v.Text.Trim());
+            if (!sheet.Store.TryGet(row, at, out var cell) || cell.Style == last) continue;
+            last = cell.Style;
+            var style = sheet.Style(row, at);
+            if (style.Fill.Pattern == FillPattern.Solid) Color(SortBy.CellColor, style.Fill.Foreground);
+            if (!style.Font.Color.Equals(CellStyle.Default.Font.Color)) Color(SortBy.FontColor, style.Font.Color);
+        }
+        foreach (var known in KnownOrders)
+            if (known.Count(texts.Contains) is > 1 and var n && n * 2 >= texts.Count) list.Add(new($"{known[0]}, {known[1]}, {known[2]}…", new SortKey(0) { Order = known }));
+        foreach (var (by, color, shown) in colors.OrderBy(static c => c.By)) list.Add(new(_l[by == SortBy.CellColor ? "sort.fill" : "sort.ink"], new SortKey(0, false, by, color), shown));
+        list.Add(new(_l["sort.ownOrder"], new SortKey(0), Own: true));
+        return list;
+
+        void Color(SortBy by, SheetColor c)
+        {
+            if (colors.Count < 24 && _book!.Palette.Resolve(c) is { } shown && !colors.Exists(x => x.By == by && x.Shown == shown)) colors.Add((by, c, shown));
+        }
+    }
+
+    private static object OrderItem(SortOrder o)
+    {
+        if (o.Swatch is not { } c) return o.Text;
+        var swatch = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Background = Skin.Solid(System.Windows.Media.Color.FromRgb(c.R, c.G, c.B)) };
+        swatch.SetResourceReference(Border.BorderBrushProperty, "Brush.BorderStrong");
+        return new StackPanel { Orientation = Orientation.Horizontal, Children = { swatch, new TextBlock { Text = o.Text, VerticalAlignment = VerticalAlignment.Center } } };
+    }
+
+    private bool IsTable(string name) => _book!.Table(name, out _) is not null;
 
     private void OpenDuplicates()
     {
@@ -410,7 +490,7 @@ public sealed partial class WorkbookView
     }
 
     /// <summary>A row with a total under every run of equal values of a column, a grand total at the end, and groups to fold them.</summary>
-    private void AddSubtotals(Worksheet sheet, CellRange data, int by, int function, int[] columns)
+    internal void AddSubtotals(Worksheet sheet, CellRange data, int by, int function, int[] columns)
     {
         var top = data.Top + 1;
         var runs = new List<(int First, int Last, string Name)>();
@@ -426,7 +506,7 @@ public sealed partial class WorkbookView
         for (var i = runs.Count - 1; i >= 0; i--) Editor.InsertRows(sheet, runs[i].Last + 1);
         for (var i = 0; i < runs.Count; i++) Total(runs[i].Last + 1 + i, runs[i].First + i, runs[i].Last + i, _l.Format("subtotal.name", runs[i].Name));
         var end = data.Bottom + runs.Count + 1;
-        Total(end, top, end - 1, _l["subtotal.all"]);
+        Total(end, top, end - 2, _l["subtotal.all"]);
         Editor.GroupRows(sheet, top, end - 1);
         for (var i = 0; i < runs.Count; i++) Editor.GroupRows(sheet, runs[i].First + i, runs[i].Last + i);
 
@@ -475,7 +555,7 @@ public sealed partial class WorkbookView
     private void OpenResizeTable()
     {
         if (Info?.Table is not { } t) return;
-        OpenForm(new FormSpec(_l["resizeTable"], [new FormText("range", _l["makeTable.range"], t.Range.ToString()), new FormNote(_l["resizeTable.note"])], _l["ok"],
+        OpenForm(new FormSpec(_l["resizeTable"], [new FormText("range", _l["makeTable.range"], (t.HasTotals ? t.Range with { Bottom = t.Range.Bottom - 1 } : t.Range).ToString()), new FormNote(_l["resizeTable.note"])], _l["ok"],
             v => Try(() => Editor.ResizeTable(Sheet!, t, Typed(v["range"])!.Value.Range)))
         {
             Check = v => OwnRange(v) ?? (Typed(v["range"])!.Value.Range is var r && (r.Top != t.Range.Top || !r.Intersects(t.Range)) ? _l["resizeTable.note"] : null),
@@ -517,13 +597,28 @@ public sealed partial class WorkbookView
         return all is { } x ? WorkbookEditor.SheetRef(x.Sheet, x.Range).Replace("$", "", StringComparison.Ordinal) : "";
     }
 
-    private static readonly PasteKind[] PasteKinds = [PasteKind.All, PasteKind.Values, PasteKind.Formulas, PasteKind.Formats, PasteKind.Transposed, PasteKind.Text];
+    private static readonly PasteKind[] PasteKinds =
+    [
+        PasteKind.All, PasteKind.Values, PasteKind.ValuesAndNumbers, PasteKind.ValuesAndFormats, PasteKind.Formulas, PasteKind.FormulasAndNumbers, PasteKind.Formats, PasteKind.NoBorders, PasteKind.Notes, PasteKind.Validation,
+        PasteKind.ColumnWidths, PasteKind.Links,
+    ];
+
+    /// <summary>What another program or workbook copied knows fewer ways.</summary>
+    private static readonly PasteKind[] PasteKindsOutside = [PasteKind.All, PasteKind.Values, PasteKind.Formulas, PasteKind.Formats, PasteKind.Text];
 
     private void OpenPaste()
     {
-        var list = FormFields.List(PasteKinds.Select(k => (object)_l["paste." + k]), 0, 260, 190);
-        OpenForm(new FormSpec(_l["paste.title"], [new FormCustom("kind", _l["paste.title"], list, () => Math.Max(0, list.SelectedIndex)) { Wide = true }], _l["ok"],
-            v => Paste(PasteKinds[(int)v["kind"]])));
+        var own = HoldsOwnCells;
+        var kinds = own ? PasteKinds : PasteKindsOutside;
+        var list = FormFields.List(kinds.Select(k => (object)_l["paste." + k]), 0, 300, own ? 316 : 140);
+        List<FormField> fields = [new FormCustom("kind", _l["paste.title"], list, () => Math.Max(0, list.SelectedIndex)) { Wide = true }];
+        if (own)
+        {
+            fields.Add(Pick("operation", "paste.operation", Enum.GetNames<PasteOperation>().Select(n => _l["paste.operation." + n]), 0, 160));
+            fields.Add(new FormCheck("blanks", _l["paste.blanks"], false));
+        }
+        fields.Add(new FormCheck("turned", _l["paste.Transposed"], false));
+        OpenForm(new FormSpec(_l["paste.title"], fields, _l["ok"], v => Paste(kinds[(int)v["kind"]], own ? (PasteOperation)(int)v["operation"] : PasteOperation.None, own && (bool)v["blanks"], (bool)v["turned"])));
     }
 
     // ───────────── sheets ─────────────

@@ -38,6 +38,7 @@ internal static class Fields
   <ControlTemplate.Triggers>
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/></Trigger>
     <Trigger Property="Tag" Value="error"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.Danger}"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
   </ControlTemplate.Triggers>
 </ControlTemplate>
 """),

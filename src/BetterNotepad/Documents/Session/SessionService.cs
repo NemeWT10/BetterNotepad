@@ -47,6 +47,8 @@ public sealed record SessionDoc
     public string? Kind { get; init; }
     /// <summary>The template an untitled document was started from (<see cref="Document.MadeFrom"/>).</summary>
     public string? MadeFrom { get; init; }
+    /// <summary>A file that has a document tab otherwise (RTF, flat OpenDocument) was opened as text.</summary>
+    public bool AsText { get; init; }
     /// <summary>View state of a non-text document (<see cref="ISessionState"/>).</summary>
     public string? State { get; init; }
 }
@@ -285,6 +287,7 @@ public sealed class SessionService
                     DiskLength = t.DiskLength,
                     DiskWriteUtc = t.DiskWriteUtc,
                     Bookmarks = t.Bookmarks.Count > 0 ? [.. t.Bookmarks] : null,
+                    AsText = t.FilePath is not null && FileTypes.IsOffice(FileTypes.KindFor(t.FilePath)),
                 });
             }
             else if (d.FilePath is not null)
@@ -461,7 +464,7 @@ public sealed class SessionService
         if (!hasBackup && exists)
         {
             // clean tab: same type detection as a fresh open (PDF, image, hex…)
-            var doc = DocumentManager.I.CreateFor(sd.Path, sd.Id);
+            var doc = sd.AsText ? new TextDocument(sd.Path, id: sd.Id) : DocumentManager.I.CreateFor(sd.Path, sd.Id);
             doc.IsPinned = sd.Pinned;
             if (doc is TextDocument clean) ApplyText(clean, sd);
             else if (FileStateStore.I.IsLocked(sd.Path)) doc.IsLocked = true;

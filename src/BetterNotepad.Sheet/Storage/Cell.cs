@@ -133,6 +133,41 @@ internal sealed class ArrayFormula
     /// <summary>Attributes of a data table (what-if) as they are in the file.</summary>
     public string? DataTable { get; init; }
 
+    /// <summary>
+    /// A data table as the engine computes it: "TABLE(kind, input, second input, formulas, values above, values beside)". Kind 2 has one formula in
+    /// the corner and values along both edges, 1 puts the values above into the input cell, 0 those beside. Null when it stands at the edge of the sheet.
+    /// </summary>
+    public string? TableFormula(int row, int column)
+    {
+        if (DataTable is null || row == 0 || column == 0) return null;
+        var area = At(row, column);
+        CellRange above = new(row - 1, column, row - 1, area.Right), beside = new(row, column - 1, area.Bottom, column - 1);
+        string first = Input("r1", "del1"), second = Input("r2", "del2");
+        return Attribute("dt2D") is "1" or "true" ? $"TABLE(2,{first},{second},{new CellRef(row - 1, column - 1)},{above},{beside})"
+            : Attribute("dtr") is "1" or "true" ? $"TABLE(1,{first},{first},{beside},{above},{beside})" : $"TABLE(0,{first},{first},{above},{above},{beside})";
+
+        string Input(string name, string deleted) => Attribute(deleted) is "1" or "true" ? "#REF!" : Attribute(name) ?? "#REF!";
+    }
+
+    private string? Attribute(string name) => System.Text.RegularExpressions.Regex.Match(DataTable!, $"(?:^|\\s){name}=\"([^\"]*)\"") is { Success: true } m ? m.Groups[1].Value : null;
+
+    /// <summary>The attributes of a data table standing at a place.</summary>
+    public string TableAttributes(int row, int column) => System.Text.RegularExpressions.Regex.Replace(DataTable!, "(^|\\s)ref=\"[^\"]*\"", $"$1ref=\"{At(row, column)}\"");
+
+    /// <summary>The same after rows or columns came or went; its input cells move along.</summary>
+    public ArrayFormula Moved(Func<string, string> adjust)
+    {
+        if (DataTable is null) return Copy();
+        var text = DataTable;
+        foreach (var (name, deleted) in ((string, string)[])[("r1", "del1"), ("r2", "del2")])
+        {
+            if (Attribute(name) is not { } input || Attribute(deleted) is "1" or "true") continue;
+            var now = adjust(input);
+            text = System.Text.RegularExpressions.Regex.Replace(text, $"(^|\\s){name}=\"[^\"]*\"", now.Contains('#') ? $"$1{deleted}=\"1\" {name}=\"{input}\"" : $"$1{name}=\"{now}\"");
+        }
+        return new ArrayFormula { Dynamic = Dynamic, DataTable = text, Rows = Rows, Columns = Columns };
+    }
+
     public CellRange At(int row, int column) => new(row, column, row + Rows - 1, column + Columns - 1);
 
     /// <summary>The same formula for another cell; <paramref name="empty"/>: without results so far.</summary>

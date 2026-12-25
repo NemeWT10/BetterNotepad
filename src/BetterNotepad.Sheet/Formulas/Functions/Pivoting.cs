@@ -17,6 +17,10 @@ internal static partial class FunctionLibrary
         public readonly List<int> Rows = [];
         public readonly bool HasHeaders, ShowHeaders;
         private readonly Lambda[] _functions;
+        /// <summary>Headings of several functions.</summary>
+        public readonly string[]? Names;
+        /// <summary>The functions stand below each other: a line for each.</summary>
+        public readonly bool Down;
 
         public PivotData(Evaluator ev, CellValue[,] rowFields, CellValue[,] values, in Operand function, int headers, CellValue[,]? filter)
         {
@@ -27,8 +31,17 @@ internal static partial class FunctionLibrary
             Args.Require(headers is >= -1 and <= 3, CellError.Value);
             // Without a setting: headers are there when the first value is text and the second a number.
             HasHeaders = headers < 0 ? n > 1 && values[0, 0].Kind == ValueKind.Text && values[1, 0].Kind == ValueKind.Number : headers is 1 or 3;
-            ShowHeaders = headers < 0 ? false : headers is 2 or 3;
-            _functions = [ev.Function(function)];
+            _functions = function.Functions?.Items ?? [ev.Function(function)];
+            if (_functions.Length > 1)
+            {
+                var columns = values.GetLength(1);
+                Args.Require(columns == 1 || columns == _functions.Length, CellError.Value);
+                Down = function.Functions!.Down;
+                var own = _functions.Count(f => f.BuiltIn is null);
+                var i = 0;
+                Names = function.Functions.Names ?? [.. _functions.Select(f => f.BuiltIn is { } known ? ev.Options.Polish ? known.PolishName : known.Name : (ev.Options.Polish ? "NIESTANDARDOWE" : "CUSTOM") + (own > 1 ? $"{++i}" : ""))];
+            }
+            ShowHeaders = headers < 0 ? HasHeaders && Names is not null : headers is 2 or 3;
             for (var i = HasHeaders ? 1 : 0; i < n; i++) Rows.Add(i);
             if (filter is null) return;
             Args.Require(filter.GetLength(1) == 1 && filter.GetLength(0) is var f && (f == n || f == Rows.Count), CellError.Value);
@@ -36,7 +49,13 @@ internal static partial class FunctionLibrary
             Rows.RemoveAll(i => !ev.Boolean(filter[i - shift, 0]));
         }
 
-        public int ValueColumns => Values.GetLength(1);
+        /// <summary>How many values each group has side by side.</summary>
+        public int ValueColumns => Down ? 1 : Math.Max(Values.GetLength(1), _functions.Length);
+
+        /// <summary>How many lines each group takes.</summary>
+        public int Lines => Down ? _functions.Length : 1;
+
+        public CellValue Header(int column) => Values[0, Values.GetLength(1) == 1 ? 0 : column];
 
         public List<PivotGroup> Groups(CellValue[,] fields, IEnumerable<int> rows)
         {
@@ -57,10 +76,12 @@ internal static partial class FunctionLibrary
             return [.. found.Values];
         }
 
-        public CellValue Total(List<int> rows, int column, IReadOnlyList<int> all)
+        public CellValue Total(List<int> rows, int column, IReadOnlyList<int> all, int line = 0)
         {
             if (rows.Count == 0) return CellValue.Of("");
-            var f = _functions[0];
+            var place = Down ? line : column;
+            var f = _functions[_functions.Length == 1 ? 0 : place];
+            column = Values.GetLength(1) == 1 ? 0 : place;
             var set = Column(rows, column);
             // PERCENTOF and two-parameter functions also get everything the group is a part of.
             return f.BuiltIn?.Name == "PERCENTOF" || f.BuiltIn is null && f.Parameters.Length > 1 ? Item(Ev, Ev.Invoke(f, [set, Column(all, column)])) : Item(Ev, Ev.Invoke(f, [set]));
@@ -104,26 +125,36 @@ internal static partial class FunctionLibrary
         var fields = ev.Table(a[0]);
         var data = new PivotData(ev, fields, ev.Table(a[1]), a[2], ev.Int(a, 3, -1), a.Has(6) ? ev.Table(a[6]) : null);
         var depth = ev.Int(a, 4, 1);
-        int width = fields.GetLength(1), columns = width + data.ValueColumns;
+        // Names of functions below each other have a column of their own.
+        int width = fields.GetLength(1), first = width + (data.Down ? 1 : 0), columns = first + data.ValueColumns;
         Args.Require(Math.Abs(depth) <= width, CellError.Value);
         var groups = data.Groups(fields, data.Rows);
         data.Sort(groups, Orders(ev, a, 5), (g, c) => data.Total(g.Rows, c, data.Rows));
         var lines = new List<CellValue[]>();
+        if (data is { Names: { } names, Down: false }) lines.Add([.. Enumerable.Repeat(CellValue.Of(""), width), .. names.Select(CellValue.Of)]);
         if (data.ShowHeaders)
         {
             var head = new CellValue[columns];
             for (var c = 0; c < columns; c++)
-                head[c] = data.HasHeaders ? c < width ? fields[0, c] : data.Values[0, c - width] : CellValue.Of(c < width ? $"Row Field {c + 1}" : $"Value {c - width + 1}");
+                head[c] = c >= width && c < first ? CellValue.Of("") : data.HasHeaders ? c < width ? fields[0, c] : data.Header(c - first)
+                    : CellValue.Of(FieldWord(ev, c < width, c < width ? c + 1 : Math.Min(c - first, data.Values.GetLength(1) - 1) + 1));
             lines.Add(head);
         }
 
-        CellValue[] Line(IEnumerable<CellValue> key, List<int> rows)
+        void Put(IEnumerable<CellValue> key, List<int> rows)
+        {
+            var given = key.ToList();
+            for (var i = 0; i < data.Lines; i++) lines.Add(Line(given, rows, i));
+        }
+
+        CellValue[] Line(IEnumerable<CellValue> key, List<int> rows, int at)
         {
             var line = new CellValue[columns];
             Array.Fill(line, CellValue.Of(""));
             var c = 0;
             foreach (var k in key) line[c++] = k;
-            for (c = 0; c < data.ValueColumns; c++) line[width + c] = data.Total(rows, c, data.Rows);
+            if (data.Down) line[width] = CellValue.Of(data.Names![at]);
+            for (c = 0; c < data.ValueColumns; c++) line[first + c] = data.Total(rows, c, data.Rows, at);
             return line;
         }
 
@@ -132,29 +163,31 @@ internal static partial class FunctionLibrary
         {
             if (level >= Math.Abs(depth) - 1 || level >= width - 1)
             {
-                foreach (var g in part) lines.Add(Line(g.Key, g.Rows));
+                foreach (var g in part) Put(g.Key, g.Rows);
                 return;
             }
             foreach (var same in part.GroupBy(g => g.Key[level].ToString(), StringComparer.OrdinalIgnoreCase))
             {
                 var inner = same.ToList();
-                var total = Line(inner[0].Key.Take(level + 1), [.. inner.SelectMany(g => g.Rows)]);
-                if (depth < 0) lines.Add(total);
+                List<int> all = [.. inner.SelectMany(g => g.Rows)];
+                if (depth < 0) Put(inner[0].Key.Take(level + 1), all);
                 Level(inner, level + 1);
-                if (depth > 0) lines.Add(total);
+                if (depth > 0) Put(inner[0].Key.Take(level + 1), all);
             }
         }
 
-        var grand = depth == 0 ? null : Line([CellValue.Of(TotalWord(ev, Math.Abs(depth) > 1))], data.Rows);
-        if (depth < 0) lines.Add(grand!);
+        CellValue[] grand = [CellValue.Of(TotalWord(ev, Math.Abs(depth) > 1))];
+        if (depth < 0) Put(grand, data.Rows);
         Level(groups, 0);
-        if (depth > 0) lines.Add(grand!);
+        if (depth > 0) Put(grand, data.Rows);
         Args.Require(lines.Count > 0, CellError.Calc);
         var r = ev.NewArray(lines.Count, columns);
         for (var i = 0; i < lines.Count; i++)
             for (var c = 0; c < columns; c++) r[i, c] = lines[i][c];
         return r;
     }
+
+    private static string FieldWord(Evaluator ev, bool row, int number) => (ev.Options.Polish ? row ? "Pole wiersza " : "Wartość " : row ? "Row Field " : "Value ") + number;
 
     private static string TotalWord(Evaluator ev, bool grand) => ev.Options.Polish ? grand ? "Suma końcowa" : "Suma" : grand ? "Grand Total" : "Total";
 
@@ -175,24 +208,35 @@ internal static partial class FunctionLibrary
         total.Rows.AddRange(data.Rows);
         if (rowDepth != 0) rows.Insert(rowDepth < 0 ? 0 : rows.Count, total);
         if (columnDepth != 0) columns.Insert(columnDepth < 0 ? 0 : columns.Count, total);
+        // Above: the name of the column field, its values, the names of several functions, the headings of rows and values.
         var n = data.ValueColumns;
-        var head = top + (n > 1 ? 1 : 0);
-        var r = ev.NewArray(head + rows.Count, left + columns.Count * n);
+        var given = data.HasHeaders && (data.ShowHeaders || n > 1 && data.Names is null);
+        int above = data.ShowHeaders && data.HasHeaders ? 1 : 0, named = data.Names is not null && !data.Down ? 1 : 0, head = above + top + named + (given ? 1 : 0), start = left + (data.Down ? 1 : 0);
+        var r = ev.NewArray(head + rows.Count * data.Lines, start + columns.Count * n);
         for (var i = 0; i < r.GetLength(0); i++)
             for (var j = 0; j < r.GetLength(1); j++) r[i, j] = CellValue.Of("");
         for (var j = 0; j < columns.Count; j++)
             for (var v = 0; v < n; v++)
             {
-                for (var k = 0; k < columns[j].Key.Length; k++) r[k, left + j * n + v] = columns[j].Key[k];
-                if (n > 1 && data.HasHeaders) r[top, left + j * n + v] = data.Values[0, v];
+                for (var k = 0; k < columns[j].Key.Length; k++) r[above + k, start + j * n + v] = columns[j].Key[k];
+                if (named > 0) r[above + top, start + j * n + v] = CellValue.Of(data.Names![v]);
+                if (given) r[head - 1, start + j * n + v] = data.Header(v);
             }
+        if (above > 0) r[0, start] = columnFields[0, 0];
+        if (given && data.ShowHeaders)
+            for (var k = 0; k < left; k++) r[head - 1, k] = rowFields[0, k];
         for (var i = 0; i < rows.Count; i++)
         {
-            for (var k = 0; k < rows[i].Key.Length; k++) r[head + i, k] = rows[i].Key[k];
+            for (var l = 0; l < data.Lines; l++)
+            {
+                for (var k = 0; k < rows[i].Key.Length; k++) r[head + i * data.Lines + l, k] = rows[i].Key[k];
+                if (data.Down) r[head + i * data.Lines + l, left] = CellValue.Of(data.Names![l]);
+            }
             for (var j = 0; j < columns.Count; j++)
             {
                 var both = ReferenceEquals(rows[i], total) ? columns[j].Rows : ReferenceEquals(columns[j], total) ? rows[i].Rows : [.. rows[i].Rows.Intersect(columns[j].Rows)];
-                for (var v = 0; v < n; v++) r[head + i, left + j * n + v] = data.Total(both, v, columns[j].Rows);
+                for (var l = 0; l < data.Lines; l++)
+                    for (var v = 0; v < n; v++) r[head + i * data.Lines + l, start + j * n + v] = data.Total(both, v, columns[j].Rows, l);
             }
         }
         return r;

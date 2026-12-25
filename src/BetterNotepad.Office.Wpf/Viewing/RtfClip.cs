@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using BetterNotepad.Office.Drawing;
+using BetterNotepad.Office.Rtf;
 
 namespace BetterNotepad.Office.Wpf.Viewing;
 
@@ -36,7 +37,7 @@ internal sealed class RtfClip
         public ClipVAlign? VAlign;
     }
 
-    private readonly string _rtf;
+    private readonly RtfScanner _in;
     private readonly Stack<State> _stack = new();
     private readonly Dictionary<int, (string Name, Encoding? Encoding)> _fonts = [];
     private readonly List<Rgba?> _colors = [];
@@ -46,8 +47,8 @@ internal sealed class RtfClip
     private readonly List<byte> _bytes = [];
     private State _s = new() { Look = ClipLook.Plain, UnicodeSkip = 1 };
     private Para _p;
-    private Encoding _encoding = Page(1252);
-    private int _at, _fontId = -1, _skip, _red, _green, _blue, _styleId;
+    private Encoding _encoding = RtfEncodings.Get(1252);
+    private int _fontId = -1, _skip, _red, _green, _blue, _styleId;
     private bool _colorSet;
     private string? _link;
     private readonly Stack<string?> _links = new();
@@ -67,8 +68,11 @@ internal sealed class RtfClip
     private CellDef _def = new();
     private bool _headerRow;
     private int _rowLeft;
+    private readonly List<List<int>> _rowEnds = [];
+    /// <summary>Edges of columns this close (twips) are the same one.</summary>
+    private const int SameEdge = 15;
 
-    private RtfClip(string rtf) => _rtf = rtf;
+    private RtfClip(string rtf) => _in = new RtfScanner(Encoding.Latin1.GetBytes(rtf));
 
     public static ClipContent Read(string rtf)
     {
@@ -77,47 +81,35 @@ internal sealed class RtfClip
         return r._result;
     }
 
-    private static Encoding Page(int page)
-    {
-        try
-        {
-            return page == 65001 ? Encoding.UTF8 : CodePagesEncodingProvider.Instance.GetEncoding(page) ?? Encoding.Latin1;
-        }
-        catch (ArgumentException)
-        {
-            return Encoding.Latin1;
-        }
-    }
-
     // ───────────── tokens ─────────────
 
     private void Run()
     {
-        while (_at < _rtf.Length)
+        for (var token = _in.Next(); token != RtfToken.End; token = _in.Next())
         {
-            var c = _rtf[_at++];
-            switch (c)
+            switch (token)
             {
-                case '{':
+                case RtfToken.Open:
                     Flush();
                     _stack.Push(_s);
                     _links.Push(_link);
                     break;
-                case '}':
+                case RtfToken.Close:
                     Flush();
                     EndGroup();
                     break;
-                case '\\': Control(); break;
-                case '\r' or '\n': break;
-                default:
+                case RtfToken.Text: Text(_in.Bytes.Span); break;
+                case RtfToken.Hex:
                     if (_skip > 0) _skip--;
-                    else if (_s.Target == Target.Picture) _picture.Append(c);
-                    else if (c < 0x80)
-                    {
-                        Flush();
-                        Char(c);
-                    }
-                    else _bytes.Add((byte)c);
+                    else _bytes.Add(_in.Byte);
+                    break;
+                case RtfToken.Binary:
+                    if (_s.Target == Target.Picture) _pictureBinary = _in.Bytes.ToArray();
+                    break;
+                case RtfToken.Symbol: Symbol((char)_in.Byte); break;
+                case RtfToken.Word:
+                    if (_in.Word != "u") Flush();
+                    Word(_in.Word, _in.Number, _in.HasNumber);
                     break;
             }
         }
@@ -125,6 +117,37 @@ internal sealed class RtfClip
         if (_open is { Runs.Count: > 0 }) EndParagraph(false);
         EndTable();
         _result.Inline = !_paragraphs && _result.Blocks is [ClipParagraph];
+    }
+
+    private void Text(ReadOnlySpan<byte> bytes)
+    {
+        var skip = Math.Min(_skip, bytes.Length);
+        _skip -= skip;
+        bytes = bytes[skip..];
+        if (_s.Target == Target.Skip) return;
+        if (_s.Target == Target.Picture)
+        {
+            foreach (var b in bytes) _picture.Append((char)b);
+            return;
+        }
+        foreach (var b in bytes) _bytes.Add(b);
+    }
+
+    private void Symbol(char c)
+    {
+        Flush();
+        switch (c)
+        {
+            case '~': Char('\u00A0'); break;
+            case '_': Char('\u2011'); break;
+            case '-': Char('\u00AD'); break;
+            case '*':
+                // an unknown destination may be left out; the ones used here say so themselves
+                if (!_in.StartsWith("\\shppict"u8) && !_in.StartsWith("\\fldinst"u8) && !_in.StartsWith("\\listtext"u8)) _s.Target = Target.Skip;
+                break;
+            case '\\' or '{' or '}': Char(c); break;
+            case '\n': EndParagraph(true); break;
+        }
     }
 
     private void EndGroup()
@@ -143,53 +166,6 @@ internal sealed class RtfClip
         }
         if (was.Target == Target.Fonts && _s.Target != Target.Fonts) _s.Font = 0;
     }
-
-    private void Control()
-    {
-        if (_at >= _rtf.Length) return;
-        var c = _rtf[_at];
-        if (!char.IsAsciiLetter(c))
-        {
-            _at++;
-            if (c == '\'')
-            {
-                if (_at + 2 > _rtf.Length) return;
-                var ok = byte.TryParse(_rtf.AsSpan(_at, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var b);
-                _at += 2;
-                if (_skip > 0) _skip--;
-                else if (ok) _bytes.Add(b);
-                return;
-            }
-            Flush();
-            switch (c)
-            {
-                case '~': Char('\u00A0'); break;
-                case '_': Char('\u2011'); break;
-                case '-': Char('\u00AD'); break;
-                case '*':
-                    // an unknown destination may be left out; the ones used here say so themselves
-                    if (!Peek("\\shppict") && !Peek("\\fldinst") && !Peek("\\listtext")) _s.Target = Target.Skip;
-                    break;
-                case '\\' or '{' or '}': Char(c); break;
-                case '\r' or '\n': EndParagraph(true); break;
-            }
-            return;
-        }
-        var start = _at;
-        while (_at < _rtf.Length && char.IsAsciiLetter(_rtf[_at])) _at++;
-        var word = _rtf[start.._at];
-        var number = 0;
-        var has = false;
-        var from = _at;
-        if (_at < _rtf.Length && _rtf[_at] == '-') _at++;
-        while (_at < _rtf.Length && char.IsAsciiDigit(_rtf[_at])) _at++;
-        if (_at > from) has = int.TryParse(_rtf.AsSpan(from, _at - from), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out number);
-        if (_at < _rtf.Length && _rtf[_at] == ' ') _at++;
-        if (word != "u") Flush();
-        Word(word, number, has);
-    }
-
-    private bool Peek(string word) => string.CompareOrdinal(_rtf, _at, word, 0, word.Length) == 0;
 
     private void Flush()
     {
@@ -248,7 +224,7 @@ internal sealed class RtfClip
             case "fonttbl": _s.Target = Target.Fonts; return;
             case "colortbl": _s.Target = Target.Colors; return;
             case "stylesheet": _s.Target = Target.Styles; return;
-            case "info" or "header" or "footer" or "headerl" or "headerr" or "headerf" or "footerl" or "footerr" or "footerf" or "footnote" or "nonshppict" or "object" or "xe" or "tc" or "listtable" or "listoverridetable" or "generator" or "themedata" or "datastore":
+            case "info" or "header" or "footer" or "headerl" or "headerr" or "headerf" or "footerl" or "footerr" or "footerf" or "footnote" or "nonshppict" or "object" or "xe" or "tc" or "listtable" or "listoverridetable" or "generator" or "themedata" or "datastore" or "nonesttables":
                 _s.Target = Target.Skip;
                 return;
             case "fldinst": _s.Target = Target.FieldCode; return;
@@ -263,11 +239,6 @@ internal sealed class RtfClip
                 _s.Target = Target.Marker;
                 _marker.Clear();
                 return;
-            case "bin":
-                var end = Math.Min(_rtf.Length, _at + Math.Max(0, n));
-                if (_s.Target == Target.Picture) _pictureBinary = Encoding.Latin1.GetBytes(_rtf[_at..end]);
-                _at = end;
-                return;
             // text
             case "u":
                 Flush();
@@ -275,8 +246,8 @@ internal sealed class RtfClip
                 _skip = _s.UnicodeSkip;
                 return;
             case "uc": _s.UnicodeSkip = Math.Max(0, n); return;
-            case "ansicpg": _encoding = Page(n); return;
-            case "par" or "sect": EndParagraph(true); return;
+            case "ansicpg": _encoding = RtfEncodings.Get(n); return;
+            case "par" or "sect" or "nestcell": EndParagraph(true); return;
             case "line": Char('\n'); return;
             case "tab": Char('\t'); return;
             case "page": _p.PageBreak = true; return;
@@ -310,8 +281,8 @@ internal sealed class RtfClip
                 if (_s.Target == Target.Text) _s.Look = _s.Look with { Font = _fonts.TryGetValue(n, out var font) && font.Name.Length > 0 ? font.Name : null };
                 return;
             case "fcharset" when _s.Target == Target.Fonts && _fontId >= 0:
-                var page = n switch { 0 => 1252, 238 => 1250, 204 => 1251, 161 => 1253, 162 => 1254, 177 => 1255, 178 => 1256, 186 => 1257, 163 => 1258, 128 => 932, 129 => 949, 134 => 936, 136 => 950, 222 => 874, _ => 0 };
-                _fonts[_fontId] = ("", page > 0 ? Page(page) : null);
+                var page = RtfEncodings.PageOf(n);
+                _fonts[_fontId] = ("", page > 0 ? RtfEncodings.Get(page) : null);
                 return;
             case "red": (_red, _colorSet) = (n, true); return;
             case "green": (_green, _colorSet) = (n, true); return;
@@ -473,16 +444,8 @@ internal sealed class RtfClip
     private void EndRow()
     {
         if (_table is null || _row is null) return;
-        if (_table.Rows.Count == 0)
-        {
-            var left = _rowLeft;
-            foreach (var d in _defs)
-            {
-                _table.Widths.Add(Math.Max(0, d.Right - left) / 20.0);
-                left = d.Right;
-            }
-        }
         var cells = new List<ClipCell>();
+        var ends = new List<int> { _rowLeft };
         for (var i = 0; i < _row.Cells.Count; i++)
         {
             var c = _row.Cells[i];
@@ -491,9 +454,10 @@ internal sealed class RtfClip
                 var d = _defs[i];
                 if (d.Spanned && cells.Count > 0)
                 {
-                    cells[^1].Span++;
+                    ends[^1] = d.Right;
                     continue;
                 }
+                ends.Add(d.Right);
                 (c.Fill, c.VAlign, c.Merged, c.Rows) = (d.Fill, d.VAlign, d.Merged, d.MergeStart ? 2 : 1);
                 _table.Borders |= d.Lines;
             }
@@ -503,6 +467,7 @@ internal sealed class RtfClip
         _row.Cells.AddRange(cells);
         _row.Header = _headerRow;
         _table.Rows.Add(_row);
+        _rowEnds.Add(ends);
         _row = null;
     }
 
@@ -511,6 +476,16 @@ internal sealed class RtfClip
         if (_table is not { } t) return;
         _table = null;
         _row = null;
+        // rows only say where their cells end: a cell that goes over an edge another row has covers several columns
+        var edges = new List<int>();
+        foreach (var e in _rowEnds.SelectMany(static r => r).Order())
+            if (edges.Count == 0 || e - edges[^1] > SameEdge) edges.Add(e);
+        int Column(int edge) => edges.FindLastIndex(e => e <= edge);
+        for (var r = 0; r < t.Rows.Count; r++)
+            for (var i = 0; i < t.Rows[r].Cells.Count && i + 1 < _rowEnds[r].Count; i++)
+                t.Rows[r].Cells[i].Span = Math.Max(1, Column(_rowEnds[r][i + 1]) - Column(_rowEnds[r][i]));
+        for (var i = 1; i < edges.Count; i++) t.Widths.Add((edges[i] - edges[i - 1]) / 20.0);
+        _rowEnds.Clear();
         if (t.Rows.Count > 0) _result.Blocks.Add(t);
     }
 }

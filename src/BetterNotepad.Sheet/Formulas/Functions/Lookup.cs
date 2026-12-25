@@ -21,7 +21,7 @@ internal static class Search
     private static (ValueKind, double, string?) Key(in CellValue v) => v.Kind == ValueKind.Text ? (v.Kind, 0, v.Text.ToUpperInvariant()) : (v.Kind, v.Number, null);
 
     private static bool Same(in CellValue a, in CellValue b) =>
-        a.Kind == b.Kind && (a.Kind == ValueKind.Text ? string.Equals(a.Text, b.Text, StringComparison.OrdinalIgnoreCase) : a.Kind != ValueKind.Empty && Values.Compare(a.Number, b.Number) == 0);
+        a.Kind == b.Kind && (a.Kind == ValueKind.Text ? string.Equals(a.Text, b.Text, StringComparison.OrdinalIgnoreCase) : a.Kind != ValueKind.Empty && a.Number == b.Number);
 
     public static int Exact(Vector list, CellValue value, bool wildcards, bool reverse = false)
     {
@@ -44,8 +44,7 @@ internal static class Search
                 for (var i = 0; i < list.Length; i++)
                     if (list[i].Kind != ValueKind.Empty) index.TryAdd(Key(list[i]), i);
             }
-            if (index.TryGetValue(Key(value), out var found)) return found;
-            if (value.Kind != ValueKind.Number) return -1;
+            return index.GetValueOrDefault(Key(value), -1);
         }
         for (var k = 0; k < list.Length; k++)
         {
@@ -109,7 +108,8 @@ internal static class Search
             // Nothing is found in the first cell holding nothing.
             for (var k = 0; k < list.Length; k++)
                 if (list[search < 0 ? list.Length - 1 - k : k].IsEmpty) return search < 0 ? list.Length - 1 - k : k;
-            return -1;
+            if (match is not (1 or -1)) return -1;
+            value = CellValue.Of("");
         }
         if (match == 3)
         {
@@ -120,35 +120,48 @@ internal static class Search
         }
         if (Math.Abs(search) == 2)
         {
-            // The first hit of the halving counts; a descending list is the ascending one from its end.
+            // A descending list is the ascending one from its end.
             int lo = 0, hi = list.Length - 1;
             while (lo <= hi)
             {
                 var mid = (lo + hi) / 2;
                 var c = Values.Compare(list[At(mid)], value);
-                if (c == 0) return At(mid);
+                if (c == 0)
+                {
+                    // Of equal ones the first in ascending order.
+                    while (mid > 0 && !list[At(mid - 1)].IsError && list[At(mid - 1)].Kind == value.Kind && Values.Compare(list[At(mid - 1)], value) == 0) mid--;
+                    return At(mid);
+                }
                 if (c < 0) lo = mid + 1;
                 else hi = mid - 1;
             }
             // Between hi (the next smaller) and lo (the next larger).
-            var near = match == -1 ? hi : match == 1 ? lo : -1;
-            return near >= 0 && near < list.Length && list[At(near)].Kind == value.Kind ? At(near) : -1;
+            var beside = match == -1 ? hi : match == 1 ? lo : -1;
+            return beside >= 0 && beside < list.Length && !list[At(beside)].IsError ? At(beside) : -1;
 
             int At(int k) => search == 2 ? k : list.Length - 1 - k;
         }
         var exact = Exact(list, value, match == 2, search == -1);
         if (exact >= 0 || match is 0 or 2) return exact;
         var best = -1;
+        var near = CellValue.Empty;
+        var blank = -1;
         for (var k = 0; k < list.Length; k++)
         {
             var i = search == -1 ? list.Length - 1 - k : k;
             var v = list[i];
-            if (v.Kind != value.Kind) continue;
+            if (v.IsError) continue;
+            // Every number is less than every text; a blank cell is beyond them all.
+            if (v.IsEmpty)
+            {
+                if (match > 0 && blank < 0) blank = i;
+                continue;
+            }
             var c = Values.Compare(v, value);
             if (match < 0 ? c > 0 : c < 0) continue;
-            if (best < 0 || (match < 0 ? Values.Compare(v, list[best]) > 0 : Values.Compare(v, list[best]) < 0)) best = i;
+            if (best < 0 || (match < 0 ? Values.Compare(v, near) > 0 : Values.Compare(v, near) < 0)) (best, near) = (i, v);
         }
-        return best;
+        return best < 0 ? blank : best;
     }
 }
 
@@ -157,7 +170,7 @@ internal static partial class FunctionLibrary
     private static Search.Vector Line(CellValue[,] t)
     {
         Args.Require(t.GetLength(0) == 1 || t.GetLength(1) == 1, CellError.NA);
-        return new Search.Vector(t, 0, t.GetLength(1) == 1);
+        return new Search.Vector(t, 0, t.GetLength(0) != 1);
     }
 
     /// <summary>A block inside a reference.</summary>
@@ -168,13 +181,16 @@ internal static partial class FunctionLibrary
         return new Operand(new RefValue(new Area(a.Sheet, new CellRange(top, left, top + rows - 1, left + columns - 1))));
     }
 
+    /// <summary>What looking through a single value gives: nothing is found in a number, text is no list at all.</summary>
+    private static CellError NoList(Evaluator ev, in CellValue v) => v.Kind == ValueKind.Text && !ev.TryNumber(v.Text, out _) ? CellError.Value : CellError.NA;
+
     private static Operand Table2D(Evaluator ev, Operand[] a, bool vertical)
     {
         var value = ev.Single(a[0]);
         var index = ev.Int(a, 2);
         var approximate = a.Length < 4 || ev.Flag(a, 3);
-        Args.Require(index >= 1, CellError.Value);
-        Args.Require(a[1].Ref is not null || a[1].Value.Kind != ValueKind.Text, CellError.Value);
+        // A single value is no table to look through.
+        if (a[1].Ref is null && a[1].Value.Kind is not (ValueKind.Array or ValueKind.Error)) return NoList(ev, a[1].Value);
         if (a[1].Ref is { Areas: [var area] })
         {
             // Only the column searched is read, and then the one cell.
@@ -183,6 +199,7 @@ internal static partial class FunctionLibrary
             var searched = new Search.Vector(first, 0, vertical);
             var at = approximate ? Search.Sorted(searched, value) : Search.Exact(searched, value, true);
             if (at < 0) return CellError.NA;
+            Args.Require(index >= 1, CellError.Value);
             Args.Require(index <= (vertical ? range.Columns : range.Rows), CellError.Ref);
             return ev.Cell(area.Sheet, range.Top + (vertical ? at : index - 1), range.Left + (vertical ? index - 1 : at));
         }
@@ -191,6 +208,7 @@ internal static partial class FunctionLibrary
         var list = new Search.Vector(table, 0, vertical);
         var i = approximate ? Search.Sorted(list, value) : Search.Exact(list, value, true);
         if (i < 0) return CellError.NA;
+        Args.Require(index >= 1, CellError.Value);
         Args.Require(index <= across, CellError.Ref);
         var (row, column) = vertical ? (i, index - 1) : (index - 1, i);
         return row < table.GetLength(0) && column < table.GetLength(1) ? table[row, column] : CellValue.Empty;
@@ -200,7 +218,7 @@ internal static partial class FunctionLibrary
     {
         int row = ev.Int(a, 0), column = ev.Int(a, 1), kind = ev.Int(a, 2, 1);
         var a1 = !a.Has(3) || ev.Flag(a, 3);
-        Args.Require(kind is >= 1 and <= 4, CellError.Value);
+        Args.Require(kind is >= 1 and <= 4 && a.Has(0) && a.Has(1), CellError.Value);
         var rowAbsolute = kind is 1 or 2;
         var columnAbsolute = kind is 1 or 3;
         string cell;
@@ -257,25 +275,29 @@ internal static partial class FunctionLibrary
 
     static partial void RegisterLookup()
     {
-        Fn("VLOOKUP", 3, 4, "SRSS", (ev, a) => Table2D(ev, a, true));
-        Fn("HLOOKUP", 3, 4, "SRSS", (ev, a) => Table2D(ev, a, false));
+        Fn("VLOOKUP", 3, 4, "SRCS", (ev, a) => Table2D(ev, a, true));
+        Fn("HLOOKUP", 3, 4, "SRCS", (ev, a) => Table2D(ev, a, false));
         // Arrays are computed whole here also in old formulas: LOOKUP(2,1/(A1:A9=x),B1:B9) and INDEX((…)*(…),0) rely on it.
         Fn("LOOKUP", 2, 3, "SA", (ev, a) =>
         {
             var value = ev.Single(a[0]);
-            var table = ev.Table(a[1]);
+            var table = ev.Given(a[1]);
             var wide = table.GetLength(1) > table.GetLength(0);
             var list = new Search.Vector(table, 0, !wide);
             var i = Search.Sorted(list, value);
             if (i < 0) return CellError.NA;
             if (a.Length < 3) return wide ? table[table.GetLength(0) - 1, i] : table[i, table.GetLength(1) - 1];
-            var result = Line(ev.Table(a[2]));
+            // A single cell stands for the first of as many as there are to look through.
+            if (a[2].Ref is { IsSingleCell: true } first && table.Length > 1) return Part(first.Areas[0], wide ? 0 : i, wide ? i : 0, 1, 1) is var cell ? ev.Single(cell) : default;
+            var result = Line(ev.Given(a[2]));
             return i < result.Length ? result[i] : CellError.NA;
         });
-        Fn("MATCH", 2, 3, "SRS", (ev, a) =>
+        Fn("MATCH", 2, 3, "SRC", (ev, a) =>
         {
             var value = ev.Single(a[0]);
             var type = ev.Num(a, 2, 1);
+            // A single value given directly is no list.
+            if (a[1].Ref is null && a[1].Value.Kind is not (ValueKind.Array or ValueKind.Error)) return NoList(ev, a[1].Value);
             var list = Line(ev.Table(a[1]));
             var i = type == 0 ? Search.Exact(list, value, true) : type < 0 ? Search.Descending(list, value) : Search.Sorted(list, value);
             return i < 0 ? CellError.NA : i + 1;
@@ -308,13 +330,15 @@ internal static partial class FunctionLibrary
 
         Fn("INDEX", 2, 4, "ASSS", (ev, a) =>
         {
+            Args.Require(a[0].Ref is not null || !a[0].Value.IsEmpty, CellError.Value);
             var rowGiven = a.Has(1);
-            int row = ev.Int(a, 1), column = ev.Int(a, 2);
+            int row = ev.Whole(a, 1), column = ev.Whole(a, 2);
             Args.Require(row >= 0 && column >= 0, CellError.Value);
             if (a[0].Ref is { } r)
             {
                 var which = ev.Int(a, 3, 1);
-                Args.Require(which >= 1 && which <= r.Areas.Length, CellError.Ref);
+                Args.Require(which >= 1, CellError.Value);
+                Args.Require(which <= r.Areas.Length, CellError.Ref);
                 var area = r.Areas[which - 1];
                 int rows = area.Range.Rows, columns = area.Range.Columns;
                 // With one row, a single index counts columns.
@@ -336,10 +360,10 @@ internal static partial class FunctionLibrary
         });
         Fn("OFFSET", 3, 5, "RSSSS", (ev, a) =>
         {
-            if (a[0].Ref is not { Areas.Length: 1 } r) return CellError.Value;
+            if (a[0].Ref is not { Areas.Length: 1 } r) return NoReference(a[0]);
             var area = r.Areas[0];
             int rows = ev.Int(a, 3, area.Range.Rows), columns = ev.Int(a, 4, area.Range.Columns);
-            int down = ev.Int(a, 1), right = ev.Int(a, 2);
+            int down = ev.Whole(a, 1), right = ev.Whole(a, 2);
             Args.Require(rows != 0 && columns != 0, CellError.Ref);
             // Negative sizes reach up and to the left.
             if (rows < 0) { down += rows + 1; rows = -rows; }
@@ -354,7 +378,7 @@ internal static partial class FunctionLibrary
             Node node;
             try { node = Parser.Parse(text, ev.Row, ev.Column); }
             catch (FormulaException) { return CellError.Ref; }
-            if (node is not (RefNode or NameNode or StructuredNode or BinaryNode { Operator: ":" or " " })) return CellError.Ref;
+            if (node is not (RefNode or NameNode or StructuredNode or BinaryNode { Operator: ":" })) return CellError.Ref;
             var o = ev.Eval(node);
             return o.Ref is null ? CellError.Ref : o;
         }, isVolatile: true);
@@ -388,24 +412,53 @@ internal static partial class FunctionLibrary
         });
         Fn("ROW", 0, 1, "R", (ev, a) => Positions(ev, a, true));
         Fn("COLUMN", 0, 1, "R", (ev, a) => Positions(ev, a, false));
-        Fn("ROWS", 1, 1, "A", (ev, a) => a[0].Ref is { Areas.Length: 1 } r ? r.Areas[0].Range.Rows : ev.Table(a[0]).GetLength(0));
-        Fn("COLUMNS", 1, 1, "A", (ev, a) => a[0].Ref is { Areas.Length: 1 } r ? r.Areas[0].Range.Columns : ev.Table(a[0]).GetLength(1));
+        Fn("ROWS", 1, 1, "A", (ev, a) => a[0].Grid is { } g ? g.Cells.GetLength(0) : a[0].Ref is { Areas.Length: 1 } r ? r.Areas[0].Range.Rows : ev.Table(a[0]).GetLength(0));
+        Fn("COLUMNS", 1, 1, "A", (ev, a) => a[0].Grid is { } g ? g.Cells.GetLength(1) : a[0].Ref is { Areas.Length: 1 } r ? r.Areas[0].Range.Columns : ev.Table(a[0]).GetLength(1));
         Fn("AREAS", 1, 1, "R", (_, a) => a[0].Ref is { } r ? r.Areas.Length : CellError.Value);
         Fn("ADDRESS", 2, 5, "S", AddressOf);
         Fn("FORMULATEXT", 1, 1, "R", (ev, a) =>
         {
             if (a[0].Ref is not { } r) return CellError.NA;
             var area = r.Areas[0];
-            return ev.Source.Formula(area.Sheet, area.Range.Top, area.Range.Left) is { } f ? "=" + FormulaText.ToDisplay(f, FormulaLocale.For(ev.Options.Polish, ev.Options.DecimalSeparator == ',')) : CellError.NA;
+            if (area.Range.IsSingle || !ev.ArrayMode) return TextOf(area.Range.Top, area.Range.Left);
+            var (rows, columns) = ev.Extent(area);
+            var each = ev.NewArray(rows, columns);
+            for (var i = 0; i < rows; i++)
+                for (var j = 0; j < columns; j++) each[i, j] = TextOf(area.Range.Top + i, area.Range.Left + j);
+            return each;
+
+            CellValue TextOf(int row, int column) =>
+                ev.Source.Formula(area.Sheet, row, column) is { } f ? CellValue.Of(f.StartsWith("TABLE(", StringComparison.Ordinal) ? DataTableText(f, ev.Options) : "=" + FormulaText.ToDisplay(f, FormulaLocale.For(ev.Options.Polish, ev.Options.DecimalSeparator == ','))) : CellValue.Of(CellError.NA);
+        });
+        // The first argument may be the table and the second one text with all names: the form of the oldest versions.
+        Fn("GETPIVOTDATA", 2, 254, "RR" + new string('S', 1), (ev, a) =>
+        {
+            var old = a[0].Ref is not null && a[1].Ref is null;
+            var place = old ? a[0] : a[1];
+            if (place.Ref is not { } r) return place.Value is { IsError: true } e ? e : CellError.Ref;
+            var name = ev.Str(a, old ? 1 : 0);
+            if (!old && a.Length % 2 != 0) return CellError.Ref;
+            var area = r.Areas[0];
+            return ev.Source.PivotValue(area.Sheet, area.Range.Top, area.Range.Left, old ? null : name, old ? [] : [.. a.Skip(2).Select(x => ev.Single(x))], old ? name : null);
         });
         // The link itself is followed by the view; the cell shows the friendly text.
         Fn("HYPERLINK", 1, 2, "SS", (ev, a) => a.Length > 1 ? ev.Single(a[1]) : CellValue.Of(ev.Str(a, 0)));
     }
 
+    /// <summary>"=TABLE(B3,B2)": the input cell for the values above a data table, and the one for those beside it.</summary>
+    private static string DataTableText(string formula, CalcOptions options)
+    {
+        var f = formula["TABLE(".Length..].Split(',');
+        return "=" + (options.Polish ? "TABELA(" : "TABLE(") + (f[0] == "0" ? "" : f[1]) + (options.DecimalSeparator == ',' ? ';' : ',') + (f[0] == "1" ? "" : f[2]) + ")";
+    }
+
+    /// <summary>An error in place of a reference ("ROW(#REF!)") is the result.</summary>
+    private static Operand NoReference(in Operand a) => a.Value is { IsError: true } e ? e : CellError.Value;
+
     private static Operand Positions(Evaluator ev, Operand[] a, bool rows)
     {
         if (a.Length == 0) return (rows ? ev.Row : ev.Column) + 1;
-        if (a[0].Ref is not { Areas.Length: 1 } r) return CellError.Value;
+        if (a[0].Ref is not { Areas.Length: 1 } r) return NoReference(a[0]);
         var range = r.Areas[0].Range;
         var first = (rows ? range.Top : range.Left) + 1;
         var count = rows ? range.Rows : range.Columns;

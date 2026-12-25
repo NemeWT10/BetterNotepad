@@ -34,6 +34,10 @@ public enum ChangeKind
     Styles = 1 << 20,
     /// <summary>Whether formulas are computed by themselves.</summary>
     Calculation = 1 << 21,
+    /// <summary>A pivot table was made, changed, refreshed, moved or deleted.</summary>
+    Pivots = 1 << 22,
+    /// <summary>Slicers and timelines: their look, what is chosen, what they are connected with.</summary>
+    Slicers = 1 << 23,
 }
 
 /// <summary>What changed on a sheet and where (all cells when the place is not known).</summary>
@@ -120,11 +124,15 @@ public enum EditError
     HasNote,
     /// <summary>The cell has a conversation already.</summary>
     HasComment,
+    /// <summary>The sheet is protected, and this cell or kind of change with it.</summary>
+    Protected,
+    /// <summary>The structure of the workbook is locked: its sheets stay as they are.</summary>
+    Structure,
     InvalidName, NameTaken, LastVisibleSheet, InvalidFormula, NothingToDo, NotLoaded,
 }
 
 /// <summary>An edit that is not possible; the app shows the reason in the user's language.</summary>
-public sealed class SheetEditException(EditError error) : InvalidOperationException(error.ToString())
+public class SheetEditException(EditError error, string? message = null) : InvalidOperationException(message ?? error.ToString())
 {
     public EditError Error { get; } = error;
 }

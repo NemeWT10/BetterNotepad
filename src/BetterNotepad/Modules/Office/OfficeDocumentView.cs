@@ -296,7 +296,8 @@ public sealed class OfficeDocumentView : Grid, IDocumentView, IZoomableView, ICo
     private void ShowFailed()
     {
         var error = _doc.Error ?? OfficeOpenError.Other;
-        string Reason() => Loc.T("office.fail." + error.ToString().ToLowerInvariant(), Loc.T("office.kind." + _doc.Kind));
+        // (of a format that belongs to no program: what the name promises)
+        string Reason() => error == OfficeOpenError.WrongContent && _doc.Type.IsForeign() ? Loc.T("office.fail.wrongformat", _doc.Type.Extension()) : Loc.T("office.fail." + error.ToString().ToLowerInvariant(), Loc.T("office.kind." + _doc.Kind));
         var copy = error == OfficeOpenError.WorkingCopy;
         if (_doc.FilePath is not { } path)
         {
@@ -308,7 +309,8 @@ public sealed class OfficeDocumentView : Grid, IDocumentView, IZoomableView, ICo
             Reason = Reason,
             // an unreadable working copy: the file itself may be fine. Something in the way (a lock, missing rights) may be gone by now
             Remedy = copy ? (() => Loc.T("office.fail.useFile"), Glyphs.Refresh, () => _ = _doc.ReloadAsync())
-                : error is OfficeOpenError.WrongContent or OfficeOpenError.OldFormat or OfficeOpenError.Protection ? null
+                : error is OfficeOpenError.WrongContent && MainWindow.CanOpenAsText(_doc) ? (() => Loc.T("cmd.office.openAsText"), Glyphs.Text, () => MainWindow.Of(this)?.OpenAsText(_doc))
+                : error is OfficeOpenError.Unsupported or OfficeOpenError.WrongContent or OfficeOpenError.OldFormat or OfficeOpenError.Protection ? null
                 : (() => Loc.T("office.fail.retry"), Glyphs.Refresh, () => _ = _doc.RetryAsync()),
         };
         card.Tag = "failed";

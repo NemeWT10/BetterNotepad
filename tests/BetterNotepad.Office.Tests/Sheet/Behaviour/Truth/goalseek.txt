@@ -1,0 +1,291 @@
+> quiet	1
+> f	B1	=2*A1+3
+> number	A1	0
+> goal	B1	13	A1
+= True 5 -> 13
+> quiet	1
+> f	B2	=2*A2+3
+> goal	B2	13	A2
+= True 5 -> 13
+> quiet	1
+> f	B3	=A3*0.23
+> number	A3	100
+> goal	B3	1	A3
+= True 4.3478260869565268 -> 1.0000000000000011
+> quiet	1
+> f	B4	=A4^3
+> number	A4	1
+> goal	B4	27	A4
+= True 2.9999997699201986 -> 26.999993787845838
+> quiet	1
+> f	B5	=A5^3
+> goal	B5	-27	A5
+= True -2.9999999368189831 -> -26.999998294112579
+> quiet	1
+> f	B6	=A6^9
+> number	A6	1
+> goal	B6	1e-06	A6
+= True 0.42971678681022185 -> 0.00049962122154859035
+> quiet	1
+> f	B7	=EXP(50*A7)
+> number	A7	0
+> goal	B7	1000000000000.0	A7
+= False 0.55262042231857089 -> 999999999999.99548
+> quiet	1
+> f	B8	=LN(A8)
+> number	A8	1
+> goal	B8	-5	A8
+= True 0.006738101746062982 -> -4.9999770337759308
+> quiet	1
+> f	B9	=SQRT(A9)
+> number	A9	1
+> goal	B9	40	A9
+= True 1599.9937243581005 -> 39.999921554399336
+> quiet	1
+> f	B10	=1/A10
+> number	A10	1
+> goal	B10	0.001	A10
+= True 558.12595272998328 -> 0.0017917102673843796
+> quiet	1
+> f	B11	=1/A11
+> goal	B11	4	A11
+! Nieprawidłowe odwołanie.
+> quiet	1
+> f	B12	=(A12-3)^2
+> number	A12	0
+> goal	B12	0	A12
+= True 2.9687393495190104 -> 0.0009772282684945943
+> quiet	1
+> f	B13	=(A13-3)^2+5
+> number	A13	10
+> goal	B13	5	A13
+= True 3.0311114115738191 -> 5.0009679199301154
+> quiet	1
+> f	B14	=-PMT(A14/12,360,300000)
+> number	A14	0.05
+> goal	B14	2000	A14
+= True 0.070203040045821119 -> 1999.9999904159711
+> quiet	1
+> f	B15	=-PMT(A15/12,360,300000)
+> goal	B15	2000	A15
+= True 0.070203040409355211 -> 1999.9999977464133
+> quiet	1
+> f	B16	=-PMT(5%/12,A16,20000)
+> number	A16	12
+> goal	B16	500	A16
+= True 43.848270985414125 -> 500.00000258811758
+> quiet	1
+> f	B17	=-PMT(4%/12,240,A17)
+> goal	B17	1500	A17
+= True 247532.78736525463 -> 1499.9999999999998
+> quiet	1
+> f	B18	=-1000+300/(1+A18)+420/(1+A18)^2+680/(1+A18)^3
+> number	A18	0
+> goal	B18	0	A18
+= True 0.16340557795019586 -> 4.2490283192364586E-05
+> quiet	1
+> f	B19	=-1000+300/(1+A19)+420/(1+A19)^2+680/(1+A19)^3
+> number	A19	0.5
+> goal	B19	0	A19
+= True 0.16340560091453712 -> -4.2146410805798951E-07
+> quiet	1
+> f	B20	=A20-A20*0.19-A20*0.0976-3500
+> goal	B20	0	A20
+= True 4912.9702414373951 -> 0
+> quiet	1
+> f	B21	=INT(A21/3)
+> number	A21	0
+> goal	B21	7	A21
+= True 23.552 -> 7
+> quiet	1
+> f	B22	=ROUND(A22*1.23,2)
+> number	A22	10
+> goal	B22	999.99	A22
+= True 813.00243902439 -> 999.99
+> quiet	1
+> f	B23	=IF(A23<100,A23,A23*0.9)
+> number	A23	10
+> goal	B23	900	A23
+= True 999.99999999999989 -> 899.99999999999989
+> quiet	1
+> f	B24	=IF(A24<10,1,3)
+> number	A24	1
+> goal	B24	2	A24
+= False 11.239999997615815 -> 3
+> quiet	1
+> f	B25	=A25*1000000
+> number	A25	1
+> goal	B25	0.5	A25
+= True 5.0000000001437783E-07 -> 0.50000000001437783
+> quiet	1
+> f	B26	=A26/1000000
+> number	A26	1
+> goal	B26	0.5	A26
+= True 500000 -> 0.5
+> quiet	1
+> f	B27	=SIN(A27)
+> number	A27	0.5
+> goal	B27	0.8	A27
+= True 0.92685585950640759 -> 0.79973630769700477
+> quiet	1
+> f	B28	=SIN(A28)
+> number	A28	20
+> goal	B28	0.8	A28
+= True 19.776920216334243 -> 0.80004144416764877
+> quiet	1
+> f	B29	=A29+1000000000
+> number	A29	5
+> goal	B29	0	A29
+= True -999999999.99999988 -> 0
+> quiet	1
+> f	B30	=ATAN(A30)
+> number	A30	0
+> goal	B30	1.5	A30
+= True 14.076924365746715 -> 1.4998772179759512
+> quiet	1
+> f	B31	=TANH(A31-40)
+> number	A31	0
+> goal	B31	0.5	A31
+= True 40.5497468366719 -> 0.50033044641938973
+> quiet	1
+> f	B32	=NORM.S.DIST(A32,TRUE)
+> number	A32	0
+> goal	B32	0.975	A32
+= True 1.9551439645706505 -> 0.97471695984538687
+> quiet	1
+> f	B33	=A33^2
+> number	A33	1
+> goal	B33	-5	A33
+= False -28147497671065.715 -> 7.9228162514264985E+26
+> quiet	1
+> f	B34	=A34^2
+> number	A34	-1
+> goal	B34	16	A34
+= True -4.0000010457216426 -> 16.000008365774235
+> quiet	1
+> f	B35	=A35^2
+> goal	B35	16	A35
+= True 4.0000226901043447 -> 16.0001815213496
+> quiet	1
+> f	B36	=A36^2
+> number	A36	3
+> goal	B36	16	A36
+= True 3.9999430219702976 -> 15.999544179008877
+> quiet	1
+> f	B37	=1/A37
+> number	A37	1
+> goal	B37	0	A37
+= True 1319.07 -> 0.00075810988044607193
+> quiet	1
+> f	B38	=SQRT(A38-5)
+> number	A38	1
+> goal	B38	-1	A38
+! Nieprawidłowe odwołanie.
+> quiet	1
+> f	B39	=SQRT(A39-5)
+> number	A39	1
+> goal	B39	2	A39
+! Nieprawidłowe odwołanie.
+> quiet	1
+> f	B40	=(A40-1)*(A40-2)*(A40-3)
+> number	A40	0
+> goal	B40	0	A40
+= True 0.99999173168858857 -> -1.6536827918346336E-05
+> quiet	1
+> f	B41	=(A41-1)*(A41-2)*(A41-3)
+> number	A41	5
+> goal	B41	0	A41
+= True 3.0001500363609317 -> 0.00030014025796964679
+> quiet	1
+> f	B42	=(A42-1)*(A42-2)*(A42-3)
+> number	A42	2.4
+> goal	B42	0	A42
+= True 2.0004711141016824 -> -0.00047111399711936825
+> quiet	1
+> f	B43	=A43^3-2*A43+2
+> number	A43	0
+> goal	B43	0	A43
+= False 13986526070276.623 -> 2.7360849518413577E+39
+> quiet	1
+> f	B44	=A44*0.0001
+> number	A44	1
+> goal	B44	0.0002	A44
+= True 1 -> 0.0001
+> quiet	1
+> f	B45	=A45*EXP(-A45)
+> number	A45	0
+> goal	B45	0.3	A45
+= True 0.48808067891893692 -> 0.29958555581726509
+> quiet	1
+> f	B46	=A46*EXP(-A46)
+> number	A46	0
+> goal	B46	1	A46
+= False 56294995342132.313 -> 0
+> quiet	1
+> f	B47	=NPV(A47,300,420,680)-1000
+> number	A47	0.1
+> goal	B47	0	A47
+= True 0.16340515105486522 -> 0.00084019821031233732
+> quiet	1
+> f	B48	=FV(A48/12,120,-200)
+> number	A48	0.01
+> goal	B48	40000	A48
+= True 0.095809238172226086 -> 39999.999999961292
+> quiet	1
+> f	B49	=A49
+> number	A49	5
+> goal	B49	1234567.891	A49
+= True 1234567.891 -> 1234567.891
+> quiet	1
+> f	B50	=7
+> number	A50	1
+> goal	B50	5	A50
+= False -335543.32 -> 7
+> quiet	1
+> f	B51	=A51+0*1/0
+> number	A51	1
+> goal	B51	5	A51
+! Nieprawidłowe odwołanie.
+> quiet	1
+> f	B52	=ABS(A52-7)
+> number	A52	0
+> goal	B52	0	A52
+= True 7 -> 0
+> quiet	1
+> f	B53	=MOD(A53,10)
+> number	A53	0
+> goal	B53	5	A53
+= True 5 -> 5
+> quiet	1
+> f	B54	=CEILING(A54,5)
+> number	A54	1
+> goal	B54	40	A54
+= True 36.839999999999996 -> 40
+> quiet	1
+> f	B55	=A55*(1-A55)
+> number	A55	0
+> goal	B55	0.25	A55
+= True 0.47986301369863033 -> 0.24959450178269843
+> quiet	1
+> f	B56	=LOG10(A56)
+> number	A56	1
+> goal	B56	12	A56
+= True 999174357381.75049 -> 11.999641279859166
+> number	D1	100
+> f	D2	=D1*2
+> addsheet	S2
+> f	A1	=S1!D2+1
+> sheet	S1
+> f	D3	=S2!A1*3
+> goal	D3	33	D1
+= True 5 -> 33
+> in	E1	abc
+> f	E2	=IF(ISNUMBER(E1),E1*2,1)
+> goal	E2	8	E1
+! Nieprawidłowe odwołanie.
+> f	F1	=3
+> f	F2	=F1*2
+> goal	F2	8	F1
+! Nieprawidłowe odwołanie.
+> goal	D1	8	D1
+! Nieprawidłowe odwołanie.

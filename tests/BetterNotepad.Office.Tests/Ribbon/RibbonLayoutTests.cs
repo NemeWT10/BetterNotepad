@@ -199,7 +199,7 @@ public sealed class RibbonLayoutTests
         v.IsCollapsed = true;
         Lay(v, 1200);
         Assert.Null(v.Body);
-        Assert.Equal(RibbonView.TabsHeight + 1, v.DesiredSize.Height);
+        Assert.InRange(v.DesiredSize.Height, RibbonView.TabsHeight + 1, RibbonView.TabsHeight + 1.99); // whole pixels of the screen
         v.TabPressed(v.Definition.Tabs[1]);
         Lay(v, 1200);
         Assert.True(v.IsOverlayOpen);
@@ -250,4 +250,23 @@ public sealed class RibbonLayoutTests
     }
 
     private static void Render(Visual v) => new System.Windows.Media.Imaging.RenderTargetBitmap(1900, 130, 96, 96, PixelFormats.Pbgra32).Render(v);
+
+    /// <summary>To look at: tabs of the spreadsheet's ribbon as they are drawn, in a dark and the light theme.</summary>
+    [Theory]
+    [InlineData("aurora", "pl")]
+    [InlineData("graphite", "en")]
+    [InlineData("daylight", "pl")]
+    public void Pictures_of_the_spreadsheet_tabs(string theme, string language) => Sta.Run(() =>
+    {
+        var look = WordViews.TestTheme.Of(BetterNotepad.UI.Themes.Palettes.ById(theme));
+        foreach (var tab in new[] { "sheet.tab.data", "sheet.tab.review" })
+        {
+            var v = View("sheet", language, 1500);
+            v.TabPressed(v.Definition.Tabs.First(t => t.Id == tab));
+            var ground = new System.Windows.Controls.Border { Resources = look, Child = v };
+            ground.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Bg");
+            Skin.Follow(ground);
+            Grid.GridHarness.Save(Grid.GridHarness.Draw(ground, 1500, 140, 144), $"ribbon-{tab.Split('.')[^1]}-{theme}-{language}");
+        }
+    });
 }

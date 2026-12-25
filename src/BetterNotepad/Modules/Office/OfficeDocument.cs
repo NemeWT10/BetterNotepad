@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Controls;
 using BetterNotepad.Core;
 using BetterNotepad.Core.Localization;
 using BetterNotepad.Core.Settings;
@@ -46,13 +47,15 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
     }
 
     /// <summary>What to open, collected on the UI thread for the background.</summary>
-    private sealed record Request(string? Path, OfficeFileType Type, OfficeNote? Note, OfficeSource? Parked, string? Password, OfficeNewOptions New, double Dpi, string? Template = null);
+    private sealed record Request(string? Path, OfficeFileType Type, OfficeNote? Note, OfficeSource? Parked, string? Password, OfficeNewOptions New, double Dpi, string? Template = null, bool Converted = false, string[]? Losses = null);
 
     private double Dpi() => WindowOf() is { } w ? System.Windows.Media.VisualTreeHelper.GetDpi(w).PixelsPerDip : 1;
 
     /// <summary>A document that was opened in the background and waits to be taken over.</summary>
-    private sealed record Opened(IOfficeSession Session, OfficeSource Source, bool SourceIsFile, OfficeFileType Package, Stamp? Stamp, bool Converted, string? Password, string? HeldBy, bool ConvertedNow = false)
+    private sealed record Opened(IOfficeSession Session, OfficeSource Source, OfficeFileType Package, Stamp? Stamp, bool Converted, string? Password, string? HeldBy, bool ConvertedNow, string[]? Losses)
     {
+        public bool Signed { get; init; }
+
         public void Dispose()
         {
             Session.Dispose();
@@ -72,7 +75,6 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
     private int _generation;
     private IOfficeSession? _session;
     private OfficeSource? _source;
-    private bool _sourceIsFile;
     private OfficeSource? _parked;
     private OfficeFileType _package;
     private Stamp? _stamp;
@@ -80,6 +82,9 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
     private OfficeNote? _note;
     private bool _unsaved;
     private bool _converted;
+    private string[]? _losses; // of a file that is OpenDocument or RTF: what could not be taken over from it
+    private bool _signed; // the package has a digital signature: it is for the file as it was, so no file written here gets it
+    private readonly HashSet<string> _accepted = []; // losses the user has said yes to
     private bool _saving;
     private bool _reloading;
     private bool _reloadAgain;
@@ -102,6 +107,7 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         // unsaved changes of last time: the tab is unsaved from the start, the content is read when the tab is shown
         _unsaved = true;
         _converted = _note.Converted;
+        _losses = _note.Losses;
         _stamp = new Stamp(_note.Length, _note.WriteUtc);
         SessionState = _note.State;
         _backedUp = 0;
@@ -132,8 +138,15 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
     /// <summary>View state (caret, scroll, zoom, sheet) of the view shown last.</summary>
     public string? SessionState { get; set; }
 
-    /// <summary>Format by the file's name.</summary>
-    public OfficeFileType Type => OfficeFileTypes.FromName(FilePath) is { } t && t.Kind() == Kind ? t : OfficeFileTypes.Plain(Kind);
+    /// <summary>Format by the file's name; of an untitled document by the name it was given, or by the template it was made from.</summary>
+    public OfficeFileType Type
+    {
+        get
+        {
+            if (OfficeFileTypes.FromName(NameForType) is { } t && t.Kind() == Kind) return t;
+            return FilePath is null && OfficeFileTypes.FromName(MadeFrom) is { } from && from.Kind() == Kind ? from.FromTemplate().Written() : OfficeFileTypes.Plain(Kind);
+        }
+    }
 
     /// <summary>The file is protected with a password (saving keeps it so).</summary>
     public bool IsProtected => _password is not null || State == OfficeState.NeedsPassword;
@@ -149,14 +162,14 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
 
     public override bool CanSave => State is not (OfficeState.Failed or OfficeState.NeedsPassword);
 
-    public bool MustSaveAs => FilePath is not null && (_converted || Type.IsOld());
+    public bool MustSaveAs => FilePath is not null && (_converted || Type.IsReadOnly());
 
     public bool CanSaveElevated => true;
 
-    protected override string NumberedName(int number) => Loc.T("office.untitled." + Kind, number) + OfficeFileTypes.Plain(Kind).Extension();
+    protected override string NumberedName(int number) => Loc.T("office.untitled." + Kind, number) + Type.Extension();
 
     public override string CleanUntitledName(string name) =>
-        OfficeFileTypes.FromName(name) is { } t && t.Kind() == Kind && !t.IsOld() ? name : name.TrimEnd('.', ' ') + OfficeFileTypes.Plain(Kind).Extension();
+        OfficeFileTypes.FromName(name) is { } t && t.Kind() == Kind && !t.IsReadOnly() ? name : name.TrimEnd('.', ' ') + OfficeFileTypes.Plain(Kind).Extension();
 
     /// <summary>The view used last; its caret, scroll position and zoom are the ones kept.</summary>
     internal OfficeDocumentView? LeadView { get; set; }
@@ -239,7 +252,7 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         // the state change below is seen by views that may ask for the load again: _load is set by the caller after this returns
         await Task.Yield();
         SetState(OfficeState.Loading);
-        var request = new Request(FilePath, Type, _note, _parked, _password ?? KnownPassword(), NewOptions(), Dpi(), FilePath is null ? MadeFrom : null);
+        var request = new Request(FilePath, Type, _note, _parked, _password ?? KnownPassword(), NewOptions(), Dpi(), FilePath is null ? MadeFrom : null, _converted, _losses);
         try
         {
             var opened = await Task.Run(() => Open(request, _life.Token));
@@ -308,48 +321,48 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         }
         var file = source;
         string? password = null;
-        var converted = r.Note?.Converted ?? false;
+        var converted = r.Note?.Converted ?? (r.Parked is not null && r.Converted);
+        var losses = r.Note is { } n ? n.Losses : r.Parked is not null ? r.Losses : null;
         var convertedNow = false;
         try
         {
             cancel.ThrowIfCancellationRequested();
-            if (OfficeSniffer.IsCompound(source.Head(8)))
+            var compound = OfficeSniffer.IsCompound(source.Head(8)) ? Inside(source) : (OfficeCompound?)null;
+            if (compound == OfficeCompound.Encrypted)
             {
-                var converter = OfficeEngines.Converter;
-                var inside = converter?.Inspect(source) ?? (OfficeSniffer.LooksEncrypted(source) ? OfficeCompound.Encrypted : OfficeCompound.Old);
-                if (inside == OfficeCompound.Encrypted)
-                {
-                    if (converter is null) throw new OfficeOpenException(OfficeOpenError.Protection);
-                    (var plain, password) = converter.Unprotect(source, r.Password);
-                    source = OfficeSource.FromBytes(plain, r.Type.Written());
-                }
-                else if (inside == OfficeCompound.Old)
-                {
-                    if (converter is null) throw new OfficeOpenException(OfficeOpenError.OldFormat);
-                    byte[] modern;
-                    try
-                    {
-                        modern = converter.Convert(source, Kind, null, cancel);
-                    }
-                    catch (OfficePasswordException) when (r.Password is not null)
-                    {
-                        modern = converter.Convert(source, Kind, r.Password, cancel);
-                        password = r.Password; // the new file gets the protection of the old one
-                    }
-                    source = OfficeSource.FromBytes(modern, OfficeFileTypes.Plain(Kind));
-                    converted = convertedNow = true;
-                    Log.Info($"office: old format converted: {file.Length / 1024} KB → {modern.Length / 1024} KB");
-                }
-                else
-                {
-                    throw new OfficeOpenException(OfficeOpenError.WrongContent);
-                }
+                if (OfficeEngines.Converter is not { } opener) throw new OfficeOpenException(OfficeOpenError.Protection);
+                (var plain, password) = opener.Unprotect(source, r.Password);
+                source = OfficeSource.FromBytes(plain, r.Type.Written());
             }
-            else if (!OfficeSniffer.IsZip(source.Head(4)))
+            // what it is, whatever its name says
+            var content = compound == OfficeCompound.Old ? Kind switch { DocumentKind.Word => OfficeFileType.Doc, DocumentKind.Sheet => OfficeFileType.Xls, _ => OfficeFileType.Ppt }
+                : OfficeSniffer.IsZip(source.Head(4)) ? OfficePackages.TypeOf(source)
+                : compound is null ? OfficeSniffer.TextFormat(source) : null;
+            if (content is not { } package || package.Kind() != Kind) throw new OfficeOpenException(OfficeOpenError.WrongContent);
+            if (package.IsReadOnly() || package.IsForeign())
             {
-                throw new OfficeOpenException(OfficeOpenError.WrongContent);
+                if (OfficeEngines.Converter is not { } converter) throw new OfficeOpenException(package == OfficeFileType.Xlsb || package.IsForeign() ? OfficeOpenError.Unsupported : OfficeOpenError.OldFormat);
+                OfficeConversion modern;
+                try
+                {
+                    modern = converter.Convert(source, package, null, cancel);
+                }
+                catch (OfficePasswordException) when (r.Password is not null)
+                {
+                    modern = converter.Convert(source, package, r.Password, cancel);
+                    password = r.Password; // the new file gets the protection of the old one
+                }
+                Log.Info($"office: {package} converted: {source.Length / 1024} KB → {modern.Bytes.Length / 1024} KB");
+                var office = OfficeSource.FromBytes(modern.Bytes, OfficeFileTypes.Plain(Kind));
+                if (!ReferenceEquals(source, file)) source.Dispose();
+                source = office;
+                // a file that is what its name says is saved as that again
+                converted = package.IsReadOnly() || !(package == OfficeFileType.Rtf ? r.Type == OfficeFileType.Rtf : r.Type.IsOpenDocument());
+                convertedNow = package.IsReadOnly();
+                losses = package.IsForeign() ? [.. modern.Losses] : null;
+                if (OfficePackages.TypeOf(source) is not { } result || result.Kind() != Kind) throw new OfficeOpenException(OfficeOpenError.Damaged);
+                package = result;
             }
-            if (OfficePackages.TypeOf(source) is not { } package || package.Kind() != Kind) throw new OfficeOpenException(OfficeOpenError.WrongContent);
             if (r.Note is null && r.Parked is null && r.Template is not null && package.FromTemplate() is var made && made != package)
             {
                 // the template itself stays as it is: from here on it is a new document of the plain kind
@@ -357,10 +370,10 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
                 if (!ReferenceEquals(source, file)) source.Dispose();
                 (source, package) = (plain, made);
             }
+            var signed = OfficePackages.IsSigned(source);
             var session = engine.Open(source, cancel);
-            var opened = new Opened(session, source, ReferenceEquals(file, source), package, stamp, converted, password, heldBy, convertedNow);
-            if (!opened.SourceIsFile) file.Dispose();
-            return opened;
+            if (!ReferenceEquals(file, source)) file.Dispose();
+            return new Opened(session, source, package, stamp, converted, password, heldBy, convertedNow, losses) { Signed = signed };
         }
         catch (Exception ex)
         {
@@ -374,6 +387,9 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
             };
         }
     }
+
+    private static OfficeCompound Inside(OfficeSource source) =>
+        OfficeEngines.Converter is { } c ? c.Inspect(source) : OfficeSniffer.LooksEncrypted(source) ? OfficeCompound.Encrypted : OfficeCompound.Old;
 
     private static OfficeSource ReadSource(string path, OfficeFileType type, bool workingCopy)
     {
@@ -393,12 +409,13 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         }
     }
 
-    /// <summary>Word, Excel and PowerPoint leave a small "~$" file next to a document while they have it open.</summary>
+    /// <summary>Word, Excel, PowerPoint and LibreOffice leave a small file next to a document while they have it open.</summary>
     private static string? HolderOf(string path)
     {
         try
         {
-            return OfficeFileTypes.OwnerFiles(path).Any(File.Exists) && OfficeFileTypes.FromName(path) is { } t ? OfficeFileTypes.Program(t.Kind()) : null;
+            if (OfficeFileTypes.FromName(path) is not { } t) return null;
+            return OfficeFileTypes.OwnerFiles(path).Any(File.Exists) ? OfficeFileTypes.Program(t.Kind()) : File.Exists(OfficeFileTypes.LibreOfficeLock(path)) ? "LibreOffice" : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -412,9 +429,10 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         if (ReferenceEquals(o.Source, _parked)) _parked = null; // the session reads from it now
         _session = o.Session;
         _source = o.Source;
-        _sourceIsFile = o.SourceIsFile;
         _package = o.Package;
         _converted = o.Converted;
+        _losses = o.Losses;
+        _signed = o.Signed;
         _note = null;
         _password = o.Password;
         if (o.Password is not null && FilePath is not null) Passwords[FilePath] = o.Password;
@@ -512,7 +530,7 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
             return true;
         }
         if (FilePath is null) return MadeFrom is null; // (the template may be another one by then)
-        if (!_sourceIsFile || _source is null) return false; // decrypted or converted: not worth doing again, and never on disk
+        if (_password is not null || _source is null) return false; // decrypted: never on disk
         try
         {
             _parked = _source.Bytes is null ? _source : _source.Park(OfficeBackup.NewCopyFile());
@@ -535,7 +553,7 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         if (HasOwnChanges || _backedUp >= 0) _backupTimer.Trigger();
     }
 
-    private OfficeNote Note() => new(FilePath, _package, _converted, _stamp?.Length ?? 0, _stamp?.WriteUtc ?? default, SessionState);
+    private OfficeNote Note() => new(FilePath, _package, _converted, _stamp?.Length ?? 0, _stamp?.WriteUtc ?? default, SessionState, Losses: _losses);
 
     /// <summary>Writes the unsaved document next to the session, off the UI thread; nothing unsaved → the copy goes.</summary>
     internal async Task WriteBackupAsync()
@@ -787,8 +805,20 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
 
     private async Task<bool> SaveAsync(string path, int filterIndex, bool elevated, bool? allPages = null)
     {
+        var (done, instead) = await SaveCoreAsync(path, filterIndex, elevated, allPages);
+        if (instead is not { } office) return done;
+        // the user would rather keep everything: a new file of the Office format, where they want it
+        var (_, filter, _) = SaveAsDialog();
+        var index = Type.SaveChoices().ToList().IndexOf(office) + 1;
+        if (WindowOf()?.AskSaveFile(Path.GetFileNameWithoutExtension(Title) + office.Extension(), filter, index, FilePath) is not { } picked) return false;
+        return await SaveAsync(picked.Path, picked.Filter, elevated: false);
+    }
+
+    /// <summary>Whether it was saved, or the format the user wants instead.</summary>
+    private async Task<(bool Done, OfficeFileType? Instead)> SaveCoreAsync(string path, int filterIndex, bool elevated, bool? allPages)
+    {
         await LoadAsync();
-        if (State != OfficeState.Ready) return false;
+        if (State != OfficeState.Ready) return (false, null);
         var same = FileUtil.PathEquals(path, FilePath) && !MustSaveAs;
         var (type, target) = same ? (Type, path) : OfficeFileTypes.Resolve(path, filterIndex, Type.SaveChoices());
         // the dialog asked about the name as it was typed; the extension added here may name another existing file
@@ -799,27 +829,61 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
                 new DialogButton("replace", Loc.T("office.replace.yes"), DialogButtonKind.Danger),
                 new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Primary, IsDefault: true, IsCancel: true),
             ], glyph: Glyphs.Warning);
-            if (answer != "replace") return false;
+            if (answer != "replace") return (false, null);
         }
         await _saveGate.WaitAsync();
         try
         {
-            if (_disposed || _session is not { } session) return false;
+            if (_disposed || _session is not { } session) return (false, null);
             foreach (var v in _views)
-                if (!v.CommitEdit(saving: true)) return false; // it says what is wrong
-            if (same && !IsDirty && File.Exists(target)) return true;
+                if (!v.CommitEdit(saving: true)) return (false, null); // it says what is wrong
+            if (same && !IsDirty && File.Exists(target)) return (true, null);
             await session.FullyLoaded;
             if (_views.FirstOrDefault(v => v.HasContent) is { } shown) await shown.BeforeWriteAsync();
-            if (_disposed || !ReferenceEquals(session, _session)) return false;
+            if (_disposed || !ReferenceEquals(session, _session)) return (false, null);
             if (type.IsExport())
             {
                 if (type == OfficeFileType.Csv) await ExportCsvAsync(session, target, elevated);
                 else await ExportPagesAsync(session, type, target, elevated, allPages);
-                return false; // the document itself is as (un)saved as before
+                return (false, null); // the document itself is as (un)saved as before
             }
             var snapshot = session.Capture();
             var changes = _changes;
-            var write = Writer(snapshot, type);
+            var write = Writer(snapshot, type, forFile: true);
+            if (type.IsForeign())
+            {
+                // written to memory first: only then it is known what the format has no place for
+                var (foreign, password) = (type, type.CanProtect() ? _password : null);
+                var plain = PackageWriter(snapshot);
+                var converting = Task.Run(() => (OfficeEngines.Converter ?? throw new NotSupportedException(Loc.T("office.write.failed", foreign.Extension()))).Write(plain(), foreign, password, _life.Token));
+                _saveWrite = converting;
+                OfficeConversion file;
+                try
+                {
+                    file = await converting;
+                }
+                catch (OperationCanceledException)
+                {
+                    return (false, null); // the tab was closed
+                }
+                if (_disposed) return (false, null);
+                IEnumerable<string> lost = file.Losses;
+                if (_password is not null && password is null) lost = lost.Append("Password");
+                var answer = await AskLossesAsync(target, type, [.. lost]);
+                if (answer == LossAnswer.Cancel || _disposed || !ReferenceEquals(session, _session)) return (false, null);
+                if (answer == LossAnswer.Office) return (false, OfficeFileTypes.Plain(Kind));
+                write = to => to.Write(file.Bytes);
+            }
+            else if (_signed && FileUtil.PathEquals(target, FilePath) && !_accepted.Contains(SignatureLoss) && WindowOf() is { } window)
+            {
+                var answer = await window.DialogLayer.Show(Loc.T("office.signed.title"), Loc.T("office.signed.text", Title),
+                [
+                    new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Ghost, IsCancel: true),
+                    new DialogButton("save", Loc.T("office.signed.save"), DialogButtonKind.Primary, IsDefault: true),
+                ], glyph: Glyphs.Warning);
+                if (answer != "save" || _disposed || !ReferenceEquals(session, _session)) return (false, null);
+            }
+            var gone = type.IsForeign() ? [] : _losses ?? [];
             _saving = true;
             Stamp? stamp;
             try
@@ -832,24 +896,29 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
             {
                 _saving = false;
             }
-            if (stamp is null) return false; // the administrator prompt was refused
+            if (stamp is null) return (false, null); // the administrator prompt was refused
             DropBuffers();
-            if (_disposed) return true;
+            if (_disposed) return (true, null);
             _stamp = stamp;
             _unsaved = false;
             _converted = false;
+            if (_losses is not null || type.IsForeign()) _losses = []; // the file has only what the document has
             _note = null;
+            if (_signed) _accepted.Add(SignatureLoss); // the file on disk has none any more
             session.MarkSaved(snapshot);
             if (!FileUtil.PathEquals(target, FilePath)) ChangePath(target);
             MadeFrom = null;
             session.FileName = Title;
+            if (!type.CanProtect()) ForgetPassword();
             if (_password is not null) Passwords[FilePath!] = _password;
             External = ExternalChange.None;
             if (changes == _changes || !session.IsModified) DeleteBackup();
             else _backupTimer.Trigger();
             RaiseDirtyChanged();
             FileChanged?.Invoke();
-            return true;
+            // a new file in the Office format, the old one is still there: worth a word, not a question
+            if (gone.Length > 0) WindowOf()?.Toasts.Show(Loc.T("office.loss.left", Title, Names(gone)), ToastKind.Info, seconds: 8);
+            return (true, null);
         }
         finally
         {
@@ -857,25 +926,82 @@ public abstract class OfficeDocument : Document, ISaveableDocument, ISessionStat
         }
     }
 
-    /// <summary>What writes a snapshot in a format: straight from the engine, or changed to another format and encrypted on the way.</summary>
-    private Action<Stream> Writer(IOfficeSnapshot snapshot, OfficeFileType type)
+    private const string SignatureLoss = "Signatures";
+
+    private enum LossAnswer { Go, Office, Cancel }
+
+    /// <summary>
+    /// Before a file is written in a format that has no place for something: one sentence with the names of the things, and the Office
+    /// format as the way to keep them. Asked once for the same things, and never again for a file when the user says so.
+    /// </summary>
+    /// <param name="format">What the format cannot hold.</param>
+    private async Task<LossAnswer> AskLossesAsync(string path, OfficeFileType type, string[] format)
     {
-        var (package, password) = (_package, _password);
+        // (what the program itself did not take over is lost only where the file is written over)
+        string[] program = FileUtil.PathEquals(path, FilePath) ? [.. (_losses ?? []).Except(format)] : [];
+        if (format.Concat(program).All(_accepted.Contains) || Documents.Session.FileStateStore.I.Get(path).KeepFormat || WindowOf() is not { } w) return LossAnswer.Go;
+        var (own, office) = (type.Extension(), OfficeFileTypes.Plain(Kind).Extension());
+        var text = format.Length > 0 && program.Length == 0 ? Loc.T("office.loss.format", own, Names(format), office)
+            : Loc.T("office.loss.both", own, Names([.. format, .. program]), office);
+        var never = new CheckBox { Uid = "loss.never" };
+        never.SetResourceReference(System.Windows.FrameworkElement.StyleProperty, "Switch");
+        System.Windows.Automation.AutomationProperties.SetName(never, Loc.T("office.loss.never"));
+        var label = SettingsUi.Label(Loc.T("office.loss.never"), 13, "Brush.Text");
+        label.Margin = new System.Windows.Thickness(12, 0, 0, 0);
+        var answer = await w.DialogLayer.Show(Loc.T("office.loss.title", own), text,
+        [
+            new DialogButton("office", Loc.T("office.loss.office", office)),
+            new DialogButton("cancel", Loc.T("common.cancel"), DialogButtonKind.Ghost, IsCancel: true),
+            new DialogButton("go", Loc.T("office.loss.go", own), DialogButtonKind.Primary, IsDefault: true),
+        ], new StackPanel { Orientation = Orientation.Horizontal, Children = { never, label } }, Glyphs.Warning);
+        if (answer == "office") return LossAnswer.Office;
+        if (answer != "go") return LossAnswer.Cancel;
+        _accepted.UnionWith(format);
+        _accepted.UnionWith(program);
+        if (never.IsChecked == true) Documents.Session.FileStateStore.I.Update(path, static f => f with { KeepFormat = true });
+        return LossAnswer.Go;
+    }
+
+    /// <summary>Pictures of the question: with these things as the ones lost.</summary>
+    internal Task AskLossesForTest(string path, OfficeFileType type, string[] format, string[] program)
+    {
+        _losses = program;
+        return AskLossesAsync(path, type, format);
+    }
+
+    /// <summary>"macros, comments, SmartArt": all of them, however many. Nothing is lost without being named.</summary>
+    private static string Names(IEnumerable<string> losses) => string.Join(", ", losses.Select(static l => Loc.T("office.loss." + l)));
+
+    /// <summary>
+    /// What writes a snapshot in an Office format: straight from the engine, or changed to another format and encrypted on the way. A file
+    /// (<paramref name="forFile"/>) does not get what a converter keeps for its own format; the working copy does.
+    /// </summary>
+    private Action<Stream> Writer(IOfficeSnapshot snapshot, OfficeFileType type, bool forFile = false)
+    {
+        var (package, password, clean) = (_package, _password, forFile && (_losses is not null || _signed));
+        var plain = PackageWriter(snapshot);
         return to =>
         {
-            if (type == package && password is null)
+            if (type == package && password is null && !clean)
             {
                 lock (_writing) snapshot.Write(to); // the engine never writes two snapshots at a time
                 return;
             }
-            using var ms = new MemoryStream();
-            lock (_writing) snapshot.Write(ms);
-            var bytes = ms.ToArray();
+            var bytes = plain();
+            if (clean) bytes = OfficePackages.ForFile(bytes);
             if (type != package) bytes = OfficePackages.ChangeType(bytes, type);
             if (password is not null) bytes = (OfficeEngines.Converter ?? throw new NotSupportedException("No encryption available.")).Protect(bytes, password);
             to.Write(bytes);
         };
     }
+
+    /// <summary>The snapshot as the package it is worked on in, in memory.</summary>
+    private Func<byte[]> PackageWriter(IOfficeSnapshot snapshot) => () =>
+    {
+        using var ms = new MemoryStream();
+        lock (_writing) snapshot.Write(ms);
+        return ms.ToArray();
+    };
 
     /// <summary>Background. False = the administrator prompt was refused.</summary>
     private static bool WriteFile(string path, Action<Stream> write, bool elevated)

@@ -23,7 +23,9 @@ public sealed class ChartReader
     }
 
     /// <param name="live">Gives the current cells of a formula; null (or a null answer) = the values saved in the chart.</param>
-    public static ChartModel Read(XElem root, bool office2007 = false, Func<string, ChartCells?>? live = null) => new ChartReader(office2007, live).Space(root);
+    public static ChartModel Read(XElem root, bool office2007 = false, Func<string, ChartCells?>? live = null) =>
+        // the ranges of a pivot chart also cover totals and headings it does not show: only its saved points are right
+        new ChartReader(office2007, root.Child("c:pivotSource") is null ? live : null).Space(root);
 
     private ChartModel Space(XElem root)
     {

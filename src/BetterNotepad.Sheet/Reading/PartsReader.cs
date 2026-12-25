@@ -46,12 +46,25 @@ internal static class PartsReader
         if (s.Part is null) return default;
         var list = new List<PivotArea>();
         foreach (var rel in s.Workbook.Package.RelsOf(s.Part))
-            if (rel is { Kind: "pivotTable", External: false } && s.Workbook.Package.Exists(rel.Target) && s.Workbook.Package.ReadXml(rel.Target) is { } e && CellRange.Parse(e.Child("x:location")?["ref"]) is { } range)
+            if (rel is { Kind: "pivotTable", External: false } && s.Workbook.Package.Exists(rel.Target) && Whole(s.Workbook.Package, rel.Target) is { } e && CellRange.Parse(e.Child("x:location")?["ref"]) is { } range)
             {
                 var pages = e.Child("x:location")!.Int("rowPageCount") is > 0 and var n ? Math.Min(n + 1, range.Top) : 0;
-                list.Add(new PivotArea(e["name"] ?? "", range with { Top = range.Top - pages }) { Part = rel.Target, PageRows = pages, Layout = Layout(e) });
+                list.Add(new PivotArea(e["name"] ?? "", range with { Top = range.Top - pages }) { Part = rel.Target, PageRows = pages, Layout = Layout(e), State = s.Workbook.LoadPivot(rel.Target, s.FileId) });
             }
         return Seq<PivotArea>.Of(list);
+    }
+
+    /// <summary>A part as XML; null when it is cut off or no XML at all: its cells are shown, it stays in the file.</summary>
+    internal static XElem? Whole(OfficePackage package, string part)
+    {
+        try
+        {
+            return package.ReadXml(part);
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
     }
 
     private static PivotLayout Layout(XElem e)
@@ -74,17 +87,17 @@ internal static class PartsReader
     }
 
     /// <summary>An item names its groups from depth r on; one that does not reach the innermost is the heading of a group.</summary>
-    private static PivotLine[] Lines(XElem? items, int fields)
+    private static PivotLookLine[] Lines(XElem? items, int fields)
     {
         if (items is null) return [];
-        var list = new List<PivotLine>();
+        var list = new List<PivotLookLine>();
         foreach (var i in items.ChildrenNamed("x:i"))
         {
             var level = i.Int("r") ?? 0;
             list.Add(i["t"] switch
             {
-                null or "data" => level + i.ChildrenNamed("x:x").Count() < fields ? new PivotLine(PivotLineKind.Heading, level) : new PivotLine(PivotLineKind.Data, level),
-                "grand" => new PivotLine(PivotLineKind.Grand, 0), "blank" => new PivotLine(PivotLineKind.Blank, level), _ => new PivotLine(PivotLineKind.Subtotal, level),
+                null or "data" => level + i.ChildrenNamed("x:x").Count() < fields ? new PivotLookLine(PivotLookKind.Heading, level) : new PivotLookLine(PivotLookKind.Data, level),
+                "grand" => new PivotLookLine(PivotLookKind.Grand, 0), "blank" => new PivotLookLine(PivotLookKind.Blank, level), _ => new PivotLookLine(PivotLookKind.Subtotal, level),
             });
         }
         return [.. list];
@@ -192,6 +205,7 @@ internal static class PartsReader
             type = DrawingKind.Chart;
             target = package.RelById(part, chart["r:id"])?.Target;
         }
+        else if (e.Name == "xdr:graphicFrame" && e.Path("a:graphic", "a:graphicData")?.Children is [{ Local: "slicer" or "timeslicer" } filter]) type = filter.Local == "slicer" ? DrawingKind.Slicer : DrawingKind.Timeline;
         return new SheetDrawing(type, anchor, e)
         {
             Id = props?.Int("id") ?? 0, Name = props?["name"] ?? "", Description = props?["descr"], Hidden = props?.Bool("hidden") ?? false, Part = part, Target = target,

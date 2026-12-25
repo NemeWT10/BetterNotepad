@@ -125,7 +125,7 @@ internal sealed class BandPainter(ICellLooks cells, AxisMap rows, AxisMap column
 
     private void Marked(DrawingContext dc, CellPaint look, Rect cell)
     {
-        if (look.Bar is null && look.Icon is null && look.Sparkline is null && !look.HasNote && !look.HasComment && !look.Suspicious && look.FilterButton == 0) return;
+        if (look.Bar is null && look.Icon is null && look.Sparkline is null && !look.HasNote && !look.HasComment && !look.Suspicious && look.FilterButton == 0 && look.FoldButton == 0) return;
         Turned(dc, cell, () => Marks(dc, look, cell));
     }
 
@@ -939,5 +939,6 @@ internal sealed class BandPainter(ICellLooks cells, AxisMap rows, AxisMap column
         if (look.HasNote || look.HasComment) CellMarks.NoteCorner(dc, inner, look.HasComment, Scale);
         if (look.Suspicious) CellMarks.DoubtCorner(dc, inner, Scale);
         if (look.FilterButton > 0) CellMarks.FilterButton(dc, CellMarks.FilterButtonRect(inner, Scale), look.FilterButton, Scale);
+        if (look.FoldButton > 0) CellMarks.FoldButton(dc, CellMarks.FoldButtonRect(inner, look.Style.Alignment, CellMetrics.IndentStep(cells.NormalFont), Scale), look.FoldButton == 1, ink, Scale);
     }
 }

@@ -1,0 +1,400 @@
+> quiet	1
+> in	A1	Imię
+> in	B1	Miasto
+> in	C1	n
+> in	A2	Anna
+> in	B2	Lublin
+> number	C2	1
+> in	A3	anna
+> in	B3	lublin
+> number	C3	1
+> in	A4	Anna 
+> in	B4	Lublin
+> number	C4	1
+> in	A5	Jan
+> in	B5	Kraków
+> number	C5	2
+> in	A6	Anna
+> in	B6	Lublin
+> number	C6	2
+> in	A7	Jan
+> in	B7	Kraków
+> number	C7	2
+> in	A9	5
+> in	B9	x
+> number	C9	3
+> in	A10	'5
+> in	B10	x
+> number	C10	3
+> in	A11	5,0
+> in	B11	x
+> number	C11	3
+> quiet	0
++ S1!A1 = "Imię" [General]
++ S1!A10 = "5" [General] prefix
++ S1!A11 = 5 [General] "5"
++ S1!A2 = "Anna" [General]
++ S1!A3 = "anna" [General]
++ S1!A4 = "Anna " [General]
++ S1!A5 = "Jan" [General]
++ S1!A6 = "Anna" [General]
++ S1!A7 = "Jan" [General]
++ S1!A9 = 5 [General] "5"
++ S1!B1 = "Miasto" [General]
++ S1!B10 = "x" [General]
++ S1!B11 = "x" [General]
++ S1!B2 = "Lublin" [General]
++ S1!B3 = "lublin" [General]
++ S1!B4 = "Lublin" [General]
++ S1!B5 = "Kraków" [General]
++ S1!B6 = "Lublin" [General]
++ S1!B7 = "Kraków" [General]
++ S1!B9 = "x" [General]
++ S1!C1 = "n" [General]
++ S1!C10 = 3 [General] "3"
++ S1!C11 = 3 [General] "3"
++ S1!C2 = 1 [General] "1"
++ S1!C3 = 1 [General] "1"
++ S1!C4 = 1 [General] "1"
++ S1!C5 = 2 [General] "2"
++ S1!C6 = 2 [General] "2"
++ S1!C7 = 2 [General] "2"
++ S1!C9 = 3 [General] "3"
++ ~sheets = S1
+> bold	A3	1
+> f	D2	=C2*10
++ S1!D2 = =C2*10 -> 10 [General] "10"
+> fillseries	D2	D2:D11	0
++ S1!D10 = =C10*10 -> 30 [General] "30"
++ S1!D11 = =C11*10 -> 30 [General] "30"
++ S1!D3 = =C3*10 -> 10 [General] "10"
++ S1!D4 = =C4*10 -> 10 [General] "10"
++ S1!D5 = =C5*10 -> 20 [General] "20"
++ S1!D6 = =C6*10 -> 20 [General] "20"
++ S1!D7 = =C7*10 -> 20 [General] "20"
++ S1!D8 = =C8*10 -> 0 [General] "0"
++ S1!D9 = =C9*10 -> 30 [General] "30"
+> f	F1	=SUM(C2:C11)
++ S1!F1 = =SUM(C2:C11) -> 18 [General] "18"
+> duplicates	A1:D11	1,2	1
+- S1!A10
+- S1!A11
+- S1!A5
+- S1!A9
+- S1!B10
+- S1!B11
+- S1!B5
+- S1!B9
+- S1!C10
+- S1!C11
+- S1!C5
+- S1!C9
+- S1!D10
+- S1!D11
+- S1!D8
+- S1!D9
++ S1!A3 = "Anna " [General]
++ S1!A4 = "Jan" [General]
++ S1!A6 = 5 [General] "5"
++ S1!A7 = "5" [General] prefix
++ S1!B3 = "Lublin" [General]
++ S1!B4 = "Kraków" [General]
++ S1!B6 = "x" [General]
++ S1!B7 = "x" [General]
++ S1!C4 = 2 [General] "2"
++ S1!C6 = 3 [General] "3"
++ S1!C7 = 3 [General] "3"
++ S1!D4 = =C4*10 -> 20 [General] "20"
++ S1!D5 = =C5*10 -> 0 [General] "0"
++ S1!D6 = =C6*10 -> 30 [General] "30"
++ S1!D7 = =C7*10 -> 30 [General] "30"
++ S1!F1 = =SUM(C2:C11) -> 10 [General] "10"
+> duplicates	A1:D11	3	1
+- S1!A4
+- S1!A6
+- S1!A7
+- S1!B4
+- S1!B6
+- S1!B7
+- S1!C4
+- S1!C6
+- S1!C7
+- S1!D6
+- S1!D7
++ S1!A3 = "Jan" [General]
++ S1!A5 = 5 [General] "5"
++ S1!B3 = "Kraków" [General]
++ S1!B5 = "x" [General]
++ S1!C3 = 2 [General] "2"
++ S1!C5 = 3 [General] "3"
++ S1!D3 = =C3*10 -> 20 [General] "20"
++ S1!D4 = =C4*10 -> 0 [General] "0"
++ S1!D5 = =C5*10 -> 30 [General] "30"
++ S1!F1 = =SUM(C2:C11) -> 6 [General] "6"
+> addsheet	P
++ ~sheets = S1|P
+> quiet	1
+> in	A1	a;b;c
+> in	A2	1;2;3
+> in	A3	x;;y
+> in	A4	"a;b";c
+> in	A5	2024-01-05;5%;00123
+> in	A6	 z ; q
+> in	A7	-5;(5);5-
+> in	A8	bez
+> in	A9	1,5;2.5;1 000
+> quiet	0
++ P!A1 = "a;b;c" [General]
++ P!A2 = "1;2;3" [General]
++ P!A3 = "x;;y" [General]
++ P!A4 = ""a;b";c" [General]
++ P!A5 = "2024-01-05;5%;00123" [General]
++ P!A6 = " z ; q" [General]
++ P!A7 = "-5;(5);5-" [General]
++ P!A8 = "bez" [General]
++ P!A9 = "1,5;2.5;1 000" [General]
+> split	A1:A9	0	1	0	0		0
++ P!A1 = "a" [General]
++ P!A2 = 1 [General] "1"
++ P!A3 = "x" [General]
++ P!A4 = "a;b" [General]
++ P!A5 = 45296 [m/d/yyyy] "5.01.2024"
++ P!A6 = " z " [General]
++ P!A7 = -5 [General] "-5"
++ P!A9 = 1.5 [General] "1,5"
++ P!B1 = "b" [General]
++ P!B2 = 2 [General] "2"
++ P!B4 = "c" [General]
++ P!B5 = 0.05 [0%] "5%"
++ P!B6 = " q" [General]
++ P!B7 = -5 [General] "-5"
++ P!B9 = 46144 [d-mmm] "2.maj"
++ P!C1 = "c" [General]
++ P!C2 = 3 [General] "3"
++ P!C3 = "y" [General]
++ P!C5 = 123 [General] "123"
++ P!C7 = "5-" [General]
++ P!C9 = 1000 [#,##0] "1 000"
+> addsheet	P2
++ ~sheets = S1|P|P2
+> quiet	1
+> in	A1	a  b c
+> in	A2	Jan  Kowalski
+> in	A3	x	y
+> in	A4	1 2 3
+> quiet	0
++ P2!A1 = "a  b c" [General]
++ P2!A2 = "Jan  Kowalski" [General]
++ P2!A3 = "x" [General]
++ P2!A4 = "1 2 3" [General]
+> split	A1:A4	0	0	0	1		1
++ P2!A1 = "a" [General]
++ P2!A2 = "Jan" [General]
++ P2!A4 = 1 [General] "1"
++ P2!B1 = "b" [General]
++ P2!B2 = "Kowalski" [General]
++ P2!B4 = 2 [General] "2"
++ P2!C1 = "c" [General]
++ P2!C4 = 3 [General] "3"
+> addsheet	P3
++ ~sheets = S1|P|P2|P3
+> quiet	1
+> in	A1	a|b
+> in	A2	1|2
+> quiet	0
++ P3!A1 = "a|b" [General]
++ P3!A2 = "1|2" [General]
+> split	A1:A2	0	0	0	0	|	0
++ P3!A1 = "a" [General]
++ P3!A2 = 1 [General] "1"
++ P3!B1 = "b" [General]
++ P3!B2 = 2 [General] "2"
+> addsheet	S
++ ~sheets = S1|P|P2|P3|S
+> quiet	1
+> in	A1	Dział
+> in	B1	Osoba
+> in	C1	Kwota
+> in	D1	Szt
+> in	A2	A
+> in	B2	x
+> number	C2	10
+> number	D2	1
+> in	A3	A
+> in	B3	y
+> number	C3	20
+> number	D3	2
+> in	A4	B
+> in	B4	z
+> number	C4	30
+> number	D4	3
+> in	A5	B
+> in	B5	w
+> number	C5	40
+> number	D5	4
+> in	A6	A
+> in	B6	v
+> number	C6	50
+> number	D6	5
+> quiet	0
++ S!A1 = "Dział" [General]
++ S!A2 = "A" [General]
++ S!A3 = "A" [General]
++ S!A4 = "B" [General]
++ S!A5 = "B" [General]
++ S!A6 = "A" [General]
++ S!B1 = "Osoba" [General]
++ S!B2 = "x" [General]
++ S!B3 = "y" [General]
++ S!B4 = "z" [General]
++ S!B5 = "w" [General]
++ S!B6 = "v" [General]
++ S!C1 = "Kwota" [General]
++ S!C2 = 10 [General] "10"
++ S!C3 = 20 [General] "20"
++ S!C4 = 30 [General] "30"
++ S!C5 = 40 [General] "40"
++ S!C6 = 50 [General] "50"
++ S!D1 = "Szt" [General]
++ S!D2 = 1 [General] "1"
++ S!D3 = 2 [General] "2"
++ S!D4 = 3 [General] "3"
++ S!D5 = 4 [General] "4"
++ S!D6 = 5 [General] "5"
+> subtotal	A1:D6	1	-4157	3,4
+- S!B4
++ S!A10 = "Suma końcowa" [General]
++ S!A4 = "A Suma" [General]
++ S!A6 = "B" [General]
++ S!A7 = "B Suma" [General]
++ S!A8 = "A" [General]
++ S!A9 = "A Suma" [General]
++ S!B5 = "z" [General]
++ S!B6 = "w" [General]
++ S!B8 = "v" [General]
++ S!C10 = =SUBTOTAL(9,C2:C8) -> 150 [General] "150"
++ S!C4 = =SUBTOTAL(9,C2:C3) -> 30 [General] "30"
++ S!C5 = 30 [General] "30"
++ S!C6 = 40 [General] "40"
++ S!C7 = =SUBTOTAL(9,C5:C6) -> 70 [General] "70"
++ S!C8 = 50 [General] "50"
++ S!C9 = =SUBTOTAL(9,C8:C8) -> 50 [General] "50"
++ S!D10 = =SUBTOTAL(9,D2:D8) -> 15 [General] "15"
++ S!D4 = =SUBTOTAL(9,D2:D3) -> 3 [General] "3"
++ S!D5 = 3 [General] "3"
++ S!D6 = 4 [General] "4"
++ S!D7 = =SUBTOTAL(9,D5:D6) -> 7 [General] "7"
++ S!D8 = 5 [General] "5"
++ S!D9 = =SUBTOTAL(9,D8:D8) -> 5 [General] "5"
++ S~row levels = 2:2,3:2,4:1,5:2,6:2,7:1,8:2,9:1
+> addsheet	R
++ ~sheets = S1|P|P2|P3|S|R
+> quiet	1
+> in	A1	kot
+> f	B1	=SUM(D1:D3)
+> number	C1	5
+> in	A2	Kot ma
+> in	B2	kotek
+> number	C2	55
+> in	A3	pies
+> f	B3	=D1+D2
+> number	C3	1.5
+> in	A4	a*b
+> in	B4	a?b
+> in	C4	a~b
+> in	A5	2024-01-05
+> in	B5	5%
+> number	C5	-5
+> quiet	0
++ R!A1 = "kot" [General]
++ R!A2 = "Kot ma" [General]
++ R!A3 = "pies" [General]
++ R!A4 = "a*b" [General]
++ R!A5 = 45296 [m/d/yyyy] "5.01.2024"
++ R!B1 = =SUM(D1:D3) -> 0 [General] "0"
++ R!B2 = "kotek" [General]
++ R!B3 = =D1+D2 -> 0 [General] "0"
++ R!B4 = "a?b" [General]
++ R!B5 = 0.05 [0%] "5%"
++ R!C1 = 5 [General] "5"
++ R!C2 = 55 [General] "55"
++ R!C3 = 1.5 [General] "1,5"
++ R!C4 = "a~b" [General]
++ R!C5 = -5 [General] "-5"
+> replace	A1:C5	kot	PIES	0	0
+= True
++ R!A1 = "PIES" [General]
++ R!A2 = "PIES ma" [General]
++ R!B2 = "PIESek" [General]
+> replace	A1:C5	kot	x	1	1
+= True
+> replace	A1:C5	5	6	0	0
+= True
++ R!A5 = 45297 [m/d/yyyy] "6.01.2024"
++ R!B5 = 0.06 [0%] "6%"
++ R!C1 = 6 [General] "6"
++ R!C2 = 66 [General] "66"
++ R!C3 = 1.6 [General] "1,6"
++ R!C5 = -6 [General] "-6"
+> replace	A1:C5	D1	E9	0	0
+= True
++ R!B1 = =SUM(D3:E9) -> 0 [General] "0"
++ R!B3 = =E9+D2 -> 0 [General] "0"
+> replace	A1:C5	~*	+	0	0
+= True
++ R!A4 = "a+b" [General]
+> replace	A1:C5	a?b	q	1	0
+= True
++ R!A4 = "q" [General]
++ R!B4 = "q" [General]
++ R!C4 = "q" [General]
+> replace	A1:C5	P*S	r	0	0
+= True
++ R!A1 = "r" [General]
++ R!A2 = "r ma" [General]
++ R!A3 = "r" [General]
++ R!B2 = "rek" [General]
+> replace	A1:C5	=	#	0	0
+= True
++ R!B1 = "#SUMA(D3:E9)" [General]
++ R!B3 = "#E9+D2" [General]
+> replace	A1:C5		n	1	0
+= True
+> addsheet	G
++ ~sheets = S1|P|P2|P3|S|R|G
+> quiet	1
+> number	A1	1
+> number	A2	2
+> number	A3	3
+> number	A4	4
+> number	A5	5
+> number	A6	6
+> quiet	0
++ G!A1 = 1 [General] "1"
++ G!A2 = 2 [General] "2"
++ G!A3 = 3 [General] "3"
++ G!A4 = 4 [General] "4"
++ G!A5 = 5 [General] "5"
++ G!A6 = 6 [General] "6"
+> group	A2:A3
++ G~row levels = 2:1,3:1
+> group	A5:A6
++ G~row levels = 2:1,3:1,5:1,6:1
+> group	A1:A6
++ G~row levels = 1:1,2:2,3:2,4:1,5:2,6:2
+> ungroup	A2:A3
++ G~row levels = 1:1,2:1,3:1,4:1,5:2,6:2
+> insertrows	A3
+- G!A3
++ G!A4 = 3 [General] "3"
++ G!A5 = 4 [General] "4"
++ G!A6 = 5 [General] "5"
++ G!A7 = 6 [General] "6"
++ G~row levels = 1:1,2:1,3:1,4:1,5:1,6:2,7:2
+> deleterows	A3
+- G!A7
++ G!A3 = 3 [General] "3"
++ G!A4 = 4 [General] "4"
++ G!A5 = 5 [General] "5"
++ G!A6 = 6 [General] "6"
++ G~row levels = 1:1,2:1,3:1,4:1,5:2,6:2

@@ -10,7 +10,9 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="BetterNotepad.Office.Tests" />
+    <InternalsVisibleTo Include="BetterNotepad.Sheet" />
     <InternalsVisibleTo Include="BetterNotepad.Slides" />
+    <InternalsVisibleTo Include="BetterNotepad.OpenDocument" />
   </ItemGroup>
 
 </Project>

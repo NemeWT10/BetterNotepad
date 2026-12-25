@@ -1,0 +1,48 @@
+# Answers of a survey: counts, percentages, a table of two questions, several answers in one cell.
+[Odpowiedzi]
+A1 ¦ Nr ¦ Płeć ¦ Wiek ¦ Ocena ¦ Kanały ¦ Uwagi
+A2 ¦ 1 ¦ K ¦ 34 ¦ 5 ¦ www;sklep ¦ 
+A3 ¦ 2 ¦ M ¦ 51 ¦ 4 ¦ sklep ¦ za drogo
+A4 ¦ 3 ¦ K ¦ 22 ¦ 5 ¦ www ¦ 
+A5 ¦ 4 ¦ M ¦ 19 ¦  ¦ telefon;www ¦ nie wiem
+A6 ¦ 5 ¦ K ¦ 67 ¦ 2 ¦ sklep ¦ drogo i daleko
+A7 ¦ 6 ¦ M ¦ 45 ¦ 3 ¦ www;telefon;sklep ¦ 
+A8 ¦ 7 ¦ K ¦ 38 ¦ 4 ¦  ¦ Super!
+A9 ¦ 8 ¦  ¦ 29 ¦ 1 ¦ www ¦ brak płci
+A10 ¦ 9 ¦ K ¦ 72 ¦ 5 ¦ telefon ¦ 
+A11 ¦ 10 ¦ M ¦ 33 ¦ 4 ¦ www ¦ 
+A12 ¦ 11 ¦ K ¦ 45 ¦ nd ¦ sklep;www ¦ 
+A13 ¦ 12 ¦ M ¦ 28 ¦ 5 ¦ www ¦ super obsługa
+[Wyniki]
+A1 ¦ Ocena ¦ Liczba ¦ Procent ¦ K ¦ M ¦ Wykres
+series A2:A6 1 1
+fill B2:B6 =COUNTIF(Odpowiedzi!$D$2:$D$13,A2)
+fill C2:C6 =B2/COUNT(Odpowiedzi!$D$2:$D$13)
+fill D2:D6 =COUNTIFS(Odpowiedzi!$D$2:$D$13,$A2,Odpowiedzi!$B$2:$B$13,"K")
+fill E2:E6 =COUNTIFS(Odpowiedzi!$D$2:$D$13,$A2,Odpowiedzi!$B$2:$B$13,"M")
+fill F2:F6 =REPT("█",B2)&REPT("░",5-B2)
+A7 ¦ Razem ¦ =SUM(B2:B6) ¦ =SUM(C2:C6) ¦ =SUM(D2:D6) ¦ =SUM(E2:E6)
+A9 ¦ Wiek ¦ Osób ¦ Śr. ocena
+A10 ¦ do 25 ¦ =COUNTIFS(Odpowiedzi!C2:C13,"<=25") ¦ =IFERROR(AVERAGEIFS(Odpowiedzi!D2:D13,Odpowiedzi!C2:C13,"<=25"),"-")
+A11 ¦ 26-45 ¦ =COUNTIFS(Odpowiedzi!C2:C13,">25",Odpowiedzi!C2:C13,"<=45") ¦ =IFERROR(AVERAGEIFS(Odpowiedzi!D2:D13,Odpowiedzi!C2:C13,">25",Odpowiedzi!C2:C13,"<=45"),"-")
+A12 ¦ ponad 45 ¦ =COUNTIF(Odpowiedzi!C2:C13,">45") ¦ =IFERROR(AVERAGEIFS(Odpowiedzi!D2:D13,Odpowiedzi!C2:C13,">45"),"-")
+A14 ¦ Bez płci ¦ =COUNTBLANK(Odpowiedzi!B2:B13) ¦ =COUNTIF(Odpowiedzi!B2:B13,"") ¦ =COUNTIF(Odpowiedzi!B2:B13,"=") ¦ =COUNTIF(Odpowiedzi!B2:B13,"<>") ¦ =COUNTA(Odpowiedzi!B2:B13)
+A15 ¦ Uwagi ¦ =COUNTIF(Odpowiedzi!F2:F13,"*drog*") ¦ =COUNTIF(Odpowiedzi!F2:F13,"super*") ¦ =SUMPRODUCT(--ISNUMBER(SEARCH("super",Odpowiedzi!F2:F13))) ¦ =SUMPRODUCT(--ISNUMBER(FIND("super",Odpowiedzi!F2:F13)))
+A16 ¦ NPS ¦ =(COUNTIF(Odpowiedzi!D2:D13,5)-COUNTIF(Odpowiedzi!D2:D13,"<=3"))/COUNT(Odpowiedzi!D2:D13)
+H1 ¦ Kanał ¦ Liczba ¦ Udział
+H2 ¦ =LET(t,TEXTJOIN(";",TRUE,Odpowiedzi!E2:E13),l,TEXTSPLIT(t,,";"),u,SORT(UNIQUE(l)),HSTACK(u,MAP(u,LAMBDA(x,SUM(--(l=x))))))
+fill J2:J4 =I2/COUNTA(Odpowiedzi!E2:E13)
+H7 ¦ =GROUPBY(Odpowiedzi!B2:B13,Odpowiedzi!C2:C13,AVERAGE)
+H12 ¦ =PIVOTBY(Odpowiedzi!B2:B13,IF(Odpowiedzi!C2:C13>40,"40+","do 40"),Odpowiedzi!A2:A13,COUNT)
+L1 ¦ =FILTER(Odpowiedzi!A2:F13,(Odpowiedzi!D2:D13<=3)*(Odpowiedzi!D2:D13<>""),"nikt")
+--- a missing grade added
+set ¦ Odpowiedzi ¦ D5 ¦ n ¦ 3
+--- a grade typed as text
+set ¦ Odpowiedzi ¦ D3 ¦ s ¦ 4
+--- another channel
+set ¦ Odpowiedzi ¦ E8 ¦ s ¦ e-mail;www
+--- everybody content
+set ¦ Odpowiedzi ¦ D5 ¦ n ¦ 5
+set ¦ Odpowiedzi ¦ D6 ¦ n ¦ 5
+set ¦ Odpowiedzi ¦ D7 ¦ n ¦ 5
+set ¦ Odpowiedzi ¦ D9 ¦ n ¦ 5

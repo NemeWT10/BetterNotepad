@@ -58,7 +58,7 @@ internal static partial class FunctionLibrary
         return result;
     }
 
-    private static void Db(string name, Func<List<double>, Operand> of) => Fn(name, 3, 3, "RSR", (ev, a) => of(Only(Records(ev, a, false))));
+    private static void Db(string name, Func<List<double>, Operand> of) => Fn(name, 3, 3, "RCR", (ev, a) => of(Only(Records(ev, a, false))));
 
     static partial void RegisterDatabase()
     {
@@ -71,18 +71,18 @@ internal static partial class FunctionLibrary
         Db("DSTDEVP", x => Math.Sqrt(Variance(x, false)));
         Db("DVAR", x => Variance(x, true));
         Db("DVARP", x => Variance(x, false));
-        Fn("DCOUNT", 2, 3, "RSR", (ev, a) =>
+        Fn("DCOUNT", 2, 3, "RCR", (ev, a) =>
         {
             var full = a.Length == 3 ? a : [a[0], new Operand(CellValue.Empty), a[1]];
             var records = Records(ev, full, true);
             return full.Has(1) ? records.Count(v => v.Kind == ValueKind.Number) : records.Count;
         });
-        Fn("DCOUNTA", 2, 3, "RSR", (ev, a) =>
+        Fn("DCOUNTA", 2, 3, "RCR", (ev, a) =>
         {
             var full = a.Length == 3 ? a : [a[0], new Operand(CellValue.Empty), a[1]];
             return Records(ev, full, true).Count(v => !v.IsEmpty);
         });
-        Fn("DGET", 3, 3, "RSR", (ev, a) =>
+        Fn("DGET", 3, 3, "RCR", (ev, a) =>
         {
             var records = Records(ev, a, false);
             return records.Count == 1 ? records[0] : records.Count == 0 ? CellError.Value : CellError.Num;

@@ -72,8 +72,13 @@ internal static class GridHarness
         el.UpdateLayout();
     }
 
-    public static BitmapSource Draw(FrameworkElement el, double width, double height, double dpi = 96)
+    /// <summary>Pixels of the screen the tests stand for: places on the surface are counted in them.</summary>
+    public static double Px(double at96) => Math.Round(at96 * ScreenScale.Value);
+
+    /// <param name="dpi">0 = as the screen has them: one pixel of the picture is one of the surface.</param>
+    public static BitmapSource Draw(FrameworkElement el, double width, double height, double dpi = 0)
     {
+        if (dpi == 0) dpi = 96 * ScreenScale.Value;
         Arrange(el, width, height);
         var b = new RenderTargetBitmap((int)(width * dpi / 96), (int)(height * dpi / 96), dpi, dpi, PixelFormats.Pbgra32);
         b.Render(el);

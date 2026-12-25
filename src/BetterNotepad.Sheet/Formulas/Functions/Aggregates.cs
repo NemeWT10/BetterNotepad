@@ -5,8 +5,8 @@ internal static partial class FunctionLibrary
     private static double Sum(IReadOnlyList<double> x)
     {
         double s = 0;
-        foreach (var v in x) s = Values.Add(s, v);
-        return s;
+        for (var i = 0; i < x.Count - 1; i++) s += x[i];
+        return x.Count == 0 ? 0 : Values.Add(s, x[^1]);
     }
 
     private static double Mean(IReadOnlyList<double> x) => x.Count == 0 ? throw new EvalError(CellError.Div0) : Sum(x) / x.Count;
@@ -40,6 +40,22 @@ internal static partial class FunctionLibrary
         return counts;
     }
 
+    /// <summary>What MODE counts: numbers of ranges and arrays, single numbers; a single cell has to hold one, other values given directly are passed over.</summary>
+    private static List<double> ModeNumbers(Evaluator ev, Operand[] a)
+    {
+        var x = new List<double>();
+        foreach (var o in a)
+        {
+            if (o.Ref is null && o.Value.Kind is ValueKind.Text or ValueKind.Bool) continue;
+            var t = ev.Cells(o);
+            Args.Require(!(o.Ref is { IsSingleCell: true } && t[0, 0].Kind != ValueKind.Number), CellError.Value);
+            foreach (var v in t)
+                if (v.Kind == ValueKind.Number) x.Add(v.Number);
+                else if (v.IsError) throw new EvalError(v.Error);
+        }
+        return x;
+    }
+
     private static double Mode(List<double> x)
     {
         var counts = Frequencies(x);
@@ -68,17 +84,22 @@ internal static partial class FunctionLibrary
     }
 
     /// <summary>MINA, AVERAGEA and friends: text counts as 0 and booleans as 0 / 1 even inside references.</summary>
-    private static List<double> AllValues(Evaluator ev, Operand[] args)
+    private static List<double> AllValues(Evaluator ev, Operand[] args, bool averaged = false)
     {
         var list = new List<double>();
+        if (args.Length > 1)
+            foreach (var a in args)
+                if (a.Ref is null && a.Value.Kind is ValueKind.Text or ValueKind.Error) ev.Number(a.Value);
         foreach (var a in args)
         {
-            if (a.Ref is null && a.Value.Kind != ValueKind.Array) list.Add(ev.Number(a.Value));
+            var inside = a.Ref is null;
+            if (inside && a.Value.Kind != ValueKind.Array) list.Add(ev.Number(a.Value));
             else
                 ev.Each(a, v =>
                 {
                     if (v.IsError) throw new EvalError(v.Error);
-                    if (v.Kind != ValueKind.Empty) list.Add(v.Kind == ValueKind.Text ? 0 : v.Number);
+                    // Of arrays only numbers count (and for the average the texts, as 0).
+                    if (inside ? v.Kind == ValueKind.Number || averaged && v.Kind == ValueKind.Text : v.Kind != ValueKind.Empty) list.Add(v.Kind == ValueKind.Text ? 0 : v.Number);
                 });
         }
         return list;
@@ -94,9 +115,10 @@ internal static partial class FunctionLibrary
         Fn("SUM", 1, Many, "R", (ev, a) =>
         {
             if (Block(a) is { } block) return ev.Tally(block) is var t && t.Error is { } e ? e : t.Sum;
-            double s = 0;
-            ev.Numbers(a, x => s = Values.Add(s, x));
-            return s;
+            // The last number is added by itself: only there rounding noise is cleaned.
+            double s = 0, last = 0;
+            ev.Numbers(a, x => { s += last; last = x; });
+            return Values.Add(s, last);
         });
         Fn("PRODUCT", 1, Many, "R", (ev, a) =>
         {
@@ -108,10 +130,10 @@ internal static partial class FunctionLibrary
         Fn("AVERAGE", 1, Many, "R", (ev, a) =>
         {
             if (Block(a) is { } block) return ev.Tally(block) is var t && t.Error is { } e ? e : t.Numbers == 0 ? CellError.Div0 : t.Sum / t.Numbers;
-            double s = 0;
+            double s = 0, last = 0;
             var n = 0;
-            ev.Numbers(a, x => { s = Values.Add(s, x); n++; });
-            return n == 0 ? CellError.Div0 : s / n;
+            ev.Numbers(a, x => { s += last; last = x; n++; });
+            return n == 0 ? CellError.Div0 : Values.Add(s, last) / n;
         });
         Fn("MIN", 1, Many, "R", (ev, a) =>
         {
@@ -157,7 +179,7 @@ internal static partial class FunctionLibrary
             }
             return blank;
         });
-        Fn("AVERAGEA", 1, Many, "R", (ev, a) => Mean(AllValues(ev, a)));
+        Fn("AVERAGEA", 1, Many, "R", (ev, a) => Mean(AllValues(ev, a, true)));
         Fn("MINA", 1, Many, "R", (ev, a) => AllValues(ev, a) is { Count: > 0 } x ? x.Min() : 0);
         Fn("MAXA", 1, Many, "R", (ev, a) => AllValues(ev, a) is { Count: > 0 } x ? x.Max() : 0);
         Fn("VARA", 1, Many, "R", (ev, a) => Variance(AllValues(ev, a), true));
@@ -166,10 +188,11 @@ internal static partial class FunctionLibrary
         Fn("STDEVPA", 1, Many, "R", (ev, a) => Math.Sqrt(Variance(AllValues(ev, a), false)));
 
         OfNumbers("MEDIAN", x => Median(x));
-        OfNumbers("MODE", x => Mode(x));
+        Fn("MODE", 1, Many, "R", (ev, a) => Mode(ModeNumbers(ev, a)));
         Alias("MODE.SNGL", "MODE");
-        OfNumbers("MODE.MULT", x =>
+        Fn("MODE.MULT", 1, Many, "R", (ev, a) =>
         {
+            var x = ModeNumbers(ev, a);
             var counts = Frequencies(x);
             var most = counts.Count == 0 ? 0 : counts.Values.Max();
             Args.Require(most > 1, CellError.NA);
@@ -186,7 +209,7 @@ internal static partial class FunctionLibrary
         Alias("STDEV.S", "STDEV");
         OfNumbers("STDEVP", x => Math.Sqrt(Variance(x, false)));
         Alias("STDEV.P", "STDEVP");
-        OfNumbers("DEVSQ", x => SquaredDeviations(x));
+        OfNumbers("DEVSQ", x => x.Count == 0 ? CellError.Num : SquaredDeviations(x));
         OfNumbers("AVEDEV", x =>
         {
             Args.Require(x.Count > 0);
@@ -200,7 +223,8 @@ internal static partial class FunctionLibrary
         });
         OfNumbers("HARMEAN", x =>
         {
-            Args.Require(x.Count > 0 && x.All(v => v > 0));
+            Args.Require(x.Count > 0, CellError.NA);
+            Args.Require(x.All(v => v > 0));
             return x.Count / x.Sum(v => 1 / v);
         });
         OfNumbers("SKEW", x =>
@@ -272,8 +296,9 @@ internal static partial class FunctionLibrary
         Fn("FREQUENCY", 2, 2, "R", (ev, a) =>
         {
             // Only what is a number already counts, also among values given directly.
-            var data = Only([.. ev.Table(a[0]).Cast<CellValue>()]);
-            var bins = Only([.. ev.Table(a[1]).Cast<CellValue>()]);
+            Args.Require(!a.Any(x => x.Ref is null && x.Value.IsEmpty), CellError.Value);
+            var data = Only(ev.Table(a[0]));
+            List<double> bins = [.. ev.Table(a[1]).Cast<CellValue>().Where(v => v.Kind == ValueKind.Number).Select(v => v.Number)]; // errors among them do no harm
             // No bins at all are one of 0.
             if (bins.Count == 0) bins.Add(0);
             var r = ev.NewArray(bins.Count + 1, 1);
@@ -370,15 +395,18 @@ internal static partial class FunctionLibrary
 
     private static void Ordered(string name, Func<List<double>, double, double> pick) => Fn(name, 2, 2, "RS", (ev, a) =>
     {
+        // The place is read before the list.
+        var k = ev.Num(a, 1);
         var x = ev.NumberList([a[0]]);
         x.Sort();
-        return pick(x, ev.Num(a, 1));
+        return pick(x, k);
     });
 
     private static void Ranking(string name, bool average) => Fn(name, 2, 3, "SRS", (ev, a) =>
     {
         var v = ev.Num(a, 0);
         var x = ev.NumberList([a[1]]);
+        Args.Require(!a.Has(2) || ev.Single(a[2]).Kind != ValueKind.Text, CellError.Value);
         var ascending = ev.Num(a, 2) != 0;
         int before = 0, equal = 0;
         foreach (var y in x)
@@ -396,7 +424,8 @@ internal static partial class FunctionLibrary
         var x = ev.NumberList([a[0]]);
         var v = ev.Num(a, 1);
         var digits = ev.Int(a, 2, 3);
-        Args.Require(x.Count > 0 && digits >= 1);
+        Args.Require(x.Count > 0, CellError.NA);
+        Args.Require(digits >= 1);
         x.Sort();
         if (v < x[0] || v > x[^1]) return CellError.NA;
         var i = 0;
@@ -432,6 +461,8 @@ internal static partial class FunctionLibrary
         return list;
     }
 
+    private static List<double> Only(CellValue[,] values) => Only([.. values.Cast<CellValue>()]);
+
     private static List<double> Only(List<CellValue> values)
     {
         var x = new List<double>(values.Count);
@@ -464,11 +495,13 @@ internal static partial class FunctionLibrary
     private sealed class Matching
     {
         private readonly List<(CellValue[,] Cells, Criterion Test)> _tests = [];
+        private readonly Evaluator _ev;
         public int Rows { get; } = 1;
         public int Columns { get; } = 1;
 
         public Matching(Evaluator ev, Operand[] a, int from, (int, int) shape)
         {
+            _ev = ev;
             var ranges = new List<(Area? Area, CellValue[,]? Cells, Criterion Test)>();
             for (var i = from; i < a.Length; i += 2)
             {
@@ -509,7 +542,7 @@ internal static partial class FunctionLibrary
             List<int>? fewest = null;
             var width = 1;
             foreach (var (cells, test) in _tests)
-                if (test.Key is { } key && MatchIndex.Find(cells, key) is { } places && (fewest is null || places.Count < fewest.Count)) (fewest, width) = (places, cells.GetLength(1));
+                if (test.Key is { } key && MatchIndex.Find(cells, key, _ev) is { } places && (fewest is null || places.Count < fewest.Count)) (fewest, width) = (places, cells.GetLength(1));
             if (fewest is not null)
             {
                 foreach (var at in fewest)

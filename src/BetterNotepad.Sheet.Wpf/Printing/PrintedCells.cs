@@ -39,6 +39,7 @@ internal sealed class PrintedCells(SheetContent content, PageSetup page) : ICell
         if (look is null) return;
         look.HasNote = look.HasComment = look.Suspicious = false;
         look.FilterButton = 0;
+        if (look.FoldButton > 0 && content.Sheet.PivotAt(row, column) is not { Options.PrintButtons: true }) look.FoldButton = 0;
         if (_page.Errors != PrintedErrors.Displayed && look.Kind == LookKind.Logical && content.Sheet.Value(row, column).IsError)
             look.Text = _page.Errors switch { PrintedErrors.Blank => "", PrintedErrors.Dash => "--", _ => CellValue.ErrorText(CellError.NA, content.Book.Culture.PolishTerms) };
         if (_page.Draft) look.Icon = null;

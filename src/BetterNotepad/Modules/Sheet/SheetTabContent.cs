@@ -37,9 +37,22 @@ internal sealed class SheetTabContent : RibbonedContent
         [OfficeCommandIds.FormatScientific] = ("sheet.numfmt", "scientific"), [OfficeCommandIds.Border] = ("sheet.borders.set", "outside"), [OfficeCommandIds.MergeCells] = ("sheet.merge", null), [OfficeCommandIds.WrapText] = ("sheet.wrap", null),
         [OfficeCommandIds.HideRows] = ("sheet.rows.hide", null), [OfficeCommandIds.UnhideRows] = ("sheet.rows.unhide", null), [OfficeCommandIds.HideColumns] = ("sheet.columns.hide", null), [OfficeCommandIds.UnhideColumns] = ("sheet.columns.unhide", null),
         [OfficeCommandIds.InsertCells] = ("sheet.cells.insert", null), [OfficeCommandIds.DeleteCells] = ("sheet.cells.delete", null), [OfficeCommandIds.FreezePanes] = ("sheet.app.freeze", null), [OfficeCommandIds.FreezeHeader] = ("sheet.freeze.header", null),
-        [OfficeCommandIds.UnmergeFill] = ("sheet.unmergefill", null), [OfficeCommandIds.CenterAcross] = ("sheet.centeracross", null), [OfficeCommandIds.ConvertNumbers] = ("sheet.numbers.convert", null),
+        [OfficeCommandIds.UnmergeFill] = ("sheet.unmergefill", null), [OfficeCommandIds.CenterAcross] = ("sheet.centeracross", null), [OfficeCommandIds.ConvertNumbers] = ("sheet.numbers.convert", null), [OfficeCommandIds.GoalSeek] = ("sheet.goalseek", null), [OfficeCommandIds.ProtectSheet] = ("sheet.protect", null), [OfficeCommandIds.ProtectWorkbook] = ("sheet.protect.book", null), [OfficeCommandIds.FlashFill] = ("sheet.fill.flash", null),
         [OfficeCommandIds.PreviousSheet] = ("sheet.app.previous", null), [OfficeCommandIds.NextSheet] = ("sheet.app.next", null), [OfficeCommandIds.NewSheet] = ("sheet.sheet.insert", null), [OfficeCommandIds.ShowFormulas] = ("sheet.formulas.show", null),
         [OfficeCommandIds.Recalculate] = ("sheet.calc.now", null), [OfficeCommandIds.Names] = ("sheet.names", null), [OfficeCommandIds.MakeTable] = ("sheet.table", null), [OfficeCommandIds.Chart] = ("sheet.app.chart", null),
+        [OfficeCommandIds.PivotTable] = ("sheet.pivot.new", null), [OfficeCommandIds.PivotRecommended] = ("sheet.pivot.recommended", null), [OfficeCommandIds.PivotChart] = ("sheet.pivot.chart", null), [OfficeCommandIds.PivotRefresh] = ("sheet.pivot.refresh", null),
+        [OfficeCommandIds.PivotRefreshAll] = ("sheet.pivot.refresh.all", null), [OfficeCommandIds.PivotFields] = ("sheet.pivot.list", null), [OfficeCommandIds.PivotOptions] = ("sheet.pivot.options", null), [OfficeCommandIds.PivotSource] = ("sheet.pivot.source", null),
+        [OfficeCommandIds.PivotGroup] = ("sheet.pivot.group", null), [OfficeCommandIds.PivotUngroup] = ("sheet.pivot.ungroup", null), [OfficeCommandIds.PivotClearFilters] = ("sheet.pivot.clear.filters", null), [OfficeCommandIds.PivotSlicer] = ("sheet.pivot.slicer", null),
+        [OfficeCommandIds.PivotTimeline] = ("sheet.pivot.timeline", null),
+    });
+
+    /// <summary>How the pane of pivot tables is arranged: the same in all workbooks, kept with the settings.</summary>
+    private static readonly Lazy<PivotMemory> PivotMemory = new(static () =>
+    {
+        var s = SettingsService.I.Get<OfficeSettings>();
+        var m = new PivotMemory { ShowsPane = s.PivotPane, Layout = (PivotPaneLayout)s.PivotPaneLayout, PaneWidth = s.PivotPaneWidth, FieldsPart = s.PivotFieldsPart };
+        m.Changed += () => (s.PivotPane, s.PivotPaneLayout, s.PivotPaneWidth, s.PivotFieldsPart) = (m.ShowsPane, (int)m.Layout, m.PaneWidth, m.FieldsPart);
+        return m;
     });
 
     private readonly SheetSession _session;
@@ -53,7 +66,7 @@ internal sealed class SheetTabContent : RibbonedContent
         _view = new WorkbookView(new WorkbookViewOptions
         {
             Labels = new SheetLabels { Text = LibraryTexts.Of, Culture = Loc.I.Culture, Keys = KeysOf }, DrawingLabels = OfficeDrawings.Labels(), Animated = static () => Motion.I.Enabled,
-            SetClipboard = host.SetClipboard, GetClipboard = host.GetClipboard, Ask = host.AskAsync, AppKey = host.IsFreed, Sign = host.SignAsync, Author = () => host.Author, RibbonText = LibraryTexts.Of, Memory = Memory, Spelling = spelling,
+            SetClipboard = host.SetClipboard, GetClipboard = host.GetClipboard, Ask = host.AskAsync, AppKey = host.IsFreed, Sign = host.SignAsync, Author = () => host.Author, RibbonText = LibraryTexts.Of, Memory = Memory, Spelling = spelling, Pivots = PivotMemory.Value,
         });
         _commands = SheetCommands.Connect(_view);
         AddOwn();
@@ -176,8 +189,9 @@ internal sealed class SheetTabContent : RibbonedContent
     private IEnumerable<string> Contexts()
     {
         if (_view.Info is not { } i) yield break;
-        if (i.Drawing is { } d) yield return d.Kind switch { DrawingKind.Chart => "chart", DrawingKind.Picture => "picture", _ => "shape" };
+        if (i.Drawing is { } d) yield return d.Kind switch { DrawingKind.Chart => "chart", DrawingKind.Picture => "picture", DrawingKind.Slicer => "slicer", DrawingKind.Timeline => "timeline", _ => "shape" };
         else if (i.Table is not null) yield return "table";
+        if (i.Pivot is not null) yield return "pivot"; // with the chart of a report too
     }
 
     private void OnZoom()
@@ -189,7 +203,10 @@ internal sealed class SheetTabContent : RibbonedContent
     protected override void OnApply()
     {
         _view.IsReadOnly = Options.ReadOnly;
-        _view.ExcelLikeInput = SettingsService.I.Get<OfficeSettings>().InputLikeExcel;
+        var settings = SettingsService.I.Get<OfficeSettings>();
+        _view.ExcelLikeInput = settings.InputLikeExcel;
+        PivotMemory.Value.WritesPivotFormulas = settings.PivotFormulas;
+        _view.AllowsPivotPane = !Options.Compact;
         _view.DarkSheet = !Options.WhitePage;
         _view.ShowsTabs = !Options.Compact;
         if (Options.Compact) _view.ShowsFormulaBar = false;

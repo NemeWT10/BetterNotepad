@@ -1,7 +1,7 @@
 namespace BetterNotepad.Metadata;
 
 /// <summary>Container format recognised by content sniffing (the extension is only a hint for Office packages).</summary>
-public enum MetadataFormat { Unknown, Jpeg, Png, WebP, Pdf, Office }
+public enum MetadataFormat { Unknown, Jpeg, Png, WebP, Pdf, Office, Rtf, FlatOdf }
 
 /// <summary>Logical groups shown by the metadata window. Group label key: <c>meta.group.{Id}</c>.</summary>
 public enum MetadataGroupId { File, Exif, Gps, Xmp, Iptc, ImageText, Pdf, Office }
@@ -48,6 +48,9 @@ public sealed class MetadataReport
 
     /// <summary>Stable warning codes, e.g. <c>pdf.encrypted</c>, <c>pdf.xrefRebuilt</c>, <c>pdf.xmpUnreadable</c>, <c>read.partial</c>.</summary>
     public List<string> Warnings { get; } = new();
+
+    /// <summary>The file has a digital signature that a change of its properties makes worthless; it is removed with the change.</summary>
+    public bool IsSigned { get; internal set; }
 
     /// <summary>True when <c>StripAsync</c> can clear content metadata (file-level clearing is always possible).</summary>
     public bool CanStripContent { get; init; }

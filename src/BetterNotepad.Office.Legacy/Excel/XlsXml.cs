@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using BetterNotepad.Office.Xml;
 
 namespace BetterNotepad.Office.Legacy.Excel;
@@ -35,23 +34,7 @@ internal static class XlsXml
     };
 
     /// <summary>A cell text as content: control characters are written the way Excel does (_x000D_).</summary>
-    public static string Text(string s)
-    {
-        var plain = true;
-        for (var i = 0; i < s.Length && plain; i++) plain = (s[i] >= ' ' || s[i] is '\n' or '\t') && s[i] != '_';
-        if (!plain)
-        {
-            var sb = new StringBuilder(s.Length + 16);
-            for (var i = 0; i < s.Length; i++)
-            {
-                if (s[i] < ' ' && s[i] is not ('\n' or '\t')) sb.Append("_x").Append(((int)s[i]).ToString("X4", CultureInfo.InvariantCulture)).Append('_');
-                else if (s[i] == '_' && i + 6 < s.Length && s[i + 1] == 'x' && s[i + 6] == '_' && s.AsSpan(i + 2, 4).IndexOfAnyExcept("0123456789abcdefABCDEF") < 0) sb.Append("_x005F_");
-                else sb.Append(s[i]);
-            }
-            s = sb.ToString();
-        }
-        return XmlText.Content(s);
-    }
+    public static string Text(string s) => Utf8Xml.CellText(s);
 
     /// <summary>The attribute that keeps outer spaces, where a text has some.</summary>
     public static string Space(string s) => s.Length > 0 && (char.IsWhiteSpace(s[0]) || char.IsWhiteSpace(s[^1]) || s.Contains('\n')) ? " xml:space=\"preserve\"" : "";

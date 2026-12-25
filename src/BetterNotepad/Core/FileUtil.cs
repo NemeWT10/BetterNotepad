@@ -43,23 +43,32 @@ public static class FileUtil
         return Path.Combine(dir, "." + Path.GetFileName(path) + "." + Environment.ProcessId + ".tmp");
     }
 
+    /// <summary>
+    /// Puts a complete file in the place of another one, which need not be there. Replacing comes first: moving over an existing file
+    /// was seen to take 20 seconds where replacing it took milliseconds. Torn away in the middle, one of the two names still holds the new file.
+    /// </summary>
+    public static void MoveOver(string from, string to)
+    {
+        if (File.Exists(to))
+        {
+            try
+            {
+                File.Replace(from, to, null, ignoreMetadataErrors: true);
+                return;
+            }
+            catch (IOException)
+            {
+                // e.g. a different volume or a filter driver refusing ReplaceFile — fall back to a plain move
+            }
+        }
+        File.Move(from, to, overwrite: true);
+    }
+
     private static void SwapIn(string tmp, string path)
     {
         try
         {
-            if (File.Exists(path))
-            {
-                try
-                {
-                    File.Replace(tmp, path, null, ignoreMetadataErrors: true);
-                    return;
-                }
-                catch (IOException)
-                {
-                    // e.g. a different volume or a filter driver refusing ReplaceFile — fall back to a plain move
-                }
-            }
-            File.Move(tmp, path, overwrite: true);
+            MoveOver(tmp, path);
         }
         catch
         {

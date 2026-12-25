@@ -1,0 +1,26 @@
+# INDIRECT and OFFSET while rows, columns and sheets move: references follow, addresses in texts do not.
+[Źródło]
+A1 ¦ Nr ¦ Wartość
+series A2:A11 1 1
+series B2:B11 10 10
+[Odczyt]
+A1 ¦ Źródło ¦ B5
+B2 ¦ =INDIRECT("'"&A1&"'!"&B1) ¦ =Źródło!B5 ¦ =OFFSET(Źródło!B2,3,0) ¦ =INDEX(Źródło!B:B,5) ¦ =SUM(INDIRECT("Źródło!B2:B5")) ¦ =SUM(Źródło!B2:B5)
+B3 ¦ =SUM(OFFSET(Źródło!$B$2,0,0,COUNT(Źródło!$B:$B),1)) ¦ =AVERAGE(OFFSET(Źródło!B1,COUNTA(Źródło!B:B)-3,0,3)) ¦ =ADDRESS(ROW(Źródło!B5),COLUMN(Źródło!B5),4,1,"Źródło") ¦ =INDIRECT(D3) ¦ =CELL("address",Źródło!B5)
+B4 ¦ =ROW(Źródło!B5) ¦ =COLUMN(Źródło!B5) ¦ =ROWS(Źródło!B2:B11) ¦ =SUM(Źródło!2:3) ¦ =MATCH(50,Źródło!B:B,0) ¦ =SUMIF(Źródło!A:A,">5",Źródło!B:B)
+B5 ¦ =FORMULATEXT(C2) ¦ =FORMULATEXT(G2) ¦ =ISFORMULA(C2) ¦ =SHEET(Źródło!A1) ¦ =INDIRECT("W5K2",FALSE) ¦ =ISERROR(INDIRECT("Nie ma!A1"))
+--- two rows put in above
+insrows ¦ Źródło ¦ 3 ¦ 2
+--- one deleted inside the summed range
+delrows ¦ Źródło ¦ 6 ¦ 1
+--- a column put in
+inscols ¦ Źródło ¦ 2 ¦ 1
+--- the sheet renamed
+rename ¦ Źródło ¦ Nowe źródło
+--- the text follows by hand
+set ¦ Odczyt ¦ A1 ¦ s ¦ Nowe źródło
+set ¦ Odczyt ¦ B1 ¦ s ¦ C5
+--- one more value at the end
+set ¦ Nowe źródło ¦ C13 ¦ n ¦ 1000
+--- the cell referred to deleted
+delrows ¦ Nowe źródło ¦ 6 ¦ 1

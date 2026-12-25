@@ -209,7 +209,7 @@ public sealed class SheetPrintTests
         using var book = Book(4, 2);
         var s = book.Active;
         Assert.True(new SheetContent(s, 1).Look(0, 0)!.Style.Fill.IsNone);
-        s.Pivots = new[] { new PivotArea("P", R("A1:B4")) { Layout = new PivotLayout { StyleName = "PivotStyleMedium2", ColumnHeaders = true, HeaderRows = 1, LabelColumns = 1, Rows = new PivotLine[3], Columns = new PivotLine[1] } } };
+        s.Pivots = new[] { new PivotArea("P", R("A1:B4")) { Layout = new PivotLayout { StyleName = "PivotStyleMedium2", ColumnHeaders = true, HeaderRows = 1, LabelColumns = 1, Rows = new PivotLookLine[3], Columns = new PivotLookLine[1] } } };
         var content = new SheetContent(s, 1);
         Assert.False(content.Look(0, 0)!.Style.Fill.IsNone);
         Assert.Equal(SheetColor.Theme(0), content.Look(0, 1)!.Style.Font.Color); // the heading of this style is white on the accent color, not bold

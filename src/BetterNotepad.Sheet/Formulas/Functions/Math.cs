@@ -44,7 +44,7 @@ internal static partial class FunctionLibrary
         double r = 1;
         for (var i = 1; i <= k; i++)
         {
-            r = r * (n - k + i) / i;
+            r = r > 1e290 ? r / i * (n - k + i) : r * (n - k + i) / i;
             Args.Require(double.IsFinite(r));
         }
         return Math.Round(r);
@@ -95,7 +95,7 @@ internal static partial class FunctionLibrary
         Math1("SINH", Math.Sinh);
         Math1("COSH", Math.Cosh);
         Math1("TANH", Math.Tanh);
-        Math1("ASINH", Math.Asinh);
+        Math1("ASINH", x => Math.Abs(x) < 0.1 ? Math.Sign(x) * Special.Log1p(Math.Abs(x) + x * x / (1 + Math.Sqrt(1 + x * x))) : Math.Asinh(x));
         Math1("ACOSH", Math.Acosh);
         Math1("ATANH", x => Math.Abs(x) >= 1 ? double.NaN : Math.Atanh(x));
         Scalar("COT", 1, 1, (ev, a) => ev.Num(a, 0) is var x && x == 0 ? CellError.Div0 : 1 / Trigonometry.Tan(x));
@@ -104,16 +104,16 @@ internal static partial class FunctionLibrary
         Scalar("COTH", 1, 1, (ev, a) => ev.Num(a, 0) is var x && x == 0 ? CellError.Div0 : 1 / Math.Tanh(x));
         Scalar("CSCH", 1, 1, (ev, a) => ev.Num(a, 0) is var x && x == 0 ? CellError.Div0 : 1 / Math.Sinh(x));
         Math1("SECH", x => 1 / Math.Cosh(x));
-        Scalar("ACOT", 1, 1, (ev, a) => Math.PI / 2 - Math.Atan(ev.Num(a, 0)));
-        Math1("ACOTH", x => Math.Abs(x) <= 1 ? double.NaN : 0.5 * Math.Log((x + 1) / (x - 1)));
+        Scalar("ACOT", 1, 1, (ev, a) => Math.Atan2(1, ev.Num(a, 0)));
+        Math1("ACOTH", x => Math.Abs(x) <= 1 ? double.NaN : 0.5 * Special.Log1p(2 / (x - 1)));
         Math1("DEGREES", x => x * 180 / Math.PI);
         Math1("RADIANS", x => x * Math.PI / 180);
 
         Math1("INT", Floor15);
-        Scalar("TRUNC", 1, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Int(a, 1), MidpointRounding.ToZero));
-        Scalar("ROUND", 2, 2, (ev, a) => ev.Int(a, 1) == int.MaxValue ? 0 : RoundTo(ev.Num(a, 0), ev.Int(a, 1)));
-        Scalar("ROUNDDOWN", 2, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Int(a, 1), MidpointRounding.ToZero));
-        Scalar("ROUNDUP", 2, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Int(a, 1), MidpointRounding.ToPositiveInfinity));
+        Scalar("TRUNC", 1, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Whole(a, 1), MidpointRounding.ToZero));
+        Scalar("ROUND", 2, 2, (ev, a) => ev.Num(a, 0) is var x && ev.Whole(a, 1) is var n && n == int.MaxValue ? 0 : RoundTo(x, n));
+        Scalar("ROUNDDOWN", 2, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Whole(a, 1), MidpointRounding.ToZero));
+        Scalar("ROUNDUP", 2, 2, (ev, a) => RoundTo(ev.Num(a, 0), ev.Whole(a, 1), MidpointRounding.ToPositiveInfinity));
         Math1("EVEN", x => Math.Sign(x) * Ceiling15(Math.Abs(x) / 2) * 2);
         Math1("ODD", x => x == 0 ? 1 : Math.Sign(x) * (Ceiling15((Math.Abs(x) + 1) / 2) * 2 - 1));
         Scalar("MOD", 2, 2, (ev, a) =>
@@ -185,7 +185,7 @@ internal static partial class FunctionLibrary
         Fn("GCD", 1, Many, "R", (ev, a) =>
         {
             double r = 0;
-            foreach (var x in ev.NumberList(a))
+            foreach (var x in EveryNumber(ev, a))
             {
                 Args.Require(x >= 0 && x < 9e15);
                 r = Gcd(Math.Max(r, Math.Floor(x)), Math.Min(r, Math.Floor(x)));
@@ -195,9 +195,10 @@ internal static partial class FunctionLibrary
         Fn("LCM", 1, Many, "R", (ev, a) =>
         {
             double r = 1;
-            foreach (var x in ev.NumberList(a))
+            var numbers = EveryNumber(ev, a);
+            Args.Require(numbers.All(x => x is >= 0 and < 9e15));
+            foreach (var x in numbers)
             {
-                Args.Require(x >= 0 && x < 9e15);
                 var v = Math.Floor(x);
                 if (v == 0) return 0.0;
                 r = r / Gcd(Math.Max(r, v), Math.Min(r, v)) * v;
@@ -208,7 +209,7 @@ internal static partial class FunctionLibrary
         Fn("MULTINOMIAL", 1, Many, "R", (ev, a) =>
         {
             double total = 0, r = 1;
-            foreach (var x in ev.NumberList(a))
+            foreach (var x in EveryNumber(ev, a))
             {
                 var v = Math.Floor(x);
                 Args.Require(v >= 0);
@@ -314,8 +315,12 @@ internal static partial class FunctionLibrary
         });
         Fn("SUMPRODUCT", 1, Many, "A", (ev, a) =>
         {
-            var tables = a.Select(x => ev.Table(x)).ToArray();
+            var tables = a.Select(x => ev.Cells(x)).ToArray();
             int rows = tables[0].GetLength(0), columns = tables[0].GetLength(1);
+            // An error inside counts before sizes that do not fit.
+            foreach (var t in tables)
+                foreach (var v in t)
+                    if (v.IsError) return v;
             Args.Require(tables.All(t => t.GetLength(0) == rows && t.GetLength(1) == columns), CellError.Value);
             double total = 0;
             for (var i = 0; i < rows; i++)
@@ -325,7 +330,6 @@ internal static partial class FunctionLibrary
                     foreach (var t in tables)
                     {
                         var v = t[i, j];
-                        if (v.IsError) return v;
                         p *= v.Kind == ValueKind.Number ? v.Number : 0;
                     }
                     total += p;
@@ -339,7 +343,12 @@ internal static partial class FunctionLibrary
         {
             double x = ev.Num(a, 0), n = ev.Num(a, 1), m = ev.Num(a, 2), total = 0;
             var i = 0;
-            foreach (var c in ev.Table(a[3])) total += ev.Number(c) * Math.Pow(x, n + m * i++);
+            foreach (var c in ev.Table(a[3]))
+            {
+                var power = n + m * i++;
+                Args.Require(x != 0 || power != 0);
+                total += ev.Number(c) * Math.Pow(x, power);
+            }
             return Checked(total);
         });
 
@@ -388,13 +397,30 @@ internal static partial class FunctionLibrary
         });
     }
 
+    /// <summary>
+    /// The numbers GCD, LCM and MULTINOMIAL take: one after another, and everything has to be a number. Blank cells are zeros, except one that is all there is.
+    /// </summary>
+    private static List<double> EveryNumber(Evaluator ev, Operand[] a)
+    {
+        var list = new List<double>();
+        foreach (var o in a)
+        {
+            if (o.IsMissing || a.Length > 1 && o.Ref is null or { IsSingleCell: true } && ev.Value(o).IsEmpty) continue;
+            if (o.Ref is null && o.Value.Kind != ValueKind.Array) { list.Add(ev.Number(o.Value)); continue; }
+            foreach (var v in a.Length == 1 ? ev.Cells(o) : ev.Table(o))
+                if (v.Kind is ValueKind.Number or ValueKind.Empty) list.Add(v.Number);
+                else throw new EvalError(v.IsError ? v.Error : CellError.Value);
+        }
+        return list;
+    }
+
     private static double MathRound(Evaluator ev, Operand[] a, bool up)
     {
-        double x = ev.Num(a, 0), s = Math.Abs(ev.Num(a, 1, 1));
+        double x = ev.Num(a, 0), s = Math.Abs(ev.Num(a, 1, 1)), mode = ev.Num(a, 2);
         if (x == 0 || s == 0) return 0;
         // With a mode, negative numbers go away from zero (CEILING) or towards it (FLOOR).
         var direction = up;
-        if (x < 0 && ev.Num(a, 2) != 0) direction = !up;
+        if (x < 0 && mode != 0) direction = !up;
         return Multiple(x, s, direction);
     }
 
@@ -441,8 +467,8 @@ internal static partial class FunctionLibrary
     /// <summary>Two equally sized ranges read side by side; a position counts only when both hold numbers.</summary>
     private static (List<double> X, List<double> Y) NumberPairs(Evaluator ev, in Operand a, in Operand b)
     {
-        var x = ev.Table(a);
-        var y = ev.Table(b);
+        var x = ev.Cells(a);
+        var y = ev.Cells(b);
         Args.Require(x.Length == y.Length, CellError.NA);
         List<double> xs = new(x.Length), ys = new(x.Length);
         var flatY = y.Cast<CellValue>().ToArray();
@@ -466,7 +492,7 @@ internal static partial class FunctionLibrary
         for (var i = 0; i < t.GetLength(0); i++)
             for (var j = 0; j < t.GetLength(1); j++)
             {
-                Args.Require(t[i, j].Kind == ValueKind.Number, CellError.Value);
+                Args.Require(t[i, j].Kind == ValueKind.Number, t[i, j].IsError ? t[i, j].Error : CellError.Value);
                 m[i, j] = t[i, j].Number;
             }
         return m;

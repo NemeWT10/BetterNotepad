@@ -21,6 +21,20 @@ public sealed record DateNames(string[] Months, string[] MonthsGenitive, string[
         ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"],
         ["niedz", "pon", "wt", "śr", "czw", "pt", "sob"]);
 
+    private string[][]? _sortLists;
+
+    /// <summary>What Excel sorts in the order of the calendar: short and long names of days, from Monday on, and of months. Polish short days are known with and without a point.</summary>
+    internal string[][] SortLists
+    {
+        get
+        {
+            if (_sortLists is not null) return _sortLists;
+            string[] days = [.. ShortDays[1..], ShortDays[0]];
+            string[][] all = [days, [.. Days[1..], Days[0]], ShortMonths, Months];
+            return _sortLists = ReferenceEquals(Days, Polish.Days) ? [Array.ConvertAll(days, d => d + "."), .. all] : all;
+        }
+    }
+
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, DateNames?> ByLcid = new();
 
     /// <summary>The names of a Windows language number ([$-415] in a format), null when it says nothing.</summary>

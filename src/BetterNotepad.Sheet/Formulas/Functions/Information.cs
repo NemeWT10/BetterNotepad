@@ -41,7 +41,7 @@ internal static partial class FunctionLibrary
     {
         Is("ISBLANK", v => v.IsEmpty);
         Is("ISERR", v => v.IsError && v.Error != CellError.NA);
-        Is("ISERROR", v => v.IsError);
+        Scalar("ISERROR", 1, 1, (_, a) => a[0].Lambda is null && a[0].Value.IsError, errors: true);
         Is("ISLOGICAL", v => v.Kind == ValueKind.Bool);
         Is("ISNA", v => v.IsError && v.Error == CellError.NA);
         Is("ISNONTEXT", v => v.Kind != ValueKind.Text);
@@ -72,7 +72,7 @@ internal static partial class FunctionLibrary
         Scalar("ERROR.TYPE", 1, 1, (_, a) =>
         {
             var v = a[0].Value;
-            if (!v.IsError) return CellError.NA;
+            if (a[0].Lambda is not null || !v.IsError) return CellError.NA;
             return v.Error switch
             {
                 CellError.Null => 1, CellError.Div0 => 2, CellError.Value => 3, CellError.Ref => 4, CellError.Name => 5, CellError.Num => 6, CellError.NA => 7,
@@ -94,17 +94,24 @@ internal static partial class FunctionLibrary
             var i = ev.Source.SheetIndex(ev.Str(a, 0));
             return i < 0 ? CellError.NA : i + 1;
         });
-        Fn("SHEETS", 0, 1, "R", (ev, a) => a.Length == 0 ? ev.Source.SheetCount : a[0].Ref is { } r ? r.Areas.Length : CellError.Ref);
+        Fn("SHEETS", 0, 1, "R", (ev, a) => a.Length == 0 ? ev.Source.SheetCount : a[0].Ref is { } r ? r.Areas.Length : CellError.NA);
         Fn("CELL", 1, 2, "SR", (ev, a) =>
         {
             var what = ev.Str(a, 0).ToLowerInvariant();
-            var area = a.Length > 1 ? a[1].Ref?.Areas[0] ?? throw new EvalError(CellError.Value) : new Area(ev.Sheet, new CellRange(new CellRef(ev.Row, ev.Column)));
+            // Excel takes the words of its own language as well.
+            if (ev.Options.Polish)
+                what = what switch
+                {
+                    "wiersz" => "row", "kolumna" => "col", "adres" => "address", "zawartość" => "contents", "typ" => "type", "nazwa_pliku" => "filename", "format" => "format", "kolor" => "color", "nawiasy" => "parentheses", "szerokość" => "width",
+                    "ochrona" => "protect", "prefiks" => "prefix", _ => what,
+                };
+            var area = a.Length > 1 ? a[1].Ref?.Areas[0] ?? throw new EvalError(a[1].Value.IsError ? a[1].Value.Error : CellError.Value) : new Area(ev.Sheet, new CellRange(new CellRef(ev.Row, ev.Column)));
             int row = area.Range.Top, column = area.Range.Left;
             switch (what)
             {
                 case "row": return row + 1;
                 case "col": return column + 1;
-                case "address": return (area.Sheet == ev.Sheet ? "" : "'" + (ev.Options.FileName.Length == 0 ? "" : $"[{ev.Options.FileName}]") + ev.Source.SheetName(area.Sheet).Replace("'", "''") + "'!") + "$" + CellRef.ColumnName(column) + "$" + (row + 1);
+                case "address": return (area.Sheet == ev.Sheet ? "" : Prefix(ev.Source.SheetName(area.Sheet))) + "$" + CellRef.ColumnName(column) + "$" + (row + 1);
                 case "contents": return ev.Cell(area.Sheet, row, column) is { IsEmpty: false } v ? v : CellValue.Of(0.0);
                 case "type": return ev.Cell(area.Sheet, row, column).Kind switch { ValueKind.Empty => "b", ValueKind.Text => "l", _ => "v" };
                 case "filename": return ev.Options.FileName.Length == 0 ? "" : $"[{ev.Options.FileName}]{ev.Source.SheetName(area.Sheet)}";
@@ -115,6 +122,14 @@ internal static partial class FunctionLibrary
                 case "protect": return Look().Locked ? 1 : 0;
                 case "prefix": return ev.Cell(area.Sheet, row, column).Kind != ValueKind.Text ? "" : Look().Alignment switch { "right" => "\"", "center" => "^", "fill" => "\\", _ => "'" };
                 default: return CellError.Value;
+            }
+
+            string Prefix(string sheet)
+            {
+                var file = ev.Options.FileName;
+                if (file.Length == 0) return ReferenceText.Prefix(null, sheet, null);
+                var quoted = ReferenceText.NeedsQuotes(sheet) || ReferenceText.NeedsQuotes("_" + file);
+                return quoted ? "'[" + file.Replace("'", "''") + "]" + sheet.Replace("'", "''") + "'!" : $"[{file}]{sheet}!";
             }
 
             CellAppearance Look() => ev.Source.Look(area.Sheet, row, column);

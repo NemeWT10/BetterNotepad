@@ -83,16 +83,29 @@ public sealed class NumberFormat
                 if (!section.General(value, signless, o, generalWidth)) return new FormattedText("") { Overflow = true, Color = section.Color };
                 break;
             case SectionKind.Date:
-                if (!section.Date(value, date1904, o)) return new FormattedText("") { Overflow = true, Color = section.Color };
+                // Counted from 1904 there are times and days below zero.
+                if (date1904 && value < 0) o.Add('-');
+                if (!section.Date(date1904 ? Math.Abs(value) : value, date1904, o)) return new FormattedText("") { Overflow = true, Color = section.Color };
                 break;
             case SectionKind.Fraction:
                 section.Fraction(Math.Abs(value), minus, o);
                 break;
             default:
-                section.Number(Math.Abs(value), minus, o);
+                // What is shown as nothing but zeros has no minus sign.
+                section.Number(Math.Abs(value), minus && section.ShowsDigits(Math.Abs(value)), o);
                 break;
         }
         return o.Finish(section.Color);
+    }
+
+    /// <summary>The number the format shows, for workbooks that calculate with what is displayed. Dates and General show all there is.</summary>
+    public double RoundAsShown(double value)
+    {
+        var (section, _) = Choose(value);
+        if (section is not { Kind: SectionKind.Number } || value == 0) return value;
+        var digits = section.DecimalPlaces + 2 * section.Percents - 3 * section.Thousands;
+        if (section.HasExponent) digits = section.DecimalPlaces - (int)Math.Floor(Math.Log10(Math.Abs(value)));
+        return Formulas.FunctionLibrary.RoundTo(value, digits);
     }
 
     private FormattedText FormatText(string text, SheetCulture culture)
@@ -270,6 +283,17 @@ internal sealed class Section
 
     // ───────────── numbers ─────────────
 
+    /// <summary>False when all digits shown are zeros.</summary>
+    public bool ShowsDigits(double abs)
+    {
+        if (HasExponent || !Tokens.Exists(t => t.Kind == FormatTokenKind.Digit)) return true;
+        Span<byte> room = stackalloc byte[DecimalDigits.Size];
+        var d = new DecimalDigits(abs, room);
+        d.Shift(2 * Percents - 3 * Thousands);
+        d.Round(DecimalPlaces);
+        return !d.IsZero;
+    }
+
     public void Number(double abs, bool minus, FormatWriter o)
     {
         Span<byte> room = stackalloc byte[DecimalDigits.Size], room2 = stackalloc byte[DecimalDigits.Size];
@@ -388,7 +412,7 @@ internal sealed class Section
             whole++;
             n = 0;
         }
-        if (minus) o.Add('-');
+        if (minus && (mixed || n > 0)) o.Add('-');
         Span<byte> room = stackalloc byte[DecimalDigits.Size], room2 = stackalloc byte[DecimalDigits.Size];
         var places = 0;
         for (var i = 0; i < num; i++)
@@ -408,7 +432,12 @@ internal sealed class Section
             for (var i = slash - num + 1 + (fixedDen > 0 ? fixedText.Length : denEnd - den); i > 0; i--) o.Gap('0');
         else
         {
-            Integer(new DecimalDigits(n, room2), num, slash, slash - num, false, o);
+            if (n == 0) // "0/1"
+            {
+                for (var i = slash - num; i > 1; i--) o.Gap('0');
+                o.Add('0');
+            }
+            else Integer(new DecimalDigits(n, room2), num, slash, slash - num, false, o);
             o.Add('/');
             if (fixedDen > 0) o.Add(fixedText);
             else

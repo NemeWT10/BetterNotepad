@@ -1,0 +1,32 @@
+# Untidy data put in order: names, numbers and dates written as text, check digits, codes.
+[Surowe]
+A1 ¦ Osoba ¦ PESEL ¦ Kod i miasto ¦ Data ¦ Kwota ¦ Telefon
+A2 ¦   jan   KOWALSKI  ¦ '44051401359 ¦ 20-618 Lublin ¦ '2024-03-15 ¦ '1 234,50 zł ¦ '601 234 567
+A3 ¦ Anna nowak-ŻAK ¦ '02070803628 ¦ 00-950  Warszawa ¦ '15.03.2024 ¦ '(99,90) ¦ '+48 81 538 11 11
+A4 ¦ o'neil, SEAN ¦ '12345678901 ¦ Gdańsk ¦ '3/15/2024 ¦ '1.234,50 ¦ '0048-22-1234567
+A5 ¦ Łucja ¦ 44051401359 ¦ 33-300 Nowy Sącz ¦ '15 mar 2024 ¦ 12.5 ¦ 601234567
+A6 ¦ ¦ ¦ ¦ 45366 ¦ '- 5% ¦
+[Czyste]
+A1 ¦ Osoba ¦ Imię ¦ Nazwisko ¦ PESEL ok ¦ Urodzony ¦ Kod ¦ Miasto ¦ Data ¦ Kwota ¦ Telefon ¦ Inicjały ¦ Login
+fill A2:A6 =PROPER(TRIM(Surowe!A2))
+fill B2:B6 =IFERROR(LEFT(A2,FIND(" ",A2)-1),A2)
+fill C2:C6 =IFERROR(MID(A2,FIND(" ",A2)+1,100),"")
+fill D2:D6 =IF(LEN(Surowe!B2)<>11,"zła długość",IF(MOD(SUMPRODUCT(MID(Surowe!B2,{1,2,3,4,5,6,7,8,9,10},1)*{1,3,7,9,1,3,7,9,1,3})+RIGHT(Surowe!B2),10)=0,"ok","zły"))
+fill E2:E6 =IFERROR(DATE(LEFT(Surowe!B2,2)+IF(--MID(Surowe!B2,3,1)>1,2000,1900),MOD(MID(Surowe!B2,3,2),20),MID(Surowe!B2,5,2)),"?")
+fill F2:F6 =IF(ISNUMBER(--SUBSTITUTE(LEFT(TRIM(Surowe!C2),6),"-","")),LEFT(TRIM(Surowe!C2),6),"brak")
+fill G2:G6 =TRIM(IF(F2="brak",Surowe!C2,MID(TRIM(Surowe!C2),7,50)))
+fill H2:H6 =IFERROR(IF(ISNUMBER(Surowe!D2),Surowe!D2,DATEVALUE(Surowe!D2)),"zła data")
+fill I2:I6 =IFERROR(VALUE(Surowe!E2),IFERROR(NUMBERVALUE(Surowe!E2,",","."),"nie liczba"))
+fill J2:J6 =LET(t,CONCAT(IFERROR(--MID(Surowe!F2,SEQUENCE(20),1),"")),IF(t="","",RIGHT(t,9)))
+fill K2:K6 =UPPER(LEFT(B2)&LEFT(C2))
+fill L2:L6 =LOWER(SUBSTITUTE(SUBSTITUTE(REGEXREPLACE(A2,"[^\p{L}]",""),"ł","l"),"Ł","L"))
+A9 ¦ Słowa ¦ =LEN(TRIM(A10))-LEN(SUBSTITUTE(TRIM(A10)," ",""))+1 ¦ =TEXTJOIN(" ",TRUE,SORT(TEXTSPLIT(A10,," "))) ¦ =LET(w,TEXTSPLIT(A10,," "),INDEX(SORTBY(w,LEN(w),-1),1)) ¦ =PROPER(A10) ¦ =SUBSTITUTE(A10," ",CHAR(10)) ¦ =LEN(F9)
+A10 ¦ pchnąć w tę łódź jeża lub ośm skrzyń fig
+--- a name put right
+set ¦ Surowe ¦ A4 ¦ s ¦ Seán O'Neil
+--- another number
+set ¦ Surowe ¦ B4 ¦ s ¦ 90090515836
+--- another sentence
+set ¦ Czyste ¦ A10 ¦ s ¦  dwa  słowa 
+--- an amount with a dot
+set ¦ Surowe ¦ E4 ¦ s ¦ 12.50

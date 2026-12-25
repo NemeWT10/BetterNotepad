@@ -94,6 +94,8 @@ public static partial class SheetTexts
         T("paste.formats", "Formatowanie", "Formatting");
         T("paste.transpose", "Transpozycja", "Transpose");
         T("paste.text", "Sam tekst", "Text only");
+        T("paste.links", "Łącza", "Links");
+        T("paste.more", "Więcej…", "More…");
         T("insert", "Wstaw…", "Insert…");
         T("insert.rows", "Wstaw wiersze", "Insert rows");
         T("insert.columns", "Wstaw kolumny", "Insert columns");
@@ -199,6 +201,7 @@ public static partial class SheetTexts
 
         Forms(T);
         Comforts(T);
+        Pivots(T);
 
         // names of new drawings
         T("newChart", "Wykres", "Chart");
@@ -236,8 +239,11 @@ public static partial class SheetTexts
         T("error.NothingToDo", "Nie ma tu nic do zrobienia", "There is nothing to do here");
         T("error.NotLoaded", "Arkusz jeszcze się wczytuje", "The sheet is still loading");
         T("error.readOnly", "Plik jest zablokowany do edycji", "The file is locked for editing");
+        T("error.Structure", "Struktura skoroszytu jest zablokowana: arkuszy nie można dodawać, usuwać ani zmieniać. Odblokujesz ją na karcie Recenzja, „Chroń skoroszyt”.", "The structure of this workbook is locked: sheets cannot be added, deleted or changed. Unlock it under Review, Protect workbook.");
+        T("error.Protected", "Ten arkusz jest chroniony, a ta zmiana nie jest na nim dozwolona", "This sheet is protected, and this change is not allowed on it");
         T("error.protected", "Ten arkusz jest chroniony", "This sheet is protected");
         T("error.name", "Nie ma takiego zakresu ani nazwy", "There is no such range or name");
+        T("error.flash", "Nie widać wzoru. Wpisz obok danych jeszcze jeden lub dwa przykłady.", "No pattern was found. Write one or two more examples beside your data.");
         T("error.paste", "Schowek nie zawiera niczego do wklejenia", "The clipboard holds nothing to paste");
         T("error.chart", "Zaznacz tabelę z liczbami, z których ma powstać wykres", "Select a table with the numbers the chart should show");
         T("error.multi", "Ta operacja nie działa na kilku zakresach naraz", "This does not work with several ranges at once");
@@ -251,7 +257,7 @@ public static partial class SheetTexts
         T("mergeLoses", "Zostanie tylko wartość z lewej górnej komórki.", "Only the value of the top left cell will stay.");
         T("goto", "Przejdź do", "Go to");
         T("goto.hint", "Adres, zakres lub nazwa", "Address, range or name");
-        T("error.Pivot", "Tabeli przestawnej nie można zmieniać po kawałku", "A pivot table cannot be changed in part");
+        T("error.Pivot", "Nie można zmienić części tabeli przestawnej. Całą można przenieść lub usunąć na karcie „Analiza tabeli przestawnej”", "A part of a pivot table cannot be changed. The whole one can be moved or deleted on the tab “PivotTable Analyze”");
         return d;
     }
 }

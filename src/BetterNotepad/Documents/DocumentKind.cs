@@ -12,11 +12,11 @@ public enum DocumentKind
     Csv,
     Pdf,
     Image,
-    /// <summary>Word document (docx and relatives, old doc).</summary>
+    /// <summary>Word document (docx and relatives, old doc, rtf, odt).</summary>
     Word,
-    /// <summary>Excel workbook (xlsx and relatives, old xls).</summary>
+    /// <summary>Excel workbook (xlsx and relatives, xlsb, old xls, ods).</summary>
     Sheet,
-    /// <summary>PowerPoint presentation (pptx and relatives, old ppt).</summary>
+    /// <summary>PowerPoint presentation (pptx and relatives, old ppt, odp).</summary>
     Slides,
     /// <summary>Binary file shown read-only as hex.</summary>
     Hex,
@@ -75,14 +75,13 @@ public static class FileTypes
     public static readonly HashSet<string> ImageExt = new(StringComparer.OrdinalIgnoreCase)
         { ".png", ".jpg", ".jpeg", ".jpe", ".jfif", ".gif", ".bmp", ".dib", ".ico", ".tif", ".tiff", ".webp" };
 
-    public static readonly HashSet<string> WordExt = new(StringComparer.OrdinalIgnoreCase) { ".docx", ".docm", ".dotx", ".dotm", ".doc" };
-    public static readonly HashSet<string> SheetExt = new(StringComparer.OrdinalIgnoreCase) { ".xlsx", ".xlsm", ".xltx", ".xltm", ".xls" };
-    public static readonly HashSet<string> SlidesExt = new(StringComparer.OrdinalIgnoreCase) { ".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".ppt", ".pps" };
+    public static readonly HashSet<string> WordExt = new(StringComparer.OrdinalIgnoreCase) { ".docx", ".docm", ".dotx", ".dotm", ".doc", ".dot", ".rtf", ".odt", ".ott", ".fodt" };
+    public static readonly HashSet<string> SheetExt = new(StringComparer.OrdinalIgnoreCase) { ".xlsx", ".xlsm", ".xlsb", ".xltx", ".xltm", ".xls", ".xlt", ".ods", ".ots", ".fods" };
+    public static readonly HashSet<string> SlidesExt = new(StringComparer.OrdinalIgnoreCase) { ".pptx", ".pptm", ".potx", ".potm", ".ppsx", ".ppsm", ".ppt", ".pps", ".pot", ".odp", ".otp", ".fodp" };
 
-    /// <summary>Containers / other office formats / executables: never decoded as text.</summary>
+    /// <summary>Containers / executables: never decoded as text.</summary>
     public static readonly HashSet<string> BinaryInfoExt = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".odt", ".ods", ".odp", ".xlsb",
         ".zip", ".7z", ".rar", ".gz", ".tar", ".xz", ".bz2", ".exe", ".dll", ".msi", ".iso",
         ".mp3", ".mp4", ".mkv", ".avi", ".mov", ".wav", ".flac", ".ogg", ".ttf", ".otf", ".woff", ".woff2",
     };

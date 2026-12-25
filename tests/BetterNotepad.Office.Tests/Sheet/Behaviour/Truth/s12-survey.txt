@@ -1,0 +1,645 @@
+> quiet	1
+> in	A1	Id
+> in	B1	Wiek
+> in	C1	Miasto
+> in	D1	Ocena
+> number	A2	1
+> number	B2	34
+> in	C2	Lublin
+> number	D2	4
+> number	A3	2
+> number	B3	45
+> in	C3	Lublin
+> in	D3	brak
+> number	A4	3
+> number	B4	21
+> in	C4	Gdańsk
+> number	D4	5
+> number	A5	4
+> number	B5	33
+> in	C5	Gdańsk
+> number	D5	4
+> number	A6	5
+> number	B6	44
+> in	C6	Lublin
+> number	D6	1
+> number	A7	6
+> number	B7	53
+> in	C7	 Kraków
+> number	D7	5
+> number	A8	7
+> number	B8	68
+> in	C8	 Kraków
+> number	D8	4
+> number	A9	8
+> number	B9	31
+> in	C9	Gdańsk
+> number	D9	2
+> number	A10	9
+> number	B10	33
+> in	C10	Kraków
+> number	D10	4
+> number	A11	10
+> number	B11	52
+> in	C11	lublin 
+> number	D11	1
+> number	A12	11
+> number	B12	39
+> in	C12	lublin 
+> number	D12	3
+> number	A13	12
+> number	B13	61
+> in	C13	Kraków
+> number	D13	4
+> number	A14	13
+> number	B14	55
+> in	C14	 Kraków
+> number	D14	1
+> number	A15	14
+> number	B15	63
+> in	C15	lublin 
+> number	D15	5
+> number	A16	15
+> number	B16	55
+> in	C16	 Kraków
+> number	D16	5
+> number	A17	16
+> number	B17	63
+> in	C17	Kraków
+> number	D17	4
+> number	A18	17
+> number	B18	48
+> in	C18	 Kraków
+> number	D18	4
+> number	A19	18
+> number	B19	26
+> in	C19	 Kraków
+> number	D19	5
+> number	A20	19
+> number	B20	27
+> in	C20	 Kraków
+> number	D20	5
+> number	A21	20
+> number	B21	32
+> in	C21	 Kraków
+> in	D21	brak
+> quiet	0
++ S1!A1 = "Id" [General]
++ S1!A10 = 9 [General] "9"
++ S1!A11 = 10 [General] "10"
++ S1!A12 = 11 [General] "11"
++ S1!A13 = 12 [General] "12"
++ S1!A14 = 13 [General] "13"
++ S1!A15 = 14 [General] "14"
++ S1!A16 = 15 [General] "15"
++ S1!A17 = 16 [General] "16"
++ S1!A18 = 17 [General] "17"
++ S1!A19 = 18 [General] "18"
++ S1!A2 = 1 [General] "1"
++ S1!A20 = 19 [General] "19"
++ S1!A21 = 20 [General] "20"
++ S1!A3 = 2 [General] "2"
++ S1!A4 = 3 [General] "3"
++ S1!A5 = 4 [General] "4"
++ S1!A6 = 5 [General] "5"
++ S1!A7 = 6 [General] "6"
++ S1!A8 = 7 [General] "7"
++ S1!A9 = 8 [General] "8"
++ S1!B1 = "Wiek" [General]
++ S1!B10 = 33 [General] "33"
++ S1!B11 = 52 [General] "52"
++ S1!B12 = 39 [General] "39"
++ S1!B13 = 61 [General] "61"
++ S1!B14 = 55 [General] "55"
++ S1!B15 = 63 [General] "63"
++ S1!B16 = 55 [General] "55"
++ S1!B17 = 63 [General] "63"
++ S1!B18 = 48 [General] "48"
++ S1!B19 = 26 [General] "26"
++ S1!B2 = 34 [General] "34"
++ S1!B20 = 27 [General] "27"
++ S1!B21 = 32 [General] "32"
++ S1!B3 = 45 [General] "45"
++ S1!B4 = 21 [General] "21"
++ S1!B5 = 33 [General] "33"
++ S1!B6 = 44 [General] "44"
++ S1!B7 = 53 [General] "53"
++ S1!B8 = 68 [General] "68"
++ S1!B9 = 31 [General] "31"
++ S1!C1 = "Miasto" [General]
++ S1!C10 = "Kraków" [General]
++ S1!C11 = "lublin " [General]
++ S1!C12 = "lublin " [General]
++ S1!C13 = "Kraków" [General]
++ S1!C14 = " Kraków" [General]
++ S1!C15 = "lublin " [General]
++ S1!C16 = " Kraków" [General]
++ S1!C17 = "Kraków" [General]
++ S1!C18 = " Kraków" [General]
++ S1!C19 = " Kraków" [General]
++ S1!C2 = "Lublin" [General]
++ S1!C20 = " Kraków" [General]
++ S1!C21 = " Kraków" [General]
++ S1!C3 = "Lublin" [General]
++ S1!C4 = "Gdańsk" [General]
++ S1!C5 = "Gdańsk" [General]
++ S1!C6 = "Lublin" [General]
++ S1!C7 = " Kraków" [General]
++ S1!C8 = " Kraków" [General]
++ S1!C9 = "Gdańsk" [General]
++ S1!D1 = "Ocena" [General]
++ S1!D10 = 4 [General] "4"
++ S1!D11 = 1 [General] "1"
++ S1!D12 = 3 [General] "3"
++ S1!D13 = 4 [General] "4"
++ S1!D14 = 1 [General] "1"
++ S1!D15 = 5 [General] "5"
++ S1!D16 = 5 [General] "5"
++ S1!D17 = 4 [General] "4"
++ S1!D18 = 4 [General] "4"
++ S1!D19 = 5 [General] "5"
++ S1!D2 = 4 [General] "4"
++ S1!D20 = 5 [General] "5"
++ S1!D21 = "brak" [General]
++ S1!D3 = "brak" [General]
++ S1!D4 = 5 [General] "5"
++ S1!D5 = 4 [General] "4"
++ S1!D6 = 1 [General] "1"
++ S1!D7 = 5 [General] "5"
++ S1!D8 = 4 [General] "4"
++ S1!D9 = 2 [General] "2"
++ ~sheets = S1
+> f	E2	=TRIM(PROPER(C2))
++ S1!E2 = =TRIM(PROPER(C2)) -> "Lublin" [General]
+> fillseries	E2	E2:E21	0
++ S1!E10 = =TRIM(PROPER(C10)) -> "Kraków" [General]
++ S1!E11 = =TRIM(PROPER(C11)) -> "Lublin" [General]
++ S1!E12 = =TRIM(PROPER(C12)) -> "Lublin" [General]
++ S1!E13 = =TRIM(PROPER(C13)) -> "Kraków" [General]
++ S1!E14 = =TRIM(PROPER(C14)) -> "Kraków" [General]
++ S1!E15 = =TRIM(PROPER(C15)) -> "Lublin" [General]
++ S1!E16 = =TRIM(PROPER(C16)) -> "Kraków" [General]
++ S1!E17 = =TRIM(PROPER(C17)) -> "Kraków" [General]
++ S1!E18 = =TRIM(PROPER(C18)) -> "Kraków" [General]
++ S1!E19 = =TRIM(PROPER(C19)) -> "Kraków" [General]
++ S1!E20 = =TRIM(PROPER(C20)) -> "Kraków" [General]
++ S1!E21 = =TRIM(PROPER(C21)) -> "Kraków" [General]
++ S1!E3 = =TRIM(PROPER(C3)) -> "Lublin" [General]
++ S1!E4 = =TRIM(PROPER(C4)) -> "Gdańsk" [General]
++ S1!E5 = =TRIM(PROPER(C5)) -> "Gdańsk" [General]
++ S1!E6 = =TRIM(PROPER(C6)) -> "Lublin" [General]
++ S1!E7 = =TRIM(PROPER(C7)) -> "Kraków" [General]
++ S1!E8 = =TRIM(PROPER(C8)) -> "Kraków" [General]
++ S1!E9 = =TRIM(PROPER(C9)) -> "Gdańsk" [General]
+> f	G1	=TRANSPOSE(SORT(UNIQUE(E2:E21)))
++ S1!G1 = =TRANSPOSE(SORT(UNIQUE(E2:E21))) -> "Gdańsk" [General]
++ S1!H1 = "Kraków" [General]
++ S1!I1 = "Lublin" [General]
+> f	F2	=ROW()-1
++ S1!F2 = =ROW()-1 -> 1 [General] "1"
+> fillseries	F2	F2:F6	0
++ S1!F3 = =ROW()-1 -> 2 [General] "2"
++ S1!F4 = =ROW()-1 -> 3 [General] "3"
++ S1!F5 = =ROW()-1 -> 4 [General] "4"
++ S1!F6 = =ROW()-1 -> 5 [General] "5"
+> f	G2	=COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F2)
++ S1!G2 = =COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F2) -> 0 [General] "0"
+> fillseries	G2	G2:I2	0
++ S1!H2 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F2) -> 1 [General] "1"
++ S1!I2 = =COUNTIFS($E$2:$E$21,I$1,$D$2:$D$21,$F2) -> 2 [General] "2"
+> fillseries	G2:I2	G2:I6	0
++ S1!G3 = =COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F3) -> 1 [General] "1"
++ S1!G4 = =COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F4) -> 0 [General] "0"
++ S1!G5 = =COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F5) -> 1 [General] "1"
++ S1!G6 = =COUNTIFS($E$2:$E$21,G$1,$D$2:$D$21,$F6) -> 1 [General] "1"
++ S1!H3 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F3) -> 0 [General] "0"
++ S1!H4 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F4) -> 0 [General] "0"
++ S1!H5 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F5) -> 5 [General] "5"
++ S1!H6 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F6) -> 4 [General] "4"
++ S1!I3 = =COUNTIFS($E$2:$E$21,I$1,$D$2:$D$21,$F3) -> 0 [General] "0"
++ S1!I4 = =COUNTIFS($E$2:$E$21,I$1,$D$2:$D$21,$F4) -> 1 [General] "1"
++ S1!I5 = =COUNTIFS($E$2:$E$21,I$1,$D$2:$D$21,$F5) -> 1 [General] "1"
++ S1!I6 = =COUNTIFS($E$2:$E$21,I$1,$D$2:$D$21,$F6) -> 1 [General] "1"
+> f	G8	=TEXTJOIN(", ",TRUE,G1#)
++ S1!G8 = =TEXTJOIN(", ",TRUE,G1#) -> "Gdańsk, Kraków, Lublin" [General]
+> f	G9	=LET(x,B2:B21,ROUND(STDEV.S(x)/AVERAGE(x),4))
++ S1!G9 = =LET(x,B2:B21,ROUND(STDEV.S(x)/AVERAGE(x),4)) -> 0.3208 [General] "0,3208"
+> replace	D2:D21	brak		1	0
+= True
+- S1!D21
+- S1!D3
+> replace	C2:C21	 		0	0
+= True
++ S1!C11 = "lublin" [General]
++ S1!C12 = "lublin" [General]
++ S1!C14 = "Kraków" [General]
++ S1!C15 = "lublin" [General]
++ S1!C16 = "Kraków" [General]
++ S1!C18 = "Kraków" [General]
++ S1!C19 = "Kraków" [General]
++ S1!C20 = "Kraków" [General]
++ S1!C21 = "Kraków" [General]
++ S1!C7 = "Kraków" [General]
++ S1!C8 = "Kraków" [General]
+> duplicates	A1:E21	2,5	1
+- S1!A21
+- S1!B21
+- S1!C21
+- S1!D20
+- S1!E21
++ S1!A16 = 16 [General] "16"
++ S1!A17 = 17 [General] "17"
++ S1!A18 = 18 [General] "18"
++ S1!A19 = 19 [General] "19"
++ S1!A20 = 20 [General] "20"
++ S1!B16 = 63 [General] "63"
++ S1!B17 = 48 [General] "48"
++ S1!B18 = 26 [General] "26"
++ S1!B19 = 27 [General] "27"
++ S1!B20 = 32 [General] "32"
++ S1!D16 = 4 [General] "4"
++ S1!D18 = 5 [General] "5"
++ S1!G8 = =TEXTJOIN(", ",TRUE,G1#) -> "Gdańsk, Kraków, Lublin, 0" [General]
++ S1!G9 = =LET(x,B2:B21,ROUND(STDEV.S(x)/AVERAGE(x),4)) -> 0.3285 [General] "0,3285"
++ S1!H6 = =COUNTIFS($E$2:$E$21,H$1,$D$2:$D$21,$F6) -> 3 [General] "3"
++ S1!J1 = 0 [General] "0"
+> f	G10	=AVERAGEIF(E2:E21,"Lublin",D2:D21)
++ S1!G10 = =AVERAGEIF(E2:E21,"Lublin",D2:D21) -> 2.8 [General] "2,8"
+> deleterows	A5:A8
+- S1!A17
+- S1!A18
+- S1!A19
+- S1!A20
+- S1!B17
+- S1!B18
+- S1!B19
+- S1!B20
+- S1!C17
+- S1!C18
+- S1!C19
+- S1!C20
+- S1!D16
+- S1!D17
+- S1!D18
+- S1!D19
+- S1!E17
+- S1!E18
+- S1!E19
+- S1!E20
+- S1!F5
+- S1!F6
+- S1!G10
+- S1!G8
+- S1!G9
+- S1!H5
+- S1!H6
+- S1!I5
+- S1!I6
++ S1!A10 = 13 [General] "13"
++ S1!A11 = 14 [General] "14"
++ S1!A12 = 16 [General] "16"
++ S1!A13 = 17 [General] "17"
++ S1!A14 = 18 [General] "18"
++ S1!A15 = 19 [General] "19"
++ S1!A16 = 20 [General] "20"
++ S1!A5 = 8 [General] "8"
++ S1!A6 = 9 [General] "9"
++ S1!A7 = 10 [General] "10"
++ S1!A8 = 11 [General] "11"
++ S1!A9 = 12 [General] "12"
++ S1!B10 = 55 [General] "55"
++ S1!B11 = 63 [General] "63"
++ S1!B12 = 63 [General] "63"
++ S1!B13 = 48 [General] "48"
++ S1!B14 = 26 [General] "26"
++ S1!B15 = 27 [General] "27"
++ S1!B16 = 32 [General] "32"
++ S1!B5 = 31 [General] "31"
++ S1!B6 = 33 [General] "33"
++ S1!B7 = 52 [General] "52"
++ S1!B8 = 39 [General] "39"
++ S1!B9 = 61 [General] "61"
++ S1!C12 = "Kraków" [General]
++ S1!C15 = "Kraków" [General]
++ S1!C6 = "Kraków" [General]
++ S1!C7 = "lublin" [General]
++ S1!C8 = "lublin" [General]
++ S1!C9 = "Kraków" [General]
++ S1!D10 = 1 [General] "1"
++ S1!D11 = 5 [General] "5"
++ S1!D12 = 4 [General] "4"
++ S1!D14 = 5 [General] "5"
++ S1!D5 = 2 [General] "2"
++ S1!D6 = 4 [General] "4"
++ S1!D7 = 1 [General] "1"
++ S1!D8 = 3 [General] "3"
++ S1!D9 = 4 [General] "4"
++ S1!E12 = =TRIM(PROPER(C12)) -> "Kraków" [General]
++ S1!E15 = =TRIM(PROPER(C15)) -> "Kraków" [General]
++ S1!E6 = =TRIM(PROPER(C6)) -> "Kraków" [General]
++ S1!E7 = =TRIM(PROPER(C7)) -> "Lublin" [General]
++ S1!E8 = =TRIM(PROPER(C8)) -> "Lublin" [General]
++ S1!E9 = =TRIM(PROPER(C9)) -> "Kraków" [General]
++ S1!G1 = =TRANSPOSE(SORT(UNIQUE(E2:E17))) -> "Gdańsk" [General]
++ S1!G2 = =COUNTIFS($E$2:$E$17,G$1,$D$2:$D$17,$F2) -> 0 [General] "0"
++ S1!G3 = =COUNTIFS($E$2:$E$17,G$1,$D$2:$D$17,$F3) -> 1 [General] "1"
++ S1!G4 = =COUNTIFS($E$2:$E$17,G$1,$D$2:$D$17,$F4) -> 0 [General] "0"
++ S1!G5 = =LET(x,B2:B17,ROUND(STDEV.S(x)/AVERAGE(x),4)) -> 0.3399 [General] "0,3399"
++ S1!G6 = =AVERAGEIF(E2:E17,"Lublin",D2:D17) -> 3.25 [General] "3,25"
++ S1!H2 = =COUNTIFS($E$2:$E$17,H$1,$D$2:$D$17,$F2) -> 1 [General] "1"
++ S1!H3 = =COUNTIFS($E$2:$E$17,H$1,$D$2:$D$17,$F3) -> 0 [General] "0"
++ S1!H4 = =COUNTIFS($E$2:$E$17,H$1,$D$2:$D$17,$F4) -> 0 [General] "0"
++ S1!I2 = =COUNTIFS($E$2:$E$17,I$1,$D$2:$D$17,$F2) -> 1 [General] "1"
++ S1!I3 = =COUNTIFS($E$2:$E$17,I$1,$D$2:$D$17,$F3) -> 0 [General] "0"
++ S1!I4 = =COUNTIFS($E$2:$E$17,I$1,$D$2:$D$17,$F4) -> 1 [General] "1"
+> insertcolumns	B1
+- S1!B1
+- S1!B10
+- S1!B11
+- S1!B12
+- S1!B13
+- S1!B14
+- S1!B15
+- S1!B16
+- S1!B2
+- S1!B3
+- S1!B4
+- S1!B5
+- S1!B6
+- S1!B7
+- S1!B8
+- S1!B9
+- S1!E16
+- S1!E3
+- S1!G1
+- S1!G5
+- S1!G6
++ S1!C1 = "Wiek" [General]
++ S1!C10 = 55 [General] "55"
++ S1!C11 = 63 [General] "63"
++ S1!C12 = 63 [General] "63"
++ S1!C13 = 48 [General] "48"
++ S1!C14 = 26 [General] "26"
++ S1!C15 = 27 [General] "27"
++ S1!C16 = 32 [General] "32"
++ S1!C2 = 34 [General] "34"
++ S1!C3 = 45 [General] "45"
++ S1!C4 = 21 [General] "21"
++ S1!C5 = 31 [General] "31"
++ S1!C6 = 33 [General] "33"
++ S1!C7 = 52 [General] "52"
++ S1!C8 = 39 [General] "39"
++ S1!C9 = 61 [General] "61"
++ S1!D1 = "Miasto" [General]
++ S1!D10 = "Kraków" [General]
++ S1!D11 = "lublin" [General]
++ S1!D12 = "Kraków" [General]
++ S1!D13 = "Kraków" [General]
++ S1!D14 = "Kraków" [General]
++ S1!D15 = "Kraków" [General]
++ S1!D16 = "Kraków" [General]
++ S1!D2 = "Lublin" [General]
++ S1!D3 = "Lublin" [General]
++ S1!D4 = "Gdańsk" [General]
++ S1!D5 = "Gdańsk" [General]
++ S1!D6 = "Kraków" [General]
++ S1!D7 = "lublin" [General]
++ S1!D8 = "lublin" [General]
++ S1!D9 = "Kraków" [General]
++ S1!E1 = "Ocena" [General]
++ S1!E10 = 1 [General] "1"
++ S1!E11 = 5 [General] "5"
++ S1!E12 = 4 [General] "4"
++ S1!E13 = 4 [General] "4"
++ S1!E14 = 5 [General] "5"
++ S1!E15 = 5 [General] "5"
++ S1!E2 = 4 [General] "4"
++ S1!E4 = 5 [General] "5"
++ S1!E5 = 2 [General] "2"
++ S1!E6 = 4 [General] "4"
++ S1!E7 = 1 [General] "1"
++ S1!E8 = 3 [General] "3"
++ S1!E9 = 4 [General] "4"
++ S1!F10 = =TRIM(PROPER(D10)) -> "Kraków" [General]
++ S1!F11 = =TRIM(PROPER(D11)) -> "Lublin" [General]
++ S1!F12 = =TRIM(PROPER(D12)) -> "Kraków" [General]
++ S1!F13 = =TRIM(PROPER(D13)) -> "Kraków" [General]
++ S1!F14 = =TRIM(PROPER(D14)) -> "Kraków" [General]
++ S1!F15 = =TRIM(PROPER(D15)) -> "Kraków" [General]
++ S1!F16 = =TRIM(PROPER(D16)) -> "Kraków" [General]
++ S1!F2 = =TRIM(PROPER(D2)) -> "Lublin" [General]
++ S1!F3 = =TRIM(PROPER(D3)) -> "Lublin" [General]
++ S1!F4 = =TRIM(PROPER(D4)) -> "Gdańsk" [General]
++ S1!F5 = =TRIM(PROPER(D5)) -> "Gdańsk" [General]
++ S1!F6 = =TRIM(PROPER(D6)) -> "Kraków" [General]
++ S1!F7 = =TRIM(PROPER(D7)) -> "Lublin" [General]
++ S1!F8 = =TRIM(PROPER(D8)) -> "Lublin" [General]
++ S1!F9 = =TRIM(PROPER(D9)) -> "Kraków" [General]
++ S1!G2 = =ROW()-1 -> 1 [General] "1"
++ S1!G3 = =ROW()-1 -> 2 [General] "2"
++ S1!G4 = =ROW()-1 -> 3 [General] "3"
++ S1!H1 = =TRANSPOSE(SORT(UNIQUE(F2:F17))) -> "Gdańsk" [General]
++ S1!H2 = =COUNTIFS($F$2:$F$17,H$1,$E$2:$E$17,$G2) -> 0 [General] "0"
++ S1!H3 = =COUNTIFS($F$2:$F$17,H$1,$E$2:$E$17,$G3) -> 1 [General] "1"
++ S1!H4 = =COUNTIFS($F$2:$F$17,H$1,$E$2:$E$17,$G4) -> 0 [General] "0"
++ S1!H5 = =LET(x,C2:C17,ROUND(STDEV.S(x)/AVERAGE(x),4)) -> 0.3399 [General] "0,3399"
++ S1!H6 = =AVERAGEIF(F2:F17,"Lublin",E2:E17) -> 3.25 [General] "3,25"
++ S1!I1 = "Kraków" [General]
++ S1!I2 = =COUNTIFS($F$2:$F$17,I$1,$E$2:$E$17,$G2) -> 1 [General] "1"
++ S1!I3 = =COUNTIFS($F$2:$F$17,I$1,$E$2:$E$17,$G3) -> 0 [General] "0"
++ S1!I4 = =COUNTIFS($F$2:$F$17,I$1,$E$2:$E$17,$G4) -> 0 [General] "0"
++ S1!J1 = "Lublin" [General]
++ S1!J2 = =COUNTIFS($F$2:$F$17,J$1,$E$2:$E$17,$G2) -> 1 [General] "1"
++ S1!J3 = =COUNTIFS($F$2:$F$17,J$1,$E$2:$E$17,$G3) -> 0 [General] "0"
++ S1!J4 = =COUNTIFS($F$2:$F$17,J$1,$E$2:$E$17,$G4) -> 1 [General] "1"
++ S1!K1 = 0 [General] "0"
+> in	B1	Grupa
++ S1!B1 = "Grupa" [General]
+> f	B2	=IF(C2<30,"<30",IF(C2<50,"30-49","50+"))
++ S1!B2 = =IF(C2<30,"<30",IF(C2<50,"30-49","50+")) -> "30-49" [General]
+> fillseries	B2	B2:B17	0
++ S1!B10 = =IF(C10<30,"<30",IF(C10<50,"30-49","50+")) -> "50+" [General]
++ S1!B11 = =IF(C11<30,"<30",IF(C11<50,"30-49","50+")) -> "50+" [General]
++ S1!B12 = =IF(C12<30,"<30",IF(C12<50,"30-49","50+")) -> "50+" [General]
++ S1!B13 = =IF(C13<30,"<30",IF(C13<50,"30-49","50+")) -> "30-49" [General]
++ S1!B14 = =IF(C14<30,"<30",IF(C14<50,"30-49","50+")) -> "<30" [General]
++ S1!B15 = =IF(C15<30,"<30",IF(C15<50,"30-49","50+")) -> "<30" [General]
++ S1!B16 = =IF(C16<30,"<30",IF(C16<50,"30-49","50+")) -> "30-49" [General]
++ S1!B17 = =IF(C17<30,"<30",IF(C17<50,"30-49","50+")) -> "<30" [General]
++ S1!B3 = =IF(C3<30,"<30",IF(C3<50,"30-49","50+")) -> "30-49" [General]
++ S1!B4 = =IF(C4<30,"<30",IF(C4<50,"30-49","50+")) -> "<30" [General]
++ S1!B5 = =IF(C5<30,"<30",IF(C5<50,"30-49","50+")) -> "30-49" [General]
++ S1!B6 = =IF(C6<30,"<30",IF(C6<50,"30-49","50+")) -> "30-49" [General]
++ S1!B7 = =IF(C7<30,"<30",IF(C7<50,"30-49","50+")) -> "50+" [General]
++ S1!B8 = =IF(C8<30,"<30",IF(C8<50,"30-49","50+")) -> "30-49" [General]
++ S1!B9 = =IF(C9<30,"<30",IF(C9<50,"30-49","50+")) -> "50+" [General]
+> sort	A1:F17	1	0	1	B1	1		C1	1	
+- S1!A5
+- S1!C5
+- S1!D5
+- S1!E11
+- S1!E5
+- S1!E7
+- S1!F5
++ S1!A10 = 11 [General] "11"
++ S1!A11 = 2 [General] "2"
++ S1!A12 = 17 [General] "17"
++ S1!A13 = 10 [General] "10"
++ S1!A14 = 13 [General] "13"
++ S1!A15 = 12 [General] "12"
++ S1!A16 = 14 [General] "14"
++ S1!A17 = 16 [General] "16"
++ S1!A2 = 3 [General] "3"
++ S1!A3 = 18 [General] "18"
++ S1!A4 = 19 [General] "19"
++ S1!A6 = 8 [General] "8"
++ S1!A7 = 20 [General] "20"
++ S1!A8 = 9 [General] "9"
++ S1!A9 = 1 [General] "1"
++ S1!B10 = =IF(C10<30,"<30",IF(C10<50,"30-49","50+")) -> "30-49" [General]
++ S1!B11 = =IF(C11<30,"<30",IF(C11<50,"30-49","50+")) -> "30-49" [General]
++ S1!B12 = =IF(C12<30,"<30",IF(C12<50,"30-49","50+")) -> "30-49" [General]
++ S1!B13 = =IF(C13<30,"<30",IF(C13<50,"30-49","50+")) -> "50+" [General]
++ S1!B14 = =IF(C14<30,"<30",IF(C14<50,"30-49","50+")) -> "50+" [General]
++ S1!B15 = =IF(C15<30,"<30",IF(C15<50,"30-49","50+")) -> "50+" [General]
++ S1!B16 = =IF(C16<30,"<30",IF(C16<50,"30-49","50+")) -> "50+" [General]
++ S1!B17 = =IF(C17<30,"<30",IF(C17<50,"30-49","50+")) -> "50+" [General]
++ S1!B2 = =IF(C2<30,"<30",IF(C2<50,"30-49","50+")) -> "<30" [General]
++ S1!B3 = =IF(C3<30,"<30",IF(C3<50,"30-49","50+")) -> "<30" [General]
++ S1!B5 = =IF(C5<30,"<30",IF(C5<50,"30-49","50+")) -> "<30" [General]
++ S1!B7 = =IF(C7<30,"<30",IF(C7<50,"30-49","50+")) -> "30-49" [General]
++ S1!B9 = =IF(C9<30,"<30",IF(C9<50,"30-49","50+")) -> "30-49" [General]
++ S1!C10 = 39 [General] "39"
++ S1!C11 = 45 [General] "45"
++ S1!C12 = 48 [General] "48"
++ S1!C13 = 52 [General] "52"
++ S1!C14 = 55 [General] "55"
++ S1!C15 = 61 [General] "61"
++ S1!C16 = 63 [General] "63"
++ S1!C17 = 63 [General] "63"
++ S1!C2 = 21 [General] "21"
++ S1!C3 = 26 [General] "26"
++ S1!C4 = 27 [General] "27"
++ S1!C6 = 31 [General] "31"
++ S1!C7 = 32 [General] "32"
++ S1!C8 = 33 [General] "33"
++ S1!C9 = 34 [General] "34"
++ S1!D10 = "lublin" [General]
++ S1!D11 = "Lublin" [General]
++ S1!D13 = "lublin" [General]
++ S1!D16 = "lublin" [General]
++ S1!D17 = "Kraków" [General]
++ S1!D2 = "Gdańsk" [General]
++ S1!D3 = "Kraków" [General]
++ S1!D4 = "Kraków" [General]
++ S1!D6 = "Gdańsk" [General]
++ S1!D7 = "Kraków" [General]
++ S1!D8 = "Kraków" [General]
++ S1!D9 = "Lublin" [General]
++ S1!E10 = 3 [General] "3"
++ S1!E13 = 1 [General] "1"
++ S1!E14 = 1 [General] "1"
++ S1!E15 = 4 [General] "4"
++ S1!E16 = 5 [General] "5"
++ S1!E17 = 4 [General] "4"
++ S1!E2 = 5 [General] "5"
++ S1!E3 = 5 [General] "5"
++ S1!E6 = 2 [General] "2"
++ S1!E8 = 4 [General] "4"
++ S1!F10 = =TRIM(PROPER(D10)) -> "Lublin" [General]
++ S1!F13 = =TRIM(PROPER(D13)) -> "Lublin" [General]
++ S1!F16 = =TRIM(PROPER(D16)) -> "Lublin" [General]
++ S1!F17 = =TRIM(PROPER(D17)) -> "Kraków" [General]
++ S1!F2 = =TRIM(PROPER(D2)) -> "Gdańsk" [General]
++ S1!F3 = =TRIM(PROPER(D3)) -> "Kraków" [General]
++ S1!F4 = =TRIM(PROPER(D4)) -> "Kraków" [General]
++ S1!F6 = =TRIM(PROPER(D6)) -> "Gdańsk" [General]
++ S1!F7 = =TRIM(PROPER(D7)) -> "Kraków" [General]
++ S1!F8 = =TRIM(PROPER(D8)) -> "Kraków" [General]
++ S1!F9 = =TRIM(PROPER(D9)) -> "Lublin" [General]
+> subtotal	A1:F17	2	-4157	5
+- S1!A14
+- S1!A6
+- S1!C14
+- S1!C6
+- S1!D14
+- S1!D6
+- S1!E12
+- S1!E8
+- S1!F14
+- S1!F6
+- S1!H6
++ S1!A10 = 1 [General] "1"
++ S1!A11 = 11 [General] "11"
++ S1!A12 = 2 [General] "2"
++ S1!A13 = 17 [General] "17"
++ S1!A15 = 10 [General] "10"
++ S1!A16 = 13 [General] "13"
++ S1!A17 = 12 [General] "12"
++ S1!A18 = 14 [General] "14"
++ S1!A19 = 16 [General] "16"
++ S1!A7 = 8 [General] "8"
++ S1!A8 = 20 [General] "20"
++ S1!A9 = 9 [General] "9"
++ S1!B13 = =IF(C13<30,"<30",IF(C13<50,"30-49","50+")) -> "30-49" [General]
++ S1!B14 = "30-49 Suma" [General]
++ S1!B18 = =IF(C18<30,"<30",IF(C18<50,"30-49","50+")) -> "50+" [General]
++ S1!B19 = =IF(C19<30,"<30",IF(C19<50,"30-49","50+")) -> "50+" [General]
++ S1!B20 = "50+ Suma" [General]
++ S1!B21 = "Suma końcowa" [General]
++ S1!B6 = "<30 Suma" [General]
++ S1!C10 = 34 [General] "34"
++ S1!C11 = 39 [General] "39"
++ S1!C12 = 45 [General] "45"
++ S1!C13 = 48 [General] "48"
++ S1!C15 = 52 [General] "52"
++ S1!C16 = 55 [General] "55"
++ S1!C17 = 61 [General] "61"
++ S1!C18 = 63 [General] "63"
++ S1!C19 = 63 [General] "63"
++ S1!C7 = 31 [General] "31"
++ S1!C8 = 32 [General] "32"
++ S1!C9 = 33 [General] "33"
++ S1!D10 = "Lublin" [General]
++ S1!D11 = "lublin" [General]
++ S1!D12 = "Lublin" [General]
++ S1!D13 = "Kraków" [General]
++ S1!D15 = "lublin" [General]
++ S1!D16 = "Kraków" [General]
++ S1!D18 = "lublin" [General]
++ S1!D19 = "Kraków" [General]
++ S1!D7 = "Gdańsk" [General]
++ S1!D9 = "Kraków" [General]
++ S1!E10 = 4 [General] "4"
++ S1!E11 = 3 [General] "3"
++ S1!E13 = 4 [General] "4"
++ S1!E14 = =SUBTOTAL(9,E7:E13) -> 17 [General] "17"
++ S1!E15 = 1 [General] "1"
++ S1!E16 = 1 [General] "1"
++ S1!E18 = 5 [General] "5"
++ S1!E19 = 4 [General] "4"
++ S1!E20 = =SUBTOTAL(9,E15:E19) -> 15 [General] "15"
++ S1!E21 = =SUBTOTAL(9,E2:E19) -> 47 [General] "47"
++ S1!E6 = =SUBTOTAL(9,E2:E5) -> 15 [General] "15"
++ S1!E7 = 2 [General] "2"
++ S1!F12 = =TRIM(PROPER(D12)) -> "Lublin" [General]
++ S1!F13 = =TRIM(PROPER(D13)) -> "Kraków" [General]
++ S1!F15 = =TRIM(PROPER(D15)) -> "Lublin" [General]
++ S1!F16 = =TRIM(PROPER(D16)) -> "Kraków" [General]
++ S1!F18 = =TRIM(PROPER(D18)) -> "Lublin" [General]
++ S1!F19 = =TRIM(PROPER(D19)) -> "Kraków" [General]
++ S1!F7 = =TRIM(PROPER(D7)) -> "Gdańsk" [General]
++ S1!F9 = =TRIM(PROPER(D9)) -> "Kraków" [General]
++ S1!H1 = =TRANSPOSE(SORT(UNIQUE(F2:F19))) -> "Gdańsk" [General]
++ S1!H2 = =COUNTIFS($F$2:$F$19,H$1,$E$2:$E$19,$G2) -> 0 [General] "0"
++ S1!H3 = =COUNTIFS($F$2:$F$19,H$1,$E$2:$E$19,$G3) -> 1 [General] "1"
++ S1!H4 = =COUNTIFS($F$2:$F$19,H$1,$E$2:$E$19,$G4) -> 0 [General] "0"
++ S1!H5 = =LET(x,C2:C19,ROUND(STDEV.S(x)/AVERAGE(x),4)) -> 0.3399 [General] "0,3399"
++ S1!H7 = =AVERAGEIF(F2:F19,"Lublin",E2:E19) -> 3.25 [General] "3,25"
++ S1!I2 = =COUNTIFS($F$2:$F$19,I$1,$E$2:$E$19,$G2) -> 1 [General] "1"
++ S1!I3 = =COUNTIFS($F$2:$F$19,I$1,$E$2:$E$19,$G3) -> 0 [General] "0"
++ S1!I4 = =COUNTIFS($F$2:$F$19,I$1,$E$2:$E$19,$G4) -> 0 [General] "0"
++ S1!J2 = =COUNTIFS($F$2:$F$19,J$1,$E$2:$E$19,$G2) -> 1 [General] "1"
++ S1!J3 = =COUNTIFS($F$2:$F$19,J$1,$E$2:$E$19,$G3) -> 0 [General] "0"
++ S1!J4 = =COUNTIFS($F$2:$F$19,J$1,$E$2:$E$19,$G4) -> 1 [General] "1"
++ S1~row levels = 2:2,3:2,4:2,5:2,6:1,7:2,8:2,9:2,10:2,11:2,12:2,13:2,14:1,15:2,16:2,17:2,18:2,19:2,20:1

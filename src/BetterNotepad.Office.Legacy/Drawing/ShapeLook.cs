@@ -79,7 +79,7 @@ internal sealed class ShapeLook(Func<int, uint?> palette, Func<int, string?> pic
         if (!options.Flag(0x23F, 2, false) || options.Get(0x200) > 1) return "";
         double x = options.Get(0x205, 25400), y = options.Get(0x206, 25400);
         var angle = (Math.Atan2(y, x) * 180 / Math.PI + 360) % 360;
-        return $"<a:effectLst><a:outerShdw dist=\"{(long)Math.Sqrt(x * x + y * y)}\" dir=\"{(long)(angle * 60000)}\" algn=\"ctr\" rotWithShape=\"0\">{Color(options, 0x201, 0x808080, 0x204)}</a:outerShdw></a:effectLst>";
+        return $"<a:effectLst><a:outerShdw{(options.Get(0x21C) is > 0 and var soft ? $" blurRad=\"{soft}\"" : "")} dist=\"{(long)Math.Sqrt(x * x + y * y)}\" dir=\"{(long)(angle * 60000)}\" algn=\"ctr\" rotWithShape=\"0\">{Color(options, 0x201, 0x808080, 0x204)}</a:outerShdw></a:effectLst>";
     }
 
     /// <summary>The part of a picture that is shown.</summary>
@@ -89,11 +89,12 @@ internal sealed class ShapeLook(Func<int, uint?> palette, Func<int, string?> pic
         return $"<a:srcRect{Side("l", 0x102)}{Side("t", 0x100)}{Side("r", 0x103)}{Side("b", 0x101)}/>";
     }
 
-    public static string Geometry(int type, EscherOptions options)
+    /// <param name="width">The size, when it is known: some handles depend on it.</param>
+    public static string Geometry(int type, EscherOptions options, double width = 0, double height = 0)
     {
         if (type is 0 or 100 && Drawn(options) is { } own) return own;
         var preset = ShapeXml.Preset(type);
-        return $"<a:prstGeom prst=\"{preset}\">{ShapeXml.Adjust(preset, options)}</a:prstGeom>";
+        return $"<a:prstGeom prst=\"{preset}\">{OldHandles.Read(preset, options.Has(0x147) ? options.Get(0x147) : null, options.Has(0x148) ? options.Get(0x148) : null, width, height) ?? ShapeXml.Adjust(preset, options)}</a:prstGeom>";
     }
 
     /// <summary>A shape drawn by hand, or of a kind the old format does not know: its points and how they are joined. Null when that is too special.</summary>

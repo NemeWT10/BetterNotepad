@@ -1,0 +1,20 @@
+# Formulas that read another workbook which is not there: the values the file remembers go on being used.
+link Kursy A1=Waluta B1=Kurs A2=EUR B2=4.35 A3=USD B3=3.98 A4=CHF B4=4.61 B5=#N/A
+link Stawki A1=0.23 A2=0.08 B2=obniżona
+[Raport]
+A1 ¦ Kwota ¦ Waluta ¦ W złotych ¦ VAT ¦ Stawka
+A2 ¦ 100 ¦ EUR
+A3 ¦ 250 ¦ USD
+A4 ¦ 30 ¦ GBP
+A5 ¦ 1 ¦ CHF
+fill C2:C5 =IFERROR(A2*VLOOKUP(B2,[1]Kursy!$A$2:$B$4,2,FALSE),"brak kursu")
+fill D2:D5 =IF(ISNUMBER(C2),ROUND(C2*[1]Stawki!$A$1,2),0)
+A7 ¦ =SUM(C2:C5) ¦ =[1]Kursy!$B$2 ¦ =[1]Kursy!B3*A2 ¦ =SUM([1]Kursy!B2:B4) ¦ =MAX([1]Kursy!$B$2:$B$4)-MIN([1]Kursy!$B$2:$B$4)
+A8 ¦ =[1]Kursy!B5 ¦ =[1]Kursy!C9 ¦ =[1]Stawki!B2&"!" ¦ =INDEX([1]Kursy!$A$2:$A$4,MATCH(3.98,[1]Kursy!$B$2:$B$4,0)) ¦ =SUMPRODUCT(([1]Kursy!A2:A4="USD")*[1]Kursy!B2:B4)
+A9 ¦ =COUNTA([1]Kursy!A1:A4) ¦ =ISBLANK([1]Kursy!C9)
+--- another amount
+set ¦ Raport ¦ A2 ¦ n ¦ 200
+--- another currency
+set ¦ Raport ¦ B4 ¦ s ¦ USD
+--- rows put in
+insrows ¦ Raport ¦ 3 ¦ 1

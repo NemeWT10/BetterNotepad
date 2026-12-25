@@ -116,4 +116,27 @@ public sealed class FileTypesTests
         Assert.False(FileTypes.HasPreview(DocumentKind.Text));
         Assert.False(FileTypes.HasPreview(DocumentKind.Pdf));
     }
+
+    [Fact]
+    public void Moving_over_a_file_replaces_it_whole_or_not_at_all()
+    {
+        var dir = Directory.CreateTempSubdirectory("move-over-").FullName;
+        try
+        {
+            string from = Path.Combine(dir, "from"), to = Path.Combine(dir, "to");
+            File.WriteAllText(from, "one");
+            FileUtil.MoveOver(from, to); // nothing there yet
+            Assert.Equal(("one", false), (File.ReadAllText(to), File.Exists(from)));
+            File.WriteAllText(from, "two");
+            FileUtil.MoveOver(from, to);
+            Assert.Equal(("two", false), (File.ReadAllText(to), File.Exists(from)));
+            File.WriteAllText(from, "three");
+            using (File.Open(to, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.ThrowsAny<Exception>(() => FileUtil.MoveOver(from, to));
+            Assert.Equal(("two", "three"), (File.ReadAllText(to), File.ReadAllText(from)));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }

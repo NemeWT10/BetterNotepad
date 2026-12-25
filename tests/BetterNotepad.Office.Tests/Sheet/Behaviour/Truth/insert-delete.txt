@@ -1,0 +1,1134 @@
+> page	1
++ ~sheets = S1
+> quiet	1
+> in	A1	Nr
+> in	B1	Towar
+> in	C1	Ilość
+> in	D1	Cena
+> in	E1	Wartość
+> number	A2	1
+> in	B2	Śruba
+> number	C2	10
+> number	D2	2.5
+> f	E2	=C2*D2
+> number	A3	2
+> in	B3	Nakrętka
+> number	C3	20
+> number	D3	1.5
+> f	E3	=C3*D3
+> number	A4	3
+> in	B4	Podkładka
+> number	C4	30
+> number	D4	0.5
+> f	E4	=C4*D4
+> number	A5	4
+> in	B5	Wkręt
+> number	C5	40
+> number	D5	0.8
+> f	E5	=C5*D5
+> in	B6	Razem
+> f	C6	=SUM(C2:C5)
+> f	E6	=SUM(E2:E5)
+> quiet	0
++ S1!A1 = "Nr" [General]
++ S1!A2 = 1 [General] "1"
++ S1!A3 = 2 [General] "2"
++ S1!A4 = 3 [General] "3"
++ S1!A5 = 4 [General] "4"
++ S1!B1 = "Towar" [General]
++ S1!B2 = "Śruba" [General]
++ S1!B3 = "Nakrętka" [General]
++ S1!B4 = "Podkładka" [General]
++ S1!B5 = "Wkręt" [General]
++ S1!B6 = "Razem" [General]
++ S1!C1 = "Ilość" [General]
++ S1!C2 = 10 [General] "10"
++ S1!C3 = 20 [General] "20"
++ S1!C4 = 30 [General] "30"
++ S1!C5 = 40 [General] "40"
++ S1!C6 = =SUM(C2:C5) -> 100 [General] "100"
++ S1!D1 = "Cena" [General]
++ S1!D2 = 2.5 [General] "2,5"
++ S1!D3 = 1.5 [General] "1,5"
++ S1!D4 = 0.5 [General] "0,5"
++ S1!D5 = 0.8 [General] "0,8"
++ S1!E1 = "Wartość" [General]
++ S1!E2 = =C2*D2 -> 25 [General] "25"
++ S1!E3 = =C3*D3 -> 30 [General] "30"
++ S1!E4 = =C4*D4 -> 15 [General] "15"
++ S1!E5 = =C5*D5 -> 32 [General] "32"
++ S1!E6 = =SUM(E2:E5) -> 102 [General] "102"
+> bold	A1:E1	1
+> format	D2:E6	0.00
++ S1!D2 = 2.5 [0.00] "2,50"
++ S1!D3 = 1.5 [0.00] "1,50"
++ S1!D4 = 0.5 [0.00] "0,50"
++ S1!D5 = 0.8 [0.00] "0,80"
++ S1!E2 = =C2*D2 -> 25 [0.00] "25,00"
++ S1!E3 = =C3*D3 -> 30 [0.00] "30,00"
++ S1!E4 = =C4*D4 -> 15 [0.00] "15,00"
++ S1!E5 = =C5*D5 -> 32 [0.00] "32,00"
++ S1!E6 = =SUM(E2:E5) -> 102 [0.00] "102,00"
+> f	G1	=C3
++ S1!G1 = =C3 -> 20 [General] "20"
+> f	G2	=$C$3
++ S1!G2 = =$C$3 -> 20 [General] "20"
+> f	G3	=C$3
++ S1!G3 = =C$3 -> 20 [General] "20"
+> f	G4	=SUM(C3:C4)
++ S1!G4 = =SUM(C3:C4) -> 50 [General] "50"
+> f	G5	=SUM(C:C)
++ S1!G5 = =SUM(C:C) -> 200 [General] "200"
+> f	G6	=SUM(3:3)
++ S1!G6 = =SUM(3:3) -> 73.5 [General] "73,5"
+> f	G7	=AVERAGE(C2,C4)
++ S1!G7 = =AVERAGE(C2,C4) -> 20 [General] "20"
+> f	G8	=OFFSET(C2,1,0)
++ S1!G8 = =OFFSET(C2,1,0) -> 20 [General] "20"
+> f	G9	=INDIRECT("C3")
++ S1!G9 = =INDIRECT("C3") -> 20 [General] "20"
+> f	G10	=ROW(C3)
++ S1!G10 = =ROW(C3) -> 3 [General] "3"
+> f	G11	=C3:C4
++ S1!G11 = =C3:C4 -> 20 [General] "20"
++ S1!G12 = 30 [General] "30"
+> f	G14	=SUM(C2:C3 C3:C4)
++ S1!G14 = =SUM(C2:C3 C3:C4) -> 20 [General] "20"
+> name	Ceny	=S1!$D$2:$D$5
++ ~name Ceny = ='S1'!$D$2:$D$5
+> name	Jedna	=S1!$C$3
++ ~name Jedna = ='S1'!$C$3
+> f	H1	=SUM(Ceny)
++ S1!H1 = =SUM(Ceny) -> 5.3 [General] "5,3"
+> f	H2	=Jedna*2
++ S1!H2 = =Jedna*2 -> 40 [General] "40"
+> merge	A8:C8	0
++ S1~merged = A8:C8
+> in	A8	scalone
++ S1!A8 = "scalone" [General]
+> rule	C2:C5	1	5	=15		FFFF00	0
++ S1~rule 1 = C2:C5 type:1 stop:False Operator:5 Formula1:=15
+> rule	D2:D5	2	0	=$C2>15		00FF00	1
++ S1~rule 2 = D2:D5 type:2 stop:True Formula1:=$C2>15
+> check	C2:C5	1	1	1	100
++ S1~check C2 = 1/1 1 100
++ S1~check C3 = 1/1 1 100
++ S1~check C4 = 1/1 1 100
++ S1~check C5 = 1/1 1 100
+> check	D2:D5	3	1	=$H$1:$H$2
++ S1~check D2 = 3/1 =$H$1:$H$2
++ S1~check D3 = 3/1 =$H$1:$H$2
++ S1~check D4 = 3/1 =$H$1:$H$2
++ S1~check D5 = 3/1 =$H$1:$H$2
+> note	B3	uwaga
++ S1~note B3 = "uwaga"
+> link	B4	https://example.com/		
++ S1~link B4 = https://example.com/#
+> printarea	A1:E6
++ S1~print area = A1:E6
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$E$6
+> printtitles	$1:$1
++ S1~print titles = $1:$1
++ ~name 'S1'!Print_Titles = ='S1'!$1:$1
+> chart	B1:C5	51
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,'S1'!$B$2:$B$5,'S1'!$C$2:$C$5,1) at G2
+> addsheet	S2
++ ~sheets = S1|S2
+> f	A1	=S1!C3
++ S2!A1 = ='S1'!C3 -> 20 [General] "20"
+> f	A2	=SUM(S1!C2:C5)
++ S2!A2 = =SUM('S1'!C2:C5) -> 100 [General] "100"
+> f	A3	=S1!C3:C4
++ S2!A3 = ='S1'!C3:C4 -> 20 [General] "20"
++ S2!A4 = 30 [General] "30"
+> sheet	S1
+> insertrows	A3
+- S1!A3
+- S1!A8
+- S1!B3
+- S1!C3
+- S1!D3
+- S1!E3
+- S1!G14
+- S1!G3
+- S1~link B4
+- S1~note B3
++ S1!A4 = 2 [General] "2"
++ S1!A5 = 3 [General] "3"
++ S1!A6 = 4 [General] "4"
++ S1!A9 = "scalone" [General]
++ S1!B4 = "Nakrętka" [General]
++ S1!B5 = "Podkładka" [General]
++ S1!B6 = "Wkręt" [General]
++ S1!B7 = "Razem" [General]
++ S1!C4 = 20 [General] "20"
++ S1!C5 = 30 [General] "30"
++ S1!C6 = 40 [General] "40"
++ S1!C7 = =SUM(C2:C6) -> 100 [General] "100"
++ S1!D4 = 1.5 [0.00] "1,50"
++ S1!D5 = 0.5 [0.00] "0,50"
++ S1!D6 = 0.8 [0.00] "0,80"
++ S1!E4 = =C4*D4 -> 30 [0.00] "30,00"
++ S1!E5 = =C5*D5 -> 15 [0.00] "15,00"
++ S1!E6 = =C6*D6 -> 32 [0.00] "32,00"
++ S1!E7 = =SUM(E2:E6) -> 102 [0.00] "102,00"
++ S1!G1 = =C4 -> 20 [General] "20"
++ S1!G10 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!G11 = =ROW(C4) -> 4 [General] "4"
++ S1!G12 = =C4:C5 -> 20 [General] "20"
++ S1!G13 = 30 [General] "30"
++ S1!G15 = =SUM(C2:C4 C4:C5) -> 20 [General] "20"
++ S1!G2 = =$C$4 -> 20 [General] "20"
++ S1!G4 = =C$4 -> 20 [General] "20"
++ S1!G5 = =SUM(C4:C5) -> 50 [General] "50"
++ S1!G6 = =SUM(C:C) -> 200 [General] "200"
++ S1!G7 = =SUM(4:4) -> 73.5 [General] "73,5"
++ S1!G8 = =AVERAGE(C2,C5) -> 20 [General] "20"
++ S1!G9 = =OFFSET(C2,1,0) -> 0 [General] "0"
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,'S1'!$B$2:$B$6,'S1'!$C$2:$C$6,1) at G2
++ S1~check C6 = 1/1 1 100
++ S1~check D6 = 3/1 =$H$1:$H$2
++ S1~link B5 = https://example.com/#
++ S1~merged = A9:C9
++ S1~note B4 = "uwaga"
++ S1~print area = A1:E7
++ S1~rule 1 = C2:C6 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D2:D6 type:2 stop:True Formula1:=$C2>15
++ S2!A1 = ='S1'!C4 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!C2:C6) -> 100 [General] "100"
++ S2!A3 = ='S1'!C4:C5 -> 20 [General] "20"
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$E$7
++ ~name Ceny = ='S1'!$D$2:$D$6
++ ~name Jedna = ='S1'!$C$4
+> insertrows	A6:A7
+- S1!A6
+- S1!A9
+- S1!B6
+- S1!B7
+- S1!C6
+- S1!C7
+- S1!D6
+- S1!E6
+- S1!E7
+- S1!G6
+- S1!G7
++ S1!A11 = "scalone" [General]
++ S1!A8 = 4 [General] "4"
++ S1!B8 = "Wkręt" [General]
++ S1!B9 = "Razem" [General]
++ S1!C8 = 40 [General] "40"
++ S1!C9 = =SUM(C2:C8) -> 100 [General] "100"
++ S1!D8 = 0.8 [0.00] "0,80"
++ S1!E8 = =C8*D8 -> 32 [0.00] "32,00"
++ S1!E9 = =SUM(E2:E8) -> 102 [0.00] "102,00"
++ S1!G10 = =AVERAGE(C2,C5) -> 20 [General] "20"
++ S1!G11 = =OFFSET(C2,1,0) -> 0 [General] "0"
++ S1!G12 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!G13 = =ROW(C4) -> 4 [General] "4"
++ S1!G14 = =C4:C5 -> 20 [General] "20"
++ S1!G15 = 30 [General] "30"
++ S1!G17 = =SUM(C2:C4 C4:C5) -> 20 [General] "20"
++ S1!G8 = =SUM(C:C) -> 200 [General] "200"
++ S1!G9 = =SUM(4:4) -> 73.5 [General] "73,5"
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,'S1'!$B$2:$B$8,'S1'!$C$2:$C$8,1) at G2
++ S1~check C7 = 1/1 1 100
++ S1~check C8 = 1/1 1 100
++ S1~check D7 = 3/1 =$H$1:$H$2
++ S1~check D8 = 3/1 =$H$1:$H$2
++ S1~merged = A11:C11
++ S1~print area = A1:E9
++ S1~rule 1 = C2:C8 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D2:D8 type:2 stop:True Formula1:=$C2>15
++ S2!A2 = =SUM('S1'!C2:C8) -> 100 [General] "100"
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$E$9
++ ~name Ceny = ='S1'!$D$2:$D$8
+> insertrows	A1
+- S1!A1
+- S1!A11
+- S1!A4
+- S1!A8
+- S1!B1
+- S1!B4
+- S1!B8
+- S1!C1
+- S1!C4
+- S1!C8
+- S1!D1
+- S1!D4
+- S1!D8
+- S1!E1
+- S1!E4
+- S1!E8
+- S1!G1
+- S1!G17
+- S1!G4
+- S1!G8
+- S1!H1
+- S1~check C2
+- S1~check D2
+- S1~link B5
+- S1~note B4
++ S1!A12 = "scalone" [General]
++ S1!A2 = "Nr" [General]
++ S1!A3 = 1 [General] "1"
++ S1!A5 = 2 [General] "2"
++ S1!A6 = 3 [General] "3"
++ S1!A9 = 4 [General] "4"
++ S1!B10 = "Razem" [General]
++ S1!B2 = "Towar" [General]
++ S1!B3 = "Śruba" [General]
++ S1!B5 = "Nakrętka" [General]
++ S1!B6 = "Podkładka" [General]
++ S1!B9 = "Wkręt" [General]
++ S1!C10 = =SUM(C3:C9) -> 100 [General] "100"
++ S1!C2 = "Ilość" [General]
++ S1!C3 = 10 [General] "10"
++ S1!C5 = 20 [General] "20"
++ S1!C6 = 30 [General] "30"
++ S1!C9 = 40 [General] "40"
++ S1!D2 = "Cena" [General]
++ S1!D3 = 2.5 [0.00] "2,50"
++ S1!D5 = 1.5 [0.00] "1,50"
++ S1!D6 = 0.5 [0.00] "0,50"
++ S1!D9 = 0.8 [0.00] "0,80"
++ S1!E10 = =SUM(E3:E9) -> 102 [0.00] "102,00"
++ S1!E2 = "Wartość" [General]
++ S1!E3 = =C3*D3 -> 25 [0.00] "25,00"
++ S1!E5 = =C5*D5 -> 30 [0.00] "30,00"
++ S1!E6 = =C6*D6 -> 15 [0.00] "15,00"
++ S1!E9 = =C9*D9 -> 32 [0.00] "32,00"
++ S1!G10 = =SUM(5:5) -> 73.5 [General] "73,5"
++ S1!G11 = =AVERAGE(C3,C6) -> 20 [General] "20"
++ S1!G12 = =OFFSET(C3,1,0) -> 0 [General] "0"
++ S1!G13 = =INDIRECT("C3") -> 10 [General] "10"
++ S1!G14 = =ROW(C5) -> 5 [General] "5"
++ S1!G15 = =C5:C6 -> 20 [General] "20"
++ S1!G16 = 30 [General] "30"
++ S1!G18 = =SUM(C3:C5 C5:C6) -> 20 [General] "20"
++ S1!G2 = =C5 -> 20 [General] "20"
++ S1!G3 = =$C$5 -> 20 [General] "20"
++ S1!G5 = =C$5 -> 20 [General] "20"
++ S1!G6 = =SUM(C5:C6) -> 50 [General] "50"
++ S1!G9 = =SUM(C:C) -> 200 [General] "200"
++ S1!H2 = =SUM(Ceny) -> 5.3 [General] "5,3"
++ S1!H3 = =Jedna*2 -> 40 [General] "40"
++ S1~chart 1 series 1 = =SERIES('S1'!$C$2,'S1'!$B$3:$B$9,'S1'!$C$3:$C$9,1) at G3
++ S1~check C9 = 1/1 1 100
++ S1~check D3 = 3/1 =$H$2:$H$3
++ S1~check D4 = 3/1 =$H$2:$H$3
++ S1~check D5 = 3/1 =$H$2:$H$3
++ S1~check D6 = 3/1 =$H$2:$H$3
++ S1~check D7 = 3/1 =$H$2:$H$3
++ S1~check D8 = 3/1 =$H$2:$H$3
++ S1~check D9 = 3/1 =$H$2:$H$3
++ S1~link B6 = https://example.com/#
++ S1~merged = A12:C12
++ S1~note B5 = "uwaga"
++ S1~print area = A2:E10
++ S1~print titles = $2:$2
++ S1~rule 1 = C3:C9 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D3:D9 type:2 stop:True Formula1:=$C3>15
++ S2!A1 = ='S1'!C5 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!C3:C9) -> 100 [General] "100"
++ S2!A3 = ='S1'!C5:C6 -> 20 [General] "20"
++ ~name 'S1'!Print_Area = ='S1'!$A$2:$E$10
++ ~name 'S1'!Print_Titles = ='S1'!$2:$2
++ ~name Ceny = ='S1'!$D$3:$D$9
++ ~name Jedna = ='S1'!$C$5
+> insertcolumns	C1
+- S1!C10
+- S1!C2
+- S1!C3
+- S1!C5
+- S1!C6
+- S1!C9
+- S1!E10
+- S1!G10
+- S1!G11
+- S1!G12
+- S1!G13
+- S1!G14
+- S1!G15
+- S1!G16
+- S1!G18
+- S1!G2
+- S1!G3
+- S1!G5
+- S1!G6
+- S1!G9
+- S1~check C3
+- S1~check C4
+- S1~check C5
+- S1~check C6
+- S1~check C7
+- S1~check C8
+- S1~check C9
++ S1!D10 = =SUM(D3:D9) -> 100 [General] "100"
++ S1!D2 = "Ilość" [General]
++ S1!D3 = 10 [General] "10"
++ S1!D5 = 20 [General] "20"
++ S1!D6 = 30 [General] "30"
++ S1!D9 = 40 [General] "40"
++ S1!E2 = "Cena" [General]
++ S1!E3 = 2.5 [0.00] "2,50"
++ S1!E5 = 1.5 [0.00] "1,50"
++ S1!E6 = 0.5 [0.00] "0,50"
++ S1!E9 = 0.8 [0.00] "0,80"
++ S1!F10 = =SUM(F3:F9) -> 102 [0.00] "102,00"
++ S1!F2 = "Wartość" [General]
++ S1!F3 = =D3*E3 -> 25 [0.00] "25,00"
++ S1!F5 = =D5*E5 -> 30 [0.00] "30,00"
++ S1!F6 = =D6*E6 -> 15 [0.00] "15,00"
++ S1!F9 = =D9*E9 -> 32 [0.00] "32,00"
++ S1!H10 = =SUM(5:5) -> 73.5 [General] "73,5"
++ S1!H11 = =AVERAGE(D3,D6) -> 20 [General] "20"
++ S1!H12 = =OFFSET(D3,1,0) -> 0 [General] "0"
++ S1!H13 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!H14 = =ROW(D5) -> 5 [General] "5"
++ S1!H15 = =D5:D6 -> 20 [General] "20"
++ S1!H16 = 30 [General] "30"
++ S1!H18 = =SUM(D3:D5 D5:D6) -> 20 [General] "20"
++ S1!H2 = =D5 -> 20 [General] "20"
++ S1!H3 = =$D$5 -> 20 [General] "20"
++ S1!H5 = =D$5 -> 20 [General] "20"
++ S1!H6 = =SUM(D5:D6) -> 50 [General] "50"
++ S1!H9 = =SUM(D:D) -> 200 [General] "200"
++ S1!I2 = =SUM(Ceny) -> 5.3 [General] "5,3"
++ S1!I3 = =Jedna*2 -> 40 [General] "40"
++ S1~chart 1 series 1 = =SERIES('S1'!$D$2,'S1'!$B$3:$B$9,'S1'!$D$3:$D$9,1) at H3
++ S1~check D3 = 1/1 1 100
++ S1~check D4 = 1/1 1 100
++ S1~check D5 = 1/1 1 100
++ S1~check D6 = 1/1 1 100
++ S1~check D7 = 1/1 1 100
++ S1~check D8 = 1/1 1 100
++ S1~check D9 = 1/1 1 100
++ S1~check E3 = 3/1 =$I$2:$I$3
++ S1~check E4 = 3/1 =$I$2:$I$3
++ S1~check E5 = 3/1 =$I$2:$I$3
++ S1~check E6 = 3/1 =$I$2:$I$3
++ S1~check E7 = 3/1 =$I$2:$I$3
++ S1~check E8 = 3/1 =$I$2:$I$3
++ S1~check E9 = 3/1 =$I$2:$I$3
++ S1~merged = A12:D12
++ S1~print area = A2:F10
++ S1~rule 1 = D3:D9 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = E3:E9 type:2 stop:True Formula1:=$D3>15
++ S2!A1 = ='S1'!D5 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!D3:D9) -> 100 [General] "100"
++ S2!A3 = ='S1'!D5:D6 -> 20 [General] "20"
++ ~name 'S1'!Print_Area = ='S1'!$A$2:$F$10
++ ~name Ceny = ='S1'!$E$3:$E$9
++ ~name Jedna = ='S1'!$D$5
+> insertcolumns	A1:B1
+- S1!A12
+- S1!A2
+- S1!A3
+- S1!A5
+- S1!A6
+- S1!A9
+- S1!B10
+- S1!B2
+- S1!B3
+- S1!B5
+- S1!B6
+- S1!B9
+- S1!E2
+- S1!E3
+- S1!E5
+- S1!E6
+- S1!E9
+- S1!H11
+- S1!H12
+- S1!H13
+- S1!H14
+- S1!H15
+- S1!H16
+- S1!H18
+- S1!I2
+- S1!I3
+- S1~check D3
+- S1~check D4
+- S1~check D5
+- S1~check D6
+- S1~check D7
+- S1~check D8
+- S1~check D9
+- S1~check E3
+- S1~check E4
+- S1~check E5
+- S1~check E6
+- S1~check E7
+- S1~check E8
+- S1~check E9
+- S1~link B6
+- S1~note B5
++ S1!C12 = "scalone" [General]
++ S1!C2 = "Nr" [General]
++ S1!C3 = 1 [General] "1"
++ S1!C5 = 2 [General] "2"
++ S1!C6 = 3 [General] "3"
++ S1!C9 = 4 [General] "4"
++ S1!D10 = "Razem" [General]
++ S1!D2 = "Towar" [General]
++ S1!D3 = "Śruba" [General]
++ S1!D5 = "Nakrętka" [General]
++ S1!D6 = "Podkładka" [General]
++ S1!D9 = "Wkręt" [General]
++ S1!F10 = =SUM(F3:F9) -> 100 [General] "100"
++ S1!F2 = "Ilość" [General]
++ S1!F3 = 10 [General] "10"
++ S1!F5 = 20 [General] "20"
++ S1!F6 = 30 [General] "30"
++ S1!F9 = 40 [General] "40"
++ S1!G2 = "Cena" [General]
++ S1!G3 = 2.5 [0.00] "2,50"
++ S1!G5 = 1.5 [0.00] "1,50"
++ S1!G6 = 0.5 [0.00] "0,50"
++ S1!G9 = 0.8 [0.00] "0,80"
++ S1!H10 = =SUM(H3:H9) -> 102 [0.00] "102,00"
++ S1!H2 = "Wartość" [General]
++ S1!H3 = =F3*G3 -> 25 [0.00] "25,00"
++ S1!H5 = =F5*G5 -> 30 [0.00] "30,00"
++ S1!H6 = =F6*G6 -> 15 [0.00] "15,00"
++ S1!H9 = =F9*G9 -> 32 [0.00] "32,00"
++ S1!J10 = =SUM(5:5) -> 73.5 [General] "73,5"
++ S1!J11 = =AVERAGE(F3,F6) -> 20 [General] "20"
++ S1!J12 = =OFFSET(F3,1,0) -> 0 [General] "0"
++ S1!J13 = =INDIRECT("C3") -> 1 [General] "1"
++ S1!J14 = =ROW(F5) -> 5 [General] "5"
++ S1!J15 = =F5:F6 -> 20 [General] "20"
++ S1!J16 = 30 [General] "30"
++ S1!J18 = =SUM(F3:F5 F5:F6) -> 20 [General] "20"
++ S1!J2 = =F5 -> 20 [General] "20"
++ S1!J3 = =$F$5 -> 20 [General] "20"
++ S1!J5 = =F$5 -> 20 [General] "20"
++ S1!J6 = =SUM(F5:F6) -> 50 [General] "50"
++ S1!J9 = =SUM(F:F) -> 200 [General] "200"
++ S1!K2 = =SUM(Ceny) -> 5.3 [General] "5,3"
++ S1!K3 = =Jedna*2 -> 40 [General] "40"
++ S1~chart 1 series 1 = =SERIES('S1'!$F$2,'S1'!$D$3:$D$9,'S1'!$F$3:$F$9,1) at J3
++ S1~check F3 = 1/1 1 100
++ S1~check F4 = 1/1 1 100
++ S1~check F5 = 1/1 1 100
++ S1~check F6 = 1/1 1 100
++ S1~check F7 = 1/1 1 100
++ S1~check F8 = 1/1 1 100
++ S1~check F9 = 1/1 1 100
++ S1~check G3 = 3/1 =$K$2:$K$3
++ S1~check G4 = 3/1 =$K$2:$K$3
++ S1~check G5 = 3/1 =$K$2:$K$3
++ S1~check G6 = 3/1 =$K$2:$K$3
++ S1~check G7 = 3/1 =$K$2:$K$3
++ S1~check G8 = 3/1 =$K$2:$K$3
++ S1~check G9 = 3/1 =$K$2:$K$3
++ S1~link D6 = https://example.com/#
++ S1~merged = C12:F12
++ S1~note D5 = "uwaga"
++ S1~print area = C2:H10
++ S1~rule 1 = F3:F9 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = G3:G9 type:2 stop:True Formula1:=$F3>15
++ S2!A1 = ='S1'!F5 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!F3:F9) -> 100 [General] "100"
++ S2!A3 = ='S1'!F5:F6 -> 20 [General] "20"
++ ~name 'S1'!Print_Area = ='S1'!$C$2:$H$10
++ ~name Ceny = ='S1'!$G$3:$G$9
++ ~name Jedna = ='S1'!$F$5
+> insert	D4:D5	down
+- S1!D10
+- S1!D5
+- S1!D6
+- S1!D9
+- S1~link D6
+- S1~merged
+- S1~note D5
++ S1!D11 = "Wkręt" [General]
++ S1!D12 = "Razem" [General]
++ S1!D7 = "Nakrętka" [General]
++ S1!D8 = "Podkładka" [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$F$2,'S1'!$D$3:$D$11,'S1'!$F$3:$F$9,1) at J3
++ S1~link D8 = https://example.com/#
++ S1~note D7 = "uwaga"
+> insert	F3:F4	right
+- S1!F3
+- S1!J3
+- S1~check F3
+- S1~check F4
++ S1!F10 = =SUM(F3:F9) -> 90 [General] "90"
++ S1!G3 = 10 [General] "10"
++ S1!H10 = =SUM(H3:H9) -> 79.5 [0.00] "79,50"
++ S1!H3 = 2.5 [0.00] "2,50"
++ S1!I3 = =G3*H3 -> 25 [0.00] "25,00"
++ S1!J11 = =AVERAGE(G3,F6) -> 20 [General] "20"
++ S1!J12 = =OFFSET(G3,1,0) -> 0 [General] "0"
++ S1!J9 = =SUM(F:F) -> 180 [General] "180"
++ S1!K2 = =SUM(Ceny) -> 12.8 [General] "12,8"
++ S1!K3 = =$F$5 -> 20 [General] "20"
++ S1!L3 = =Jedna*2 -> 40 [General] "40"
++ S1~check G3 = 1/1 1 100
++ S1~check G4 = 1/1 1 100
++ S1~check H3 = 3/1 =$K$2:$K$3
++ S1~check H4 = 3/1 =$K$2:$K$3
++ S1~rule 1 = F5:F9,G3:G4 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = G5:G9 type:2 stop:True Formula1:=$F5>15
++ S1~rule 3 = H3:H4 type:2 stop:True Formula1:=$G3>15
++ S2!A2 = =SUM('S1'!F3:F9) -> 90 [General] "90"
+> insert	E1:F2	down
+- S1!F10
+- S1!F2
+- S1!F5
+- S1!F6
+- S1!F9
+- S1~check F5
+- S1~check F6
++ S1!F11 = 40 [General] "40"
++ S1!F12 = =SUM(F5:F11) -> 90 [General] "90"
++ S1!F4 = "Ilość" [General]
++ S1!F7 = 20 [General] "20"
++ S1!F8 = 30 [General] "30"
++ S1!H5 = =F7*G5 -> 30 [0.00] "30,00"
++ S1!H6 = =F8*G6 -> 15 [0.00] "15,00"
++ S1!H9 = =F11*G9 -> 32 [0.00] "32,00"
++ S1!J10 = =SUM(5:5) -> 53.5 [General] "53,5"
++ S1!J11 = =AVERAGE(G3,F8) -> 20 [General] "20"
++ S1!J14 = =ROW(F7) -> 7 [General] "7"
++ S1!J15 = =F7:F8 -> 20 [General] "20"
++ S1!J18 = =SUM(F5:F7 F7:F8) -> 20 [General] "20"
++ S1!J2 = =F7 -> 20 [General] "20"
++ S1!J5 = =F$7 -> 20 [General] "20"
++ S1!J6 = =SUM(F7:F8) -> 50 [General] "50"
++ S1!K3 = =$F$7 -> 20 [General] "20"
++ S1~chart 1 series 1 = =SERIES('S1'!$F$4,'S1'!$D$3:$D$11,'S1'!$F$5:$F$11,1) at J3
++ S1~check F10 = 1/1 1 100
++ S1~check F11 = 1/1 1 100
++ S1~rule 1 = F7:F11,G3:G4 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = G5:G9 type:2 stop:True Formula1:=$F7>15
++ S2!A1 = ='S1'!F7 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!F5:F11) -> 90 [General] "90"
++ S2!A3 = ='S1'!F7:F8 -> 20 [General] "20"
++ ~name Jedna = ='S1'!$F$7
+> delete	E1:F2	up
+- S1!F11
+- S1!F12
+- S1!F4
+- S1!F7
+- S1!F8
+- S1~check F10
+- S1~check F11
++ S1!F10 = =SUM(F3:F9) -> 90 [General] "90"
++ S1!F2 = "Ilość" [General]
++ S1!F5 = 20 [General] "20"
++ S1!F6 = 30 [General] "30"
++ S1!F9 = 40 [General] "40"
++ S1!H5 = =F5*G5 -> 30 [0.00] "30,00"
++ S1!H6 = =F6*G6 -> 15 [0.00] "15,00"
++ S1!H9 = =F9*G9 -> 32 [0.00] "32,00"
++ S1!J10 = =SUM(5:5) -> 73.5 [General] "73,5"
++ S1!J11 = =AVERAGE(G3,F6) -> 20 [General] "20"
++ S1!J14 = =ROW(F5) -> 5 [General] "5"
++ S1!J15 = =F5:F6 -> 20 [General] "20"
++ S1!J18 = =SUM(F3:F5 F5:F6) -> 20 [General] "20"
++ S1!J2 = =F5 -> 20 [General] "20"
++ S1!J5 = =F$5 -> 20 [General] "20"
++ S1!J6 = =SUM(F5:F6) -> 50 [General] "50"
++ S1!K3 = =$F$5 -> 20 [General] "20"
++ S1~chart 1 series 1 = =SERIES('S1'!$F$2,'S1'!$D$3:$D$11,'S1'!$F$3:$F$9,1) at J3
++ S1~check F5 = 1/1 1 100
++ S1~check F6 = 1/1 1 100
++ S1~rule 1 = F5:F9,G3:G4 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = G5:G9 type:2 stop:True Formula1:=$F5>15
++ S2!A1 = ='S1'!F5 -> 20 [General] "20"
++ S2!A2 = =SUM('S1'!F3:F9) -> 90 [General] "90"
++ S2!A3 = ='S1'!F5:F6 -> 20 [General] "20"
++ ~name Jedna = ='S1'!$F$5
+> delete	F3:F4	left
+- S1!I3
+- S1!L3
+- S1~check H3
+- S1~check H4
++ S1!F10 = =SUM(F5:F9) -> 90 [General] "90"
++ S1!F3 = 10 [General] "10"
++ S1!G3 = 2.5 [0.00] "2,50"
++ S1!H10 = =SUM(H3:H9) -> 102 [0.00] "102,00"
++ S1!H3 = =F3*G3 -> 25 [0.00] "25,00"
++ S1!J11 = =AVERAGE(F3,F6) -> 20 [General] "20"
++ S1!J12 = =OFFSET(F3,1,0) -> 0 [General] "0"
++ S1!J18 = =SUM(F5:F5 F5:F6) -> 20 [General] "20"
++ S1!J3 = =$F$5 -> 20 [General] "20"
++ S1!J9 = =SUM(F:F) -> 190 [General] "190"
++ S1!K2 = =SUM(Ceny) -> 5.3 [General] "5,3"
++ S1!K3 = =Jedna*2 -> 40 [General] "40"
++ S1~chart 1 series 1 = =SERIES('S1'!$F$2,'S1'!$D$3:$D$11,'S1'!$F$5:$F$9,1) at J3
++ S1~check F3 = 1/1 1 100
++ S1~check F4 = 1/1 1 100
++ S1~check G3 = 3/1 =$K$2:$K$3
++ S1~check G4 = 3/1 =$K$2:$K$3
++ S1~rule 1 = F3:F9 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 3 = G3:G4 type:2 stop:True Formula1:=$F3>15
++ S2!A2 = =SUM('S1'!F5:F9) -> 90 [General] "90"
+> deleterows	A5
+- S1!C12
+- S1!C6
+- S1!C9
+- S1!D12
+- S1!D8
+- S1!F10
+- S1!F6
+- S1!G6
+- S1!G9
+- S1!H10
+- S1!H6
+- S1!J15
+- S1!J16
+- S1!J18
+- S1!J6
+- S1~check F9
+- S1~check G9
+- S1~link D8
+- S1~note D7
+- S2!A4
++ S1!C11 = "scalone" [General]
++ S1!C5 = 3 [General] "3"
++ S1!C8 = 4 [General] "4"
++ S1!D10 = "Wkręt" [General]
++ S1!D11 = "Razem" [General]
++ S1!D6 = "Nakrętka" [General]
++ S1!D7 = "Podkładka" [General]
++ S1!F5 = 30 [General] "30"
++ S1!F8 = 40 [General] "40"
++ S1!F9 = =SUM(F5:F8) -> 70 [General] "70"
++ S1!G5 = 0.5 [0.00] "0,50"
++ S1!G8 = 0.8 [0.00] "0,80"
++ S1!H5 = =F5*G5 -> 15 [0.00] "15,00"
++ S1!H8 = =F8*G8 -> 32 [0.00] "32,00"
++ S1!H9 = =SUM(H3:H8) -> 72 [0.00] "72,00"
++ S1!J10 = =AVERAGE(F3,F5) -> 20 [General] "20"
++ S1!J11 = =OFFSET(F3,1,0) -> 0 [General] "0"
++ S1!J12 = =INDIRECT("C3") -> 1 [General] "1"
++ S1!J13 = =ROW(#REF!) -> #REF! [General]
++ S1!J14 = =F5:F5 -> 30 [General] "30"
++ S1!J17 = =SUM(#REF! F5:F5) -> #REF! [General]
++ S1!J2 = =#REF! -> #REF! [General]
++ S1!J3 = =#REF! -> #REF! [General]
++ S1!J5 = =SUM(F5:F5) -> 30 [General] "30"
++ S1!J8 = =SUM(F:F) -> 150 [General] "150"
++ S1!J9 = =SUM(#REF!) -> #REF! [General]
++ S1!K2 = =SUM(Ceny) -> 3.8 [General] "3,8"
++ S1!K3 = =Jedna*2 -> #REF! [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$F$2,'S1'!$D$3:$D$10,'S1'!$F$5:$F$8,1) at J3
++ S1~link D7 = https://example.com/#
++ S1~note D6 = "uwaga"
++ S1~print area = C2:H9
++ S1~rule 1 = F3:F8 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = G5:G8 type:2 stop:True Formula1:=$F5>15
++ S2!A1 = ='S1'!#REF! -> #REF! [General]
++ S2!A2 = =SUM('S1'!F5:F8) -> 70 [General] "70"
++ S2!A3 = ='S1'!F5:F5 -> 30 [General] "30"
++ ~name 'S1'!Print_Area = ='S1'!$C$2:$H$9
++ ~name Ceny = ='S1'!$G$3:$G$8
++ ~name Jedna = ='S1'!#REF!
+> deletecolumns	D1
+- S1!D10
+- S1!D11
+- S1!D2
+- S1!D3
+- S1!D6
+- S1!D7
+- S1!F9
+- S1!H2
+- S1!H3
+- S1!H5
+- S1!H8
+- S1!H9
+- S1!J10
+- S1!J11
+- S1!J12
+- S1!J13
+- S1!J14
+- S1!J17
+- S1!J5
+- S1!J8
+- S1!J9
+- S1!K2
+- S1!K3
+- S1~check G3
+- S1~check G4
+- S1~check G5
+- S1~check G6
+- S1~check G7
+- S1~check G8
+- S1~link D7
+- S1~note D6
++ S1!E2 = "Ilość" [General]
++ S1!E3 = 10 [General] "10"
++ S1!E5 = 30 [General] "30"
++ S1!E8 = 40 [General] "40"
++ S1!E9 = =SUM(E5:E8) -> 70 [General] "70"
++ S1!F2 = "Cena" [General]
++ S1!F3 = 2.5 [0.00] "2,50"
++ S1!F5 = 0.5 [0.00] "0,50"
++ S1!F8 = 0.8 [0.00] "0,80"
++ S1!G2 = "Wartość" [General]
++ S1!G3 = =E3*F3 -> 25 [0.00] "25,00"
++ S1!G5 = =E5*F5 -> 15 [0.00] "15,00"
++ S1!G8 = =E8*F8 -> 32 [0.00] "32,00"
++ S1!G9 = =SUM(G3:G8) -> 72 [0.00] "72,00"
++ S1!I10 = =AVERAGE(E3,E5) -> 20 [General] "20"
++ S1!I11 = =OFFSET(E3,1,0) -> 0 [General] "0"
++ S1!I12 = =INDIRECT("C3") -> 1 [General] "1"
++ S1!I13 = =ROW(#REF!) -> #REF! [General]
++ S1!I14 = =E5:E5 -> 30 [General] "30"
++ S1!I17 = =SUM(#REF! E5:E5) -> #REF! [General]
++ S1!I2 = =#REF! -> #REF! [General]
++ S1!I3 = =#REF! -> #REF! [General]
++ S1!I5 = =SUM(E5:E5) -> 30 [General] "30"
++ S1!I8 = =SUM(E:E) -> 150 [General] "150"
++ S1!I9 = =SUM(#REF!) -> #REF! [General]
++ S1!J2 = =SUM(Ceny) -> 3.8 [General] "3,8"
++ S1!J3 = =Jedna*2 -> #REF! [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$E$2,,'S1'!$E$5:$E$8,1) at I3
++ S1~check E3 = 1/1 1 100
++ S1~check E4 = 1/1 1 100
++ S1~check E5 = 1/1 1 100
++ S1~check E6 = 1/1 1 100
++ S1~check E7 = 1/1 1 100
++ S1~check E8 = 1/1 1 100
++ S1~check F3 = 3/1 =$J$2:$J$3
++ S1~check F4 = 3/1 =$J$2:$J$3
++ S1~check F5 = 3/1 =$J$2:$J$3
++ S1~check F6 = 3/1 =$J$2:$J$3
++ S1~check F7 = 3/1 =$J$2:$J$3
++ S1~check F8 = 3/1 =$J$2:$J$3
++ S1~print area = C2:G9
++ S1~rule 1 = E3:E8 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = F5:F8 type:2 stop:True Formula1:=$E5>15
++ S1~rule 3 = F3:F4 type:2 stop:True Formula1:=$E3>15
++ S2!A2 = =SUM('S1'!E5:E8) -> 70 [General] "70"
++ S2!A3 = ='S1'!E5:E5 -> 30 [General] "30"
++ ~name 'S1'!Print_Area = ='S1'!$C$2:$G$9
++ ~name Ceny = ='S1'!$F$3:$F$8
+> deletecolumns	A1:B1
+- S1!C11
+- S1!F2
+- S1!F3
+- S1!F5
+- S1!F8
+- S1!I10
+- S1!I11
+- S1!I12
+- S1!I13
+- S1!I14
+- S1!I17
+- S1!I2
+- S1!I3
+- S1!I5
+- S1!I8
+- S1!I9
+- S1!J2
+- S1!J3
+- S1~check E3
+- S1~check E4
+- S1~check E5
+- S1~check E6
+- S1~check E7
+- S1~check E8
+- S1~check F3
+- S1~check F4
+- S1~check F5
+- S1~check F6
+- S1~check F7
+- S1~check F8
++ S1!A11 = "scalone" [General]
++ S1!A2 = "Nr" [General]
++ S1!A3 = 1 [General] "1"
++ S1!A5 = 3 [General] "3"
++ S1!A8 = 4 [General] "4"
++ S1!C2 = "Ilość" [General]
++ S1!C3 = 10 [General] "10"
++ S1!C5 = 30 [General] "30"
++ S1!C8 = 40 [General] "40"
++ S1!C9 = =SUM(C5:C8) -> 70 [General] "70"
++ S1!D2 = "Cena" [General]
++ S1!D3 = 2.5 [0.00] "2,50"
++ S1!D5 = 0.5 [0.00] "0,50"
++ S1!D8 = 0.8 [0.00] "0,80"
++ S1!E2 = "Wartość" [General]
++ S1!E3 = =C3*D3 -> 25 [0.00] "25,00"
++ S1!E5 = =C5*D5 -> 15 [0.00] "15,00"
++ S1!E8 = =C8*D8 -> 32 [0.00] "32,00"
++ S1!E9 = =SUM(E3:E8) -> 72 [0.00] "72,00"
++ S1!G10 = =AVERAGE(C3,C5) -> 20 [General] "20"
++ S1!G11 = =OFFSET(C3,1,0) -> 0 [General] "0"
++ S1!G12 = =INDIRECT("C3") -> 10 [General] "10"
++ S1!G13 = =ROW(#REF!) -> #REF! [General]
++ S1!G14 = =C5:C5 -> 30 [General] "30"
++ S1!G17 = =SUM(#REF! C5:C5) -> #REF! [General]
++ S1!G2 = =#REF! -> #REF! [General]
++ S1!G3 = =#REF! -> #REF! [General]
++ S1!G5 = =SUM(C5:C5) -> 30 [General] "30"
++ S1!G8 = =SUM(C:C) -> 150 [General] "150"
++ S1!G9 = =SUM(#REF!) -> #REF! [General]
++ S1!H2 = =SUM(Ceny) -> 3.8 [General] "3,8"
++ S1!H3 = =Jedna*2 -> #REF! [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$C$2,,'S1'!$C$5:$C$8,1) at G3
++ S1~check C3 = 1/1 1 100
++ S1~check C4 = 1/1 1 100
++ S1~check C5 = 1/1 1 100
++ S1~check C6 = 1/1 1 100
++ S1~check C7 = 1/1 1 100
++ S1~check C8 = 1/1 1 100
++ S1~check D3 = 3/1 =$H$2:$H$3
++ S1~check D4 = 3/1 =$H$2:$H$3
++ S1~check D5 = 3/1 =$H$2:$H$3
++ S1~check D6 = 3/1 =$H$2:$H$3
++ S1~check D7 = 3/1 =$H$2:$H$3
++ S1~check D8 = 3/1 =$H$2:$H$3
++ S1~print area = A2:E9
++ S1~rule 1 = C3:C8 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D5:D8 type:2 stop:True Formula1:=$C5>15
++ S1~rule 3 = D3:D4 type:2 stop:True Formula1:=$C3>15
++ S2!A2 = =SUM('S1'!C5:C8) -> 70 [General] "70"
++ S2!A3 = ='S1'!C5:C5 -> 30 [General] "30"
++ ~name 'S1'!Print_Area = ='S1'!$A$2:$E$9
++ ~name Ceny = ='S1'!$D$3:$D$8
+> deleterows	A1
+- S1!A11
+- S1!A3
+- S1!A5
+- S1!A8
+- S1!C3
+- S1!C5
+- S1!C9
+- S1!D3
+- S1!D5
+- S1!D8
+- S1!E3
+- S1!E5
+- S1!E9
+- S1!G14
+- S1!G17
+- S1!G3
+- S1!G5
+- S1!H3
+- S1~check C8
+- S1~check D8
++ S1!A1 = "Nr" [General]
++ S1!A10 = "scalone" [General]
++ S1!A2 = 1 [General] "1"
++ S1!A4 = 3 [General] "3"
++ S1!A7 = 4 [General] "4"
++ S1!C1 = "Ilość" [General]
++ S1!C2 = 10 [General] "10"
++ S1!C4 = 30 [General] "30"
++ S1!C7 = 40 [General] "40"
++ S1!C8 = =SUM(C4:C7) -> 70 [General] "70"
++ S1!D1 = "Cena" [General]
++ S1!D2 = 2.5 [0.00] "2,50"
++ S1!D4 = 0.5 [0.00] "0,50"
++ S1!D7 = 0.8 [0.00] "0,80"
++ S1!E1 = "Wartość" [General]
++ S1!E2 = =C2*D2 -> 25 [0.00] "25,00"
++ S1!E4 = =C4*D4 -> 15 [0.00] "15,00"
++ S1!E7 = =C7*D7 -> 32 [0.00] "32,00"
++ S1!E8 = =SUM(E2:E7) -> 72 [0.00] "72,00"
++ S1!G1 = =#REF! -> #REF! [General]
++ S1!G10 = =OFFSET(C2,1,0) -> 0 [General] "0"
++ S1!G11 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!G12 = =ROW(#REF!) -> #REF! [General]
++ S1!G13 = =C4:C4 -> 30 [General] "30"
++ S1!G16 = =SUM(#REF! C4:C4) -> #REF! [General]
++ S1!G4 = =SUM(C4:C4) -> 30 [General] "30"
++ S1!G7 = =SUM(C:C) -> 150 [General] "150"
++ S1!G8 = =SUM(#REF!) -> #REF! [General]
++ S1!G9 = =AVERAGE(C2,C4) -> 20 [General] "20"
++ S1!H1 = =SUM(Ceny) -> 3.8 [General] "3,8"
++ S1!H2 = =Jedna*2 -> #REF! [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,,'S1'!$C$4:$C$7,1) at G2
++ S1~check C2 = 1/1 1 100
++ S1~check D2 = 3/1 =$H$1:$H$2
++ S1~check D3 = 3/1 =$H$1:$H$2
++ S1~check D4 = 3/1 =$H$1:$H$2
++ S1~check D5 = 3/1 =$H$1:$H$2
++ S1~check D6 = 3/1 =$H$1:$H$2
++ S1~check D7 = 3/1 =$H$1:$H$2
++ S1~print area = A1:E8
++ S1~print titles = $1:$1
++ S1~rule 1 = C2:C7 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D4:D7 type:2 stop:True Formula1:=$C4>15
++ S1~rule 3 = D2:D3 type:2 stop:True Formula1:=$C2>15
++ S2!A2 = =SUM('S1'!C4:C7) -> 70 [General] "70"
++ S2!A3 = ='S1'!C4:C4 -> 30 [General] "30"
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$E$8
++ ~name 'S1'!Print_Titles = ='S1'!$1:$1
++ ~name Ceny = ='S1'!$D$2:$D$7
+> delete	C2:C2	up
+- S1!C2
+- S1!C4
+- S1!C8
+- S1~check C7
++ S1!C3 = 30 [General] "30"
++ S1!C6 = 40 [General] "40"
++ S1!C7 = =SUM(C3:C6) -> 70 [General] "70"
++ S1!E2 = =#REF!*D2 -> #REF! [0.00]
++ S1!E4 = =C3*D4 -> 15 [0.00] "15,00"
++ S1!E7 = =C6*D7 -> 32 [0.00] "32,00"
++ S1!E8 = =SUM(E2:E7) -> #REF! [0.00]
++ S1!G10 = =OFFSET(#REF!,1,0) -> #REF! [General]
++ S1!G11 = =INDIRECT("C3") -> 30 [General] "30"
++ S1!G13 = =C3:C3 -> 30 [General] "30"
++ S1!G16 = =SUM(#REF! C3:C3) -> #REF! [General]
++ S1!G4 = =SUM(C3:C3) -> 30 [General] "30"
++ S1!G7 = =SUM(C:C) -> 140 [General] "140"
++ S1!G9 = =AVERAGE(#REF!,C3) -> #REF! [General]
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,,'S1'!$C$3:$C$6,1) at G2
++ S1~rule 1 = C2:C6 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D3:D7 type:2 stop:True Formula1:=$C2>15
++ S1~rule 3 = D2 type:2 stop:True Formula1:=#ADR!>15
++ S2!A2 = =SUM('S1'!C3:C6) -> 70 [General] "70"
++ S2!A3 = ='S1'!C3:C3 -> 30 [General] "30"
+> deleterows	A3:A4
+- S1!A10
+- S1!A4
+- S1!A7
+- S1!C3
+- S1!C6
+- S1!C7
+- S1!D4
+- S1!D7
+- S1!E4
+- S1!E7
+- S1!E8
+- S1!G12
+- S1!G13
+- S1!G16
+- S1!G4
+- S1~check C5
+- S1~check C6
+- S1~check D6
+- S1~check D7
++ S1!A5 = 4 [General] "4"
++ S1!A8 = "scalone" [General]
++ S1!C4 = 40 [General] "40"
++ S1!C5 = =SUM(C3:C4) -> 40 [General] "40"
++ S1!D5 = 0.8 [0.00] "0,80"
++ S1!E5 = =C4*D5 -> 32 [0.00] "32,00"
++ S1!E6 = =SUM(E2:E5) -> #REF! [0.00]
++ S1!G10 = =ROW(#REF!) -> #REF! [General]
++ S1!G11 = =#REF! -> #REF! [General]
++ S1!G14 = =SUM(#REF! #REF!) -> #REF! [General]
++ S1!G5 = =SUM(C:C) -> 80 [General] "80"
++ S1!G6 = =SUM(#REF!) -> #REF! [General]
++ S1!G7 = =AVERAGE(#REF!,#REF!) -> #REF! [General]
++ S1!G8 = =OFFSET(#REF!,1,0) -> #REF! [General]
++ S1!G9 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!H1 = =SUM(Ceny) -> 3.3 [General] "3,3"
++ S1~chart 1 series 1 = =SERIES('S1'!$C$1,,'S1'!$C$3:$C$4,1) at G2
++ S1~print area = A1:E6
++ S1~rule 1 = C2:C4 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = D4:D5 type:2 stop:True Formula1:=$C3>15
++ S1~rule 3 = D2:D3 type:2 stop:True Formula1:=#ADR!>15
++ S2!A2 = =SUM('S1'!C3:C4) -> 40 [General] "40"
++ S2!A3 = ='S1'!#REF! -> #REF! [General]
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$E$6
++ ~name Ceny = ='S1'!$D$2:$D$5
+> delete	A2:A2	left
+- S1!A2
+- S1!E2
+- S1!H2
+- S1~check D2
++ S1!C2 = 2.5 [0.00] "2,50"
++ S1!D2 = =#REF!*C2 -> #REF! [0.00]
++ S1!E6 = =SUM(E2:E5) -> 32 [0.00] "32,00"
++ S1!F2 = =#REF! -> #REF! [General]
++ S1!G2 = =Jedna*2 -> #REF! [General]
++ S1!G5 = =SUM(C:C) -> 82.5 [General] "82,5"
++ S1!H1 = =SUM(Ceny) -> #REF! [General]
++ S1~check B2 = 1/1 1 100
++ S1~check C2 = 3/1 =$H$1:$H$2
++ S1~rule 1 = C3:C4,B2 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 3 = D3,C2 type:2 stop:True Formula1:=#ADR!>15
+> deletecolumns	C1
+- S1!C4
+- S1!D2
+- S1!E1
+- S1!E5
+- S1!E6
+- S1!G10
+- S1!G11
+- S1!G14
+- S1!G2
+- S1!G5
+- S1!G6
+- S1!G7
+- S1!G8
+- S1!G9
+- S1!H1
+- S1~check C2
+- S1~check D3
+- S1~check D4
+- S1~check D5
++ S1!C1 = "Cena" [General]
++ S1!C2 = =#REF!*#REF! -> #REF! [0.00]
++ S1!C5 = 0.8 [0.00] "0,80"
++ S1!D1 = "Wartość" [General]
++ S1!D5 = =#REF!*C5 -> #REF! [0.00]
++ S1!D6 = =SUM(D2:D5) -> #REF! [0.00]
++ S1!E2 = =#REF! -> #REF! [General]
++ S1!F1 = =#REF! -> #REF! [General]
++ S1!F10 = =ROW(#REF!) -> #REF! [General]
++ S1!F11 = =#REF! -> #REF! [General]
++ S1!F14 = =SUM(#REF! #REF!) -> #REF! [General]
++ S1!F2 = =Jedna*2 -> #REF! [General]
++ S1!F5 = =SUM(#REF!) -> #REF! [General]
++ S1!F6 = =SUM(#REF!) -> #REF! [General]
++ S1!F7 = =AVERAGE(#REF!,#REF!) -> #REF! [General]
++ S1!F8 = =OFFSET(#REF!,1,0) -> #REF! [General]
++ S1!F9 = =INDIRECT("C3") -> 0 [General] "0"
++ S1!G1 = =SUM(Ceny) -> #REF! [General]
++ S1~chart 1 series 1 =  at F2
++ S1~check C3 = 3/1 =$G$1:$G$2
++ S1~check C4 = 3/1 =$G$1:$G$2
++ S1~check C5 = 3/1 =$G$1:$G$2
++ S1~print area = A1:D6
++ S1~rule 1 = B2 type:1 stop:False Operator:5 Formula1:=15
++ S1~rule 2 = C4:C5 type:2 stop:True Formula1:=#ADR!>15
++ S1~rule 3 = C3 type:2 stop:True Formula1:=#ADR!>15
++ S2!A2 = =SUM('S1'!#REF!) -> #REF! [General]
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$D$6
++ ~name Ceny = ='S1'!$C$2:$C$5
+> deleterows	A2:A20
+- S1!A5
+- S1!A8
+- S1!C2
+- S1!C5
+- S1!D5
+- S1!D6
+- S1!E2
+- S1!F10
+- S1!F11
+- S1!F14
+- S1!F2
+- S1!F5
+- S1!F6
+- S1!F7
+- S1!F8
+- S1!F9
+- S1~chart 1 series 1
+- S1~check B2
+- S1~check C3
+- S1~check C4
+- S1~check C5
+- S1~rule 1
+- S1~rule 2
+- S1~rule 3
++ S1~print area = A1:D1
++ ~name 'S1'!Print_Area = ='S1'!$A$1:$D$1
++ ~name Ceny = ='S1'!#REF!
+> deletecolumns	A1:Z1
+- S1!A1
+- S1!C1
+- S1!D1
+- S1!F1
+- S1!G1
+- S1~print area
++ ~name 'S1'!Print_Area = ='S1'!#REF!

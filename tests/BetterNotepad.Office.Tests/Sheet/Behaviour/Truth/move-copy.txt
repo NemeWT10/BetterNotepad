@@ -1,0 +1,345 @@
+> quiet	1
+> number	A1	1
+> number	B1	2
+> f	C1	=A1+B1
+> number	A2	3
+> number	B2	4
+> f	C2	=A2+B2
+> number	A3	5
+> number	B3	6
+> f	C3	=SUM(A1:A3)
+> f	C4	=SUM($A$1:B3)
+> quiet	0
++ S1!A1 = 1 [General] "1"
++ S1!A2 = 3 [General] "3"
++ S1!A3 = 5 [General] "5"
++ S1!B1 = 2 [General] "2"
++ S1!B2 = 4 [General] "4"
++ S1!B3 = 6 [General] "6"
++ S1!C1 = =A1+B1 -> 3 [General] "3"
++ S1!C2 = =A2+B2 -> 7 [General] "7"
++ S1!C3 = =SUM(A1:A3) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 21 [General] "21"
++ ~sheets = S1
+> f	E1	=A1
++ S1!E1 = =A1 -> 1 [General] "1"
+> f	E2	=SUM(A1:B3)
++ S1!E2 = =SUM(A1:B3) -> 21 [General] "21"
+> f	E3	=SUM(A1:A2)
++ S1!E3 = =SUM(A1:A2) -> 4 [General] "4"
+> name	Trzy	=S1!$A$1:$A$3
++ ~name Trzy = ='S1'!$A$1:$A$3
+> f	E4	=SUM(Trzy)
++ S1!E4 = =SUM(Trzy) -> 9 [General] "9"
+> cut	A1	G1
+- S1!A1
++ S1!C1 = =G1+B1 -> 3 [General] "3"
++ S1!C3 = =SUM(A1:A3) -> 8 [General] "8"
++ S1!C4 = =SUM($A$1:B3) -> 20 [General] "20"
++ S1!E1 = =G1 -> 1 [General] "1"
++ S1!E2 = =SUM(A1:B3) -> 20 [General] "20"
++ S1!E3 = =SUM(A1:A2) -> 3 [General] "3"
++ S1!E4 = =SUM(Trzy) -> 8 [General] "8"
++ S1!G1 = 1 [General] "1"
+> cut	G1	A1
+- S1!G1
++ S1!A1 = 1 [General] "1"
++ S1!C1 = =A1+B1 -> 3 [General] "3"
++ S1!C3 = =SUM(A1:A3) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 21 [General] "21"
++ S1!E1 = =A1 -> 1 [General] "1"
++ S1!E2 = =SUM(A1:B3) -> 21 [General] "21"
++ S1!E3 = =SUM(A1:A2) -> 4 [General] "4"
++ S1!E4 = =SUM(Trzy) -> 9 [General] "9"
+> cut	A1:A3	G5
+- S1!A1
+- S1!A2
+- S1!A3
++ S1!C1 = =G5+B1 -> 3 [General] "3"
++ S1!C2 = =G6+B2 -> 7 [General] "7"
++ S1!C3 = =SUM(G5:G7) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 12 [General] "12"
++ S1!E1 = =G5 -> 1 [General] "1"
++ S1!E2 = =SUM(A1:B3) -> 12 [General] "12"
++ S1!E3 = =SUM(G5:G6) -> 4 [General] "4"
++ S1!G5 = 1 [General] "1"
++ S1!G6 = 3 [General] "3"
++ S1!G7 = 5 [General] "5"
++ ~name Trzy = ='S1'!$G$5:$G$7
+> cut	G5:G7	A1
+- S1!G5
+- S1!G6
+- S1!G7
++ S1!A1 = 1 [General] "1"
++ S1!A2 = 3 [General] "3"
++ S1!A3 = 5 [General] "5"
++ S1!C1 = =A1+B1 -> 3 [General] "3"
++ S1!C2 = =A2+B2 -> 7 [General] "7"
++ S1!C3 = =SUM(A1:A3) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 21 [General] "21"
++ S1!E1 = =A1 -> 1 [General] "1"
++ S1!E2 = =SUM(A1:B3) -> 21 [General] "21"
++ S1!E3 = =SUM(A1:A2) -> 4 [General] "4"
++ ~name Trzy = ='S1'!$A$1:$A$3
+> cut	A3	A10
+- S1!A3
++ S1!A10 = 5 [General] "5"
++ S1!C3 = =SUM(A1:A10) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 16 [General] "16"
++ S1!E2 = =SUM(A1:B3) -> 16 [General] "16"
++ ~name Trzy = ='S1'!$A$1:$A$10
+> cut	A10	A3
+- S1!A10
++ S1!A3 = 5 [General] "5"
++ S1!C3 = =SUM(A1:A9) -> 9 [General] "9"
++ S1!C4 = =SUM($A$1:B3) -> 21 [General] "21"
++ S1!E2 = =SUM(A1:B3) -> 21 [General] "21"
++ ~name Trzy = ='S1'!$A$1:$A$9
+> cut	A1:B1	A2
+- S1!A1
+- S1!B1
++ S1!A2 = 1 [General] "1"
++ S1!B2 = 2 [General] "2"
++ S1!C1 = =A2+B2 -> 3 [General] "3"
++ S1!C2 = =#REF!+#REF! -> #REF! [General]
++ S1!C3 = =SUM(A2:A9) -> 6 [General] "6"
++ S1!C4 = =SUM($A$2:B3) -> 14 [General] "14"
++ S1!E1 = =A2 -> 1 [General] "1"
++ S1!E2 = =SUM(A2:B3) -> 14 [General] "14"
++ S1!E3 = =SUM(A2:A2) -> 1 [General] "1"
++ S1!E4 = =SUM(Trzy) -> 6 [General] "6"
++ ~name Trzy = ='S1'!$A$2:$A$9
+> cut	C3	H8
+- S1!C3
++ S1!H8 = =SUM(A2:A9) -> 6 [General] "6"
+> copy	C1:C3	I1
++ S1!I1 = =G2+H2 -> 0 [General] "0"
++ S1!I2 = =#REF!+#REF! -> #REF! [General]
+> copy	E2	E12
++ S1!E12 = =SUM(A12:B13) -> 0 [General] "0"
+> copy	A1:C4	K10
++ S1!K11 = 1 [General] "1"
++ S1!K12 = 5 [General] "5"
++ S1!L11 = 2 [General] "2"
++ S1!L12 = 6 [General] "6"
++ S1!M10 = =K11+L11 -> 3 [General] "3"
++ S1!M11 = =#REF!+#REF! -> #REF! [General]
++ S1!M13 = =SUM($A$2:L12) -> #REF! [General]
+> copy	A2	M1:M5
++ S1!M1 = 1 [General] "1"
++ S1!M2 = 1 [General] "1"
++ S1!M3 = 1 [General] "1"
++ S1!M4 = 1 [General] "1"
++ S1!M5 = 1 [General] "1"
+> copy	A1:B2	M7:P10
++ S1!M10 = 1 [General] "1"
++ S1!M8 = 1 [General] "1"
++ S1!N10 = 2 [General] "2"
++ S1!N8 = 2 [General] "2"
++ S1!O10 = 1 [General] "1"
++ S1!O8 = 1 [General] "1"
++ S1!P10 = 2 [General] "2"
++ S1!P8 = 2 [General] "2"
+> copy	A1:B2	M12:O14
++ S1!M13 = 1 [General] "1"
++ S1!N13 = 2 [General] "2"
+> addsheet	S2
++ ~sheets = S1|S2
+> cut	S1!A2:B2	A1
+- S1!A2
+- S1!B2
++ S1!C1 = ='S2'!A1+'S2'!B1 -> 3 [General] "3"
++ S1!C4 = =SUM($A$3:B3) -> 11 [General] "11"
++ S1!E1 = ='S2'!A1 -> 1 [General] "1"
++ S1!E2 = =SUM(A3:B3) -> 11 [General] "11"
++ S1!E3 = =SUM('S2'!A1:A1) -> 1 [General] "1"
++ S1!E4 = =SUM(Trzy) -> 5 [General] "5"
++ S1!H8 = =SUM(A3:A9) -> 5 [General] "5"
++ S2!A1 = 1 [General] "1"
++ S2!B1 = 2 [General] "2"
++ ~name Trzy = ='S1'!$A$3:$A$9
+> f	B5	=S1!C1
++ S2!B5 = ='S1'!C1 -> 3 [General] "3"
+> cut	S1!C1	C7
+- S1!C1
++ S2!B5 = ='S2'!C7 -> 3 [General] "3"
++ S2!C7 = ='S2'!A1+'S2'!B1 -> 3 [General] "3"
+> copy	S1!E2	D2
++ S2!D2 = =SUM(#REF!) -> #REF! [General]
+> copy	S1!K10:M13	F1
++ S2!F2 = 1 [General] "1"
++ S2!F3 = 5 [General] "5"
++ S2!G2 = 2 [General] "2"
++ S2!G3 = 6 [General] "6"
++ S2!H1 = 1 [General] "1"
++ S2!H2 = =#REF!+#REF! -> #REF! [General]
++ S2!H4 = 1 [General] "1"
+> sheet	S1
+> merge	A20:B21	0
++ S1~merged = A20:B21
+> in	A20	m
++ S1!A20 = "m" [General]
+> copy	A20:B21	D20
++ S1!D20 = "m" [General]
++ S1~merged = A20:B21,D20:E21
+> cut	A20:B21	A25
+- S1!A20
++ S1!A25 = "m" [General]
++ S1~merged = A25:B26,D20:E21
+> copy	A1	D20
+! Nie można tego zrobić dla scalonej komórki.
+> cut	A1	D21
++ S1~merged = A25:B26
+> in	D20	n
++ S1!D20 = "n" [General]
+> rule	A30:A35	1	5	=2		FF0000	0
++ S1~rule 1 = A30:A35 type:1 stop:False Operator:5 Formula1:=2
+> check	A30:A35	1	1	1	10
++ S1~check A30 = 1/1 1 10
++ S1~check A31 = 1/1 1 10
++ S1~check A32 = 1/1 1 10
++ S1~check A33 = 1/1 1 10
++ S1~check A34 = 1/1 1 10
++ S1~check A35 = 1/1 1 10
+> copy	A30:A31	C30
++ S1~check C30 = 1/1 1 10
++ S1~check C31 = 1/1 1 10
++ S1~rule 1 = C30:C31 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 2 = A30:A35 type:1 stop:False Operator:5 Formula1:=2
+> cut	A32:A33	E32
+- S1~check A32
+- S1~check A33
++ S1~check E32 = 1/1 1 10
++ S1~check E33 = 1/1 1 10
++ S1~rule 2 = A30:A31,A34:A35,E32:E33 type:1 stop:False Operator:5 Formula1:=2
+> in	A30	5
++ S1!A30 = 5 [General] "5"
+> copy	A30	A40:A42
++ S1!A40 = 5 [General] "5"
++ S1!A41 = 5 [General] "5"
++ S1!A42 = 5 [General] "5"
++ S1~check A40 = 1/1 1 10
++ S1~check A41 = 1/1 1 10
++ S1~check A42 = 1/1 1 10
++ S1~rule 1 = A40:A42 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 2 = C30:C31 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 3 = A30:A31,A34:A35,E32:E33 type:1 stop:False Operator:5 Formula1:=2
+> copy	A1	A31
+- S1~check A31
++ S1~rule 3 = A30,A34:A35,E32:E33 type:1 stop:False Operator:5 Formula1:=2
+> note	A30	x
++ S1~note A30 = "x"
+> copy	A30	F30
++ S1!F30 = 5 [General] "5"
++ S1~check F30 = 1/1 1 10
++ S1~note F30 = "x"
++ S1~rule 1 = F30 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 2 = A40:A42 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 3 = C30:C31 type:1 stop:False Operator:5 Formula1:=2
++ S1~rule 4 = A30,A34:A35,E32:E33 type:1 stop:False Operator:5 Formula1:=2
+> cut	A30	F31
+- S1!A30
+- S1~check A30
+- S1~note A30
++ S1!F31 = 5 [General] "5"
++ S1~check F31 = 1/1 1 10
++ S1~note F31 = "x"
++ S1~rule 4 = F31,A34:A35,E32:E33 type:1 stop:False Operator:5 Formula1:=2
+> link	A45	https://example.com/a		tekst
++ S1!A45 = "tekst" [General]
++ S1~link A45 = https://example.com/a#
+> copy	A45	B45
++ S1!B45 = "tekst" [General]
++ S1~link B45 = https://example.com/a#
+> cut	A45	C45
+- S1!A45
+- S1~link A45
++ S1!C45 = "tekst" [General]
++ S1~link C45 = https://example.com/a#
+> f	A50	=ROW()
++ S1!A50 = =ROW() -> 50 [General] "50"
+> f	B50	=A50*$A$50
++ S1!B50 = =A50*$A$50 -> 2500 [General] "2500"
+> copy	A50:B50	A51:B53
++ S1!A51 = =ROW() -> 51 [General] "51"
++ S1!A52 = =ROW() -> 52 [General] "52"
++ S1!A53 = =ROW() -> 53 [General] "53"
++ S1!B51 = =A51*$A$50 -> 2550 [General] "2550"
++ S1!B52 = =A52*$A$50 -> 2600 [General] "2600"
++ S1!B53 = =A53*$A$50 -> 2650 [General] "2650"
+> copy	A50:B53	B51
++ S1!B51 = =ROW() -> 51 [General] "51"
++ S1!B52 = =ROW() -> 52 [General] "52"
++ S1!B53 = =ROW() -> 53 [General] "53"
++ S1!B54 = =ROW() -> 54 [General] "54"
++ S1!C51 = =B51*$A$50 -> 2550 [General] "2550"
++ S1!C52 = =B52*$A$50 -> 2600 [General] "2600"
++ S1!C53 = =B53*$A$50 -> 2650 [General] "2650"
++ S1!C54 = =B54*$A$50 -> 2700 [General] "2700"
+> array	A60:A62	=WIERSZ(A1:A3)*2
++ S1!A60 = =ROW(A1:A3)*2 -> 2 [General] "2"
++ S1!A61 = =ROW(A1:A3)*2 -> 4 [General] "4"
++ S1!A62 = =ROW(A1:A3)*2 -> 6 [General] "6"
+> copy	A60:A62	C60
++ S1!C60 = =ROW(C1:C3)*2 -> 2 [General] "2"
++ S1!C61 = =ROW(C1:C3)*2 -> 4 [General] "4"
++ S1!C62 = =ROW(C1:C3)*2 -> 6 [General] "6"
+> cut	A60:A62	E60
+- S1!A60
+- S1!A61
+- S1!A62
++ S1!E60 = =ROW(A1:A3)*2 -> 2 [General] "2"
++ S1!E61 = =ROW(A1:A3)*2 -> 4 [General] "4"
++ S1!E62 = =ROW(A1:A3)*2 -> 6 [General] "6"
+> cut	E61	G61
+! Nie można zmienić części tablicy.
+> in	E61	5
+> clear	E60:E62	contents
+- S1!E60
+- S1!E61
+- S1!E62
+> f	A70	=SEQUENCE(3,2)
++ S1!A70 = =SEQUENCE(3,2) -> 1 [General] "1"
++ S1!A71 = 3 [General] "3"
++ S1!A72 = 5 [General] "5"
++ S1!B70 = 2 [General] "2"
++ S1!B71 = 4 [General] "4"
++ S1!B72 = 6 [General] "6"
+> copy	A70	D70
++ S1!D70 = =SEQUENCE(3,2) -> 1 [General] "1"
++ S1!D71 = 3 [General] "3"
++ S1!D72 = 5 [General] "5"
++ S1!E70 = 2 [General] "2"
++ S1!E71 = 4 [General] "4"
++ S1!E72 = 6 [General] "6"
+> copy	A71	G71
+> cut	A70	J70
+- S1!A70
+- S1!A71
+- S1!A72
+- S1!B70
+- S1!B71
+- S1!B72
++ S1!J70 = =SEQUENCE(3,2) -> 1 [General] "1"
++ S1!J71 = 3 [General] "3"
++ S1!J72 = 5 [General] "5"
++ S1!K70 = 2 [General] "2"
++ S1!K71 = 4 [General] "4"
++ S1!K72 = 6 [General] "6"
+> in	J71	7
+- S1!J72
+- S1!K70
+- S1!K71
+- S1!K72
++ S1!J70 = =SEQUENCE(3,2) -> #SPILL! [General]
++ S1!J71 = 7 [General] "7"
+> clear	J71	contents
++ S1!J70 = =SEQUENCE(3,2) -> 1 [General] "1"
++ S1!J71 = 3 [General] "3"
++ S1!J72 = 5 [General] "5"
++ S1!K70 = 2 [General] "2"
++ S1!K71 = 4 [General] "4"
++ S1!K72 = 6 [General] "6"
+> cut	K71	A75
+> f	A72	=SUM(J70#)
++ S1!A72 = =SUM(J70#) -> 21 [General] "21"

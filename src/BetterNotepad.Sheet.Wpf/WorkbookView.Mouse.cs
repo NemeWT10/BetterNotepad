@@ -16,7 +16,7 @@ using Track = BetterNotepad.Sheet.Wpf.Geometry.Track; // WPF has a control of th
 /// <summary>The mouse on the sheet: selecting, sizing rows and columns, the fill handle, dragging cells and drawings, outline and filter buttons.</summary>
 public sealed partial class WorkbookView
 {
-    private enum Drag { None, Cells, Rows, Columns, ColumnSize, RowSize, Fill, Move, Point, Object, Text, SplitX, SplitY, Overlay }
+    private enum Drag { None, Cells, Rows, Columns, ColumnSize, RowSize, Fill, Move, Point, Object, Text, SplitX, SplitY, Overlay, PivotItem, Slicer }
 
     private Drag _drag;
     private Point _dragFrom, _dragAt;
@@ -102,6 +102,11 @@ public sealed partial class WorkbookView
             return;
         }
 
+        if (_goal is { TakesCells: true } && hit.Zone == Zone.Cell && !IsEditing)
+        {
+            TakeGoalCell(new CellRef(hit.Row, hit.Column));
+            return;
+        }
         // a formula takes what is clicked as a reference
         if (IsEditing && hit.Zone is Zone.Cell or Zone.ColumnHeading or Zone.RowHeading && PointAt(hit, shift, ctrl))
         {
@@ -129,13 +134,14 @@ public sealed partial class WorkbookView
             if (item is not null)
             {
                 SelectObject(item);
+                if (grip == ObjectGrip.Body && (PressSlicer(item, p, shift, ctrl) || PressChartButton(item, p))) return;
                 if (grip == ObjectGrip.Body && !shift && !ctrl && BeginTextAt(item, p, clicks))
                 {
                     Begin(Drag.Text);
                     return;
                 }
                 if (clicks == 2 && HoldsText(item)) return;
-                if (clicks == 2)
+                if (clicks == 2 && !Pivoting.SlicerArt.Is(item))
                 {
                     RequestDialog(item.Kind == DrawingKind.Chart ? "editChart" : "editObject");
                     return;
@@ -204,6 +210,7 @@ public sealed partial class WorkbookView
             OpenFilter(button.Sheet, button.Table, button.Column, button.Place);
             return;
         }
+        if (s.Content.Sheet.Pivots.Count > 0 && _picking is null && PressPivot(cell, p, clicks, shift || ctrl)) return;
         if (clicks == 2 && !shift && !ctrl)
         {
             if (_surface.IsOnFrame(p))
@@ -218,6 +225,7 @@ public sealed partial class WorkbookView
         {
             _dragRange = s.Selection.Current;
             _dragCell = Clamp(cell, _dragRange);
+            if (BeginPivotDrag()) return;
             Begin(Drag.Move);
             return;
         }
@@ -362,6 +370,8 @@ public sealed partial class WorkbookView
                 EndDrag(commit: false);
                 Refuses(fixedOne);
                 break;
+            case Drag.PivotItem: DragPivotItem(p, cell); break;
+            case Drag.Slicer: DragSlicer(p); break;
             case Drag.Object: _surface.ObjectPreview = ObjectPlace(p); break;
             case Drag.Text: SelectTextTo(p); break;
         }
@@ -392,6 +402,16 @@ public sealed partial class WorkbookView
             return;
         }
         if (_state is not { } s) return;
+        if (what == Drag.Slicer)
+        {
+            EndSlicerDrag(commit);
+            return;
+        }
+        if (what == Drag.PivotItem)
+        {
+            EndPivotDrag(commit);
+            return;
+        }
         if (!commit)
         {
             if (what is Drag.ColumnSize or Drag.RowSize) _surface.PreviewSize(what == Drag.ColumnSize, -1, 0);
@@ -442,10 +462,11 @@ public sealed partial class WorkbookView
         {
             cell = new CellRef(hit.Row, hit.Column);
             var (item, grip) = _surface.ObjectAt(p);
+            var inSlicer = _slicers.Count > 0 ? HoverSlicer(grip == ObjectGrip.Body ? item : null, p) : null;
             if (item is not null)
             {
                 cell = null;
-                cursor = grip switch
+                cursor = inSlicer ?? grip switch
                 {
                     ObjectGrip.Rotate => Cursors.Hand,
                     ObjectGrip.Body when TextUnder(item, p) => Cursors.IBeam,
@@ -456,7 +477,7 @@ public sealed partial class WorkbookView
                 };
             }
             else if (!_readOnly && _surface.HandleRect is { IsEmpty: false } h && Rect.Inflate(h, 2, 2).Contains(p)) cursor = Cursors.Cross;
-            else if (FilterButtonAt(cell.Value, p) is not null) cursor = Cursors.Hand;
+            else if (FilterButtonAt(cell.Value, p) is not null || PivotButtonAt(cell.Value, p) != PivotButton.None) cursor = Cursors.Hand;
             else if (!_readOnly && !IsEditing && _surface.IsOnFrame(p)) cursor = Cursors.SizeAll;
             else if (_modifiers().HasFlag(ModifierKeys.Control) && LinkAt(cell.Value) is not null) cursor = Cursors.Hand;
             else if (_painter is not null) cursor = Cursors.Pen;
@@ -596,6 +617,7 @@ public sealed partial class WorkbookView
         _surface.SelectedObject = d;
         _bar.Show(d.Name, "");
         UpdateDropDown();
+        UpdatePane();
         SelectionChanged?.Invoke();
     }
 

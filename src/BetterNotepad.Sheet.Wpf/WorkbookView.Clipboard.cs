@@ -13,6 +13,7 @@ public enum PasteKind
     All, Values, Formulas, Formats, Transposed,
     /// <summary>What another program copied, without its looks.</summary>
     Text,
+    ValuesAndNumbers, ValuesAndFormats, FormulasAndNumbers, NoBorders, Notes, Validation, ColumnWidths, Links,
 }
 
 /// <summary>
@@ -128,6 +129,10 @@ public sealed partial class WorkbookView
         ShowCopied();
     }
 
+    /// <summary>What waits was copied in this workbook, here or in another view of it.</summary>
+    private bool HoldsOwnCells => Clipboarded() is { } d && d.GetDataPresent(OwnFormat) && d.GetData(OwnFormat) is string token
+        && ((_options.Clips.ViewOf(token) is { _disposed: false, _book: { } its } view && ReferenceEquals(its, _book) ? view : this)._copied is { Cut: false } c && c.Token == token);
+
     /// <summary>What can be pasted now.</summary>
     public bool CanPaste
     {
@@ -151,7 +156,10 @@ public sealed partial class WorkbookView
         }
     }
 
-    public void Paste(PasteKind kind = PasteKind.All)
+    public void Paste(PasteKind kind = PasteKind.All) => Paste(kind, PasteOperation.None, skipBlanks: false, turned: false);
+
+    /// <summary>With an operation, without the empty cells or with rows as columns: only for cells copied in this workbook.</summary>
+    internal void Paste(PasteKind kind, PasteOperation operation, bool skipBlanks, bool turned)
     {
         if (_text is not null && PasteText(kind is PasteKind.Text or PasteKind.Values ? TextPaste.Plain : TextPaste.Usual)) return;
         if (IsEditing)
@@ -171,9 +179,9 @@ public sealed partial class WorkbookView
         if (_copied is not null && _copied.Token != token) ClearCopied(); // something else was copied meanwhile, here or in another program
         // another view of this workbook looks after what was copied in it: there is one copy for all of them
         var from = token is null ? null : _options.Clips.ViewOf(token) is { _disposed: false, _book: { } its } view && ReferenceEquals(its, _book) ? view : null;
-        if (token is not null && (from?._copied ?? _copied) is { } own && own.Token == token) PasteOwn(own, kind);
-        else if (token is not null && from is null && _options.Clips.For(token) is { } cells) PasteForeign(cells, kind);
-        else if (data is not null) PasteData(data, kind);
+        if (token is not null && (from?._copied ?? _copied) is { } own && own.Token == token) PasteOwn(own, kind, operation, skipBlanks, turned);
+        else if (token is not null && from is null && _options.Clips.For(token) is { } cells) PasteForeign(cells, turned ? PasteKind.Transposed : kind);
+        else if (data is not null) PasteData(data, turned ? PasteKind.Transposed : kind);
         else Say("error.paste");
     }
 
@@ -182,6 +190,13 @@ public sealed partial class WorkbookView
         PasteKind.Values or PasteKind.Text => PasteParts.Values,
         PasteKind.Formulas => PasteParts.Formulas,
         PasteKind.Formats => PasteParts.Formats | PasteParts.Merges | PasteParts.Rules,
+        PasteKind.ValuesAndNumbers => PasteParts.Values | PasteParts.NumberFormats,
+        PasteKind.ValuesAndFormats => PasteParts.Values | PasteParts.Formats | PasteParts.Merges,
+        PasteKind.FormulasAndNumbers => PasteParts.Formulas | PasteParts.NumberFormats,
+        PasteKind.NoBorders => PasteParts.Everything | PasteParts.NoBorders,
+        PasteKind.Notes => PasteParts.Notes,
+        PasteKind.Validation => PasteParts.Validations,
+        PasteKind.ColumnWidths => PasteParts.ColumnWidths,
         _ => PasteParts.Everything,
     };
 
@@ -195,8 +210,17 @@ public sealed partial class WorkbookView
         return new CellRange(r.Top, r.Left, Math.Min(CellRef.MaxRows - 1, r.Top + rows - 1), Math.Min(CellRef.MaxColumns - 1, r.Left + columns - 1));
     }
 
-    private void PasteOwn(Taken c, PasteKind kind)
+    private void PasteOwn(Taken c, PasteKind kind, PasteOperation operation, bool skipBlanks, bool turned)
     {
+        if (kind == PasteKind.All && WholePivot(c.Sheet, c.Range) is { } report)
+        {
+            if (PutPivot(report, Sheet!, Selection!.Current.TopLeft, copy: !c.Cut) && c.Cut)
+            {
+                ClearCopied();
+                if (_options.Clips.ViewOf(c.Token) is { } source) source.ClearCopied();
+            }
+            return;
+        }
         if (c.Cut)
         {
             var at = Selection!.Current.TopLeft;
@@ -208,11 +232,19 @@ public sealed partial class WorkbookView
             Selection.Select(new CellRange(at.Row, at.Column, Math.Min(CellRef.MaxRows - 1, at.Row + c.Range.Rows - 1), Math.Min(CellRef.MaxColumns - 1, at.Column + c.Range.Columns - 1)));
             return;
         }
-        var turned = kind == PasteKind.Transposed;
-        var target = TargetOf(turned ? c.Range.Columns : c.Range.Rows, turned ? c.Range.Rows : c.Range.Columns);
+        turned |= kind == PasteKind.Transposed;
+        if (kind == PasteKind.Links)
+        {
+            var corner = Selection!.Current.TopLeft;
+            if (Try(() => Editor.PasteLinks(c.Sheet, c.Range, Sheet!, corner))) Selection.Select(Clamped(corner, WorkbookEditor.Shown(c.Sheet, c.Range).Sum(static r => r.Rows), c.Range.Columns));
+            return;
+        }
+        // rows a filter hides stay behind
+        var rows = SelectionModel.IsWholeColumns(c.Range) ? c.Range.Rows : Math.Max(1, WorkbookEditor.Shown(c.Sheet, c.Range).Sum(static r => r.Rows));
+        var target = TargetOf(turned ? c.Range.Columns : rows, turned ? rows : c.Range.Columns);
         if (SelectionModel.IsWholeColumns(c.Range)) target = target with { Top = 0, Bottom = CellRef.MaxRows - 1 };
         if (SelectionModel.IsWholeRows(c.Range)) target = target with { Left = 0, Right = CellRef.MaxColumns - 1 };
-        if (Try(() => Editor.Copy(c.Sheet, c.Range, Sheet!, target, PartsOf(kind), turned))) Selection!.Select(target);
+        if (Try(() => Editor.Copy(c.Sheet, c.Range, Sheet!, target, operation != PasteOperation.None ? PartsOf(kind) & (PasteParts.Formulas | PasteParts.Values | PasteParts.Formats | PasteParts.NoBorders) : PartsOf(kind), turned, operation, skipBlanks))) Selection!.Select(target);
     }
 
     /// <summary>Cells of another workbook open in this program: values, formulas and formats, with its colors as they looked there.</summary>
@@ -287,7 +319,7 @@ public sealed partial class WorkbookView
         // one value goes into every selected cell
         if (rows == 1 && columns == 1 && !Selection.IsSingleCell)
         {
-            Try(() => Editor.SetInput(Sheet!, Selected, Selection.Active, cells[0, 0] ?? ""));
+            Try(() => Editor.SetInput(Sheet!, SelectedShown, Selection.Active, cells[0, 0] ?? ""));
             return;
         }
         if (Try(() => Editor.SetInputs(Sheet!, at, cells))) Selection.Select(Clamped(at, rows, columns));

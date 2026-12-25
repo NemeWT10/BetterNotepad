@@ -1,0 +1,74 @@
+# Stock: goods, movements, look-ups of all kinds, what to order.
+[Towary]
+A1 ¦ Kod ¦ Nazwa ¦ Grupa ¦ Cena zakupu ¦ Marża ¦ Stan min. ¦ Dostawca
+A2 ¦ '0012 ¦ Śruba M6 ¦ Metal ¦ 0.35 ¦ 0.4 ¦ 500 ¦ Alfa
+A3 ¦ '0013 ¦ Śruba M8 ¦ Metal ¦ 0.48 ¦ 0.4 ¦ 400 ¦ Alfa
+A4 ¦ A-100 ¦ Deska 2m ¦ Drewno ¦ 24.9 ¦ 0.25 ¦ 20 ¦ Tartak
+A5 ¦ A-101 ¦ Deska 3m ¦ Drewno ¦ 36.5 ¦ 0.25 ¦ 15 ¦ Tartak
+A6 ¦ B-7 ¦ Farba biała ¦ Chemia ¦ 58 ¦ 0.32 ¦ 10 ¦ Beta
+A7 ¦ b-8 ¦ Farba czarna ¦ Chemia ¦ 61 ¦ 0.32 ¦ 10 ¦ Beta
+A8 ¦ 77 ¦ Klej ¦ Chemia ¦ 12.99 ¦ 0.5 ¦ 30 ¦ Gamma
+A9 ¦ Z*1 ¦ Zestaw? ¦ Inne ¦ 99 ¦ 0.1 ¦ 1 ¦
+[Ruchy]
+A1 ¦ Data ¦ Kod ¦ Ilość ¦ Rodzaj ¦ Nazwa ¦ Wartość
+A2 ¦ 45292 ¦ '0012 ¦ 1000 ¦ PZ
+A3 ¦ 45293 ¦ '0013 ¦ 300 ¦ PZ
+A4 ¦ 45295 ¦ A-100 ¦ 40 ¦ PZ
+A5 ¦ 45299 ¦ '0012 ¦ -650 ¦ WZ
+A6 ¦ 45302 ¦ B-7 ¦ 12 ¦ PZ
+A7 ¦ 45303 ¦ B-8 ¦ 8 ¦ PZ
+A8 ¦ 45310 ¦ a-100 ¦ -25 ¦ WZ
+A9 ¦ 45311 ¦ 77 ¦ 100 ¦ PZ
+A10 ¦ 45312 ¦ '77 ¦ -10 ¦ WZ
+A11 ¦ 45320 ¦ Z*1 ¦ 2 ¦ PZ
+A12 ¦ 45325 ¦ Z91 ¦ 3 ¦ PZ
+A13 ¦ 45326 ¦ A-101 ¦ 5 ¦ PZ
+A14 ¦ 45330 ¦ '12 ¦ 5 ¦ PZ
+fill E2:E14 =IFERROR(VLOOKUP(B2,Towary!$A$2:$G$9,2,FALSE),"brak kodu")
+fill F2:F14 =C2*XLOOKUP(B2,Towary!$A$2:$A$9,Towary!$D$2:$D$9,0)
+[Stan]
+A1 ¦ Kod ¦ Nazwa ¦ Stan ¦ Stan (COUNTIF) ¦ Przychód ¦ Rozchód ¦ Wartość ¦ Cena sprzedaży ¦ Zamówić ¦ Ostatni ruch ¦ Uwagi
+fill A2:A9 =Towary!A2
+fill B2:B9 =INDEX(Towary!$B$2:$B$9,MATCH(A2,Towary!$A$2:$A$9,0))
+fill C2:C9 =SUMIF(Ruchy!$B$2:$B$14,A2,Ruchy!$C$2:$C$14)
+fill D2:D9 =COUNTIF(Ruchy!$B$2:$B$14,A2)
+fill E2:E9 =SUMIFS(Ruchy!$C$2:$C$14,Ruchy!$B$2:$B$14,A2,Ruchy!$C$2:$C$14,">0")
+fill F2:F9 =-SUMIFS(Ruchy!$C$2:$C$14,Ruchy!$B$2:$B$14,A2,Ruchy!$D$2:$D$14,"W*")
+fill G2:G9 =ROUND(C2*Towary!D2,2)
+fill H2:H9 =CEILING(Towary!D2*(1+Towary!E2)*1.23,0.05)
+fill I2:I9 =MAX(0,Towary!F2-C2)
+fill J2:J9 =IFERROR(TEXT(LOOKUP(2,1/(Ruchy!$B$2:$B$14=A2),Ruchy!$A$2:$A$14),"rrrr-mm-dd"),"")
+fill K2:K9 =IF(I2>0,"zamów "&I2&" u: "&IF(Towary!G2="","?",Towary!G2),IF(C2=0,"brak ruchu","ok"))
+A11 ¦ Grupa ¦ Wartość ¦ Udział ¦ Średnia cena
+A12 ¦ Metal
+A13 ¦ Drewno
+A14 ¦ Chemia
+A15 ¦ Inne
+fill B12:B15 =SUMPRODUCT((Towary!$C$2:$C$9=A12)*$G$2:$G$9)
+fill C12:C15 =B12/SUM($B$12:$B$15)
+fill D12:D15 =AVERAGEIF(Towary!$C$2:$C$9,A12,Towary!$D$2:$D$9)
+F11 ¦ =SORTBY(FILTER(HSTACK(A2:A9,B2:B9,I2:I9),I2:I9>0,"nic"),FILTER(I2:I9,I2:I9>0,1),-1)
+--- a delivery
+set ¦ Ruchy ¦ C3 ¦ n ¦ 450
+--- a code in other letters
+set ¦ Ruchy ¦ B13 ¦ s ¦ a-101
+--- a number where a text was
+set ¦ Ruchy ¦ B10 ¦ n ¦ 77
+--- the wildcard code is taken literally
+set ¦ Ruchy ¦ B11 ¦ s ¦ Z~*1
+--- another purchase price and a new limit
+set ¦ Towary ¦ D2 ¦ n ¦ 0.37
+set ¦ Towary ¦ F8 ¦ n ¦ 95
+--- everything in stock
+set ¦ Towary ¦ F2 ¦ n ¦ 0
+set ¦ Towary ¦ F3 ¦ n ¦ 0
+set ¦ Towary ¦ F4 ¦ n ¦ 0
+set ¦ Towary ¦ F5 ¦ n ¦ 0
+set ¦ Towary ¦ F6 ¦ n ¦ 0
+set ¦ Towary ¦ F7 ¦ n ¦ 0
+set ¦ Towary ¦ F8 ¦ n ¦ 0
+set ¦ Towary ¦ F9 ¦ n ¦ 0
+--- a row put in among the goods
+insrows ¦ Towary ¦ 5 ¦ 1
+--- sorted by name
+sort ¦ Ruchy ¦ A1:F14 ¦ B1 ¦ 1

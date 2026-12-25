@@ -15,6 +15,15 @@ public sealed partial class ErrorExplainer
                 ? T("The formula refers to cells that no longer exist (their row, column or sheet was deleted).", "Formuła odwołuje się do komórek, których już nie ma (usunięto ich wiersz, kolumnę albo arkusz).")
                 : T($"The error {Error(error, pl)} stands in the formula itself.", $"Błąd {Error(error, pl)} jest wpisany w samej formule.");
 
+        if (call?.Function is { Outside: not Outside.No and var outside })
+            return outside switch
+            {
+                Outside.Internet => T($"{name} needs the internet. This program makes no connections, so it keeps the result Excel stored, if there is one.", $"{name} potrzebuje internetu. Ten program nie nawiązuje połączeń, więc zostawia wynik zapisany przez Excela, jeśli jakiś był."),
+                Outside.Language => T($"{name} works only in the Thai or Japanese version of Office.", $"{name} działa tylko w tajskiej albo japońskiej wersji Office."),
+                Outside.Cube => T($"{name} asks a data cube on a server. This program makes no connections, so it keeps the result Excel stored, if there is one.", $"{name} pyta moduł danych na serwerze. Ten program nie nawiązuje połączeń, więc zostawia wynik zapisany przez Excela, jeśli jakiś był."),
+                _ => T($"{name} takes its data from a file or another program. It is not computed here; the result Excel stored stays, if there is one.", $"{name} bierze dane z pliku albo innego programu. Tutaj nie jest liczona; wynik zapisany przez Excela zostaje, jeśli jakiś był."),
+            };
+
         switch (error)
         {
             case CellError.Div0: return DivisionByZero();
@@ -148,7 +157,7 @@ public sealed partial class ErrorExplainer
             }
             if (call?.Function is { } def)
                 for (var i = 0; i < a.Length; i++)
-                    if (def.Spec[Math.Min(i, def.Spec.Length - 1)] is 'S' or 'W')
+                    if (def.Spec[Math.Min(i, def.Spec.Length - 1)] is 'S' or 'C' or 'W')
                     {
                         if (IsRange(a[i], out var many)) return TooMany(many);
                         // A text where the catalog's functions of numbers and dates expect none.

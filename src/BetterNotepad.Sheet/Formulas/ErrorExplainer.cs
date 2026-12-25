@@ -81,6 +81,7 @@ public sealed partial class ErrorExplainer
     {
         try { return _evaluator.Eval(node); }
         catch (EvalError e) { return e.Error; }
+        catch (NotComputed) { return CellError.NA; }
         catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException)) { return CellError.Value; }
     }
 

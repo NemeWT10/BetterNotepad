@@ -49,7 +49,7 @@ internal sealed class StylesWriter
         foreach (var (id, c) in _part.NumberFormats)
             if (c == code) return id;
         if (NumberFormats.BuiltInId(code) is { } b) return b;
-        var next = Math.Max(163, _part.NumberFormats.Keys.DefaultIfEmpty(0).Max()) + 1;
+        var next = NumberFormats.MoneyId(code) is { } money && !_part.NumberFormats.ContainsKey(money) ? money : Math.Max(163, _part.NumberFormats.Keys.DefaultIfEmpty(0).Max()) + 1;
         _part.NumberFormats[next] = code;
         Add("numFmts", $"<{_p}numFmt numFmtId=\"{StyleXml.I(next)}\" formatCode=\"{XmlText.Attr(code)}\"/>");
         return next;

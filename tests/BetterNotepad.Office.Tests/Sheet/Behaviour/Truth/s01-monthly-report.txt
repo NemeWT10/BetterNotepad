@@ -1,0 +1,1338 @@
+> quiet	1
+> in	A1	Data
+> in	B1	Sprzedawca
+> in	C1	Towar
+> in	D1	Ilość
+> in	E1	Cena
+> in	A2	2024-01-24
+> in	B2	Nowak
+> in	C2	Taśma
+> number	D2	17
+> number	E2	8.5
+> in	A3	2024-02-11
+> in	B3	Nowak
+> in	C3	Taśma
+> number	D3	84
+> number	E3	8.5
+> in	A4	2024-03-16
+> in	B4	Kowalska
+> in	C4	Nakrętka M8
+> number	D4	40
+> number	E4	0.2
+> in	A5	2024-01-11
+> in	B5	Ćwik
+> in	C5	Śruba M8
+> number	D5	20
+> number	E5	0.45
+> in	A6	2024-02-19
+> in	B6	Kowalska
+> in	C6	Klej 50 ml
+> number	D6	61
+> number	E6	12.9
+> in	A7	2024-03-24
+> in	B7	Kowalska
+> in	C7	Nakrętka M8
+> number	D7	6
+> number	E7	0.2
+> in	A8	2024-01-10
+> in	B8	Ćwik
+> in	C8	Śruba M8
+> number	D8	45
+> number	E8	0.45
+> in	A9	2024-02-28
+> in	B9	Kowalska
+> in	C9	Taśma
+> number	D9	71
+> number	E9	8.5
+> in	A10	2024-03-25
+> in	B10	Ćwik
+> in	C10	Klej 50 ml
+> number	D10	77
+> number	E10	12.9
+> in	A11	2024-01-24
+> in	B11	Kowalska
+> in	C11	Klej 50 ml
+> number	D11	18
+> number	E11	12.9
+> in	A12	2024-02-26
+> in	B12	Kowalska
+> in	C12	Taśma
+> number	D12	73
+> number	E12	8.5
+> in	A13	2024-03-10
+> in	B13	Żak
+> in	C13	Nakrętka M8
+> number	D13	57
+> number	E13	0.2
+> in	A14	2024-01-24
+> in	B14	Nowak
+> in	C14	Nakrętka M8
+> number	D14	85
+> number	E14	0.2
+> in	A15	2024-02-25
+> in	B15	Ćwik
+> in	C15	Śruba M8
+> number	D15	19
+> number	E15	0.45
+> in	A16	2024-03-18
+> in	B16	Żak
+> in	C16	Nakrętka M8
+> number	D16	13
+> number	E16	0.2
+> in	A17	2024-01-12
+> in	B17	Kowalska
+> in	C17	Klej 50 ml
+> number	D17	14
+> number	E17	12.9
+> in	A18	2024-02-23
+> in	B18	Nowak
+> in	C18	Wiertło 6
+> number	D18	24
+> number	E18	15.0
+> in	A19	2024-03-24
+> in	B19	Żak
+> in	C19	Klej 50 ml
+> number	D19	41
+> number	E19	12.9
+> in	A20	2024-01-25
+> in	B20	Kowalska
+> in	C20	Taśma
+> number	D20	73
+> number	E20	8.5
+> in	A21	2024-02-28
+> in	B21	Kowalska
+> in	C21	Klej 50 ml
+> number	D21	71
+> number	E21	12.9
+> in	A22	2024-03-19
+> in	B22	Nowak
+> in	C22	Wiertło 6
+> number	D22	65
+> number	E22	15.0
+> in	A23	2024-01-24
+> in	B23	Ćwik
+> in	C23	Taśma
+> number	D23	86
+> number	E23	8.5
+> in	A24	2024-02-11
+> in	B24	Ćwik
+> in	C24	Śruba M8
+> number	D24	15
+> number	E24	0.45
+> in	A25	2024-03-24
+> in	B25	Kowalska
+> in	C25	Wiertło 6
+> number	D25	8
+> number	E25	15.0
+> quiet	0
++ S1!A1 = "Data" [General]
++ S1!A10 = 45376 [m/d/yyyy] "########"
++ S1!A11 = 45315 [m/d/yyyy] "########"
++ S1!A12 = 45348 [m/d/yyyy] "########"
++ S1!A13 = 45361 [m/d/yyyy] "########"
++ S1!A14 = 45315 [m/d/yyyy] "########"
++ S1!A15 = 45347 [m/d/yyyy] "########"
++ S1!A16 = 45369 [m/d/yyyy] "########"
++ S1!A17 = 45303 [m/d/yyyy] "########"
++ S1!A18 = 45345 [m/d/yyyy] "########"
++ S1!A19 = 45375 [m/d/yyyy] "########"
++ S1!A2 = 45315 [m/d/yyyy] "########"
++ S1!A20 = 45316 [m/d/yyyy] "########"
++ S1!A21 = 45350 [m/d/yyyy] "########"
++ S1!A22 = 45370 [m/d/yyyy] "########"
++ S1!A23 = 45315 [m/d/yyyy] "########"
++ S1!A24 = 45333 [m/d/yyyy] "########"
++ S1!A25 = 45375 [m/d/yyyy] "########"
++ S1!A3 = 45333 [m/d/yyyy] "########"
++ S1!A4 = 45367 [m/d/yyyy] "########"
++ S1!A5 = 45302 [m/d/yyyy] "########"
++ S1!A6 = 45341 [m/d/yyyy] "########"
++ S1!A7 = 45375 [m/d/yyyy] "########"
++ S1!A8 = 45301 [m/d/yyyy] "########"
++ S1!A9 = 45350 [m/d/yyyy] "########"
++ S1!B1 = "Sprzedawca" [General]
++ S1!B10 = "Ćwik" [General]
++ S1!B11 = "Kowalska" [General]
++ S1!B12 = "Kowalska" [General]
++ S1!B13 = "Żak" [General]
++ S1!B14 = "Nowak" [General]
++ S1!B15 = "Ćwik" [General]
++ S1!B16 = "Żak" [General]
++ S1!B17 = "Kowalska" [General]
++ S1!B18 = "Nowak" [General]
++ S1!B19 = "Żak" [General]
++ S1!B2 = "Nowak" [General]
++ S1!B20 = "Kowalska" [General]
++ S1!B21 = "Kowalska" [General]
++ S1!B22 = "Nowak" [General]
++ S1!B23 = "Ćwik" [General]
++ S1!B24 = "Ćwik" [General]
++ S1!B25 = "Kowalska" [General]
++ S1!B3 = "Nowak" [General]
++ S1!B4 = "Kowalska" [General]
++ S1!B5 = "Ćwik" [General]
++ S1!B6 = "Kowalska" [General]
++ S1!B7 = "Kowalska" [General]
++ S1!B8 = "Ćwik" [General]
++ S1!B9 = "Kowalska" [General]
++ S1!C1 = "Towar" [General]
++ S1!C10 = "Klej 50 ml" [General]
++ S1!C11 = "Klej 50 ml" [General]
++ S1!C12 = "Taśma" [General]
++ S1!C13 = "Nakrętka M8" [General]
++ S1!C14 = "Nakrętka M8" [General]
++ S1!C15 = "Śruba M8" [General]
++ S1!C16 = "Nakrętka M8" [General]
++ S1!C17 = "Klej 50 ml" [General]
++ S1!C18 = "Wiertło 6" [General]
++ S1!C19 = "Klej 50 ml" [General]
++ S1!C2 = "Taśma" [General]
++ S1!C20 = "Taśma" [General]
++ S1!C21 = "Klej 50 ml" [General]
++ S1!C22 = "Wiertło 6" [General]
++ S1!C23 = "Taśma" [General]
++ S1!C24 = "Śruba M8" [General]
++ S1!C25 = "Wiertło 6" [General]
++ S1!C3 = "Taśma" [General]
++ S1!C4 = "Nakrętka M8" [General]
++ S1!C5 = "Śruba M8" [General]
++ S1!C6 = "Klej 50 ml" [General]
++ S1!C7 = "Nakrętka M8" [General]
++ S1!C8 = "Śruba M8" [General]
++ S1!C9 = "Taśma" [General]
++ S1!D1 = "Ilość" [General]
++ S1!D10 = 77 [General] "77"
++ S1!D11 = 18 [General] "18"
++ S1!D12 = 73 [General] "73"
++ S1!D13 = 57 [General] "57"
++ S1!D14 = 85 [General] "85"
++ S1!D15 = 19 [General] "19"
++ S1!D16 = 13 [General] "13"
++ S1!D17 = 14 [General] "14"
++ S1!D18 = 24 [General] "24"
++ S1!D19 = 41 [General] "41"
++ S1!D2 = 17 [General] "17"
++ S1!D20 = 73 [General] "73"
++ S1!D21 = 71 [General] "71"
++ S1!D22 = 65 [General] "65"
++ S1!D23 = 86 [General] "86"
++ S1!D24 = 15 [General] "15"
++ S1!D25 = 8 [General] "8"
++ S1!D3 = 84 [General] "84"
++ S1!D4 = 40 [General] "40"
++ S1!D5 = 20 [General] "20"
++ S1!D6 = 61 [General] "61"
++ S1!D7 = 6 [General] "6"
++ S1!D8 = 45 [General] "45"
++ S1!D9 = 71 [General] "71"
++ S1!E1 = "Cena" [General]
++ S1!E10 = 12.9 [General] "12,9"
++ S1!E11 = 12.9 [General] "12,9"
++ S1!E12 = 8.5 [General] "8,5"
++ S1!E13 = 0.2 [General] "0,2"
++ S1!E14 = 0.2 [General] "0,2"
++ S1!E15 = 0.45 [General] "0,45"
++ S1!E16 = 0.2 [General] "0,2"
++ S1!E17 = 12.9 [General] "12,9"
++ S1!E18 = 15 [General] "15"
++ S1!E19 = 12.9 [General] "12,9"
++ S1!E2 = 8.5 [General] "8,5"
++ S1!E20 = 8.5 [General] "8,5"
++ S1!E21 = 12.9 [General] "12,9"
++ S1!E22 = 15 [General] "15"
++ S1!E23 = 8.5 [General] "8,5"
++ S1!E24 = 0.45 [General] "0,45"
++ S1!E25 = 15 [General] "15"
++ S1!E3 = 8.5 [General] "8,5"
++ S1!E4 = 0.2 [General] "0,2"
++ S1!E5 = 0.45 [General] "0,45"
++ S1!E6 = 12.9 [General] "12,9"
++ S1!E7 = 0.2 [General] "0,2"
++ S1!E8 = 0.45 [General] "0,45"
++ S1!E9 = 8.5 [General] "8,5"
++ ~sheets = S1
+> renamesheet	S1	Dane
+- S1!A1
+- S1!A10
+- S1!A11
+- S1!A12
+- S1!A13
+- S1!A14
+- S1!A15
+- S1!A16
+- S1!A17
+- S1!A18
+- S1!A19
+- S1!A2
+- S1!A20
+- S1!A21
+- S1!A22
+- S1!A23
+- S1!A24
+- S1!A25
+- S1!A3
+- S1!A4
+- S1!A5
+- S1!A6
+- S1!A7
+- S1!A8
+- S1!A9
+- S1!B1
+- S1!B10
+- S1!B11
+- S1!B12
+- S1!B13
+- S1!B14
+- S1!B15
+- S1!B16
+- S1!B17
+- S1!B18
+- S1!B19
+- S1!B2
+- S1!B20
+- S1!B21
+- S1!B22
+- S1!B23
+- S1!B24
+- S1!B25
+- S1!B3
+- S1!B4
+- S1!B5
+- S1!B6
+- S1!B7
+- S1!B8
+- S1!B9
+- S1!C1
+- S1!C10
+- S1!C11
+- S1!C12
+- S1!C13
+- S1!C14
+- S1!C15
+- S1!C16
+- S1!C17
+- S1!C18
+- S1!C19
+- S1!C2
+- S1!C20
+- S1!C21
+- S1!C22
+- S1!C23
+- S1!C24
+- S1!C25
+- S1!C3
+- S1!C4
+- S1!C5
+- S1!C6
+- S1!C7
+- S1!C8
+- S1!C9
+- S1!D1
+- S1!D10
+- S1!D11
+- S1!D12
+- S1!D13
+- S1!D14
+- S1!D15
+- S1!D16
+- S1!D17
+- S1!D18
+- S1!D19
+- S1!D2
+- S1!D20
+- S1!D21
+- S1!D22
+- S1!D23
+- S1!D24
+- S1!D25
+- S1!D3
+- S1!D4
+- S1!D5
+- S1!D6
+- S1!D7
+- S1!D8
+- S1!D9
+- S1!E1
+- S1!E10
+- S1!E11
+- S1!E12
+- S1!E13
+- S1!E14
+- S1!E15
+- S1!E16
+- S1!E17
+- S1!E18
+- S1!E19
+- S1!E2
+- S1!E20
+- S1!E21
+- S1!E22
+- S1!E23
+- S1!E24
+- S1!E25
+- S1!E3
+- S1!E4
+- S1!E5
+- S1!E6
+- S1!E7
+- S1!E8
+- S1!E9
++ Dane!A1 = "Data" [General]
++ Dane!A10 = 45376 [m/d/yyyy] "########"
++ Dane!A11 = 45315 [m/d/yyyy] "########"
++ Dane!A12 = 45348 [m/d/yyyy] "########"
++ Dane!A13 = 45361 [m/d/yyyy] "########"
++ Dane!A14 = 45315 [m/d/yyyy] "########"
++ Dane!A15 = 45347 [m/d/yyyy] "########"
++ Dane!A16 = 45369 [m/d/yyyy] "########"
++ Dane!A17 = 45303 [m/d/yyyy] "########"
++ Dane!A18 = 45345 [m/d/yyyy] "########"
++ Dane!A19 = 45375 [m/d/yyyy] "########"
++ Dane!A2 = 45315 [m/d/yyyy] "########"
++ Dane!A20 = 45316 [m/d/yyyy] "########"
++ Dane!A21 = 45350 [m/d/yyyy] "########"
++ Dane!A22 = 45370 [m/d/yyyy] "########"
++ Dane!A23 = 45315 [m/d/yyyy] "########"
++ Dane!A24 = 45333 [m/d/yyyy] "########"
++ Dane!A25 = 45375 [m/d/yyyy] "########"
++ Dane!A3 = 45333 [m/d/yyyy] "########"
++ Dane!A4 = 45367 [m/d/yyyy] "########"
++ Dane!A5 = 45302 [m/d/yyyy] "########"
++ Dane!A6 = 45341 [m/d/yyyy] "########"
++ Dane!A7 = 45375 [m/d/yyyy] "########"
++ Dane!A8 = 45301 [m/d/yyyy] "########"
++ Dane!A9 = 45350 [m/d/yyyy] "########"
++ Dane!B1 = "Sprzedawca" [General]
++ Dane!B10 = "Ćwik" [General]
++ Dane!B11 = "Kowalska" [General]
++ Dane!B12 = "Kowalska" [General]
++ Dane!B13 = "Żak" [General]
++ Dane!B14 = "Nowak" [General]
++ Dane!B15 = "Ćwik" [General]
++ Dane!B16 = "Żak" [General]
++ Dane!B17 = "Kowalska" [General]
++ Dane!B18 = "Nowak" [General]
++ Dane!B19 = "Żak" [General]
++ Dane!B2 = "Nowak" [General]
++ Dane!B20 = "Kowalska" [General]
++ Dane!B21 = "Kowalska" [General]
++ Dane!B22 = "Nowak" [General]
++ Dane!B23 = "Ćwik" [General]
++ Dane!B24 = "Ćwik" [General]
++ Dane!B25 = "Kowalska" [General]
++ Dane!B3 = "Nowak" [General]
++ Dane!B4 = "Kowalska" [General]
++ Dane!B5 = "Ćwik" [General]
++ Dane!B6 = "Kowalska" [General]
++ Dane!B7 = "Kowalska" [General]
++ Dane!B8 = "Ćwik" [General]
++ Dane!B9 = "Kowalska" [General]
++ Dane!C1 = "Towar" [General]
++ Dane!C10 = "Klej 50 ml" [General]
++ Dane!C11 = "Klej 50 ml" [General]
++ Dane!C12 = "Taśma" [General]
++ Dane!C13 = "Nakrętka M8" [General]
++ Dane!C14 = "Nakrętka M8" [General]
++ Dane!C15 = "Śruba M8" [General]
++ Dane!C16 = "Nakrętka M8" [General]
++ Dane!C17 = "Klej 50 ml" [General]
++ Dane!C18 = "Wiertło 6" [General]
++ Dane!C19 = "Klej 50 ml" [General]
++ Dane!C2 = "Taśma" [General]
++ Dane!C20 = "Taśma" [General]
++ Dane!C21 = "Klej 50 ml" [General]
++ Dane!C22 = "Wiertło 6" [General]
++ Dane!C23 = "Taśma" [General]
++ Dane!C24 = "Śruba M8" [General]
++ Dane!C25 = "Wiertło 6" [General]
++ Dane!C3 = "Taśma" [General]
++ Dane!C4 = "Nakrętka M8" [General]
++ Dane!C5 = "Śruba M8" [General]
++ Dane!C6 = "Klej 50 ml" [General]
++ Dane!C7 = "Nakrętka M8" [General]
++ Dane!C8 = "Śruba M8" [General]
++ Dane!C9 = "Taśma" [General]
++ Dane!D1 = "Ilość" [General]
++ Dane!D10 = 77 [General] "77"
++ Dane!D11 = 18 [General] "18"
++ Dane!D12 = 73 [General] "73"
++ Dane!D13 = 57 [General] "57"
++ Dane!D14 = 85 [General] "85"
++ Dane!D15 = 19 [General] "19"
++ Dane!D16 = 13 [General] "13"
++ Dane!D17 = 14 [General] "14"
++ Dane!D18 = 24 [General] "24"
++ Dane!D19 = 41 [General] "41"
++ Dane!D2 = 17 [General] "17"
++ Dane!D20 = 73 [General] "73"
++ Dane!D21 = 71 [General] "71"
++ Dane!D22 = 65 [General] "65"
++ Dane!D23 = 86 [General] "86"
++ Dane!D24 = 15 [General] "15"
++ Dane!D25 = 8 [General] "8"
++ Dane!D3 = 84 [General] "84"
++ Dane!D4 = 40 [General] "40"
++ Dane!D5 = 20 [General] "20"
++ Dane!D6 = 61 [General] "61"
++ Dane!D7 = 6 [General] "6"
++ Dane!D8 = 45 [General] "45"
++ Dane!D9 = 71 [General] "71"
++ Dane!E1 = "Cena" [General]
++ Dane!E10 = 12.9 [General] "12,9"
++ Dane!E11 = 12.9 [General] "12,9"
++ Dane!E12 = 8.5 [General] "8,5"
++ Dane!E13 = 0.2 [General] "0,2"
++ Dane!E14 = 0.2 [General] "0,2"
++ Dane!E15 = 0.45 [General] "0,45"
++ Dane!E16 = 0.2 [General] "0,2"
++ Dane!E17 = 12.9 [General] "12,9"
++ Dane!E18 = 15 [General] "15"
++ Dane!E19 = 12.9 [General] "12,9"
++ Dane!E2 = 8.5 [General] "8,5"
++ Dane!E20 = 8.5 [General] "8,5"
++ Dane!E21 = 12.9 [General] "12,9"
++ Dane!E22 = 15 [General] "15"
++ Dane!E23 = 8.5 [General] "8,5"
++ Dane!E24 = 0.45 [General] "0,45"
++ Dane!E25 = 15 [General] "15"
++ Dane!E3 = 8.5 [General] "8,5"
++ Dane!E4 = 0.2 [General] "0,2"
++ Dane!E5 = 0.45 [General] "0,45"
++ Dane!E6 = 12.9 [General] "12,9"
++ Dane!E7 = 0.2 [General] "0,2"
++ Dane!E8 = 0.45 [General] "0,45"
++ Dane!E9 = 8.5 [General] "8,5"
++ ~sheets = Dane
+> bold	A1:E1	1
+> fill	A1:E1	D9E1F2
+> in	F1	Wartość
++ Dane!F1 = "Wartość" [General]
+> f	F2	=D2*E2
++ Dane!F2 = =D2*E2 -> 144.5 [General] "144,5"
+> fillseries	F2	F2:F25	0
++ Dane!F10 = =D10*E10 -> 993.30000000000007 [General] "993,3"
++ Dane!F11 = =D11*E11 -> 232.20000000000002 [General] "232,2"
++ Dane!F12 = =D12*E12 -> 620.5 [General] "620,5"
++ Dane!F13 = =D13*E13 -> 11.4 [General] "11,4"
++ Dane!F14 = =D14*E14 -> 17 [General] "17"
++ Dane!F15 = =D15*E15 -> 8.55 [General] "8,55"
++ Dane!F16 = =D16*E16 -> 2.6 [General] "2,6"
++ Dane!F17 = =D17*E17 -> 180.6 [General] "180,6"
++ Dane!F18 = =D18*E18 -> 360 [General] "360"
++ Dane!F19 = =D19*E19 -> 528.9 [General] "528,9"
++ Dane!F20 = =D20*E20 -> 620.5 [General] "620,5"
++ Dane!F21 = =D21*E21 -> 915.9 [General] "915,9"
++ Dane!F22 = =D22*E22 -> 975 [General] "975"
++ Dane!F23 = =D23*E23 -> 731 [General] "731"
++ Dane!F24 = =D24*E24 -> 6.75 [General] "6,75"
++ Dane!F25 = =D25*E25 -> 120 [General] "120"
++ Dane!F3 = =D3*E3 -> 714 [General] "714"
++ Dane!F4 = =D4*E4 -> 8 [General] "8"
++ Dane!F5 = =D5*E5 -> 9 [General] "9"
++ Dane!F6 = =D6*E6 -> 786.9 [General] "786,9"
++ Dane!F7 = =D7*E7 -> 1.2000000000000002 [General] "1,2"
++ Dane!F8 = =D8*E8 -> 20.25 [General] "20,25"
++ Dane!F9 = =D9*E9 -> 603.5 [General] "603,5"
+> format	E2:F25	#,##0.00
++ Dane!E10 = 12.9 [#,##0.00] "12,90"
++ Dane!E11 = 12.9 [#,##0.00] "12,90"
++ Dane!E12 = 8.5 [#,##0.00] "8,50"
++ Dane!E13 = 0.2 [#,##0.00] "0,20"
++ Dane!E14 = 0.2 [#,##0.00] "0,20"
++ Dane!E15 = 0.45 [#,##0.00] "0,45"
++ Dane!E16 = 0.2 [#,##0.00] "0,20"
++ Dane!E17 = 12.9 [#,##0.00] "12,90"
++ Dane!E18 = 15 [#,##0.00] "15,00"
++ Dane!E19 = 12.9 [#,##0.00] "12,90"
++ Dane!E2 = 8.5 [#,##0.00] "8,50"
++ Dane!E20 = 8.5 [#,##0.00] "8,50"
++ Dane!E21 = 12.9 [#,##0.00] "12,90"
++ Dane!E22 = 15 [#,##0.00] "15,00"
++ Dane!E23 = 8.5 [#,##0.00] "8,50"
++ Dane!E24 = 0.45 [#,##0.00] "0,45"
++ Dane!E25 = 15 [#,##0.00] "15,00"
++ Dane!E3 = 8.5 [#,##0.00] "8,50"
++ Dane!E4 = 0.2 [#,##0.00] "0,20"
++ Dane!E5 = 0.45 [#,##0.00] "0,45"
++ Dane!E6 = 12.9 [#,##0.00] "12,90"
++ Dane!E7 = 0.2 [#,##0.00] "0,20"
++ Dane!E8 = 0.45 [#,##0.00] "0,45"
++ Dane!E9 = 8.5 [#,##0.00] "8,50"
++ Dane!F10 = =D10*E10 -> 993.30000000000007 [#,##0.00] "993,30"
++ Dane!F11 = =D11*E11 -> 232.20000000000002 [#,##0.00] "232,20"
++ Dane!F12 = =D12*E12 -> 620.5 [#,##0.00] "620,50"
++ Dane!F13 = =D13*E13 -> 11.4 [#,##0.00] "11,40"
++ Dane!F14 = =D14*E14 -> 17 [#,##0.00] "17,00"
++ Dane!F15 = =D15*E15 -> 8.55 [#,##0.00] "8,55"
++ Dane!F16 = =D16*E16 -> 2.6 [#,##0.00] "2,60"
++ Dane!F17 = =D17*E17 -> 180.6 [#,##0.00] "180,60"
++ Dane!F18 = =D18*E18 -> 360 [#,##0.00] "360,00"
++ Dane!F19 = =D19*E19 -> 528.9 [#,##0.00] "528,90"
++ Dane!F2 = =D2*E2 -> 144.5 [#,##0.00] "144,50"
++ Dane!F20 = =D20*E20 -> 620.5 [#,##0.00] "620,50"
++ Dane!F21 = =D21*E21 -> 915.9 [#,##0.00] "915,90"
++ Dane!F22 = =D22*E22 -> 975 [#,##0.00] "975,00"
++ Dane!F23 = =D23*E23 -> 731 [#,##0.00] "731,00"
++ Dane!F24 = =D24*E24 -> 6.75 [#,##0.00] "6,75"
++ Dane!F25 = =D25*E25 -> 120 [#,##0.00] "120,00"
++ Dane!F3 = =D3*E3 -> 714 [#,##0.00] "714,00"
++ Dane!F4 = =D4*E4 -> 8 [#,##0.00] "8,00"
++ Dane!F5 = =D5*E5 -> 9 [#,##0.00] "9,00"
++ Dane!F6 = =D6*E6 -> 786.9 [#,##0.00] "786,90"
++ Dane!F7 = =D7*E7 -> 1.2000000000000002 [#,##0.00] "1,20"
++ Dane!F8 = =D8*E8 -> 20.25 [#,##0.00] "20,25"
++ Dane!F9 = =D9*E9 -> 603.5 [#,##0.00] "603,50"
+> in	G1	Miesiąc
++ Dane!G1 = "Miesiąc" [General]
+> f	G2	=MONTH(A2)
++ Dane!G2 = =MONTH(A2) -> 1 [General] "1"
+> fillseries	G2	G2:G25	0
++ Dane!G10 = =MONTH(A10) -> 3 [General] "3"
++ Dane!G11 = =MONTH(A11) -> 1 [General] "1"
++ Dane!G12 = =MONTH(A12) -> 2 [General] "2"
++ Dane!G13 = =MONTH(A13) -> 3 [General] "3"
++ Dane!G14 = =MONTH(A14) -> 1 [General] "1"
++ Dane!G15 = =MONTH(A15) -> 2 [General] "2"
++ Dane!G16 = =MONTH(A16) -> 3 [General] "3"
++ Dane!G17 = =MONTH(A17) -> 1 [General] "1"
++ Dane!G18 = =MONTH(A18) -> 2 [General] "2"
++ Dane!G19 = =MONTH(A19) -> 3 [General] "3"
++ Dane!G20 = =MONTH(A20) -> 1 [General] "1"
++ Dane!G21 = =MONTH(A21) -> 2 [General] "2"
++ Dane!G22 = =MONTH(A22) -> 3 [General] "3"
++ Dane!G23 = =MONTH(A23) -> 1 [General] "1"
++ Dane!G24 = =MONTH(A24) -> 2 [General] "2"
++ Dane!G25 = =MONTH(A25) -> 3 [General] "3"
++ Dane!G3 = =MONTH(A3) -> 2 [General] "2"
++ Dane!G4 = =MONTH(A4) -> 3 [General] "3"
++ Dane!G5 = =MONTH(A5) -> 1 [General] "1"
++ Dane!G6 = =MONTH(A6) -> 2 [General] "2"
++ Dane!G7 = =MONTH(A7) -> 3 [General] "3"
++ Dane!G8 = =MONTH(A8) -> 1 [General] "1"
++ Dane!G9 = =MONTH(A9) -> 2 [General] "2"
+> sort	A1:G25	1	0	1	A1	1		B1	1	
++ Dane!A10 = 45333 [m/d/yyyy] "########"
++ Dane!A11 = 45333 [m/d/yyyy] "########"
++ Dane!A12 = 45341 [m/d/yyyy] "########"
++ Dane!A13 = 45345 [m/d/yyyy] "########"
++ Dane!A14 = 45347 [m/d/yyyy] "########"
++ Dane!A15 = 45348 [m/d/yyyy] "########"
++ Dane!A16 = 45350 [m/d/yyyy] "########"
++ Dane!A17 = 45350 [m/d/yyyy] "########"
++ Dane!A18 = 45361 [m/d/yyyy] "########"
++ Dane!A19 = 45367 [m/d/yyyy] "########"
++ Dane!A2 = 45301 [m/d/yyyy] "########"
++ Dane!A20 = 45369 [m/d/yyyy] "########"
++ Dane!A21 = 45370 [m/d/yyyy] "########"
++ Dane!A22 = 45375 [m/d/yyyy] "########"
++ Dane!A23 = 45375 [m/d/yyyy] "########"
++ Dane!A24 = 45375 [m/d/yyyy] "########"
++ Dane!A25 = 45376 [m/d/yyyy] "########"
++ Dane!A3 = 45302 [m/d/yyyy] "########"
++ Dane!A4 = 45303 [m/d/yyyy] "########"
++ Dane!A5 = 45315 [m/d/yyyy] "########"
++ Dane!A6 = 45315 [m/d/yyyy] "########"
++ Dane!A7 = 45315 [m/d/yyyy] "########"
++ Dane!A8 = 45315 [m/d/yyyy] "########"
++ Dane!A9 = 45316 [m/d/yyyy] "########"
++ Dane!B11 = "Nowak" [General]
++ Dane!B13 = "Nowak" [General]
++ Dane!B14 = "Ćwik" [General]
++ Dane!B15 = "Kowalska" [General]
++ Dane!B16 = "Kowalska" [General]
++ Dane!B18 = "Żak" [General]
++ Dane!B19 = "Kowalska" [General]
++ Dane!B2 = "Ćwik" [General]
++ Dane!B20 = "Żak" [General]
++ Dane!B21 = "Nowak" [General]
++ Dane!B22 = "Kowalska" [General]
++ Dane!B23 = "Kowalska" [General]
++ Dane!B24 = "Żak" [General]
++ Dane!B25 = "Ćwik" [General]
++ Dane!B3 = "Ćwik" [General]
++ Dane!B7 = "Nowak" [General]
++ Dane!B8 = "Nowak" [General]
++ Dane!C10 = "Śruba M8" [General]
++ Dane!C11 = "Taśma" [General]
++ Dane!C12 = "Klej 50 ml" [General]
++ Dane!C13 = "Wiertło 6" [General]
++ Dane!C14 = "Śruba M8" [General]
++ Dane!C15 = "Taśma" [General]
++ Dane!C16 = "Taśma" [General]
++ Dane!C18 = "Nakrętka M8" [General]
++ Dane!C19 = "Nakrętka M8" [General]
++ Dane!C2 = "Śruba M8" [General]
++ Dane!C20 = "Nakrętka M8" [General]
++ Dane!C21 = "Wiertło 6" [General]
++ Dane!C22 = "Nakrętka M8" [General]
++ Dane!C23 = "Wiertło 6" [General]
++ Dane!C24 = "Klej 50 ml" [General]
++ Dane!C25 = "Klej 50 ml" [General]
++ Dane!C3 = "Śruba M8" [General]
++ Dane!C4 = "Klej 50 ml" [General]
++ Dane!C5 = "Taśma" [General]
++ Dane!C7 = "Taśma" [General]
++ Dane!C8 = "Nakrętka M8" [General]
++ Dane!D10 = 15 [General] "15"
++ Dane!D11 = 84 [General] "84"
++ Dane!D12 = 61 [General] "61"
++ Dane!D13 = 24 [General] "24"
++ Dane!D14 = 19 [General] "19"
++ Dane!D15 = 73 [General] "73"
++ Dane!D16 = 71 [General] "71"
++ Dane!D17 = 71 [General] "71"
++ Dane!D18 = 57 [General] "57"
++ Dane!D19 = 40 [General] "40"
++ Dane!D2 = 45 [General] "45"
++ Dane!D20 = 13 [General] "13"
++ Dane!D21 = 65 [General] "65"
++ Dane!D22 = 6 [General] "6"
++ Dane!D23 = 8 [General] "8"
++ Dane!D24 = 41 [General] "41"
++ Dane!D25 = 77 [General] "77"
++ Dane!D3 = 20 [General] "20"
++ Dane!D4 = 14 [General] "14"
++ Dane!D5 = 86 [General] "86"
++ Dane!D6 = 18 [General] "18"
++ Dane!D7 = 17 [General] "17"
++ Dane!D8 = 85 [General] "85"
++ Dane!D9 = 73 [General] "73"
++ Dane!E10 = 0.45 [#,##0.00] "0,45"
++ Dane!E11 = 8.5 [#,##0.00] "8,50"
++ Dane!E12 = 12.9 [#,##0.00] "12,90"
++ Dane!E13 = 15 [#,##0.00] "15,00"
++ Dane!E14 = 0.45 [#,##0.00] "0,45"
++ Dane!E15 = 8.5 [#,##0.00] "8,50"
++ Dane!E16 = 8.5 [#,##0.00] "8,50"
++ Dane!E18 = 0.2 [#,##0.00] "0,20"
++ Dane!E19 = 0.2 [#,##0.00] "0,20"
++ Dane!E2 = 0.45 [#,##0.00] "0,45"
++ Dane!E20 = 0.2 [#,##0.00] "0,20"
++ Dane!E21 = 15 [#,##0.00] "15,00"
++ Dane!E22 = 0.2 [#,##0.00] "0,20"
++ Dane!E23 = 15 [#,##0.00] "15,00"
++ Dane!E24 = 12.9 [#,##0.00] "12,90"
++ Dane!E25 = 12.9 [#,##0.00] "12,90"
++ Dane!E3 = 0.45 [#,##0.00] "0,45"
++ Dane!E4 = 12.9 [#,##0.00] "12,90"
++ Dane!E5 = 8.5 [#,##0.00] "8,50"
++ Dane!E7 = 8.5 [#,##0.00] "8,50"
++ Dane!E8 = 0.2 [#,##0.00] "0,20"
++ Dane!F10 = =D10*E10 -> 6.75 [#,##0.00] "6,75"
++ Dane!F11 = =D11*E11 -> 714 [#,##0.00] "714,00"
++ Dane!F12 = =D12*E12 -> 786.9 [#,##0.00] "786,90"
++ Dane!F13 = =D13*E13 -> 360 [#,##0.00] "360,00"
++ Dane!F14 = =D14*E14 -> 8.55 [#,##0.00] "8,55"
++ Dane!F15 = =D15*E15 -> 620.5 [#,##0.00] "620,50"
++ Dane!F16 = =D16*E16 -> 603.5 [#,##0.00] "603,50"
++ Dane!F17 = =D17*E17 -> 915.9 [#,##0.00] "915,90"
++ Dane!F18 = =D18*E18 -> 11.4 [#,##0.00] "11,40"
++ Dane!F19 = =D19*E19 -> 8 [#,##0.00] "8,00"
++ Dane!F2 = =D2*E2 -> 20.25 [#,##0.00] "20,25"
++ Dane!F20 = =D20*E20 -> 2.6 [#,##0.00] "2,60"
++ Dane!F21 = =D21*E21 -> 975 [#,##0.00] "975,00"
++ Dane!F22 = =D22*E22 -> 1.2000000000000002 [#,##0.00] "1,20"
++ Dane!F23 = =D23*E23 -> 120 [#,##0.00] "120,00"
++ Dane!F24 = =D24*E24 -> 528.9 [#,##0.00] "528,90"
++ Dane!F25 = =D25*E25 -> 993.30000000000007 [#,##0.00] "993,30"
++ Dane!F3 = =D3*E3 -> 9 [#,##0.00] "9,00"
++ Dane!F4 = =D4*E4 -> 180.6 [#,##0.00] "180,60"
++ Dane!F5 = =D5*E5 -> 731 [#,##0.00] "731,00"
++ Dane!F6 = =D6*E6 -> 232.20000000000002 [#,##0.00] "232,20"
++ Dane!F7 = =D7*E7 -> 144.5 [#,##0.00] "144,50"
++ Dane!F8 = =D8*E8 -> 17 [#,##0.00] "17,00"
++ Dane!F9 = =D9*E9 -> 620.5 [#,##0.00] "620,50"
++ Dane!G10 = =MONTH(A10) -> 2 [General] "2"
++ Dane!G11 = =MONTH(A11) -> 2 [General] "2"
++ Dane!G13 = =MONTH(A13) -> 2 [General] "2"
++ Dane!G14 = =MONTH(A14) -> 2 [General] "2"
++ Dane!G16 = =MONTH(A16) -> 2 [General] "2"
++ Dane!G17 = =MONTH(A17) -> 2 [General] "2"
++ Dane!G18 = =MONTH(A18) -> 3 [General] "3"
++ Dane!G20 = =MONTH(A20) -> 3 [General] "3"
++ Dane!G21 = =MONTH(A21) -> 3 [General] "3"
++ Dane!G23 = =MONTH(A23) -> 3 [General] "3"
++ Dane!G24 = =MONTH(A24) -> 3 [General] "3"
++ Dane!G3 = =MONTH(A3) -> 1 [General] "1"
++ Dane!G4 = =MONTH(A4) -> 1 [General] "1"
++ Dane!G6 = =MONTH(A6) -> 1 [General] "1"
++ Dane!G7 = =MONTH(A7) -> 1 [General] "1"
++ Dane!G9 = =MONTH(A9) -> 1 [General] "1"
+> addsheet	Raport
++ ~sheets = Dane|Raport
+> quiet	1
+> in	A1	Miesiąc
+> in	B1	Sprzedaż
+> in	C1	Sztuk
+> in	D1	Transakcji
+> in	E1	Średnia
+> in	A2	styczeń
+> quiet	0
++ Raport!A1 = "Miesiąc" [General]
++ Raport!A2 = "styczeń" [General]
++ Raport!B1 = "Sprzedaż" [General]
++ Raport!C1 = "Sztuk" [General]
++ Raport!D1 = "Transakcji" [General]
++ Raport!E1 = "Średnia" [General]
+> fillseries	A2	A2:A4	0
++ Raport!A3 = "luty" [General]
++ Raport!A4 = "marzec" [General]
+> f	B2	=SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1)
++ Raport!B2 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 1955.05 [General] "1955,05"
+> f	C2	=SUMIFS(Dane!$D$2:$D$25,Dane!$G$2:$G$25,ROW()-1)
++ Raport!C2 = =SUMIFS(Dane!$D$2:$D$25,Dane!$G$2:$G$25,ROW()-1) -> 358 [General] "358"
+> f	D2	=COUNTIF(Dane!$G$2:$G$25,ROW()-1)
++ Raport!D2 = =COUNTIF(Dane!$G$2:$G$25,ROW()-1) -> 8 [General] "8"
+> f	E2	=IFERROR(B2/D2,0)
++ Raport!E2 = =IFERROR(B2/D2,0) -> 244.38125 [General] "244,3813"
+> fillseries	B2:E2	B2:E4	0
++ Raport!B3 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 4016.1 [General] "4016,1"
++ Raport!B4 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 2640.4 [General] "2640,4"
++ Raport!C3 = =SUMIFS(Dane!$D$2:$D$25,Dane!$G$2:$G$25,ROW()-1) -> 418 [General] "418"
++ Raport!C4 = =SUMIFS(Dane!$D$2:$D$25,Dane!$G$2:$G$25,ROW()-1) -> 307 [General] "307"
++ Raport!D3 = =COUNTIF(Dane!$G$2:$G$25,ROW()-1) -> 8 [General] "8"
++ Raport!D4 = =COUNTIF(Dane!$G$2:$G$25,ROW()-1) -> 8 [General] "8"
++ Raport!E3 = =IFERROR(B3/D3,0) -> 502.0125 [General] "502,0125"
++ Raport!E4 = =IFERROR(B4/D4,0) -> 330.05 [General] "330,05"
+> in	A5	Razem
++ Raport!A5 = "Razem" [General]
+> f	B5	=SUM(B2:B4)
++ Raport!B5 = =SUM(B2:B4) -> 8611.55 [General] "8611,55"
+> fillseries	B5	B5:D5	0
++ Raport!C5 = =SUM(C2:C4) -> 1083 [General] "1083"
++ Raport!D5 = =SUM(D2:D4) -> 24 [General] "24"
+> f	E5	=B5/D5
++ Raport!E5 = =B5/D5 -> 358.8145833333333 [General] "358,8146"
+> format	B2:B5	#,##0.00 "zł"
++ Raport!B2 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 1955.05 [#,##0.00 "zł"] "1 955,05 zł"
++ Raport!B3 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 4016.1 [#,##0.00 "zł"] "4 016,10 zł"
++ Raport!B4 = =SUMIFS(Dane!$F$2:$F$25,Dane!$G$2:$G$25,ROW()-1) -> 2640.4 [#,##0.00 "zł"] "2 640,40 zł"
++ Raport!B5 = =SUM(B2:B4) -> 8611.55 [#,##0.00 "zł"] "8 611,55 zł"
+> bold	A5:E5	1
+> chart	A1:B4	51
++ Raport~chart 1 series 1 = =SERIES(Raport!$B$1,Raport!$A$2:$A$4,Raport!$B$2:$B$4,1) at G2
+> sheet	Dane
+> insertrows	A2
+- Dane!A2
+- Dane!B2
+- Dane!C2
+- Dane!D2
+- Dane!E2
+- Dane!F2
+- Dane!G2
++ Dane!A10 = 45316 [m/d/yyyy] "########"
++ Dane!A12 = 45333 [m/d/yyyy] "########"
++ Dane!A13 = 45341 [m/d/yyyy] "########"
++ Dane!A14 = 45345 [m/d/yyyy] "########"
++ Dane!A15 = 45347 [m/d/yyyy] "########"
++ Dane!A16 = 45348 [m/d/yyyy] "########"
++ Dane!A18 = 45350 [m/d/yyyy] "########"
++ Dane!A19 = 45361 [m/d/yyyy] "########"
++ Dane!A20 = 45367 [m/d/yyyy] "########"
++ Dane!A21 = 45369 [m/d/yyyy] "########"
++ Dane!A22 = 45370 [m/d/yyyy] "########"
++ Dane!A25 = 45375 [m/d/yyyy] "########"
++ Dane!A26 = 45376 [m/d/yyyy] "########"
++ Dane!A3 = 45301 [m/d/yyyy] "########"
++ Dane!A4 = 45302 [m/d/yyyy] "########"
++ Dane!A5 = 45303 [m/d/yyyy] "########"
++ Dane!A9 = 45315 [m/d/yyyy] "########"
++ Dane!B10 = "Kowalska" [General]
++ Dane!B11 = "Ćwik" [General]
++ Dane!B12 = "Nowak" [General]
++ Dane!B13 = "Kowalska" [General]
++ Dane!B14 = "Nowak" [General]
++ Dane!B15 = "Ćwik" [General]
++ Dane!B18 = "Kowalska" [General]
++ Dane!B19 = "Żak" [General]
++ Dane!B20 = "Kowalska" [General]
++ Dane!B21 = "Żak" [General]
++ Dane!B22 = "Nowak" [General]
++ Dane!B24 = "Kowalska" [General]
++ Dane!B25 = "Żak" [General]
++ Dane!B26 = "Ćwik" [General]
++ Dane!B4 = "Ćwik" [General]
++ Dane!B5 = "Kowalska" [General]
++ Dane!B6 = "Ćwik" [General]
++ Dane!B7 = "Kowalska" [General]
++ Dane!B9 = "Nowak" [General]
++ Dane!C10 = "Taśma" [General]
++ Dane!C11 = "Śruba M8" [General]
++ Dane!C12 = "Taśma" [General]
++ Dane!C13 = "Klej 50 ml" [General]
++ Dane!C14 = "Wiertło 6" [General]
++ Dane!C15 = "Śruba M8" [General]
++ Dane!C17 = "Taśma" [General]
++ Dane!C18 = "Klej 50 ml" [General]
++ Dane!C21 = "Nakrętka M8" [General]
++ Dane!C22 = "Wiertło 6" [General]
++ Dane!C23 = "Nakrętka M8" [General]
++ Dane!C24 = "Wiertło 6" [General]
++ Dane!C26 = "Klej 50 ml" [General]
++ Dane!C4 = "Śruba M8" [General]
++ Dane!C5 = "Klej 50 ml" [General]
++ Dane!C6 = "Taśma" [General]
++ Dane!C7 = "Klej 50 ml" [General]
++ Dane!C8 = "Taśma" [General]
++ Dane!C9 = "Nakrętka M8" [General]
++ Dane!D10 = 73 [General] "73"
++ Dane!D11 = 15 [General] "15"
++ Dane!D12 = 84 [General] "84"
++ Dane!D13 = 61 [General] "61"
++ Dane!D14 = 24 [General] "24"
++ Dane!D15 = 19 [General] "19"
++ Dane!D16 = 73 [General] "73"
++ Dane!D18 = 71 [General] "71"
++ Dane!D19 = 57 [General] "57"
++ Dane!D20 = 40 [General] "40"
++ Dane!D21 = 13 [General] "13"
++ Dane!D22 = 65 [General] "65"
++ Dane!D23 = 6 [General] "6"
++ Dane!D24 = 8 [General] "8"
++ Dane!D25 = 41 [General] "41"
++ Dane!D26 = 77 [General] "77"
++ Dane!D3 = 45 [General] "45"
++ Dane!D4 = 20 [General] "20"
++ Dane!D5 = 14 [General] "14"
++ Dane!D6 = 86 [General] "86"
++ Dane!D7 = 18 [General] "18"
++ Dane!D8 = 17 [General] "17"
++ Dane!D9 = 85 [General] "85"
++ Dane!E10 = 8.5 [#,##0.00] "8,50"
++ Dane!E11 = 0.45 [#,##0.00] "0,45"
++ Dane!E12 = 8.5 [#,##0.00] "8,50"
++ Dane!E13 = 12.9 [#,##0.00] "12,90"
++ Dane!E14 = 15 [#,##0.00] "15,00"
++ Dane!E15 = 0.45 [#,##0.00] "0,45"
++ Dane!E17 = 8.5 [#,##0.00] "8,50"
++ Dane!E18 = 12.9 [#,##0.00] "12,90"
++ Dane!E21 = 0.2 [#,##0.00] "0,20"
++ Dane!E22 = 15 [#,##0.00] "15,00"
++ Dane!E23 = 0.2 [#,##0.00] "0,20"
++ Dane!E24 = 15 [#,##0.00] "15,00"
++ Dane!E26 = 12.9 [#,##0.00] "12,90"
++ Dane!E4 = 0.45 [#,##0.00] "0,45"
++ Dane!E5 = 12.9 [#,##0.00] "12,90"
++ Dane!E6 = 8.5 [#,##0.00] "8,50"
++ Dane!E7 = 12.9 [#,##0.00] "12,90"
++ Dane!E8 = 8.5 [#,##0.00] "8,50"
++ Dane!E9 = 0.2 [#,##0.00] "0,20"
++ Dane!F10 = =D10*E10 -> 620.5 [#,##0.00] "620,50"
++ Dane!F11 = =D11*E11 -> 6.75 [#,##0.00] "6,75"
++ Dane!F12 = =D12*E12 -> 714 [#,##0.00] "714,00"
++ Dane!F13 = =D13*E13 -> 786.9 [#,##0.00] "786,90"
++ Dane!F14 = =D14*E14 -> 360 [#,##0.00] "360,00"
++ Dane!F15 = =D15*E15 -> 8.55 [#,##0.00] "8,55"
++ Dane!F16 = =D16*E16 -> 620.5 [#,##0.00] "620,50"
++ Dane!F17 = =D17*E17 -> 603.5 [#,##0.00] "603,50"
++ Dane!F18 = =D18*E18 -> 915.9 [#,##0.00] "915,90"
++ Dane!F19 = =D19*E19 -> 11.4 [#,##0.00] "11,40"
++ Dane!F20 = =D20*E20 -> 8 [#,##0.00] "8,00"
++ Dane!F21 = =D21*E21 -> 2.6 [#,##0.00] "2,60"
++ Dane!F22 = =D22*E22 -> 975 [#,##0.00] "975,00"
++ Dane!F23 = =D23*E23 -> 1.2000000000000002 [#,##0.00] "1,20"
++ Dane!F24 = =D24*E24 -> 120 [#,##0.00] "120,00"
++ Dane!F25 = =D25*E25 -> 528.9 [#,##0.00] "528,90"
++ Dane!F26 = =D26*E26 -> 993.30000000000007 [#,##0.00] "993,30"
++ Dane!F3 = =D3*E3 -> 20.25 [#,##0.00] "20,25"
++ Dane!F4 = =D4*E4 -> 9 [#,##0.00] "9,00"
++ Dane!F5 = =D5*E5 -> 180.6 [#,##0.00] "180,60"
++ Dane!F6 = =D6*E6 -> 731 [#,##0.00] "731,00"
++ Dane!F7 = =D7*E7 -> 232.20000000000002 [#,##0.00] "232,20"
++ Dane!F8 = =D8*E8 -> 144.5 [#,##0.00] "144,50"
++ Dane!F9 = =D9*E9 -> 17 [#,##0.00] "17,00"
++ Dane!G10 = =MONTH(A10) -> 1 [General] "1"
++ Dane!G18 = =MONTH(A18) -> 2 [General] "2"
++ Dane!G26 = =MONTH(A26) -> 3 [General] "3"
++ Raport!B2 = =SUMIFS(Dane!$F$3:$F$26,Dane!$G$3:$G$26,ROW()-1) -> 1955.05 [#,##0.00 "zł"] "1 955,05 zł"
++ Raport!B3 = =SUMIFS(Dane!$F$3:$F$26,Dane!$G$3:$G$26,ROW()-1) -> 4016.1 [#,##0.00 "zł"] "4 016,10 zł"
++ Raport!B4 = =SUMIFS(Dane!$F$3:$F$26,Dane!$G$3:$G$26,ROW()-1) -> 2640.4 [#,##0.00 "zł"] "2 640,40 zł"
++ Raport!C2 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 358 [General] "358"
++ Raport!C3 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 418 [General] "418"
++ Raport!C4 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 307 [General] "307"
++ Raport!D2 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
++ Raport!D3 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
++ Raport!D4 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
+> in	A2	2024-02-14
++ Dane!A2 = 45336 [m/d/yyyy] "########"
+> in	B2	Nowak
++ Dane!B2 = "Nowak" [General]
+> in	C2	Taśma
++ Dane!C2 = "Taśma" [General]
+> number	D2	10
++ Dane!D2 = 10 [General] "10"
+> number	E2	8.5
++ Dane!E2 = 8.5 [General] "8,5"
+> f	F2	=D2*E2
++ Dane!F2 = =D2*E2 -> 85 [General] "85"
+> f	G2	=MONTH(A2)
++ Dane!G2 = =MONTH(A2) -> 2 [General] "2"
+> sheet	Raport
+> insertrows	A5
+- Raport!A5
+- Raport!B5
+- Raport!C5
+- Raport!D5
+- Raport!E5
++ Raport!A6 = "Razem" [General]
++ Raport!B6 = =SUM(B2:B4) -> 8611.55 [#,##0.00 "zł"] "8 611,55 zł"
++ Raport!C6 = =SUM(C2:C4) -> 1083 [General] "1083"
++ Raport!D6 = =SUM(D2:D4) -> 24 [General] "24"
++ Raport!E6 = =B6/D6 -> 358.8145833333333 [General] "358,8146"
+> in	A5	kwiecień
++ Raport!A5 = "kwiecień" [General]
+> f	B5	=SUMIFS(Dane!$F$2:$F$26,Dane!$G$2:$G$26,4)
++ Raport!B5 = =SUMIFS(Dane!$F$2:$F$26,Dane!$G$2:$G$26,4) -> 0 [#,##0.00 "zł"] "0,00 zł"
+> insertcolumns	C1
+- Raport!C1
+- Raport!C2
+- Raport!C3
+- Raport!C4
+- Raport!C6
++ Raport!D1 = "Sztuk" [General]
++ Raport!D2 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 358 [General] "358"
++ Raport!D3 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 418 [General] "418"
++ Raport!D4 = =SUMIFS(Dane!$D$3:$D$26,Dane!$G$3:$G$26,ROW()-1) -> 307 [General] "307"
++ Raport!D6 = =SUM(D2:D4) -> 1083 [General] "1083"
++ Raport!E1 = "Transakcji" [General]
++ Raport!E2 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
++ Raport!E3 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
++ Raport!E4 = =COUNTIF(Dane!$G$3:$G$26,ROW()-1) -> 8 [General] "8"
++ Raport!E6 = =SUM(E2:E4) -> 24 [General] "24"
++ Raport!F1 = "Średnia" [General]
++ Raport!F2 = =IFERROR(B2/E2,0) -> 244.38125 [General] "244,3813"
++ Raport!F3 = =IFERROR(B3/E3,0) -> 502.0125 [General] "502,0125"
++ Raport!F4 = =IFERROR(B4/E4,0) -> 330.05 [General] "330,05"
++ Raport!F6 = =B6/E6 -> 358.8145833333333 [General] "358,8146"
++ Raport~chart 1 series 1 = =SERIES(Raport!$B$1,Raport!$A$2:$A$4,Raport!$B$2:$B$4,1) at H2
+> in	C1	Udział
++ Raport!C1 = "Udział" [General]
+> f	C2	=B2/B$6
++ Raport!C2 = =B2/B$6 -> 0.2270264934883964 [#,##0.00 "zł"] "0,23 zł"
+> fillseries	C2	C2:C5	0
++ Raport!C3 = =B3/B$6 -> 0.466362037031661 [#,##0.00 "zł"] "0,47 zł"
++ Raport!C4 = =B4/B$6 -> 0.30661146947994267 [#,##0.00 "zł"] "0,31 zł"
++ Raport!C5 = =B5/B$6 -> 0 [#,##0.00 "zł"] "0,00 zł"
+> format	C2:C5	0.0%
++ Raport!C2 = =B2/B$6 -> 0.2270264934883964 [0.0%] "22,7%"
++ Raport!C3 = =B3/B$6 -> 0.466362037031661 [0.0%] "46,6%"
++ Raport!C4 = =B4/B$6 -> 0.30661146947994267 [0.0%] "30,7%"
++ Raport!C5 = =B5/B$6 -> 0 [0.0%] "0,0%"
+> sheet	Dane
+> deleterows	A10:A12
+- Dane!A24
+- Dane!A25
+- Dane!A26
+- Dane!B24
+- Dane!B25
+- Dane!B26
+- Dane!C24
+- Dane!C25
+- Dane!C26
+- Dane!D24
+- Dane!D25
+- Dane!D26
+- Dane!E24
+- Dane!E25
+- Dane!E26
+- Dane!F24
+- Dane!F25
+- Dane!F26
+- Dane!G24
+- Dane!G25
+- Dane!G26
++ Dane!A10 = 45341 [m/d/yyyy] "########"
++ Dane!A11 = 45345 [m/d/yyyy] "########"
++ Dane!A12 = 45347 [m/d/yyyy] "########"
++ Dane!A13 = 45348 [m/d/yyyy] "########"
++ Dane!A14 = 45350 [m/d/yyyy] "########"
++ Dane!A15 = 45350 [m/d/yyyy] "########"
++ Dane!A16 = 45361 [m/d/yyyy] "########"
++ Dane!A17 = 45367 [m/d/yyyy] "########"
++ Dane!A18 = 45369 [m/d/yyyy] "########"
++ Dane!A19 = 45370 [m/d/yyyy] "########"
++ Dane!A20 = 45375 [m/d/yyyy] "########"
++ Dane!A21 = 45375 [m/d/yyyy] "########"
++ Dane!A22 = 45375 [m/d/yyyy] "########"
++ Dane!A23 = 45376 [m/d/yyyy] "########"
++ Dane!B11 = "Nowak" [General]
++ Dane!B12 = "Ćwik" [General]
++ Dane!B14 = "Kowalska" [General]
++ Dane!B15 = "Kowalska" [General]
++ Dane!B16 = "Żak" [General]
++ Dane!B18 = "Żak" [General]
++ Dane!B19 = "Nowak" [General]
++ Dane!B21 = "Kowalska" [General]
++ Dane!B22 = "Żak" [General]
++ Dane!B23 = "Ćwik" [General]
++ Dane!C10 = "Klej 50 ml" [General]
++ Dane!C11 = "Wiertło 6" [General]
++ Dane!C12 = "Śruba M8" [General]
++ Dane!C13 = "Taśma" [General]
++ Dane!C14 = "Taśma" [General]
++ Dane!C15 = "Klej 50 ml" [General]
++ Dane!C16 = "Nakrętka M8" [General]
++ Dane!C17 = "Nakrętka M8" [General]
++ Dane!C18 = "Nakrętka M8" [General]
++ Dane!C19 = "Wiertło 6" [General]
++ Dane!C21 = "Wiertło 6" [General]
++ Dane!C22 = "Klej 50 ml" [General]
++ Dane!C23 = "Klej 50 ml" [General]
++ Dane!D10 = 61 [General] "61"
++ Dane!D11 = 24 [General] "24"
++ Dane!D12 = 19 [General] "19"
++ Dane!D13 = 73 [General] "73"
++ Dane!D14 = 71 [General] "71"
++ Dane!D15 = 71 [General] "71"
++ Dane!D16 = 57 [General] "57"
++ Dane!D17 = 40 [General] "40"
++ Dane!D18 = 13 [General] "13"
++ Dane!D19 = 65 [General] "65"
++ Dane!D20 = 6 [General] "6"
++ Dane!D21 = 8 [General] "8"
++ Dane!D22 = 41 [General] "41"
++ Dane!D23 = 77 [General] "77"
++ Dane!E10 = 12.9 [#,##0.00] "12,90"
++ Dane!E11 = 15 [#,##0.00] "15,00"
++ Dane!E12 = 0.45 [#,##0.00] "0,45"
++ Dane!E13 = 8.5 [#,##0.00] "8,50"
++ Dane!E14 = 8.5 [#,##0.00] "8,50"
++ Dane!E15 = 12.9 [#,##0.00] "12,90"
++ Dane!E16 = 0.2 [#,##0.00] "0,20"
++ Dane!E17 = 0.2 [#,##0.00] "0,20"
++ Dane!E18 = 0.2 [#,##0.00] "0,20"
++ Dane!E19 = 15 [#,##0.00] "15,00"
++ Dane!E21 = 15 [#,##0.00] "15,00"
++ Dane!E22 = 12.9 [#,##0.00] "12,90"
++ Dane!E23 = 12.9 [#,##0.00] "12,90"
++ Dane!F10 = =D10*E10 -> 786.9 [#,##0.00] "786,90"
++ Dane!F11 = =D11*E11 -> 360 [#,##0.00] "360,00"
++ Dane!F12 = =D12*E12 -> 8.55 [#,##0.00] "8,55"
++ Dane!F13 = =D13*E13 -> 620.5 [#,##0.00] "620,50"
++ Dane!F14 = =D14*E14 -> 603.5 [#,##0.00] "603,50"
++ Dane!F15 = =D15*E15 -> 915.9 [#,##0.00] "915,90"
++ Dane!F16 = =D16*E16 -> 11.4 [#,##0.00] "11,40"
++ Dane!F17 = =D17*E17 -> 8 [#,##0.00] "8,00"
++ Dane!F18 = =D18*E18 -> 2.6 [#,##0.00] "2,60"
++ Dane!F19 = =D19*E19 -> 975 [#,##0.00] "975,00"
++ Dane!F20 = =D20*E20 -> 1.2000000000000002 [#,##0.00] "1,20"
++ Dane!F21 = =D21*E21 -> 120 [#,##0.00] "120,00"
++ Dane!F22 = =D22*E22 -> 528.9 [#,##0.00] "528,90"
++ Dane!F23 = =D23*E23 -> 993.30000000000007 [#,##0.00] "993,30"
++ Dane!G10 = =MONTH(A10) -> 2 [General] "2"
++ Dane!G16 = =MONTH(A16) -> 3 [General] "3"
++ Dane!G17 = =MONTH(A17) -> 3 [General] "3"
++ Dane!G18 = =MONTH(A18) -> 3 [General] "3"
++ Raport!B2 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 1334.55 [#,##0.00 "zł"] "1 334,55 zł"
++ Raport!B3 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 3295.35 [#,##0.00 "zł"] "3 295,35 zł"
++ Raport!B4 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 2640.4 [#,##0.00 "zł"] "2 640,40 zł"
++ Raport!B5 = =SUMIFS(Dane!$F$2:$F$23,Dane!$G$2:$G$23,4) -> 0 [#,##0.00 "zł"] "0,00 zł"
++ Raport!B6 = =SUM(B2:B4) -> 7270.2999999999993 [#,##0.00 "zł"] "7 270,30 zł"
++ Raport!C2 = =B2/B$6 -> 0.18356188878038046 [0.0%] "18,4%"
++ Raport!C3 = =B3/B$6 -> 0.45326190115951204 [0.0%] "45,3%"
++ Raport!C4 = =B4/B$6 -> 0.36317621006010758 [0.0%] "36,3%"
++ Raport!D2 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 285 [General] "285"
++ Raport!D3 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 319 [General] "319"
++ Raport!D4 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 307 [General] "307"
++ Raport!D6 = =SUM(D2:D4) -> 911 [General] "911"
++ Raport!E2 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 7 [General] "7"
++ Raport!E3 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 6 [General] "6"
++ Raport!E4 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 8 [General] "8"
++ Raport!E6 = =SUM(E2:E4) -> 21 [General] "21"
++ Raport!F2 = =IFERROR(B2/E2,0) -> 190.65 [General] "190,65"
++ Raport!F3 = =IFERROR(B3/E3,0) -> 549.225 [General] "549,225"
++ Raport!F6 = =B6/E6 -> 346.20476190476188 [General] "346,2048"
+> replace	A1:G30	Nowak	Nowacki	0	0
+= True
++ Dane!B11 = "Nowacki" [General]
++ Dane!B19 = "Nowacki" [General]
++ Dane!B2 = "Nowacki" [General]
++ Dane!B8 = "Nowacki" [General]
++ Dane!B9 = "Nowacki" [General]
+> duplicates	A1:G24	2,3	1
+- Dane!A14
+- Dane!A15
+- Dane!A16
+- Dane!A17
+- Dane!A18
+- Dane!A19
+- Dane!A20
+- Dane!A21
+- Dane!A22
+- Dane!A23
+- Dane!B14
+- Dane!B15
+- Dane!B16
+- Dane!B17
+- Dane!B18
+- Dane!B19
+- Dane!B20
+- Dane!B21
+- Dane!B22
+- Dane!B23
+- Dane!C14
+- Dane!C15
+- Dane!C16
+- Dane!C17
+- Dane!C18
+- Dane!C19
+- Dane!C20
+- Dane!C21
+- Dane!C22
+- Dane!C23
+- Dane!D14
+- Dane!D15
+- Dane!D16
+- Dane!D17
+- Dane!D18
+- Dane!D19
+- Dane!D20
+- Dane!D21
+- Dane!D22
+- Dane!D23
+- Dane!E14
+- Dane!E15
+- Dane!E16
+- Dane!E17
+- Dane!E18
+- Dane!E19
+- Dane!E20
+- Dane!E21
+- Dane!E22
+- Dane!E23
+- Dane!F14
+- Dane!F15
+- Dane!F16
+- Dane!F17
+- Dane!F18
+- Dane!F19
+- Dane!F20
+- Dane!F21
+- Dane!F22
+- Dane!F23
+- Dane!G14
+- Dane!G15
+- Dane!G16
+- Dane!G17
+- Dane!G18
+- Dane!G19
+- Dane!G20
+- Dane!G21
+- Dane!G22
+- Dane!G23
++ Dane!A10 = 45367 [m/d/yyyy] "########"
++ Dane!A11 = 45375 [m/d/yyyy] "########"
++ Dane!A12 = 45375 [m/d/yyyy] "########"
++ Dane!A13 = 45376 [m/d/yyyy] "########"
++ Dane!A4 = 45303 [m/d/yyyy] "########"
++ Dane!A5 = 45315 [m/d/yyyy] "########"
++ Dane!A7 = 45345 [m/d/yyyy] "########"
++ Dane!A8 = 45348 [m/d/yyyy] "########"
++ Dane!A9 = 45361 [m/d/yyyy] "########"
++ Dane!B11 = "Kowalska" [General]
++ Dane!B12 = "Żak" [General]
++ Dane!B13 = "Ćwik" [General]
++ Dane!B4 = "Kowalska" [General]
++ Dane!B5 = "Ćwik" [General]
++ Dane!B6 = "Nowacki" [General]
++ Dane!B7 = "Nowacki" [General]
++ Dane!B8 = "Kowalska" [General]
++ Dane!B9 = "Żak" [General]
++ Dane!C10 = "Nakrętka M8" [General]
++ Dane!C12 = "Klej 50 ml" [General]
++ Dane!C13 = "Klej 50 ml" [General]
++ Dane!C4 = "Klej 50 ml" [General]
++ Dane!C5 = "Taśma" [General]
++ Dane!C6 = "Nakrętka M8" [General]
++ Dane!C7 = "Wiertło 6" [General]
++ Dane!D10 = 40 [General] "40"
++ Dane!D11 = 8 [General] "8"
++ Dane!D12 = 41 [General] "41"
++ Dane!D13 = 77 [General] "77"
++ Dane!D4 = 14 [General] "14"
++ Dane!D5 = 86 [General] "86"
++ Dane!D6 = 85 [General] "85"
++ Dane!D7 = 24 [General] "24"
++ Dane!D8 = 73 [General] "73"
++ Dane!D9 = 57 [General] "57"
++ Dane!E10 = 0.2 [#,##0.00] "0,20"
++ Dane!E12 = 12.9 [#,##0.00] "12,90"
++ Dane!E13 = 12.9 [#,##0.00] "12,90"
++ Dane!E4 = 12.9 [#,##0.00] "12,90"
++ Dane!E5 = 8.5 [#,##0.00] "8,50"
++ Dane!E6 = 0.2 [#,##0.00] "0,20"
++ Dane!E7 = 15 [#,##0.00] "15,00"
++ Dane!F10 = =D10*E10 -> 8 [#,##0.00] "8,00"
++ Dane!F11 = =D11*E11 -> 120 [#,##0.00] "120,00"
++ Dane!F12 = =D12*E12 -> 528.9 [#,##0.00] "528,90"
++ Dane!F13 = =D13*E13 -> 993.30000000000007 [#,##0.00] "993,30"
++ Dane!F4 = =D4*E4 -> 180.6 [#,##0.00] "180,60"
++ Dane!F5 = =D5*E5 -> 731 [#,##0.00] "731,00"
++ Dane!F6 = =D6*E6 -> 17 [#,##0.00] "17,00"
++ Dane!F7 = =D7*E7 -> 360 [#,##0.00] "360,00"
++ Dane!F8 = =D8*E8 -> 620.5 [#,##0.00] "620,50"
++ Dane!F9 = =D9*E9 -> 11.4 [#,##0.00] "11,40"
++ Dane!G10 = =MONTH(A10) -> 3 [General] "3"
++ Dane!G11 = =MONTH(A11) -> 3 [General] "3"
++ Dane!G12 = =MONTH(A12) -> 3 [General] "3"
++ Dane!G13 = =MONTH(A13) -> 3 [General] "3"
++ Dane!G7 = =MONTH(A7) -> 2 [General] "2"
++ Dane!G8 = =MONTH(A8) -> 2 [General] "2"
++ Dane!G9 = =MONTH(A9) -> 3 [General] "3"
++ Raport!B2 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 948.85 [#,##0.00 "zł"] "948,85 zł"
++ Raport!B3 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 980.5 [#,##0.00 "zł"] "980,50 zł"
++ Raport!B4 = =SUMIFS(Dane!$F$3:$F$23,Dane!$G$3:$G$23,ROW()-1) -> 1661.6 [#,##0.00 "zł"] "1 661,60 zł"
++ Raport!B6 = =SUM(B2:B4) -> 3590.95 [#,##0.00 "zł"] "3 590,95 zł"
++ Raport!C2 = =B2/B$6 -> 0.26423369860343365 [0.0%] "26,4%"
++ Raport!C3 = =B3/B$6 -> 0.2730475222434175 [0.0%] "27,3%"
++ Raport!C4 = =B4/B$6 -> 0.46271877915314891 [0.0%] "46,3%"
++ Raport!D2 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 230 [General] "230"
++ Raport!D3 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 97 [General] "97"
++ Raport!D4 = =SUMIFS(Dane!$D$3:$D$23,Dane!$G$3:$G$23,ROW()-1) -> 223 [General] "223"
++ Raport!D6 = =SUM(D2:D4) -> 550 [General] "550"
++ Raport!E2 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 4 [General] "4"
++ Raport!E3 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 2 [General] "2"
++ Raport!E4 = =COUNTIF(Dane!$G$3:$G$23,ROW()-1) -> 5 [General] "5"
++ Raport!E6 = =SUM(E2:E4) -> 11 [General] "11"
++ Raport!F2 = =IFERROR(B2/E2,0) -> 237.2125 [General] "237,2125"
++ Raport!F3 = =IFERROR(B3/E3,0) -> 490.25 [General] "490,25"
++ Raport!F4 = =IFERROR(B4/E4,0) -> 332.32 [General] "332,32"
++ Raport!F6 = =B6/E6 -> 326.45 [General] "326,45"
+> sheet	Raport
+> looks	1
++ Dane!A1 = "Data" [General] bold fill:F2E1D9
++ Dane!A2 = 45336 [m/d/yyyy] bold fill:F2E1D9 "########"
++ Dane!B1 = "Sprzedawca" [General] bold fill:F2E1D9
++ Dane!B2 = "Nowacki" [General] bold fill:F2E1D9
++ Dane!C1 = "Towar" [General] bold fill:F2E1D9
++ Dane!C2 = "Taśma" [General] bold fill:F2E1D9
++ Dane!D1 = "Ilość" [General] bold fill:F2E1D9
++ Dane!D2 = 10 [General] bold fill:F2E1D9 "10"
++ Dane!E1 = "Cena" [General] bold fill:F2E1D9
++ Dane!E2 = 8.5 [General] bold fill:F2E1D9 "8,5"
++ Raport!A6 = "Razem" [General] bold
++ Raport!B6 = =SUM(B2:B4) -> 3590.95 [#,##0.00 "zł"] bold "3 590,95 zł"
++ Raport!C6 =  [#,##0.00 "zł"] bold
++ Raport!D6 = =SUM(D2:D4) -> 550 [General] bold "550"
++ Raport!E6 = =SUM(E2:E4) -> 11 [General] bold "11"
++ Raport!F6 = =B6/E6 -> 326.45 [General] bold "326,45"
+> text	B2
+= "948,85 zł"
+> looks	0
+- Raport!C6
++ Dane!A1 = "Data" [General]
++ Dane!A2 = 45336 [m/d/yyyy] "########"
++ Dane!B1 = "Sprzedawca" [General]
++ Dane!B2 = "Nowacki" [General]
++ Dane!C1 = "Towar" [General]
++ Dane!C2 = "Taśma" [General]
++ Dane!D1 = "Ilość" [General]
++ Dane!D2 = 10 [General] "10"
++ Dane!E1 = "Cena" [General]
++ Dane!E2 = 8.5 [General] "8,5"
++ Raport!A6 = "Razem" [General]
++ Raport!B6 = =SUM(B2:B4) -> 3590.95 [#,##0.00 "zł"] "3 590,95 zł"
++ Raport!D6 = =SUM(D2:D4) -> 550 [General] "550"
++ Raport!E6 = =SUM(E2:E4) -> 11 [General] "11"
++ Raport!F6 = =B6/E6 -> 326.45 [General] "326,45"
+> save	s01.xlsx

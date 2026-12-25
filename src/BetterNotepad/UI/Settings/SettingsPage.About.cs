@@ -19,6 +19,25 @@ public sealed partial class SettingsPage
     /// <summary>Changelog per version, newest first; each item is a localization key.</summary>
     private static readonly (string Version, string[] Items)[] WhatsNew =
     [
+        ("0.8.3",
+        [
+            "settings.about.news.083.formats",
+            "settings.about.news.083.losses",
+            "settings.about.news.083.pivot",
+            "settings.about.news.083.goalSeek",
+            "settings.about.news.083.excel",
+            "settings.about.news.083.contents",
+            "settings.about.news.083.formulas",
+            "settings.about.news.083.functions",
+            "settings.about.news.083.excelTables",
+            "settings.about.news.083.excelCells",
+            "settings.about.news.083.whatIf",
+            "settings.about.news.083.word",
+            "settings.about.news.083.templates",
+            "settings.about.news.083.signature",
+            "settings.about.news.083.privacy",
+            "settings.about.news.083.openWith",
+        ]),
         ("0.8.2",
         [
             "settings.about.news.082.word",

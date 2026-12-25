@@ -14,7 +14,14 @@ public enum RefKind : byte { Cell, Range, Columns, Rows, Invalid }
 public readonly record struct RefPart(int Row, int Column, bool RowAbsolute, bool ColumnAbsolute);
 
 /// <summary>A reference as written: external book, sheet (or 3-D sheet span) and cells.</summary>
-public sealed record RefInfo(string? Book, string? Sheet, string? LastSheet, RefKind Kind, RefPart A, RefPart B);
+public sealed record RefInfo(string? Book, string? Sheet, string? LastSheet, RefKind Kind, RefPart A, RefPart B)
+{
+    /// <summary>Empty rows and columns at the edges are left out: "A1.:B9" at the start, "A1:.B9" at the end, "A1.:.B9" at both.</summary>
+    public RefTrim Trim { get; init; }
+}
+
+[Flags]
+public enum RefTrim : byte { None = 0, Leading = 1, Trailing = 2 }
 
 /// <summary>A token with its place in the formula text.</summary>
 public readonly record struct Token(TokenKind Kind, int Start, int Length, RefInfo? Ref = null)
@@ -282,20 +289,23 @@ public static class Tokenizer
         var p = i;
         var prefixed = TryPrefix(text, ref p, out var book, out var sheet, out var last);
         if (!prefixed) p = i;
-        if (prefixed && string.Compare(text, p, "#REF!", 0, 5, StringComparison.OrdinalIgnoreCase) == 0)
+        if (prefixed && (string.Compare(text, p, "#REF!", 0, 5, StringComparison.OrdinalIgnoreCase) == 0 || string.Compare(text, p, "#ADR!", 0, 5, StringComparison.OrdinalIgnoreCase) == 0))
         {
             end = p + 5;
             reference = new RefInfo(book, sheet, last, RefKind.Invalid, default, default);
             return true;
         }
         if (!TryCorner(text, ref p, out var a, out var aRow, out var aColumn)) return false;
-        if (p < text.Length && text[p] == ':')
+        var leading = p + 1 < text.Length && text[p] == '.' && text[p + 1] == ':';
+        if (p < text.Length && text[p] == ':' || leading)
         {
-            var q = p + 1;
+            var q = p + (leading ? 2 : 1);
+            var trailing = q < text.Length && text[q] == '.';
+            if (trailing) q++;
             if (TryCorner(text, ref q, out var b, out var bRow, out var bColumn) && bRow == aRow && bColumn == aColumn && Boundary(text, q))
             {
                 var kind = aRow && aColumn ? RefKind.Range : aRow ? RefKind.Rows : RefKind.Columns;
-                reference = new RefInfo(book, sheet, last, kind, a, b);
+                reference = new RefInfo(book, sheet, last, kind, a, b) { Trim = (leading ? RefTrim.Leading : 0) | (trailing ? RefTrim.Trailing : 0) };
                 end = q;
                 return true;
             }

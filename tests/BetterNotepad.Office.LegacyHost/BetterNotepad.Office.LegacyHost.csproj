@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BetterNotepad.Office.Legacy\BetterNotepad.Office.Legacy.csproj" />
+    <ProjectReference Include="..\..\src\BetterNotepad.OpenDocument\BetterNotepad.OpenDocument.csproj" />
   </ItemGroup>
 
 </Project>

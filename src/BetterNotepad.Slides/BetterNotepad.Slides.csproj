@@ -21,6 +21,7 @@
     <InternalsVisibleTo Include="BetterNotepad.Slides.Wpf" />
     <InternalsVisibleTo Include="SlidesPictures" />
     <InternalsVisibleTo Include="SlidesShowCheck" />
+    <InternalsVisibleTo Include="BetterNotepad.OpenDocument" />
   </ItemGroup>
 
 </Project>

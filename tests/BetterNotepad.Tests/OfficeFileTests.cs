@@ -26,10 +26,20 @@ public sealed class OfficeFileTypeTests
     [InlineData("a.ppsm", DocumentKind.Slides)]
     [InlineData("a.ppt", DocumentKind.Slides)]
     [InlineData("a.pps", DocumentKind.Slides)]
-    [InlineData("a.odp", DocumentKind.Info)]
-    [InlineData("a.odt", DocumentKind.Info)]
-    [InlineData("a.ods", DocumentKind.Info)]
-    [InlineData("a.xlsb", DocumentKind.Info)]
+    [InlineData("a.dot", DocumentKind.Word)]
+    [InlineData("a.RTF", DocumentKind.Word)]
+    [InlineData("a.odt", DocumentKind.Word)]
+    [InlineData("a.ott", DocumentKind.Word)]
+    [InlineData("a.fodt", DocumentKind.Word)]
+    [InlineData("a.xlsb", DocumentKind.Sheet)]
+    [InlineData("a.xlt", DocumentKind.Sheet)]
+    [InlineData("a.ods", DocumentKind.Sheet)]
+    [InlineData("a.ots", DocumentKind.Sheet)]
+    [InlineData("a.fods", DocumentKind.Sheet)]
+    [InlineData("a.pot", DocumentKind.Slides)]
+    [InlineData("a.odp", DocumentKind.Slides)]
+    [InlineData("a.otp", DocumentKind.Slides)]
+    [InlineData("a.fodp", DocumentKind.Slides)]
     [InlineData("a.csv", DocumentKind.Csv)]
     [InlineData("docx", DocumentKind.Text)]
     public void Names_lead_to_the_right_kind_of_tab(string name, DocumentKind kind)
@@ -47,21 +57,30 @@ public sealed class OfficeFileTypeTests
     }
 
     [Theory]
-    [InlineData(OfficeFileType.Docx, "Docx Dotx")]
-    [InlineData(OfficeFileType.Dotx, "Dotx Docx")]
-    [InlineData(OfficeFileType.Docm, "Docm Docx Dotm Dotx")]
-    [InlineData(OfficeFileType.Dotm, "Dotm Docx Docm Dotx")]
-    [InlineData(OfficeFileType.Doc, "Docx Dotx")]
-    [InlineData(OfficeFileType.Xlsx, "Xlsx Xltx Csv")]
-    [InlineData(OfficeFileType.Xlsm, "Xlsm Xlsx Xltm Xltx Csv")]
-    [InlineData(OfficeFileType.Xls, "Xlsx Xltx Csv")]
-    [InlineData(OfficeFileType.Pptx, "Pptx Potx Ppsx Pdf Png")]
-    [InlineData(OfficeFileType.Potx, "Potx Pptx Ppsx Pdf Png")]
-    [InlineData(OfficeFileType.Ppsx, "Ppsx Pptx Potx Pdf Png")]
-    [InlineData(OfficeFileType.Pptm, "Pptm Pptx Potm Ppsm Potx Ppsx Pdf Png")]
-    [InlineData(OfficeFileType.Ppsm, "Ppsm Pptx Pptm Potm Potx Ppsx Pdf Png")]
-    [InlineData(OfficeFileType.Ppt, "Pptx Potx Ppsx Pdf Png")]
-    [InlineData(OfficeFileType.Pps, "Pptx Potx Ppsx Pdf Png")]
+    [InlineData(OfficeFileType.Docx, "Docx Dotx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Dotx, "Dotx Docx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Docm, "Docm Docx Dotm Dotx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Dotm, "Dotm Docx Docm Dotx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Doc, "Docx Dotx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Dot, "Dotx Docx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Rtf, "Rtf Docx Dotx Odt Ott")]
+    [InlineData(OfficeFileType.Odt, "Odt Docx Dotx Ott Rtf")]
+    [InlineData(OfficeFileType.Fodt, "Fodt Docx Dotx Odt Ott Rtf")]
+    [InlineData(OfficeFileType.Xlsx, "Xlsx Xltx Ods Ots Csv")]
+    [InlineData(OfficeFileType.Xlsm, "Xlsm Xlsx Xltm Xltx Ods Ots Csv")]
+    [InlineData(OfficeFileType.Xls, "Xlsx Xltx Ods Ots Csv")]
+    [InlineData(OfficeFileType.Xlsb, "Xlsx Xltx Ods Ots Csv")]
+    [InlineData(OfficeFileType.Xlt, "Xltx Xlsx Ods Ots Csv")]
+    [InlineData(OfficeFileType.Ods, "Ods Xlsx Xltx Ots Csv")]
+    [InlineData(OfficeFileType.Pptx, "Pptx Potx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Potx, "Potx Pptx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Ppsx, "Ppsx Pptx Potx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Pptm, "Pptm Pptx Potm Ppsm Potx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Ppsm, "Ppsm Pptx Pptm Potm Potx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Ppt, "Pptx Potx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Pps, "Pptx Potx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Pot, "Potx Pptx Ppsx Odp Otp Pdf Png")]
+    [InlineData(OfficeFileType.Odp, "Odp Pptx Potx Ppsx Otp Pdf Png")]
     public void Save_as_offers_the_own_format_first_and_macros_only_where_there_are_some(OfficeFileType type, string expected) =>
         Assert.Equal(expected, string.Join(' ', type.SaveChoices()));
 
@@ -77,8 +96,12 @@ public sealed class OfficeFileTypeTests
     [InlineData(OfficeFileType.Docx, "report.txt", 1, OfficeFileType.Docx, "report.txt.docx")]
     [InlineData(OfficeFileType.Xlsx, "data.CSV", 1, OfficeFileType.Csv, "data.CSV")]
     [InlineData(OfficeFileType.Xlsx, "data", 9, OfficeFileType.Xlsx, "data.xlsx")]
-    [InlineData(OfficeFileType.Pptx, "talk", 4, OfficeFileType.Pdf, "talk.pdf")]
+    [InlineData(OfficeFileType.Pptx, "talk", 6, OfficeFileType.Pdf, "talk.pdf")]
     [InlineData(OfficeFileType.Pptx, "talk.png", 1, OfficeFileType.Png, "talk.png")]
+    [InlineData(OfficeFileType.Docx, "report.odt", 1, OfficeFileType.Odt, "report.odt")]
+    [InlineData(OfficeFileType.Odt, "report", 2, OfficeFileType.Docx, "report.docx")]
+    [InlineData(OfficeFileType.Rtf, "report.rtf", 1, OfficeFileType.Rtf, "report.rtf")]
+    [InlineData(OfficeFileType.Xlsb, "data.xlsb", 1, OfficeFileType.Xlsx, "data.xlsx")]
     [InlineData(OfficeFileType.Ppt, "talk.ppt", 1, OfficeFileType.Pptx, "talk.pptx")]
     [InlineData(OfficeFileType.Pptx, "talk.pptm", 1, OfficeFileType.Pptx, "talk.pptx")]
     public void The_typed_name_and_the_picked_filter_give_format_and_path(OfficeFileType own, string typed, int filter, OfficeFileType type, string path) =>
@@ -89,16 +112,19 @@ public sealed class OfficeFileTypeTests
     {
         // notes of working copies written by an earlier version have them
         Assert.Equal([0, 5, 10], new[] { OfficeFileType.Docx, OfficeFileType.Xlsx, OfficeFileType.Csv }.Select(static t => (int)t));
-        Assert.Equal(11, (int)OfficeFileType.Pptx);
+        Assert.Equal([11, 20, 21, 24, 25, 26, 34], new[] { OfficeFileType.Pptx, OfficeFileType.Png, OfficeFileType.Dot, OfficeFileType.Xlsb, OfficeFileType.Rtf, OfficeFileType.Odt, OfficeFileType.Fodp }.Select(static t => (int)t));
     }
 
     [Fact]
-    public void A_presentation_made_from_a_template_is_an_ordinary_one()
+    public void A_document_made_from_a_template_is_an_ordinary_one()
     {
-        Assert.Equal(OfficeFileType.Pptx, OfficeFileType.Potx.FromTemplate());
-        Assert.Equal(OfficeFileType.Pptm, OfficeFileType.Potm.FromTemplate());
-        Assert.All(Enum.GetValues<OfficeFileType>().Where(static t => !t.IsSlidesTemplate()), static t => Assert.Equal(t, t.FromTemplate()));
-        Assert.All(Enum.GetValues<OfficeFileType>().Where(static t => t.IsShow() || t.IsSlidesTemplate()), static t => Assert.Equal(DocumentKind.Slides, t.Kind()));
+        string Made(params OfficeFileType[] from) => string.Join(' ', from.Select(static t => t.FromTemplate()));
+        Assert.Equal("Docx Docm Docx Odt", Made(OfficeFileType.Dotx, OfficeFileType.Dotm, OfficeFileType.Dot, OfficeFileType.Ott));
+        Assert.Equal("Xlsx Xlsm Xlsx Ods", Made(OfficeFileType.Xltx, OfficeFileType.Xltm, OfficeFileType.Xlt, OfficeFileType.Ots));
+        Assert.Equal("Pptx Pptm Pptx Odp", Made(OfficeFileType.Potx, OfficeFileType.Potm, OfficeFileType.Pot, OfficeFileType.Otp));
+        Assert.Equal(12, Enum.GetValues<OfficeFileType>().Count(static t => t.IsTemplate()));
+        Assert.All(Enum.GetValues<OfficeFileType>(), static t => Assert.Equal((t.Kind(), false), (t.FromTemplate().Kind(), t.FromTemplate().IsTemplate())));
+        Assert.All(Enum.GetValues<OfficeFileType>().Where(static t => !t.IsExport()), static t => Assert.False(t.Written().IsReadOnly()));
     }
 
     [Theory]
@@ -126,6 +152,46 @@ public sealed class OfficeFileTypeTests
         Assert.False(OfficeSniffer.LooksEncrypted(OfficeSource.FromBytes(compound, OfficeFileType.Docx)));
         Assert.True(OfficeSniffer.LooksEncrypted(OfficeSource.FromBytes([.. compound, .. Encoding.Unicode.GetBytes("EncryptedPackage")], OfficeFileType.Docx)));
     }
+
+    [Theory]
+    [InlineData(@"{\rtf1\ansi text}", OfficeFileType.Rtf)]
+    [InlineData("\uFEFF\r\n{\\rtf1 x}", OfficeFileType.Rtf)]
+    [InlineData("plain text about {\\rtf1", null)]
+    [InlineData(Flat + " office:mimetype=\"application/vnd.oasis.opendocument.text\">", OfficeFileType.Fodt)]
+    [InlineData(Flat + " office:version='1.3' office:mimetype='application/vnd.oasis.opendocument.spreadsheet'>", OfficeFileType.Fods)]
+    [InlineData(Flat + " office:mimetype=\"application/vnd.oasis.opendocument.presentation-template\">", OfficeFileType.Fodp)]
+    [InlineData(Flat + " office:mimetype=\"image/png\">", null)]
+    [InlineData(Flat + " office:mimetype=", null)]
+    [InlineData("<html><body>1</body></html>", null)]
+    [InlineData("", null)]
+    public void Formats_that_are_text_are_recognized_by_their_start(string text, OfficeFileType? type) =>
+        Assert.Equal(type, OfficeSniffer.TextFormat(OfficeSource.FromBytes(Encoding.UTF8.GetBytes(text), OfficeFileType.Docx)));
+
+    [Theory]
+    [InlineData(true, "application/vnd.oasis.opendocument.text", OfficeFileType.Odt)]
+    [InlineData(true, "application/vnd.oasis.opendocument.spreadsheet-template", OfficeFileType.Ots)]
+    [InlineData(false, "application/vnd.oasis.opendocument.presentation", OfficeFileType.Odp)]
+    [InlineData(true, "application/epub+zip", null)]
+    public void OpenDocument_packages_are_recognized_in_any_order(bool first, string mime, OfficeFileType? type)
+    {
+        using var ms = new MemoryStream();
+        using (var zip = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Add(string name, string text)
+            {
+                using var to = zip.CreateEntry(name, name == "mimetype" ? System.IO.Compression.CompressionLevel.NoCompression : System.IO.Compression.CompressionLevel.Optimal).Open();
+                to.Write(Encoding.UTF8.GetBytes(text));
+            }
+            if (!first) Add("content.xml", "<x/>");
+            Add("mimetype", mime);
+            Add("styles.xml", "<x/>");
+        }
+        var source = OfficeSource.FromBytes(ms.ToArray(), OfficeFileType.Docx);
+        Assert.Equal(first ? type : null, OfficeSniffer.OpenDocumentStart(source.Head(160)));
+        Assert.Equal(type, OfficeSniffer.OpenDocumentPackage(source));
+    }
+
+    private const string Flat = "<?xml version=\"1.0\"?><!-- x --><office:document xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\"";
 }
 
 public sealed class OfficeSourceTests

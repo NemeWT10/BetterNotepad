@@ -31,12 +31,12 @@ public sealed class OfficePackage : IDisposable
     /// A part made or changed here. A large one is held as the zip will have it once it has been written for the first time (the XML of a
     /// big sheet is 50 MB, packed 8): the working copy written after every change needs it packed anyway. Shared with forks, never changed.
     /// </summary>
-    private sealed class NewPart(ReadOnlyMemory<byte> data)
+    private sealed class NewPart(object content)
     {
         private const int Large = 1 << 20;
 
         /// <summary>Boxed ReadOnlyMemory or <see cref="PackedData"/>; replaced by the same content in the other form.</summary>
-        private object _content = data;
+        private object _content = content;
 
         public byte[] Bytes => Volatile.Read(ref _content) switch { PackedData p => p.Unpack(), var d => Whole((ReadOnlyMemory<byte>)d) };
 
@@ -49,7 +49,7 @@ public sealed class OfficePackage : IDisposable
         public void WriteTo(ZipOutput zip, string name, bool compress)
         {
             var content = Volatile.Read(ref _content);
-            if (compress && content is ReadOnlyMemory<byte> { Length: >= Large } large && ZipOutput.Pack(large.Span) is { } packed) Volatile.Write(ref _content, content = packed);
+            if (compress && content is ReadOnlyMemory<byte> { Length: >= Large } large && ZipOutput.Pack(large) is { } packed) Volatile.Write(ref _content, content = packed);
             if (content is PackedData p) zip.Add(name, p);
             else zip.Add(name, ((ReadOnlyMemory<byte>)content).Span, compress);
         }
@@ -215,12 +215,33 @@ public sealed class OfficePackage : IDisposable
     public void SetPart(string part, byte[] data, string? contentType = null) => SetPart(part, (ReadOnlyMemory<byte>)data, contentType);
 
     /// <summary>The same for a part of a larger array; it must not change any more.</summary>
-    public void SetPart(string part, ReadOnlyMemory<byte> data, string? contentType = null)
+    public void SetPart(string part, ReadOnlyMemory<byte> data, string? contentType = null) => Set(part, data, contentType);
+
+    /// <summary>The same for the XML of a sheet, which may be very large and was written in pieces: they are packed at once and never stand in one array.</summary>
+    internal void SetPieces(string part, IReadOnlyList<ReadOnlyMemory<byte>> pieces, string? contentType = null)
+    {
+        if (pieces.Sum(static p => (long)p.Length) >= 8 << 20 && ZipOutput.Pack(pieces) is { } packed)
+        {
+            Set(part, packed, contentType);
+            return;
+        }
+        var all = new byte[pieces.Sum(static p => p.Length)];
+        var at = 0;
+        foreach (var p in pieces)
+        {
+            p.CopyTo(all.AsMemory(at));
+            at += p.Length;
+        }
+        SetPart(part, all, contentType);
+    }
+
+    /// <param name="content">ReadOnlyMemory or <see cref="PackedData"/>.</param>
+    private void Set(string part, object content, string? contentType)
     {
         lock (_lock)
         {
             if (!Exists(part)) _addedParts.Add(part);
-            _new[part] = new NewPart(data);
+            _new[part] = new NewPart(content);
             _removed.Remove(part);
             if (contentType is null || ContentTypeOf(part) == contentType) return;
             if (IsMediaExtension(ExtensionOf(part)) && !_typeByExt.ContainsKey(ExtensionOf(part))) _typeByExt[ExtensionOf(part)] = contentType;

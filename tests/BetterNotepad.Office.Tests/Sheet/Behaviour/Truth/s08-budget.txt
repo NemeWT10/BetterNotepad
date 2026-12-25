@@ -1,0 +1,338 @@
+> quiet	1
+> in	A1	Pozycja
+> in	B1	Plan
+> in	C1	Wykonanie
+> in	D1	Różnica
+> in	A2	Czynsz
+> number	B2	2000
+> number	C2	2000
+> in	A3	Jedzenie
+> number	B3	1500
+> number	C3	1720.5
+> in	A4	Paliwo
+> number	B4	400
+> number	C4	380
+> in	A5	Razem
+> quiet	0
++ S1!A1 = "Pozycja" [General]
++ S1!A2 = "Czynsz" [General]
++ S1!A3 = "Jedzenie" [General]
++ S1!A4 = "Paliwo" [General]
++ S1!A5 = "Razem" [General]
++ S1!B1 = "Plan" [General]
++ S1!B2 = 2000 [General] "2000"
++ S1!B3 = 1500 [General] "1500"
++ S1!B4 = 400 [General] "400"
++ S1!C1 = "Wykonanie" [General]
++ S1!C2 = 2000 [General] "2000"
++ S1!C3 = 1720.5 [General] "1720,5"
++ S1!C4 = 380 [General] "380"
++ S1!D1 = "Różnica" [General]
++ ~sheets = S1
+> f	D2	=C2-B2
++ S1!D2 = =C2-B2 -> 0 [General] "0"
+> fillseries	D2	D2:D4	0
++ S1!D3 = =C3-B3 -> 220.5 [General] "220,5"
++ S1!D4 = =C4-B4 -> -20 [General] "-20"
+> f	B5	=SUM(B2:B4)
++ S1!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
+> fillseries	B5	B5:D5	0
++ S1!C5 = =SUM(C2:C4) -> 4100.5 [General] "4100,5"
++ S1!D5 = =SUM(D2:D4) -> 200.5 [General] "200,5"
+> rule	D2:D5	1	5	=0		FF9999	0
++ S1~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
+> renamesheet	S1	sty
+- S1!A1
+- S1!A2
+- S1!A3
+- S1!A4
+- S1!A5
+- S1!B1
+- S1!B2
+- S1!B3
+- S1!B4
+- S1!B5
+- S1!C1
+- S1!C2
+- S1!C3
+- S1!C4
+- S1!C5
+- S1!D1
+- S1!D2
+- S1!D3
+- S1!D4
+- S1!D5
+- S1~rule 1
++ sty!A1 = "Pozycja" [General]
++ sty!A2 = "Czynsz" [General]
++ sty!A3 = "Jedzenie" [General]
++ sty!A4 = "Paliwo" [General]
++ sty!A5 = "Razem" [General]
++ sty!B1 = "Plan" [General]
++ sty!B2 = 2000 [General] "2000"
++ sty!B3 = 1500 [General] "1500"
++ sty!B4 = 400 [General] "400"
++ sty!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ sty!C1 = "Wykonanie" [General]
++ sty!C2 = 2000 [General] "2000"
++ sty!C3 = 1720.5 [General] "1720,5"
++ sty!C4 = 380 [General] "380"
++ sty!C5 = =SUM(C2:C4) -> 4100.5 [General] "4100,5"
++ sty!D1 = "Różnica" [General]
++ sty!D2 = =C2-B2 -> 0 [General] "0"
++ sty!D3 = =C3-B3 -> 220.5 [General] "220,5"
++ sty!D4 = =C4-B4 -> -20 [General] "-20"
++ sty!D5 = =SUM(D2:D4) -> 200.5 [General] "200,5"
++ sty~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = sty
+> copysheet	sty
++ sty (2)!A1 = "Pozycja" [General]
++ sty (2)!A2 = "Czynsz" [General]
++ sty (2)!A3 = "Jedzenie" [General]
++ sty (2)!A4 = "Paliwo" [General]
++ sty (2)!A5 = "Razem" [General]
++ sty (2)!B1 = "Plan" [General]
++ sty (2)!B2 = 2000 [General] "2000"
++ sty (2)!B3 = 1500 [General] "1500"
++ sty (2)!B4 = 400 [General] "400"
++ sty (2)!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ sty (2)!C1 = "Wykonanie" [General]
++ sty (2)!C2 = 2000 [General] "2000"
++ sty (2)!C3 = 1720.5 [General] "1720,5"
++ sty (2)!C4 = 380 [General] "380"
++ sty (2)!C5 = =SUM(C2:C4) -> 4100.5 [General] "4100,5"
++ sty (2)!D1 = "Różnica" [General]
++ sty (2)!D2 = =C2-B2 -> 0 [General] "0"
++ sty (2)!D3 = =C3-B3 -> 220.5 [General] "220,5"
++ sty (2)!D4 = =C4-B4 -> -20 [General] "-20"
++ sty (2)!D5 = =SUM(D2:D4) -> 200.5 [General] "200,5"
++ sty (2)~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = sty|sty (2)
+> renamesheet	sty (2)	lut
+- sty (2)!A1
+- sty (2)!A2
+- sty (2)!A3
+- sty (2)!A4
+- sty (2)!A5
+- sty (2)!B1
+- sty (2)!B2
+- sty (2)!B3
+- sty (2)!B4
+- sty (2)!B5
+- sty (2)!C1
+- sty (2)!C2
+- sty (2)!C3
+- sty (2)!C4
+- sty (2)!C5
+- sty (2)!D1
+- sty (2)!D2
+- sty (2)!D3
+- sty (2)!D4
+- sty (2)!D5
+- sty (2)~rule 1
++ lut!A1 = "Pozycja" [General]
++ lut!A2 = "Czynsz" [General]
++ lut!A3 = "Jedzenie" [General]
++ lut!A4 = "Paliwo" [General]
++ lut!A5 = "Razem" [General]
++ lut!B1 = "Plan" [General]
++ lut!B2 = 2000 [General] "2000"
++ lut!B3 = 1500 [General] "1500"
++ lut!B4 = 400 [General] "400"
++ lut!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ lut!C1 = "Wykonanie" [General]
++ lut!C2 = 2000 [General] "2000"
++ lut!C3 = 1720.5 [General] "1720,5"
++ lut!C4 = 380 [General] "380"
++ lut!C5 = =SUM(C2:C4) -> 4100.5 [General] "4100,5"
++ lut!D1 = "Różnica" [General]
++ lut!D2 = =C2-B2 -> 0 [General] "0"
++ lut!D3 = =C3-B3 -> 220.5 [General] "220,5"
++ lut!D4 = =C4-B4 -> -20 [General] "-20"
++ lut!D5 = =SUM(D2:D4) -> 200.5 [General] "200,5"
++ lut~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = sty|lut
+> number	C3	1400
++ lut!C3 = 1400 [General] "1400"
++ lut!C5 = =SUM(C2:C4) -> 3780 [General] "3780"
++ lut!D3 = =C3-B3 -> -100 [General] "-100"
++ lut!D5 = =SUM(D2:D4) -> -120 [General] "-120"
+> copysheet	lut
++ lut (2)!A1 = "Pozycja" [General]
++ lut (2)!A2 = "Czynsz" [General]
++ lut (2)!A3 = "Jedzenie" [General]
++ lut (2)!A4 = "Paliwo" [General]
++ lut (2)!A5 = "Razem" [General]
++ lut (2)!B1 = "Plan" [General]
++ lut (2)!B2 = 2000 [General] "2000"
++ lut (2)!B3 = 1500 [General] "1500"
++ lut (2)!B4 = 400 [General] "400"
++ lut (2)!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ lut (2)!C1 = "Wykonanie" [General]
++ lut (2)!C2 = 2000 [General] "2000"
++ lut (2)!C3 = 1400 [General] "1400"
++ lut (2)!C4 = 380 [General] "380"
++ lut (2)!C5 = =SUM(C2:C4) -> 3780 [General] "3780"
++ lut (2)!D1 = "Różnica" [General]
++ lut (2)!D2 = =C2-B2 -> 0 [General] "0"
++ lut (2)!D3 = =C3-B3 -> -100 [General] "-100"
++ lut (2)!D4 = =C4-B4 -> -20 [General] "-20"
++ lut (2)!D5 = =SUM(D2:D4) -> -120 [General] "-120"
++ lut (2)~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = sty|lut|lut (2)
+> renamesheet	lut (2)	mar
+- lut (2)!A1
+- lut (2)!A2
+- lut (2)!A3
+- lut (2)!A4
+- lut (2)!A5
+- lut (2)!B1
+- lut (2)!B2
+- lut (2)!B3
+- lut (2)!B4
+- lut (2)!B5
+- lut (2)!C1
+- lut (2)!C2
+- lut (2)!C3
+- lut (2)!C4
+- lut (2)!C5
+- lut (2)!D1
+- lut (2)!D2
+- lut (2)!D3
+- lut (2)!D4
+- lut (2)!D5
+- lut (2)~rule 1
++ mar!A1 = "Pozycja" [General]
++ mar!A2 = "Czynsz" [General]
++ mar!A3 = "Jedzenie" [General]
++ mar!A4 = "Paliwo" [General]
++ mar!A5 = "Razem" [General]
++ mar!B1 = "Plan" [General]
++ mar!B2 = 2000 [General] "2000"
++ mar!B3 = 1500 [General] "1500"
++ mar!B4 = 400 [General] "400"
++ mar!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ mar!C1 = "Wykonanie" [General]
++ mar!C2 = 2000 [General] "2000"
++ mar!C3 = 1400 [General] "1400"
++ mar!C4 = 380 [General] "380"
++ mar!C5 = =SUM(C2:C4) -> 3780 [General] "3780"
++ mar!D1 = "Różnica" [General]
++ mar!D2 = =C2-B2 -> 0 [General] "0"
++ mar!D3 = =C3-B3 -> -100 [General] "-100"
++ mar!D4 = =C4-B4 -> -20 [General] "-20"
++ mar!D5 = =SUM(D2:D4) -> -120 [General] "-120"
++ mar~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = sty|lut|mar
+> number	C4	555
++ mar!C4 = 555 [General] "555"
++ mar!C5 = =SUM(C2:C4) -> 3955 [General] "3955"
++ mar!D4 = =C4-B4 -> 155 [General] "155"
++ mar!D5 = =SUM(D2:D4) -> 55 [General] "55"
+> addsheet	Rok
++ ~sheets = sty|lut|mar|Rok
+> f	A1	=SUM(sty:mar!C5)
++ Rok!A1 = =SUM(sty:mar!C5) -> 11835.5 [General] "11835,5"
+> f	A2	=sty!C5+lut!C5+mar!C5
++ Rok!A2 = =sty!C5+lut!C5+mar!C5 -> 11835.5 [General] "11835,5"
+> f	A3	=AVERAGE(sty:mar!C3)
++ Rok!A3 = =AVERAGE(sty:mar!C3) -> 1506.8333333333333 [General] "1506,833"
+> sheet	lut
+> insertrows	A3
+- lut!A3
+- lut!B3
+- lut!C3
+- lut!D3
++ Rok!A1 = =SUM(sty:mar!C5) -> 8435.5 [General] "8435,5"
++ Rok!A2 = =sty!C5+lut!C6+mar!C5 -> 11835.5 [General] "11835,5"
++ Rok!A3 = =AVERAGE(sty:mar!C3) -> 1560.25 [General] "1560,25"
++ lut!A4 = "Jedzenie" [General]
++ lut!A5 = "Paliwo" [General]
++ lut!A6 = "Razem" [General]
++ lut!B4 = 1500 [General] "1500"
++ lut!B5 = 400 [General] "400"
++ lut!B6 = =SUM(B2:B5) -> 3900 [General] "3900"
++ lut!C4 = 1400 [General] "1400"
++ lut!C5 = 380 [General] "380"
++ lut!C6 = =SUM(C2:C5) -> 3780 [General] "3780"
++ lut!D4 = =C4-B4 -> -100 [General] "-100"
++ lut!D5 = =C5-B5 -> -20 [General] "-20"
++ lut!D6 = =SUM(D2:D5) -> -120 [General] "-120"
++ lut~rule 1 = D2:D6 type:1 stop:False Operator:5 Formula1:=0
+> in	A3	Prąd
++ lut!A3 = "Prąd" [General]
+> number	B3	200
++ lut!B3 = 200 [General] "200"
++ lut!B6 = =SUM(B2:B5) -> 4100 [General] "4100"
+> number	C3	210
++ Rok!A2 = =sty!C5+lut!C6+mar!C5 -> 12045.5 [General] "12045,5"
++ Rok!A3 = =AVERAGE(sty:mar!C3) -> 1110.1666666666667 [General] "1110,167"
++ lut!C3 = 210 [General] "210"
++ lut!C6 = =SUM(C2:C5) -> 3990 [General] "3990"
+> fillseries	D2	D2:D5	0
++ lut!D3 = =C3-B3 -> 10 [General] "10"
++ lut!D6 = =SUM(D2:D5) -> -110 [General] "-110"
+> sheet	Rok
+> text	A1
+= "8435,5"
+> movesheet	mar	1
++ Rok!A1 = =SUM(sty:lut!C5) -> 4480.5 [General] "4480,5"
++ Rok!A3 = =AVERAGE(sty:lut!C3) -> 965.25 [General] "965,25"
++ ~sheets = mar|sty|lut|Rok
+> deletesheet	lut
+- lut!A1
+- lut!A2
+- lut!A3
+- lut!A4
+- lut!A5
+- lut!A6
+- lut!B1
+- lut!B2
+- lut!B3
+- lut!B4
+- lut!B5
+- lut!B6
+- lut!C1
+- lut!C2
+- lut!C3
+- lut!C4
+- lut!C5
+- lut!C6
+- lut!D1
+- lut!D2
+- lut!D3
+- lut!D4
+- lut!D5
+- lut!D6
+- lut~rule 1
++ Rok!A1 = =SUM(sty!C5) -> 4100.5 [General] "4100,5"
++ Rok!A2 = =sty!C5+#REF!C6+mar!C5 -> #REF! [General]
++ Rok!A3 = =AVERAGE(sty!C3) -> 1720.5 [General] "1720,5"
++ ~sheets = mar|sty|Rok
+> sheet	Rok
+> copysheet	sty
++ sty (2)!A1 = "Pozycja" [General]
++ sty (2)!A2 = "Czynsz" [General]
++ sty (2)!A3 = "Jedzenie" [General]
++ sty (2)!A4 = "Paliwo" [General]
++ sty (2)!A5 = "Razem" [General]
++ sty (2)!B1 = "Plan" [General]
++ sty (2)!B2 = 2000 [General] "2000"
++ sty (2)!B3 = 1500 [General] "1500"
++ sty (2)!B4 = 400 [General] "400"
++ sty (2)!B5 = =SUM(B2:B4) -> 3900 [General] "3900"
++ sty (2)!C1 = "Wykonanie" [General]
++ sty (2)!C2 = 2000 [General] "2000"
++ sty (2)!C3 = 1720.5 [General] "1720,5"
++ sty (2)!C4 = 380 [General] "380"
++ sty (2)!C5 = =SUM(C2:C4) -> 4100.5 [General] "4100,5"
++ sty (2)!D1 = "Różnica" [General]
++ sty (2)!D2 = =C2-B2 -> 0 [General] "0"
++ sty (2)!D3 = =C3-B3 -> 220.5 [General] "220,5"
++ sty (2)!D4 = =C4-B4 -> -20 [General] "-20"
++ sty (2)!D5 = =SUM(D2:D4) -> 200.5 [General] "200,5"
++ sty (2)~rule 1 = D2:D5 type:1 stop:False Operator:5 Formula1:=0
++ ~sheets = mar|sty|Rok|sty (2)
+> sheet	Rok
+> text	A2
+= "#ADR!"

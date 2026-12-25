@@ -56,9 +56,12 @@ public partial class App : Application
         if (SelfTest.Requested) SelfTest.Start();
 #endif
         // --test-mode + BETTERNOTEPAD_SNAPSHOT=<dir>: render UI scenarios to PNG (under SelfTest the same variable adds the palette / settings renders)
+#if !NO_SNAPSHOTS
         if (SnapshotMode.Requested && Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST") != "1") SnapshotMode.Start();
+        else
+#endif
         // --test-mode + BETTERNOTEPAD_PERF=<report>: tray memory / CPU scenario, then quit
-        else if (PerfProbe.Requested && Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST") != "1") PerfProbe.Start();
+        if (PerfProbe.Requested && Environment.GetEnvironmentVariable("BETTERNOTEPAD_SELFTEST") != "1") PerfProbe.Start();
 
         Program.Instance?.Listen(msg => Dispatcher.BeginInvoke(() => OnSecondInstance(msg)));
         Modules.Sys.SystemModule.AfterLightTray(this); // what ended the light tray mode: show the window, open a file…

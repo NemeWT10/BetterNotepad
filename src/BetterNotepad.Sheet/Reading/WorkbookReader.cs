@@ -24,10 +24,18 @@ public sealed partial class Workbook
         if (root.Name != "x:workbook") throw new InvalidDataException("This is not an Excel workbook.");
         if (package.PartByKind(w.MainPart, "sharedStrings") is { } sst) w.Strings.Load(() => SharedStringsReader.Read(package.ReadBytes(sst)));
         w.Date1904 = root.Child("x:workbookPr")?.Bool("date1904") ?? false;
-        if (root.Child("x:calcPr") is { } calc && calc.Bool("iterate") == true) w.IterationSetting = new Formulas.Iteration(calc.Int("iterateCount") ?? 100, calc.Double("iterateDelta") ?? 0.001);
+        if (root.Child("x:calcPr") is { } calc)
+        {
+            w.SeekLimits = new Formulas.Iteration(calc.Int("iterateCount") ?? 100, calc.Double("iterateDelta") ?? 0.001);
+            if (calc.Bool("iterate") == true) w.IterationSetting = w.SeekLimits;
+        }
         w.FullCalculationOnLoad = root.Child("x:calcPr")?.Bool("fullCalcOnLoad") ?? false;
+        w.PrecisionAsShown = root.Child("x:calcPr")?.Bool("fullPrecision") == false;
         w.CalculateOnSave = root.Child("x:calcPr")?.Bool("calcOnSave") ?? true;
         w.ManualCalculation = root.Child("x:calcPr")?["calcMode"] == "manual";
+        w.TablesByHand = root.Child("x:calcPr")?["calcMode"] == "autoNoTable";
+        w.Linked = new LinkedBooks(w, (root.Child("x:externalReferences")?.ChildrenNamed("x:externalReference") ?? []).Select(e => package.RelById(w.MainPart, e["r:id"])?.Target).ToList());
+        w.Protection = WorkbookProtection.Read(root.Child("x:workbookProtection"), xml);
         w.ReadStyles();
         foreach (var s in root.Child("x:sheets")?.ChildrenNamed("x:sheet") ?? [])
         {
@@ -104,6 +112,7 @@ public sealed partial class Workbook
                 ReadSheet(sheet, part, progress, cancel);
                 sheet.Drawings = PartsReader.Drawings(sheet);
                 sheet.Pivots = PartsReader.Pivots(sheet);
+                if (Package.RelsOf(part).Any(r => r.Kind is "slicer" or "timeline")) ReadSlicers(sheet);
                 PartsReader.Notes(sheet);
             }
             Strings.Wait();

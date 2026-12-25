@@ -22,6 +22,7 @@ public static class FunctionCatalog
     private static FrozenDictionary<string, FunctionInfo>? _byName;
     private static List<FunctionInfo>? _all;
 
+    /// <summary>What can be computed here; <see cref="Find"/> knows some more.</summary>
     public static IReadOnlyList<FunctionInfo> All
     {
         get
@@ -48,7 +49,7 @@ public static class FunctionCatalog
             if (f is null) continue;
             all.Add(new FunctionInfo(f.Name, fields[1], category, Split(fields[2]), Split(fields[3]), fields[4], fields[5], f.Min, f.Max));
         }
-        _all = all;
+        _all = [.. all.Where(f => FunctionLibrary.Find(f.Name)!.Outside == Outside.No)];
         _byName = all.ToFrozenDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
 
         static string[] Split(string s) => s.Length == 0 ? [] : s.Split(',');
@@ -88,5 +89,6 @@ public static class FunctionCatalog
         + "VALUETOTEXT ARRAYTOTEXT ENCODEURL REGEXTEST REGEXREPLACE REGEXEXTRACT IFNA IFS SWITCH LET LAMBDA ISOMITTED MAP REDUCE SCAN BYROW BYCOL MAKEARRAY XOR XLOOKUP "
         + "XMATCH GROUPBY PIVOTBY PERCENTOF FORMULATEXT UNIQUE SORTBY TAKE DROP CHOOSEROWS CHOOSECOLS VSTACK HSTACK TOCOL TOROW WRAPROWS WRAPCOLS EXPAND TRIMRANGE SINGLE ANCHORARRAY "
         + "ISOWEEKNUM DAYS PDURATION RRI ISFORMULA SHEET SHEETS BITAND BITOR BITXOR BITLSHIFT BITRSHIFT ERF.PRECISE ERFC.PRECISE "
-        + "IMCOSH IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH IMTAN";
+        + "IMCOSH IMCOT IMCSC IMCSCH IMSEC IMSECH IMSINH IMTAN "
+        + "FORECAST.ETS FORECAST.ETS.SEASONALITY FORECAST.ETS.CONFINT FORECAST.ETS.STAT FILTERXML WEBSERVICE STOCKHISTORY IMAGE TRANSLATE DETECTLANGUAGE IMPORTTEXT IMPORTCSV FIELDVALUE COPILOT PY";
 }

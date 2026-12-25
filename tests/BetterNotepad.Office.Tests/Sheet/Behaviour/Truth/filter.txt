@@ -1,0 +1,542 @@
+> quiet	1
+> in	A1	Miasto
+> in	B1	Kwota
+> in	C1	Data
+> in	D1	Uwagi
+> in	A2	Lublin
+> number	B2	100
+> in	C2	2024-01-05
+> in	D2	a
+> in	A3	Kraków
+> number	B3	250
+> in	C3	2024-02-10
+> in	A4	Lublin
+> number	B4	75
+> in	C4	2024-02-20
+> in	D4	b*
+> in	A5	Gdańsk
+> number	B5	300
+> in	C5	2023-12-31
+> in	D5	c?
+> in	A6	lublin
+> number	B6	50
+> in	C6	2024-03-03
+> in	D6	abc
+> in	A7	Poznań
+> number	B7	125
+> in	C7	2024-01-31
+> in	A8	Kraków
+> number	B8	-20
+> in	C8	2024-04-01
+> in	D8	5
+> in	A9	Gdynia
+> number	B9	100.5
+> in	C9	2024-01-01
+> in	D9	x
+> quiet	0
++ S1!A1 = "Miasto" [General]
++ S1!A2 = "Lublin" [General]
++ S1!A3 = "Kraków" [General]
++ S1!A4 = "Lublin" [General]
++ S1!A5 = "Gdańsk" [General]
++ S1!A6 = "lublin" [General]
++ S1!A7 = "Poznań" [General]
++ S1!A8 = "Kraków" [General]
++ S1!A9 = "Gdynia" [General]
++ S1!B1 = "Kwota" [General]
++ S1!B2 = 100 [General] "100"
++ S1!B3 = 250 [General] "250"
++ S1!B4 = 75 [General] "75"
++ S1!B5 = 300 [General] "300"
++ S1!B6 = 50 [General] "50"
++ S1!B7 = 125 [General] "125"
++ S1!B8 = -20 [General] "-20"
++ S1!B9 = 100.5 [General] "100,5"
++ S1!C1 = "Data" [General]
++ S1!C2 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C3 = 45332 [m/d/yyyy] "########"
++ S1!C4 = 45342 [m/d/yyyy] "########"
++ S1!C5 = 45291 [m/d/yyyy] "########"
++ S1!C6 = 45354 [m/d/yyyy] "3.03.2024"
++ S1!C7 = 45322 [m/d/yyyy] "########"
++ S1!C8 = 45383 [m/d/yyyy] "1.04.2024"
++ S1!C9 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D1 = "Uwagi" [General]
++ S1!D2 = "a" [General]
++ S1!D4 = "b*" [General]
++ S1!D5 = "c?" [General]
++ S1!D6 = "abc" [General]
++ S1!D8 = 5 [General] "5"
++ S1!D9 = "x" [General]
++ ~sheets = S1
+> format	B2:B9	#,##0.00
++ S1!B2 = 100 [#,##0.00] "100,00"
++ S1!B3 = 250 [#,##0.00] "250,00"
++ S1!B4 = 75 [#,##0.00] "75,00"
++ S1!B5 = 300 [#,##0.00] "300,00"
++ S1!B6 = 50 [#,##0.00] "50,00"
++ S1!B7 = 125 [#,##0.00] "125,00"
++ S1!B8 = -20 [#,##0.00] "-20,00"
++ S1!B9 = 100.5 [#,##0.00] "100,50"
+> f	F1	=SUBTOTAL(9,B2:B9)
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 980.5 [General] "980,5"
+> f	F2	=SUBTOTAL(109,B2:B9)
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 980.5 [General] "980,5"
+> f	F3	=SUM(B2:B9)
++ S1!F3 = =SUM(B2:B9) -> 980.5 [#,##0.00] "980,50"
+> filter	A1:D9	1	Lublin
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 225 [General] "225"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 225 [General] "225"
++ S1~filter = A1:D9
++ S1~hidden rows = 3,5,7,8,9
+> filter	A1:D9	1
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 980.5 [General] "980,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 980.5 [General] "980,5"
+> filter	A1:D9	1	=*k*
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 530 [General] "530"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 530 [General] "530"
++ S1~hidden rows = 2,4,6,7,9
+> filter	A1:D9	1	<>Lublin
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 755.5 [General] "755,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 755.5 [General] "755,5"
++ S1~hidden rows = 2,4,6
+> filter	A1:D9	1	=G*	2	=L*
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 625.5 [General] "625,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 625.5 [General] "625,5"
++ S1~hidden rows = 3,7,8
+> filter	A1:D9	1
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 980.5 [General] "980,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 980.5 [General] "980,5"
+> filter	A1:D9	2	>100
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 775.5 [General] "775,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 775.5 [General] "775,5"
++ S1~hidden rows = 2,4,6,8
+> filter	A1:D9	2	>=50	1	<=125
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 450.5 [General] "450,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 450.5 [General] "450,5"
++ S1~hidden rows = 3,5,8
+> filter	A1:D9	2	3	3
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 675 [General] "675"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 675 [General] "675"
++ S1~hidden rows = 2,4,6,8,9
+> filter	A1:D9	2	30	5
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 550 [General] "550"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 550 [General] "550"
++ S1~hidden rows = 2,4,6,7,8,9
+> filter	A1:D9	2	2	4
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 30 [General] "30"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 30 [General] "30"
++ S1~hidden rows = 2,3,4,5,7,9
+> filter	A1:D9	2	33	11
+! Metoda AutoFilter z klasy Range nie powiodła się
+> filter	A1:D9	2	34	11
+! Metoda AutoFilter z klasy Range nie powiodła się
+> filter	A1:D9	2
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 980.5 [General] "980,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 980.5 [General] "980,5"
+> filter	A1:D9	4	=
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 375 [General] "375"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 375 [General] "375"
++ S1~hidden rows = 2,4,5,6,8,9
+> filter	A1:D9	4	<>
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 605.5 [General] "605,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 605.5 [General] "605,5"
++ S1~hidden rows = 3,7
+> filter	A1:D9	4	=b~*
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 75 [General] "75"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 75 [General] "75"
++ S1~hidden rows = 2,3,5,6,7,8,9
+> filter	A1:D9	4	=???
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 50 [General] "50"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 50 [General] "50"
++ S1~hidden rows = 2,3,4,5,7,8,9
+> filter	A1:D9	4	=5
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> -20 [General] "-20"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> -20 [General] "-20"
++ S1~hidden rows = 2,3,4,5,6,7,9
+> filter	A1:D9	4
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 980.5 [General] "980,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 980.5 [General] "980,5"
+> filter	A1:D9	1	{Lublin;Gdynia}	7
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 325.5 [General] "325,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 325.5 [General] "325,5"
++ S1~hidden rows = 3,5,7,8
+> filter	A1:D9	2	>60
++ S1!F1 = =SUBTOTAL(9,B2:B9) -> 275.5 [General] "275,5"
++ S1!F2 = =SUBTOTAL(109,B2:B9) -> 275.5 [General] "275,5"
++ S1~hidden rows = 3,5,6,7,8
+> copy	A1:D9	A20
++ S1!A20 = "Miasto" [General]
++ S1!A21 = "Lublin" [General]
++ S1!A22 = "Lublin" [General]
++ S1!A23 = "Gdynia" [General]
++ S1!B20 = "Kwota" [General]
++ S1!B21 = 100 [#,##0.00] "100,00"
++ S1!B22 = 75 [#,##0.00] "75,00"
++ S1!B23 = 100.5 [#,##0.00] "100,50"
++ S1!C20 = "Data" [General]
++ S1!C21 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C22 = 45342 [m/d/yyyy] "########"
++ S1!C23 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D20 = "Uwagi" [General]
++ S1!D21 = "a" [General]
++ S1!D22 = "b*" [General]
++ S1!D23 = "x" [General]
+> copy	B2:B9	H2
++ S1!H2 = 100 [#,##0.00] "100,00"
++ S1!H3 = 75 [#,##0.00] "75,00"
++ S1!H4 = 100.5 [#,##0.00] "100,50"
+> clear	D2:D9	contents
+- S1!D2
+- S1!D4
+- S1!D9
+> fill	A2:A9	FFFF00
+> in	D2:D9	z
++ S1!D2 = "z" [General]
++ S1!D4 = "z" [General]
++ S1!D9 = "z" [General]
+> down	D2:D9
+> f	E2	=B2*2
++ S1!E2 = =B2*2 -> 200 [General] "200"
+> fillseries	E2	E2:E9	0
++ S1!E3 = =B3*2 -> 500 [General] "500"
++ S1!E4 = =B4*2 -> 150 [General] "150"
++ S1!E5 = =B5*2 -> 600 [General] "600"
++ S1!E6 = =B6*2 -> 100 [General] "100"
++ S1!E7 = =B7*2 -> 250 [General] "250"
++ S1!E8 = =B8*2 -> -40 [General] "-40"
++ S1!E9 = =B9*2 -> 201 [General] "201"
+> sort	A1:E9	1	0	1	B1	1	
++ S1!B2 = 75 [#,##0.00] "75,00"
++ S1!B4 = 100 [#,##0.00] "100,00"
++ S1!C2 = 45342 [m/d/yyyy] "########"
++ S1!C4 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!E2 = =B2*2 -> 150 [General] "150"
++ S1!E4 = =B4*2 -> 200 [General] "200"
+> deleterows	A4:A6
+- S1!A23
+- S1!A9
+- S1!B23
+- S1!B9
+- S1!C23
+- S1!C9
+- S1!D23
+- S1!D6
+- S1!D9
+- S1!E9
+- S1!H4
++ S1!A19 = "Miasto" [General]
++ S1!A20 = "Lublin" [General]
++ S1!A22 = "Gdynia" [General]
++ S1!A4 = "Gdańsk" [General]
++ S1!A5 = "lublin" [General]
++ S1!A6 = "Poznań" [General]
++ S1!A7 = "Kraków" [General]
++ S1!A8 = "Gdynia" [General]
++ S1!B19 = "Kwota" [General]
++ S1!B20 = 100 [#,##0.00] "100,00"
++ S1!B21 = 75 [#,##0.00] "75,00"
++ S1!B22 = 100.5 [#,##0.00] "100,50"
++ S1!B4 = 300 [#,##0.00] "300,00"
++ S1!B5 = 50 [#,##0.00] "50,00"
++ S1!B6 = 125 [#,##0.00] "125,00"
++ S1!B7 = -20 [#,##0.00] "-20,00"
++ S1!B8 = 100.5 [#,##0.00] "100,50"
++ S1!C19 = "Data" [General]
++ S1!C20 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C21 = 45342 [m/d/yyyy] "########"
++ S1!C22 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C4 = 45291 [m/d/yyyy] "########"
++ S1!C5 = 45354 [m/d/yyyy] "3.03.2024"
++ S1!C6 = 45322 [m/d/yyyy] "########"
++ S1!C7 = 45383 [m/d/yyyy] "1.04.2024"
++ S1!C8 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D19 = "Uwagi" [General]
++ S1!D20 = "a" [General]
++ S1!D21 = "b*" [General]
++ S1!D22 = "x" [General]
++ S1!D4 = "c?" [General]
++ S1!D5 = "abc" [General]
++ S1!D7 = 5 [General] "5"
++ S1!D8 = "z" [General]
++ S1!E4 = =B4*2 -> 600 [General] "600"
++ S1!E5 = =B5*2 -> 100 [General] "100"
++ S1!E6 = =B6*2 -> 250 [General] "250"
++ S1!E7 = =B7*2 -> -40 [General] "-40"
++ S1!E8 = =B8*2 -> 201 [General] "201"
++ S1!F1 = =SUBTOTAL(9,B2:B8) -> 175.5 [General] "175,5"
++ S1!F2 = =SUBTOTAL(109,B2:B8) -> 175.5 [General] "175,5"
++ S1!F3 = =SUM(B2:B8) -> 880.5 [#,##0.00] "880,50"
++ S1~filter = A1:D8
++ S1~hidden rows = 3,4,5,6,7
+> showall
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B8) -> 880.5 [General] "880,5"
++ S1!F2 = =SUBTOTAL(109,B2:B8) -> 880.5 [General] "880,5"
+> filter	A1:E9	1	Kraków
++ S1!F1 = =SUBTOTAL(9,B2:B8) -> 230 [General] "230"
++ S1!F2 = =SUBTOTAL(109,B2:B8) -> 230 [General] "230"
++ S1~hidden rows = 2,4,5,6,8
+> deleterows	A2:A9
+- S1!A20
+- S1!A21
+- S1!A22
+- S1!A7
+- S1!A8
+- S1!B20
+- S1!B21
+- S1!B22
+- S1!B7
+- S1!B8
+- S1!C20
+- S1!C21
+- S1!C22
+- S1!C7
+- S1!C8
+- S1!D20
+- S1!D21
+- S1!D22
+- S1!D5
+- S1!D7
+- S1!D8
+- S1!E7
+- S1!E8
+- S1!F3
+- S1!H3
++ S1!A16 = "Miasto" [General]
++ S1!A17 = "Lublin" [General]
++ S1!A18 = "Lublin" [General]
++ S1!A19 = "Gdynia" [General]
++ S1!A3 = "Gdańsk" [General]
++ S1!A4 = "lublin" [General]
++ S1!A5 = "Poznań" [General]
++ S1!A6 = "Gdynia" [General]
++ S1!B16 = "Kwota" [General]
++ S1!B17 = 100 [#,##0.00] "100,00"
++ S1!B18 = 75 [#,##0.00] "75,00"
++ S1!B19 = 100.5 [#,##0.00] "100,50"
++ S1!B3 = 300 [#,##0.00] "300,00"
++ S1!B4 = 50 [#,##0.00] "50,00"
++ S1!B5 = 125 [#,##0.00] "125,00"
++ S1!B6 = 100.5 [#,##0.00] "100,50"
++ S1!C16 = "Data" [General]
++ S1!C17 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C18 = 45342 [m/d/yyyy] "########"
++ S1!C19 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C3 = 45291 [m/d/yyyy] "########"
++ S1!C4 = 45354 [m/d/yyyy] "3.03.2024"
++ S1!C5 = 45322 [m/d/yyyy] "########"
++ S1!C6 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D16 = "Uwagi" [General]
++ S1!D17 = "a" [General]
++ S1!D18 = "b*" [General]
++ S1!D19 = "x" [General]
++ S1!D3 = "c?" [General]
++ S1!D4 = "abc" [General]
++ S1!D6 = "z" [General]
++ S1!E3 = =B3*2 -> 600 [General] "600"
++ S1!E4 = =B4*2 -> 100 [General] "100"
++ S1!E5 = =B5*2 -> 250 [General] "250"
++ S1!E6 = =B6*2 -> 201 [General] "201"
++ S1!F1 = =SUBTOTAL(9,B2:B6) -> 0 [General] "0"
++ S1!F2 = =SUBTOTAL(109,B2:B6) -> 0 [General] "0"
++ S1~filter = A1:D6
++ S1~hidden rows = 2,3,4,5,6
+> showall
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B6) -> 650.5 [General] "650,5"
++ S1!F2 = =SUBTOTAL(109,B2:B6) -> 650.5 [General] "650,5"
+> filteroff
+- S1~filter
+> filteron	A1:E6
++ S1~filter = A1:E6
+> insertrows	A3
+- S1!A16
+- S1!A3
+- S1!B16
+- S1!B3
+- S1!C16
+- S1!C3
+- S1!D16
+- S1!D3
+- S1!D6
+- S1!E3
++ S1!A17 = "Miasto" [General]
++ S1!A19 = "Lublin" [General]
++ S1!A20 = "Gdynia" [General]
++ S1!A4 = "Gdańsk" [General]
++ S1!A5 = "lublin" [General]
++ S1!A6 = "Poznań" [General]
++ S1!A7 = "Gdynia" [General]
++ S1!B17 = "Kwota" [General]
++ S1!B18 = 100 [#,##0.00] "100,00"
++ S1!B19 = 75 [#,##0.00] "75,00"
++ S1!B20 = 100.5 [#,##0.00] "100,50"
++ S1!B4 = 300 [#,##0.00] "300,00"
++ S1!B5 = 50 [#,##0.00] "50,00"
++ S1!B6 = 125 [#,##0.00] "125,00"
++ S1!B7 = 100.5 [#,##0.00] "100,50"
++ S1!C17 = "Data" [General]
++ S1!C18 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C19 = 45342 [m/d/yyyy] "########"
++ S1!C20 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C4 = 45291 [m/d/yyyy] "########"
++ S1!C5 = 45354 [m/d/yyyy] "3.03.2024"
++ S1!C6 = 45322 [m/d/yyyy] "########"
++ S1!C7 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D17 = "Uwagi" [General]
++ S1!D18 = "a" [General]
++ S1!D19 = "b*" [General]
++ S1!D20 = "x" [General]
++ S1!D4 = "c?" [General]
++ S1!D5 = "abc" [General]
++ S1!D7 = "z" [General]
++ S1!E4 = =B4*2 -> 600 [General] "600"
++ S1!E5 = =B5*2 -> 100 [General] "100"
++ S1!E6 = =B6*2 -> 250 [General] "250"
++ S1!E7 = =B7*2 -> 201 [General] "201"
++ S1!F1 = =SUBTOTAL(9,B2:B7) -> 650.5 [General] "650,5"
++ S1!F2 = =SUBTOTAL(109,B2:B7) -> 650.5 [General] "650,5"
++ S1~filter = A1:E7
+> in	A3	Lublin
++ S1!A3 = "Lublin" [General]
+> filter	A1:E6	1	Lublin
++ S1!F1 = =SUBTOTAL(9,B2:B7) -> 125 [General] "125"
++ S1!F2 = =SUBTOTAL(109,B2:B7) -> 125 [General] "125"
++ S1~hidden rows = 4,6,7
+> in	A3	Sopot
++ S1!A3 = "Sopot" [General]
+> refilter
++ S1~hidden rows = 3,4,6,7
+> filteroff
+- S1~filter
+- S1~hidden rows
++ S1!F1 = =SUBTOTAL(9,B2:B7) -> 650.5 [General] "650,5"
++ S1!F2 = =SUBTOTAL(109,B2:B7) -> 650.5 [General] "650,5"
+> looks	1
++ S1!A2 = "Lublin" [General] fill:00FFFF
++ S1!A3 = "Sopot" [General] fill:00FFFF
++ S1!A7 = "Gdynia" [General] fill:00FFFF
++ S1!B3 =  [#,##0.00]
++ S1!C3 =  [m/d/yyyy]
++ S1!H3 =  [#,##0.00]
+> text	A1
+= "Miasto"
+> looks	0
+- S1!B3
+- S1!C3
+- S1!H3
++ S1!A2 = "Lublin" [General]
++ S1!A3 = "Sopot" [General]
++ S1!A7 = "Gdynia" [General]
+> hiderows	A3:A4
++ S1!F2 = =SUBTOTAL(109,B2:B7) -> 350.5 [General] "350,5"
++ S1~hidden rows = 3,4
+> copy	A1:D6	K1
++ S1!K1 = "Miasto" [General]
++ S1!K2 = "Lublin" [General]
++ S1!K3 = "Sopot" [General]
++ S1!K4 = "Gdańsk" [General]
++ S1!K5 = "lublin" [General]
++ S1!K6 = "Poznań" [General]
++ S1!L1 = "Kwota" [General]
++ S1!L2 = 75 [#,##0.00] "75,00"
++ S1!L4 = 300 [#,##0.00] "300,00"
++ S1!L5 = 50 [#,##0.00] "50,00"
++ S1!L6 = 125 [#,##0.00] "125,00"
++ S1!M1 = "Data" [General]
++ S1!M2 = 45342 [m/d/yyyy] "########"
++ S1!M4 = 45291 [m/d/yyyy] "########"
++ S1!M5 = 45354 [m/d/yyyy] "3.03.2024"
++ S1!M6 = 45322 [m/d/yyyy] "########"
++ S1!N1 = "Uwagi" [General]
++ S1!N2 = "z" [General]
++ S1!N4 = "c?" [General]
++ S1!N5 = "abc" [General]
+> clear	D2:D6	contents
+- S1!D2
+- S1!D4
+- S1!D5
+> deleterows	A2:A5
+- S1!A17
+- S1!A18
+- S1!A19
+- S1!A20
+- S1!A4
+- S1!A5
+- S1!A6
+- S1!A7
+- S1!B17
+- S1!B18
+- S1!B19
+- S1!B20
+- S1!B4
+- S1!B5
+- S1!B6
+- S1!B7
+- S1!C17
+- S1!C18
+- S1!C19
+- S1!C20
+- S1!C4
+- S1!C5
+- S1!C6
+- S1!C7
+- S1!D17
+- S1!D18
+- S1!D19
+- S1!D20
+- S1!D7
+- S1!E4
+- S1!E5
+- S1!E6
+- S1!E7
+- S1!F2
+- S1!H2
+- S1!K3
+- S1!K4
+- S1!K5
+- S1!K6
+- S1!L4
+- S1!L5
+- S1!L6
+- S1!M4
+- S1!M5
+- S1!M6
+- S1!N2
+- S1!N4
+- S1!N5
+- S1~hidden rows
++ S1!A13 = "Miasto" [General]
++ S1!A14 = "Lublin" [General]
++ S1!A15 = "Lublin" [General]
++ S1!A16 = "Gdynia" [General]
++ S1!A2 = "Poznań" [General]
++ S1!A3 = "Gdynia" [General]
++ S1!B13 = "Kwota" [General]
++ S1!B14 = 100 [#,##0.00] "100,00"
++ S1!B15 = 75 [#,##0.00] "75,00"
++ S1!B16 = 100.5 [#,##0.00] "100,50"
++ S1!B2 = 125 [#,##0.00] "125,00"
++ S1!B3 = 100.5 [#,##0.00] "100,50"
++ S1!C13 = "Data" [General]
++ S1!C14 = 45296 [m/d/yyyy] "5.01.2024"
++ S1!C15 = 45342 [m/d/yyyy] "########"
++ S1!C16 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!C2 = 45322 [m/d/yyyy] "########"
++ S1!C3 = 45292 [m/d/yyyy] "1.01.2024"
++ S1!D13 = "Uwagi" [General]
++ S1!D14 = "a" [General]
++ S1!D15 = "b*" [General]
++ S1!D16 = "x" [General]
++ S1!D3 = "z" [General]
++ S1!E2 = =B2*2 -> 250 [General] "250"
++ S1!E3 = =B3*2 -> 201 [General] "201"
++ S1!F1 = =SUBTOTAL(9,B2:B3) -> 225.5 [General] "225,5"
++ S1!K2 = "Poznań" [General]
++ S1!L2 = 125 [#,##0.00] "125,00"
++ S1!M2 = 45322 [m/d/yyyy] "########"

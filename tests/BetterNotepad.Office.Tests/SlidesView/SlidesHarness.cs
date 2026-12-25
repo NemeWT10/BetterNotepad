@@ -42,6 +42,7 @@ internal sealed class SlidesHarness : IDisposable
 
     private SlidesHarness(OfficePackage package, Presentation p, bool dark, double width, double height, SlidesViewOptions? options, Action<PresentationEditor>? before, double dpi, IDocumentSpelling? spelling = null)
     {
+        if (dpi == 0) dpi = ScreenScale.Value;
         _dpi = dpi;
         Package = package;
         Text = new TextLayouter();
@@ -54,8 +55,6 @@ internal sealed class SlidesHarness : IDisposable
         }, options ?? new SlidesViewOptions()) { ShowsCaretAlways = true };
         View.Failed += ex => Broken = ex;
         _host = new Border { Child = View, Resources = WithScrollBars(dark ? TestTheme.Aurora() : TestTheme.Daylight()) };
-        // the first scale WPF is told of becomes that of every element outside of a window, in the whole process: tell it the usual one before
-        VisualTreeHelper.SetRootDpi(new Border(), new DpiScale(1, 1));
         // as on a screen of this scale: what is drawn for whole pixels has to know them
         VisualTreeHelper.SetRootDpi(_host, new DpiScale(dpi, dpi));
         Resize(width, height);
@@ -69,7 +68,7 @@ internal sealed class SlidesHarness : IDisposable
         Settle();
     }
 
-    private static ResourceDictionary WithScrollBars(ResourceDictionary theme)
+    internal static ResourceDictionary WithScrollBars(ResourceDictionary theme)
     {
         if (AppScrollBars() is { } bars) theme.MergedDictionaries.Add(bars);
         return theme;
@@ -143,7 +142,7 @@ internal sealed class SlidesHarness : IDisposable
     }
 
     /// <summary>A small deck made here; each text holds the shapes of a slide (see <see cref="Deck"/>).</summary>
-    public static SlidesHarness Of(string[] slides, bool dark = false, double width = 1280, double height = 800, SlidesViewOptions? options = null, Action<PresentationEditor>? before = null, double dpi = 1, IDocumentSpelling? spelling = null, string background = "")
+    public static SlidesHarness Of(string[] slides, bool dark = false, double width = 1280, double height = 800, SlidesViewOptions? options = null, Action<PresentationEditor>? before = null, double dpi = 0, IDocumentSpelling? spelling = null, string background = "")
     {
         var (package, p) = Deck.Make(slides, background: background);
         return new SlidesHarness(package, p, dark, width, height, options, before, dpi, spelling);

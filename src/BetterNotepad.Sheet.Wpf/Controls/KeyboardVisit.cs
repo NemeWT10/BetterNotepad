@@ -13,7 +13,7 @@ namespace BetterNotepad.Sheet.Wpf.Controls;
 /// </summary>
 internal sealed class KeyboardVisit
 {
-    private static readonly Style Ring = MakeRing();
+    internal static readonly Style Ring = MakeRing();
     private readonly FrameworkElement _place;
     private readonly List<Button> _buttons;
     private readonly Action<Key> _left;

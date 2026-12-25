@@ -1,0 +1,53 @@
+# A mortgage: equal and falling instalments, overpayments, a changing rate.
+near Podsumowanie!H2
+[Kredyt]
+A1 ¦ Kwota ¦ 350000
+A2 ¦ Oprocentowanie ¦ 0.0725
+A3 ¦ Liczba rat ¦ 240
+A4 ¦ Pierwsza rata ¦ 45306
+A5 ¦ Rata równa ¦ =ROUND(-PMT(B2/12,B3,B1),2)
+A6 ¦ Suma odsetek ¦ =SUM(D11:D250)
+A7 ¦ Ostatnia rata ¦ =MAXIFS(B11:B250,C11:C250,">0")
+A8 ¦ Rat do końca ¦ =COUNTIF(C11:C250,">0")
+A10 ¦ Nr ¦ Data ¦ Rata ¦ Odsetki ¦ Kapitał ¦ Nadpłata ¦ Saldo ¦ Odsetki narastająco ¦ Rata malejąca
+A11 ¦ 1
+fill A12:A250 =A11+1
+fill B11:B250 =EDATE($B$4,A11-1)
+fill C11:C250 =IF(ROW()=11,MIN($B$5,$B$1+D11),MIN($B$5,G10+D11))
+B11 ¦ =EDATE($B$4,A11-1)
+D11 ¦ =ROUND($B$1*$B$2/12,2) ¦ =C11-D11 ¦ 0 ¦ =$B$1-E11-F11
+C11 ¦ =MIN($B$5,$B$1+D11)
+fill C12:C250 =IF(G11<=0,0,MIN($B$5,G11+D12))
+fill D12:D250 =IF(G11<=0,0,ROUND(G11*$B$2/12,2))
+fill E12:E250 =IF(G11<=0,0,C12-D12)
+fill F12:F250 =IFERROR(VLOOKUP(A12,Nadpłaty!$A$2:$B$6,2,FALSE),0)
+fill G12:G250 =MAX(0,G11-E12-F12)
+fill H11:H250 =SUM(D$11:D11)
+fill I11:I250 =$B$1/$B$3+($B$1-$B$1/$B$3*(A11-1))*$B$2/12
+[Nadpłaty]
+A1 ¦ Rata ¦ Kwota
+A2 ¦ 12 ¦ 5000
+A3 ¦ 24 ¦ 10000
+A4 ¦ 36 ¦ 0
+[Podsumowanie]
+A1 ¦ Rok ¦ Odsetki ¦ Kapitał ¦ Udział odsetek
+series A2:A22 2024 1
+fill B2:B22 =SUMPRODUCT((YEAR(Kredyt!$B$11:$B$250)=A2)*Kredyt!$D$11:$D$250)
+fill C2:C22 =SUMIFS(Kredyt!$E$11:$E$250,Kredyt!$B$11:$B$250,">="&DATE(A2,1,1),Kredyt!$B$11:$B$250,"<"&DATE(A2+1,1,1))
+fill D2:D22 =IF(B2+C2=0,"",B2/(B2+C2))
+F1 ¦ CUMIPMT ¦ =CUMIPMT(Kredyt!B2/12,Kredyt!B3,Kredyt!B1,1,12,0) ¦ =IPMT(Kredyt!B2/12,7,Kredyt!B3,Kredyt!B1) ¦ =PPMT(Kredyt!B2/12,7,Kredyt!B3,Kredyt!B1)
+F2 ¦ RRSO ¦ =EFFECT(Kredyt!B2,12) ¦ =RATE(Kredyt!B3,-Kredyt!B5,Kredyt!B1)*12 ¦ =NPER(Kredyt!B2/12,-Kredyt!B5,Kredyt!B1)
+F3 ¦ Koszt ¦ =TEXT(Kredyt!B6,"# ##0,00")&" zł" ¦ =TEXT(Kredyt!B7,"d mmmm rrrr") ¦ =DATEDIF(Kredyt!B4,Kredyt!B7,"y")&" lat "&DATEDIF(Kredyt!B4,Kredyt!B7,"ym")&" mies."
+--- a higher rate
+set ¦ Kredyt ¦ B2 ¦ n ¦ 0.0899
+--- a third overpayment
+set ¦ Nadpłaty ¦ B4 ¦ n ¦ 75000
+--- fewer instalments
+set ¦ Kredyt ¦ B3 ¦ n ¦ 120
+--- no interest at all
+set ¦ Kredyt ¦ B2 ¦ n ¦ 0
+--- a text where the amount should be
+set ¦ Kredyt ¦ B1 ¦ s ¦ dużo
+--- and back
+set ¦ Kredyt ¦ B1 ¦ n ¦ 200000
+set ¦ Kredyt ¦ B2 ¦ n ¦ 0.05

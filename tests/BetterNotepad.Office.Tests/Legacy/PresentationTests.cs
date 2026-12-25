@@ -1,3 +1,4 @@
+using BetterNotepad.Office.Formats;
 using BetterNotepad.Office.Legacy;
 using BetterNotepad.Office.Package;
 using BetterNotepad.Office.Protection;
@@ -8,9 +9,9 @@ namespace BetterNotepad.Office.Tests.Legacy;
 
 public class PresentationTests
 {
-    private static OfficePackage Convert(byte[] ppt, string? password = null) => OfficePackage.Open(LegacyConverter.ConvertHere(LegacyKind.PowerPoint, ppt, password));
+    private static OfficePackage Convert(byte[] ppt, string? password = null) => OfficePackage.Open(LegacyConverter.ConvertHere(ForeignFormat.PowerPoint, ppt, password));
 
-    private static LegacyProblem Problem(byte[] file, string? password = null) => Assert.Throws<LegacyException>(() => LegacyConverter.ConvertHere(LegacyKind.PowerPoint, file, password)).Problem;
+    private static ForeignProblem Problem(byte[] file, string? password = null) => Assert.Throws<ForeignException>(() => LegacyConverter.ConvertHere(ForeignFormat.PowerPoint, file, password)).Problem;
 
     [Fact]
     public void Slides_keep_order_size_texts_and_what_is_hidden()
@@ -128,8 +129,8 @@ public class PresentationTests
             Assert.Contains("Zażółć gęślą jaźń", package.ReadText("ppt/slides/slide1.xml"));
             Assert.Equal(0x89, package.ReadBytes("ppt/media/image1.png")[0]);
         }
-        Assert.Equal(LegacyProblem.Encrypted, Problem(file));
-        Assert.Equal(LegacyProblem.WrongPassword, Problem(file, "zazolc"));
+        Assert.Equal(ForeignProblem.Encrypted, Problem(file));
+        Assert.Equal(ForeignProblem.WrongPassword, Problem(file, "zazolc"));
     }
 
     [Fact]
@@ -141,11 +142,11 @@ public class PresentationTests
             w.Add(name, data);
             return w.ToArray();
         }
-        Assert.Equal(LegacyProblem.Unsupported, Problem("plain text"u8.ToArray()));
-        Assert.Equal(LegacyProblem.Unsupported, Problem(With("Workbook", new byte[100])));
-        Assert.Equal(LegacyProblem.Unsupported, Problem(With("PP40", new byte[100])));
-        Assert.Equal(LegacyProblem.Damaged, Problem(With("PowerPoint Document", new byte[100])));
-        Assert.Equal(LegacyProblem.Damaged, Problem(MicroPpt.Build()[..1500]));
+        Assert.Equal(ForeignProblem.Unsupported, Problem("plain text"u8.ToArray()));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(With("Workbook", new byte[100])));
+        Assert.Equal(ForeignProblem.Unsupported, Problem(With("PP40", new byte[100])));
+        Assert.Equal(ForeignProblem.Damaged, Problem(With("PowerPoint Document", new byte[100])));
+        Assert.Equal(ForeignProblem.Damaged, Problem(MicroPpt.Build()[..1500]));
     }
 
     [Fact]
@@ -171,7 +172,7 @@ public class PresentationTests
                 foreach (var part in package.PartNames.Where(static p => p.EndsWith(".xml", StringComparison.Ordinal))) XmlParser.Parse(package.ReadText(part));
                 Assert.NotEmpty(PresentationReader.Read(package).Masters);
             }
-            catch (LegacyException)
+            catch (ForeignException)
             {
             }
         }

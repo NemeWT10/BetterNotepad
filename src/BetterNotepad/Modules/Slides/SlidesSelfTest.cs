@@ -885,17 +885,18 @@ internal static class SlidesSelfTest
             if (doc.State != OfficeState.Ready) continue;
             if (!doc.MustSaveAs)
             {
-                var before = OfficeFixtures.Parts(path);
+                var foreign = doc.Type.IsForeign(); // written anew
+                var before = foreign ? [] : OfficeFixtures.Parts(path);
                 KeepUnsaved(doc);
-                Check(await doc.SaveToAsync(path), "corpus: save " + path);
-                var after = OfficeFixtures.Parts(path);
+                Check(await SaveAndAccept(doc, path), "corpus: save " + path);
+                var after = foreign ? before : OfficeFixtures.Parts(path);
                 Check(before.Count == after.Count && before.All(p => after.TryGetValue(p.Key, out var b) && b.AsSpan().SequenceEqual(p.Value)), "corpus: parts changed by an unchanged save: " + path);
             }
             // dates, footers and numbers stay what they are, also out of an old file: as plain boxes they would count as text too small to read
             var plain = ((SlidesSession)doc.Session!).Editor.Presentation.Slides.SelectMany(static x => x.Shapes).OfType<BetterNotepad.Slides.Model.AutoShape>()
                 .Where(static x => (x.Name.StartsWith("Date Placeholder", StringComparison.Ordinal) || x.Name.StartsWith("Footer Placeholder", StringComparison.Ordinal) || x.Name.StartsWith("Slide Number Placeholder", StringComparison.Ordinal)) && x.Placeholder is not { IsFooter: true }).ToList();
             // (files named "plain-", and "old-plain-" when brought back to .pptx, are without what newer versions add: nothing in them tells a footer from a box)
-            Check(plain.Count == 0 || Path.GetFileName(from) is { } name && (name.StartsWith("plain-", StringComparison.Ordinal) || name.StartsWith("old-plain-", StringComparison.Ordinal)), $"corpus: {Path.GetFileName(path)}: footers that are ordinary boxes: {plain.Count}");
+            Check(plain.Count == 0 || doc.Type.IsOpenDocument() /* no footers there, only boxes named like them */ || Path.GetFileName(from) is { } name && (name.StartsWith("plain-", StringComparison.Ordinal) || name.StartsWith("old-plain-", StringComparison.Ordinal)), $"corpus: {Path.GetFileName(path)}: footers that are ordinary boxes: {plain.Count}");
 
             // an unsaved edit after a restart
             var lines = Lines(doc);

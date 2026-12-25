@@ -1,0 +1,48 @@
+# Investments compared: flows, rates of return, write-offs, bonds.
+near Ocena!B3
+near Ocena!C3
+near Ocena!D3
+near Ocena!B4
+near Ocena!C4
+near Ocena!D4
+[Przepływy]
+A1 ¦ Rok ¦ Data ¦ Projekt A ¦ Projekt B ¦ Projekt C
+A2 ¦ 0 ¦ 45292 ¦ -100000 ¦ -100000 ¦ -50000
+A3 ¦ 1 ¦ 45657 ¦ 30000 ¦ 10000 ¦ 0
+A4 ¦ 2 ¦ 46022 ¦ 35000 ¦ 20000 ¦ 5000
+A5 ¦ 3 ¦ 46387 ¦ 40000 ¦ 40000 ¦ 20000
+A6 ¦ 4 ¦ 46752 ¦ 25000 ¦ 80000 ¦ 45000
+[Ocena]
+A1 ¦ Stopa ¦ 0.08
+A2 ¦ NPV ¦ =NPV($B$1,Przepływy!C3:C6)+Przepływy!C2 ¦ =NPV($B$1,Przepływy!D3:D6)+Przepływy!D2 ¦ =NPV($B$1,Przepływy!E3:E6)+Przepływy!E2
+A3 ¦ IRR ¦ =IRR(Przepływy!C2:C6) ¦ =IRR(Przepływy!D2:D6) ¦ =IRR(Przepływy!E2:E6)
+A4 ¦ XIRR ¦ =XIRR(Przepływy!C2:C6,Przepływy!$B2:$B6) ¦ =XIRR(Przepływy!D2:D6,Przepływy!$B2:$B6) ¦ =XIRR(Przepływy!E2:E6,Przepływy!$B2:$B6)
+A5 ¦ XNPV ¦ =XNPV($B$1,Przepływy!C2:C6,Przepływy!$B2:$B6) ¦ =XNPV($B$1,Przepływy!D2:D6,Przepływy!$B2:$B6) ¦ =XNPV($B$1,Przepływy!E2:E6,Przepływy!$B2:$B6)
+A6 ¦ MIRR ¦ =MIRR(Przepływy!C2:C6,$B$1,0.05) ¦ =MIRR(Przepływy!D2:D6,$B$1,0.05) ¦ =MIRR(Przepływy!E2:E6,$B$1,0.05)
+A7 ¦ Zwrot po ¦ =XMATCH(0,SCAN(0,Przepływy!C2:C6,LAMBDA(a,b,a+b)),1)-1 ¦ =XMATCH(0,SCAN(0,Przepływy!D2:D6,LAMBDA(a,b,a+b)),1)-1 ¦ =XMATCH(0,SCAN(0,Przepływy!E2:E6,LAMBDA(a,b,a+b)),1)-1
+A8 ¦ Najlepszy ¦ =INDEX(Przepływy!C1:E1,MATCH(MAX(B2:D2),B2:D2,0))
+A10 ¦ Rok ¦ Liniowa ¦ SYD ¦ DB ¦ DDB ¦ VDB ¦ Wartość
+series A11:A20 1 1
+fill B11:B20 =SLN($J$1,$J$2,$J$3)
+fill C11:C20 =SYD($J$1,$J$2,$J$3,A11)
+fill D11:D20 =DB($J$1,$J$2,$J$3,A11,9)
+fill E11:E20 =DDB($J$1,$J$2,$J$3,A11)
+fill F11:F20 =VDB($J$1,$J$2,$J$3,A11-1,A11)
+fill G11:G20 =$J$1-SUM(F$11:F11)
+I1 ¦ Cena ¦ 48000
+I2 ¦ Likwidacja ¦ 3000
+I3 ¦ Lata ¦ 10
+I5 ¦ Obligacja ¦ =PRICE(DATE(2024,2,15),DATE(2030,8,31),0.045,0.052,100,2,1) ¦ =YIELD(DATE(2024,2,15),DATE(2030,8,31),0.045,J5,100,2,1) ¦ =DURATION(DATE(2024,2,15),DATE(2030,8,31),0.045,0.052,2,1) ¦ =ACCRINT(DATE(2023,8,31),DATE(2024,2,29),DATE(2024,2,15),0.045,1000,2,1)
+I6 ¦ Lokata ¦ =FV(0.05/12,60,-200,-1000) ¦ =EFFECT(0.05,12) ¦ =NOMINAL(0.05,12) ¦ =FVSCHEDULE(1000,{0.05,0.04,0.03}) ¦ =PDURATION(0.05,1000,2000) ¦ =RRI(10,1000,2000)
+--- a higher rate
+set ¦ Ocena ¦ B1 ¦ n ¦ 0.15
+--- a worse year
+set ¦ Przepływy ¦ C4 ¦ n ¦ -35000
+--- no way back
+set ¦ Przepływy ¦ E6 ¦ n ¦ -45000
+set ¦ Przepływy ¦ E5 ¦ n ¦ 0
+set ¦ Przepływy ¦ E4 ¦ n ¦ 0
+--- worth nothing at the end
+set ¦ Ocena ¦ J2 ¦ n ¦ 0
+--- shorter use
+set ¦ Ocena ¦ J3 ¦ n ¦ 7.5

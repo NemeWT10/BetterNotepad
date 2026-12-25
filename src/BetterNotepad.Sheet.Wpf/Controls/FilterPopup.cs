@@ -32,7 +32,8 @@ internal sealed class FilterPopup
 
         public string Text { get; } = text;
         public string Shown { get; } = shown;
-        public string Count => _count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+        /// <summary>Empty for what is not counted (items of a pivot table).</summary>
+        public string Count => _count < 0 ? "" : _count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
         public Entry? Parent { get; } = parent;
         public DateTime? Date { get; } = date;
         public List<Entry> Children { get; } = [];
@@ -711,7 +712,7 @@ internal sealed class FilterPopup
         public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
     }
 
-    private static readonly ControlTemplate CheckTemplate = Kit.Template("""
+    internal static readonly ControlTemplate CheckTemplate = Kit.Template("""
         <ControlTemplate TargetType="CheckBox">
             <Grid Background="Transparent">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="22"/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -737,7 +738,7 @@ internal sealed class FilterPopup
         </ControlTemplate>
         """);
 
-    private static Style ItemStyle()
+    internal static Style ItemStyle()
     {
         var s = new Style(typeof(ListBoxItem));
         s.Setters.Add(new Setter(UIElement.FocusableProperty, false));
@@ -778,6 +779,7 @@ internal sealed class FilterPopup
     {
         var s = new Style(typeof(CheckBox));
         s.Setters.Add(new Setter(Control.TemplateProperty, CheckTemplate));
+        s.Setters.Add(new Setter(Control.ForegroundProperty, new DynamicResourceExtension("Brush.PanelText"))); // Windows' own is black in every theme
         return s;
     }
 }

@@ -22,7 +22,17 @@ public sealed partial class CalcEngine
     private bool _sawOpen;
 
     /// <summary>Computes what changes since the last run made out of date, plus volatile formulas. A cancelled run is finished by the next one.</summary>
-    public void Recalculate(CancellationToken cancel = default)
+    public void Recalculate(CancellationToken cancel = default) => Recalculate(null, cancel);
+
+    /// <summary>Computes one cell and what it reads; everything else that is out of date waits. Gives the cell's value.</summary>
+    internal CellValue Compute(int sheet, int row, int column, CancellationToken cancel = default)
+    {
+        Build();
+        if (_formulas.TryGetValue(Key(sheet, row, column), out var f)) Recalculate(f, cancel);
+        return _source.Value(sheet, row, column);
+    }
+
+    private void Recalculate(Formula? only, CancellationToken cancel)
     {
         Build();
         foreach (var f in _volatile)
@@ -41,10 +51,10 @@ public sealed partial class CalcEngine
         try
         {
             // Spills that grew can dirty formulas that were already done, hence the rounds.
-            while (_dirty.Count > 0)
+            while (only is null ? _dirty.Count > 0 : only.State != State.Clean && !only.Frozen)
             {
                 var work = new List<Formula>(_dirty.Count);
-                foreach (var f in Dirty())
+                foreach (var f in only is null ? Dirty() : [only])
                 {
                     // Nothing is under way between rounds, whatever a run that broke off left behind.
                     f.State = State.Dirty;
@@ -114,6 +124,7 @@ public sealed partial class CalcEngine
             _sawOpen = false;
             _current = f;
             var result = Compute(f);
+            var keeps = _evaluator.KeepsStored;
             _current = null;
             if (_needed.Count > 0)
             {
@@ -142,7 +153,9 @@ public sealed partial class CalcEngine
             }
             Done(f);
             if (f.Run != _run) (f.Run, f.Times) = (_run, 0);
-            if (++f.Times < MaxTimes) Store(f, result);
+            // What is not computed here keeps the result it came with.
+            if (keeps && !_source.Value(f.At.Sheet, f.At.Row, f.At.Column).IsEmpty) { }
+            else if (++f.Times < MaxTimes) Store(f, result);
             else GiveUp(f);
             // They read this one, but it turned out not to need them: no circle, they are computed now.
             foreach (var m in members)
@@ -191,6 +204,8 @@ public sealed partial class CalcEngine
         }
         members.Sort(static (a, b) => a.At.Sheet != b.At.Sheet ? a.At.Sheet - b.At.Sheet : a.At.Row != b.At.Row ? a.At.Row - b.At.Row : a.At.Column - b.At.Column);
         _iterating = true;
+        // One more round after the change got small enough, as Excel does.
+        var last = false;
         for (var i = 0; i < iteration.MaxCount; i++)
         {
             double change = 0;
@@ -203,7 +218,8 @@ public sealed partial class CalcEngine
                 _source.SetResult(f.At.Sheet, f.At.Row, f.At.Column, after);
                 change = Math.Max(change, before.Kind == ValueKind.Number && after.Kind == ValueKind.Number ? Math.Abs(after.Number - before.Number) : before == after ? 0 : double.MaxValue);
             }
-            if (change < iteration.MaxChange) break;
+            if (last) break;
+            last = change < iteration.MaxChange;
         }
         _iterating = false;
         Forget();
@@ -440,7 +456,10 @@ public sealed partial class CalcEngine
 internal struct Tally
 {
     public int Bottom;
-    public double Sum, Min, Max;
+    /// <summary>The sum before the last number, which only gets cleaned when no other follows.</summary>
+    private double _before, _last;
+    public double Min, Max;
+    public readonly double Sum => Values.Add(_before, _last);
     public int Numbers, Filled;
     /// <summary>The first error met; it is the result of all but COUNT and COUNTA.</summary>
     public CellError? Error;
@@ -453,7 +472,7 @@ internal struct Tally
         if (v.Kind != ValueKind.Number) return;
         Min = Numbers == 0 ? v.Number : Math.Min(Min, v.Number);
         Max = Numbers == 0 ? v.Number : Math.Max(Max, v.Number);
-        Sum = Values.Add(Sum, v.Number);
+        (_before, _last) = (_before + _last, v.Number);
         Numbers++;
     }
 }

@@ -23,7 +23,7 @@ public static class MetadataWriter
         var format = FormatDetector.Detect(full);
 
         var fileChanges = changes.Where(kv => kv.Key.StartsWith("file.", StringComparison.Ordinal)).ToDictionary(kv => kv.Key, kv => kv.Value);
-        string? prefix = format switch { MetadataFormat.Jpeg => "exif.", MetadataFormat.Pdf => "pdf.", MetadataFormat.Office => "office.", _ => null };
+        string? prefix = format switch { MetadataFormat.Jpeg => "exif.", MetadataFormat.Pdf => "pdf.", MetadataFormat.Office or MetadataFormat.Rtf or MetadataFormat.FlatOdf => "office.", _ => null };
         var content = new Dictionary<string, string?>();
         foreach (var (key, value) in changes)
         {

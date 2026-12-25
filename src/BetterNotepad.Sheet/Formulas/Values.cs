@@ -32,11 +32,12 @@ internal static class Values
         return double.Parse(v.ToString("E14", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
     }
 
-    /// <summary>a + b, with results that only differ from zero by rounding noise made zero, as Excel does.</summary>
+    /// <summary>The last step of a sum: a + b, with results that only differ from zero by rounding noise made zero, as Excel does.</summary>
     public static double Add(double a, double b)
     {
         var r = a + b;
-        return Math.Abs(r) < Math.Abs(a) * 4e-15 ? 0 : r;
+        // Noise is what lies in the last three of the 53 binary digits of what was there before.
+        return r != 0 && Math.Abs(r) < Math.Abs(a) * 1e-14 && Math.ILogB(r) < Math.ILogB(a) - 49 ? 0 : r;
     }
 
     public static int Compare(double a, double b)
@@ -110,9 +111,21 @@ internal static class Values
         value = 0;
         var s = text.AsSpan().Trim();
         if (s.Length == 0) return false;
-        // Most text is no number at all.
-        if (!char.IsAsciiDigit(s[0]) && !char.IsAsciiDigit(s[^1]) && s.IndexOfAnyInRange('0', '9') < 0) return false;
+        // Most text is no number at all: what begins with a letter can only be a month.
+        if (!char.IsAsciiDigit(s[0]) && !char.IsAsciiDigit(s[^1]) && s.IndexOfAnyInRange('0', '9') < 0) return s.IndexOfAnyInRange('\u0660', '\u0669') >= 0 && TryParseNumber(Western(text), options, date1904, out value);
+        if (char.IsLetter(s[0]) && !IsMonth(s, options)) return false;
         return TryPlain(s, options, out value) || TryFraction(s, out value) || TryParseDateTime(text, options, date1904, out value);
+    }
+
+    /// <summary>Arabic digits in ours.</summary>
+    private static string Western(string s) => string.Concat(s.Select(c => c is >= '\u0660' and <= '\u0669' ? (char)(c - '\u0660' + '0') : c));
+
+    private static bool IsMonth(ReadOnlySpan<char> s, CalcOptions options)
+    {
+        if (s.Length < 3) return false;
+        foreach (var m in options.Polish ? PolishMonths : EnglishMonths)
+            if (s[..3].Equals(m.AsSpan(0, 3), StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     private static bool TryPlain(ReadOnlySpan<char> s, CalcOptions options, out double value)
@@ -162,6 +175,13 @@ internal static class Values
     private static bool TryFraction(ReadOnlySpan<char> s, out double value)
     {
         value = 0;
+        if (s[^1] == '%')
+        {
+            if (!TryFraction(s[..^1].TrimEnd(), out value)) return false;
+            value /= 100;
+            return true;
+        }
+        if (s.Length == 0) return false;
         var negative = s[0] == '-';
         if (s[0] is '-' or '+') s = s[1..].TrimStart();
         int space = s.IndexOf(' '), slash = s.IndexOf('/');
@@ -230,6 +250,8 @@ internal static class Values
     private static bool TryDate(string text, CalcOptions options, bool date1904, out double serial)
     {
         serial = 0;
+        // "15mar2024" without anything between the parts.
+        if (System.Text.RegularExpressions.Regex.Match(text, @"^(\d{0,2})(\p{L}{3,})(\d{2}|\d{4})?$") is { Success: true } run) text = string.Join(' ', run.Groups.Values.Skip(1).Select(g => g.Value).Where(g => g.Length > 0));
         var fields = text.Split(['-', '/', '.', ' '], StringSplitOptions.TrimEntries);
         if (fields.Length is < 2 or > 3) return false;
         // Points belong to dates only where they are no decimal separators.
@@ -275,7 +297,7 @@ internal static class Values
             var (d, m) = dayFirst ? (numbers[0], numbers[1]) : (numbers[1], numbers[0]);
             if (m is >= 1 and <= 12 && fields[0].Length <= 2 && fields[1].Length <= 2) (day, month) = (d, m);
             // "2-13" and "1.2024" are a month and a year.
-            else (month, year, yearLength) = (numbers[0], numbers[1], fields[1].Length);
+            else (month, year, yearLength) = (numbers[0], numbers[1], fields[1].Length < 2 ? 3 : fields[1].Length);
         }
         if (yearLength == 3 || yearLength < 3 && year >= 100) return false;
         if (yearLength <= 2) year += year < 30 ? 2000 : 1900;
@@ -289,9 +311,41 @@ internal static class Values
     /// The number format of TEXT, whose letters and separators follow the user's language ("rrrr-mm-dd", "# ##0,00" in Polish), in the
     /// form of files. English codes, which a Polish Excel does not understand, are taken for what they mean.
     /// </summary>
+    private static string FormatCodeWithSlashes(char[] c, bool[] plain)
+    {
+        var sb = new System.Text.StringBuilder(c.Length + 4);
+        for (var i = 0; i < c.Length; i++) sb.Append(plain[i] && c[i] == '/' && !(i > 0 && c[i - 1] is 'A' or 'a') && !(i > 1 && c[i - 2] is 'A' or 'a') ? "\\/" : c[i].ToString());
+        return sb.ToString();
+    }
+
+    /// <summary>"[h]", "[mm]", "[s]" alone: how many of them a day has.</summary>
+    public static double? LengthOfTime(string code, CalcOptions options) =>
+        code.Length < 3 || code[0] != '[' || code[^1] != ']' || code[1..^1].Trim(char.ToLowerInvariant(code[1])).Length > 0 ? null
+            : char.ToLowerInvariant(code[1]) switch { 'g' when options.Polish => 24, 'h' => 24, 'm' => 1440, 's' => 86400, _ => null };
+
+    /// <summary>"0 mm": places for digits next to parts of a date make no format. Behind the seconds they are fractions.</summary>
+    public static bool MixesDateAndDigits(string code)
+    {
+        bool date = false, digits = false, afterPoint = false;
+        for (var i = 0; i < code.Length; i++)
+            switch (code[i])
+            {
+                case '"': i = code.IndexOf('"', i + 1) is >= 0 and var end ? end : code.Length; break;
+                case '[': i = code.IndexOf(']', i) is >= 0 and var close ? close : code.Length; break;
+                case '\\' or '_' or '*': i++; break;
+                case ';': (date, digits, afterPoint) = (false, false, false); break;
+                case '.' or ',': afterPoint = date; break;
+                case '0' or '#' or '?': digits |= !afterPoint; if (date && digits) return true; break;
+                case 'y' or 'm' or 'd' or 'h' or 's' or 'Y' or 'M' or 'D' or 'H' or 'S': date = true; afterPoint = false; if (digits) return true; break;
+            }
+        return false;
+    }
+
     public static string FormatCode(string code, CalcOptions options)
     {
         if (options.Polish && code.Trim().Equals("Standardowy", StringComparison.OrdinalIgnoreCase)) return "General";
+        // Nothing but a color: "[Blue]" shows the number as it is.
+        if (System.Text.RegularExpressions.Regex.IsMatch(code, @"^\[\p{L}+\]$") && LengthOfTime(code, options) is null) return "General";
         if (!options.Polish && options.DecimalSeparator == '.' || code.Trim().Equals("General", StringComparison.OrdinalIgnoreCase)) return code;
         if (options.Polish && code.Contains('['))
             code = System.Text.RegularExpressions.Regex.Replace(code, @"\[(\p{L}+)\]", m => InBrackets(m.Groups[1].Value) is { } word ? "[" + word + "]" : m.Value);
@@ -312,11 +366,24 @@ internal static class Values
             {
                 'r' or 'R' when options.Polish => 'y', 'g' or 'G' when options.Polish => 'h',
                 ',' when Digit(i - 1) || Digit(i + 1) || i > 0 && c[i - 1] is 's' or 'S' => '.',
-                ' ' or '\u00A0' when Digit(i - 1) && Digit(i + 1) => ',',
+                ' ' or '\u00A0' when Digit(i - 1) && Digit(i + 1) && !BeforeSlash(i + 1) => ',',
+                ' ' when options.SpaceGroups && (Digit(i - 1) || i > 0 && plain[i - 1] && code[i - 1] == ' ' && c[i - 1] == ',') && (i + 1 == c.Length || code[i + 1] is ';' or ' ' or '\\' or '[') => ',',
                 _ => c[i],
             };
         }
+        // A slash between the parts of a date is just that; the separator of the region is another sign.
+        if (options.Polish)
+            for (var i = c.Length - 2; i > 0; i--)
+                if (plain[i] && c[i] == '/' && plain[i - 1] && c[i - 1] is 'd' or 'm' or 'y' or 'D' or 'M' or 'Y' && !(i > 1 && c[i - 2] is 'A' or 'a'))
+                    return FormatCodeWithSlashes(c, plain);
         return new string(c);
+
+        // "# ?/?": the places in front of a slash are the numerator, the space ahead of them is a space.
+        bool BeforeSlash(int i)
+        {
+            while (Digit(i)) i++;
+            return i < code.Length && plain[i] && code[i] == '/';
+        }
 
         static string? InBrackets(string word) => word.ToLowerInvariant() switch
         {
