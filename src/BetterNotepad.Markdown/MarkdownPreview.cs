@@ -61,6 +61,7 @@ public sealed class MarkdownPreview : UserControl, IDisposable
         _viewer.SizeChanged += OnViewerSizeChanged;
         _viewer.MouseDoubleClick += OnDoubleClick;
         _viewer.PreviewMouseWheel += OnPreviewWheel;
+        DataObject.AddCopyingHandler(_viewer, OnCopying);
         IsVisibleChanged += OnVisibleChanged;
         System.ComponentModel.DependencyPropertyDescriptor.FromProperty(FlowDocumentScrollViewer.ZoomProperty, typeof(FlowDocumentScrollViewer))
             .AddValueChanged(_viewer, OnZoomChanged);
@@ -544,6 +545,23 @@ public sealed class MarkdownPreview : UserControl, IDisposable
         }
 
         if (line is { } l) LineRequested(l);
+    }
+
+    /// <summary>The selection is copied (Ctrl+C, menu) or dragged out: with its code blocks, task boxes and descriptions of pictures.</summary>
+    private void OnCopying(object sender, DataObjectCopyingEventArgs e)
+    {
+        try
+        {
+            SelectionCopy.Complete(_viewer.Selection, e.DataObject, Options.FontSize);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or System.Windows.Markup.XamlParseException)
+        {
+            Options.CopyFailed?.Invoke(ex); // what WPF made of it is better than nothing
+        }
+        if (e.IsDragDrop) return;
+        e.CancelCommand(); // put there by us: WPF would say nothing when another program holds the clipboard
+        e.Handled = true;
+        Options.PutOnClipboard(e.DataObject);
     }
 
     private ContextMenu BuildContextMenu()

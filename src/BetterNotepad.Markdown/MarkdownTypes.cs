@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Documents;
 
 namespace BetterNotepad.Markdown;
@@ -83,6 +84,26 @@ public sealed class MarkdownOptions
     /// Must return fresh inlines on every call. Use SetResourceReference with Brush.Syntax.* to follow theme changes live.
     /// </summary>
     public Func<string, string, IEnumerable<Inline>?>? Highlighter { get; set; }
+
+    /// <summary>Puts copied code or a copied selection on the clipboard; null = the clipboard of Windows. Return false when it failed.</summary>
+    public Func<IDataObject, bool>? SetClipboard { get; set; }
+
+    /// <summary>A selection was copied without its code blocks and marks (for the log).</summary>
+    public Action<Exception>? CopyFailed { get; set; }
+
+    internal bool PutOnClipboard(IDataObject data)
+    {
+        if (SetClipboard is { } set) return set(data);
+        try
+        {
+            Clipboard.SetDataObject(data, true);
+            return true;
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            return false; // held by another program (WPF has already waited a second for it)
+        }
+    }
 
     public string BodyFont { get; set; } = "Segoe UI Variable Text, Segoe UI";
     public string HeadingFont { get; set; } = "Segoe UI Variable Display, Segoe UI";

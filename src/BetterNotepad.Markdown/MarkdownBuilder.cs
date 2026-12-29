@@ -111,8 +111,8 @@ internal sealed partial class MarkdownBuilder
             case ListBlock l: return ListOf(l);
             case MathBlock m:
                 Rich |= RichContent.Math;
-                return CodeOf("math", CleanCode(m.Lines.ToString()), m);
-            case YamlFrontMatterBlock y: return CodeOf("yaml", CleanCode(y.Lines.ToString()), y);
+                return CodeOf("math", m.Lines.ToString(), m);
+            case YamlFrontMatterBlock y: return CodeOf("yaml", y.Lines.ToString(), y);
             case CodeBlock c: return FencedOrIndented(c);
             case ThematicBreakBlock: return Rule();
             case HtmlBlock hb: return HtmlOf(hb);
@@ -340,12 +340,12 @@ internal sealed partial class MarkdownBuilder
         if (lang is "mermaid") Rich |= RichContent.Mermaid;
         else if (lang is "math" or "latex" or "tex" or "katex") Rich |= RichContent.Math;
 
-        return CodeOf(lang, CleanCode(c.Lines.ToString()), c);
+        return CodeOf(lang, c.Lines.ToString(), c);
     }
 
-    private static string CleanCode(string code)
+    /// <summary>Tabs as spaces up to the next stop.</summary>
+    private static string Shown(string code)
     {
-        code = code.TrimEnd('\r', '\n');
         if (code.IndexOf('\t') < 0) return code;
         var sb = new System.Text.StringBuilder(code.Length + 16);
         var col = 0;
@@ -370,7 +370,8 @@ internal sealed partial class MarkdownBuilder
     private BlockUIContainer CodeOf(string? lang, string code, MBlock source)
     {
         var rel = Math.Max(0, source.Line - _baseLine);
-        return new BlockUIContainer(new CodeBlockView(lang, code, _o, rel)) { Margin = new Thickness(0, 0, 0, _gap), Tag = Res.Box(rel) };
+        code = code.TrimEnd('\r', '\n');
+        return new BlockUIContainer(new CodeBlockView(lang, Shown(code), code, _o, rel)) { Margin = new Thickness(0, 0, 0, _gap), Tag = Res.Box(rel) };
     }
 
     // ---------------------------------------------------------------- tables

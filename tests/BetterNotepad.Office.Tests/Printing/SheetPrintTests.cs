@@ -59,6 +59,20 @@ public sealed class SheetPrintTests
 
     // ───────────── pages ─────────────
 
+    /// <summary>A table heading of two rows: blocks with other merged blocks above and to the left are printed too.</summary>
+    [Fact]
+    public void MergedHeadingsArePrintedWhole()
+    {
+        using var book = Workbook.New(SheetCulture.Polish);
+        foreach (var (range, text) in new[] { ("A1:A3", "Kod"), ("B1:C1", "Przedmiot"), ("B2:B3", "Nazwa"), ("C2:C3", "Kurs"), ("D1:F1", "Wymiar"), ("D2:D3", "Razem"), ("E2:F2", "Semestr"), ("E3", "W"), ("F3", "L") })
+        {
+            var r = R(range);
+            book.Editor.SetValue(book.Active, r.Top, r.Left, CellValue.Of(text));
+            if (!r.IsSingle) book.Editor.Merge(book.Active, r);
+        }
+        Assert.Equal(["Kod", "Kurs", "L", "Nazwa", "Przedmiot", "Razem", "Semestr", "W", "Wymiar"], Assert.Single(Texts(book)).Split(' ').Order(StringComparer.Ordinal));
+    }
+
     [Fact]
     public void RowsAndColumnsFallOnPagesAsInExcel()
     {

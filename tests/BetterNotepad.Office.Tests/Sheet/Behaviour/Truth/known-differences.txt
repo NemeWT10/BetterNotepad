@@ -64,6 +64,7 @@ s13-price-list | * | S1!C7 | numbers beside a text that counts ("A-1") are copie
 s13-price-list | * | S1!D7 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
 s13-price-list | * | S1!E7 | numbers beside a text that counts ("A-1") are copied: prices and rates do not grow with it
 # formulas
+formats-of-formulas | quiet 0 | S1!I29 | the day of the recording
 formats-of-formulas | quiet 0 | S1!I30 | the time of the recording
 formats-of-formulas | text I1 | answer | the column widens for a date
 formats-of-formulas | quiet 0 | S1!I60 | last digits of a value found by trying

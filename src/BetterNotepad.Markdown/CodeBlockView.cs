@@ -13,14 +13,18 @@ internal sealed class CodeBlockView : Border
 
     private readonly string _code;
     private readonly MarkdownLabels _labels;
+    private readonly Func<IDataObject, bool> _setClipboard;
     private readonly Border _copyButton;
     private readonly TextBlock _copyLabel;
     private DispatcherTimer? _timer;
 
-    public CodeBlockView(string? language, string code, MarkdownOptions options, int relativeLine)
+    /// <param name="code">As it is shown (tabs are spaces).</param>
+    /// <param name="source">As it is written in the file: what the copy button copies.</param>
+    public CodeBlockView(string? language, string code, string source, MarkdownOptions options, int relativeLine)
     {
-        _code = code;
+        _code = source;
         _labels = options.Labels;
+        _setClipboard = options.PutOnClipboard;
         Tag = Res.Box(relativeLine);
         CornerRadius = new CornerRadius(9);
         BorderThickness = new Thickness(1);
@@ -58,10 +62,18 @@ internal sealed class CodeBlockView : Border
         };
         _copyButton.MouseEnter += (_, _) => _copyButton.SetResourceReference(BackgroundProperty, K.Border);
         _copyButton.MouseLeave += (_, _) => _copyButton.Background = Brushes.Transparent;
+        // the press must not reach the page: it would begin to select text there, take the mouse, and the release would never come back here
+        _copyButton.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            _copyButton.CaptureMouse();
+        };
         _copyButton.MouseLeftButtonUp += (_, e) =>
         {
             e.Handled = true;
-            Copy();
+            if (!_copyButton.IsMouseCaptured) return;
+            _copyButton.ReleaseMouseCapture();
+            if (new Rect(_copyButton.RenderSize).Contains(e.GetPosition(_copyButton))) Copy();
         };
 
         if (hasHeader)
@@ -151,20 +163,14 @@ internal sealed class CodeBlockView : Border
         (((FrameworkElement)sender).Parent as UIElement)?.RaiseEvent(args);
     }
 
+    /// <summary>The code as it is written in the file.</summary>
+    public string Code => _code;
+
     private void Copy()
     {
-        for (var attempt = 0; attempt < 2; attempt++)
-        {
-            try
-            {
-                Clipboard.SetText(_code);
-                break;
-            }
-            catch
-            {
-                // clipboard busy; try once more, then give up silently
-            }
-        }
+        var data = new DataObject();
+        data.SetText(_code.ReplaceLineEndings());
+        if (!_setClipboard(data)) return;
 
         _copyLabel.Text = _labels.Copied;
         _copyLabel.SetResourceReference(TextBlock.ForegroundProperty, K.Success);

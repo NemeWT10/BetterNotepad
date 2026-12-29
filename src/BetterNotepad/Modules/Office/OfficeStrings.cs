@@ -378,6 +378,12 @@ internal static class OfficeStrings
         ["office.show.failed"] = ("Nie udało się rozpocząć pokazu.", "The show could not be started."),
 
         // what’s new: Word, Excel and PowerPoint, and what else came with them
+        ["settings.about.news.084.mergedCells"] = ("Excel: scalone komórki zawsze pokazują tekst. Wcześniej był pusty, gdy komórka miała inne scalone komórki nad sobą i po lewej, na przykład w dwuwierszowym nagłówku tabeli. Dotyczyło to też wydruku, dane w pliku były całe.",
+            "Excel: merged cells always show their text. Before, it was missing when a cell had other merged cells above it and to its left, for example in a table heading of two rows. The same was true in print; the data in the file was intact."),
+        ["settings.about.news.084.codeCopy"] = ("Markdown: przycisk „Kopiuj” przy bloku kodu znów działa i kopiuje kod dokładnie tak, jak jest w pliku, razem z tabulatorami. Gdy schowek jest zajęty, program o tym mówi.",
+            "Markdown: the “Copy” button of code blocks works again and copies the code exactly as it is in the file, tabs included. When the clipboard is busy, the program says so."),
+        ["settings.about.news.084.selectionCopy"] = ("Markdown: skopiowany fragment podglądu zawiera też bloki kodu, stan pól zadań i opisy obrazów, które wcześniej po cichu wypadały. W Wordzie jest czarny na białym także przy ciemnym motywie.",
+            "Markdown: a copied part of the preview now includes code blocks, the state of task boxes and descriptions of pictures, which used to be left out silently. In Word it is black on white with a dark theme too."),
         ["settings.about.news.083.formats"] = ("Dokumenty, arkusze i prezentacje OpenDocument (odt, ods, odp, używa ich m.in. LibreOffice) oraz dokumenty RTF: otwieranie, edycja i zapis w tym samym formacie. Otwierają się też pliki xlsb i stare szablony (dot, xlt, pot).",
             "OpenDocument texts, spreadsheets and presentations (odt, ods, odp, used by LibreOffice among others) and RTF documents: open, edit and save in the same format. Files in xlsb and old templates (dot, xlt, pot) open too."),
         ["settings.about.news.083.losses"] = ("Gdy jakiś format czegoś nie pomieści, program mówi przed zapisem, czego zabraknie, i proponuje plik, który zachowa wszystko.",

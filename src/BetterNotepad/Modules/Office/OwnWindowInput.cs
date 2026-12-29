@@ -133,7 +133,8 @@ internal static partial class OwnWindowInput
     }
 
     /// <summary>A click on one of WPF's own controls: those look whether the button is down at that moment.</summary>
-    public static async Task PressAsync(FrameworkElement e, Point? at = null)
+    /// <param name="letGo">Where the button is let go, when not there.</param>
+    public static async Task PressAsync(FrameworkElement e, Point? at = null, Point? letGo = null)
     {
         await HoverAsync(e, at);
         var (h, place) = (HandleOf(e), At(e, at));
@@ -144,6 +145,11 @@ internal static partial class OwnWindowInput
         {
             PostMessage(h, LeftDown, 1, place);
             await Task.Delay(40);
+            if (letGo is not null)
+            {
+                PostMessage(h, MouseMove, 1, place = At(e, letGo));
+                await Task.Delay(40);
+            }
         }
         finally
         {

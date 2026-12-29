@@ -254,7 +254,7 @@ internal sealed class MarkdownPreviewView : IPreviewView, IReleasableView
         BackToReference = Loc.T("md.backToText"),
     };
 
-    private static MarkdownOptions BuildOptions()
+    private MarkdownOptions BuildOptions()
     {
         var editor = SettingsService.I.Get<EditorSettings>();
         return new MarkdownOptions
@@ -262,9 +262,35 @@ internal sealed class MarkdownPreviewView : IPreviewView, IReleasableView
             Labels = Labels(),
             AlertTitle = k => Loc.T("md.alert." + k.ToString().ToLowerInvariant()),
             Highlighter = CodeHighlighter.Highlight,
+            SetClipboard = SetClipboard,
+            CopyFailed = static ex => Log.Error("markdown: copying a selection", ex),
             CodeFont = $"{editor.FontFamily}, Cascadia Mono, Consolas",
         };
     }
+
+    /// <summary>The copy button of a code block, or a copied selection.</summary>
+    private bool SetClipboard(IDataObject data)
+    {
+        if (AppEnv.TestMode)
+        {
+            LastTestCopy = data; // never the user's clipboard from a test instance
+            return true;
+        }
+        try
+        {
+            Clipboard.SetDataObject(data, true);
+            return true;
+        }
+        catch (System.Runtime.InteropServices.ExternalException ex)
+        {
+            Log.Error("markdown: clipboard busy", ex);
+            MainWindow.Of(_root)?.Toasts.Show(Loc.T("copy.clipboardBusy"), ToastKind.Error);
+            return false;
+        }
+    }
+
+    /// <summary>What was copied last (test mode only; SelfTest reads it).</summary>
+    internal static IDataObject? LastTestCopy { get; set; }
 
     // ───────────── table of contents ─────────────
 

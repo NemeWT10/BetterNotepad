@@ -94,6 +94,7 @@ internal sealed class BandPainter(ICellLooks cells, AxisMap rows, AxisMap column
 
         Fills(dc, merges, covered);
         for (var r = 0; r < nr; r++) TextsOfRow(r, covered);
+        TextsOfMerges(merges);
         if (GridLines) Grid(dc);
         Leaning(dc);
         Borders(dc, merges);
@@ -418,16 +419,6 @@ internal sealed class BandPainter(ICellLooks cells, AxisMap rows, AxisMap column
         for (var c = 0; c < nc; c++)
             if (At(r, c) is { ShowsText: true } look && covered?[r, c] != true && !IsTurned(look)) Add(look, _cols[c], CellRect(r, c), c);
         if (nc > 1 && At(r, nc - 1) is not { ShowsText: true } && covered?[r, nc - 1] != true && cells.Filled(row, _cols[^1], 1) is var right and >= 0) Outside(right);
-        if (covered is null) return;
-        // merged blocks: once per band, by the first of their rows in it
-        for (var c = 0; c < nc; c++)
-            if (covered[r, c] && (r == 0 || !covered[r - 1, c] || c == 0 || !covered[r, c - 1]))
-                foreach (var m in cells.MergesIn(new CellRange(row, _cols[c], row, _cols[c])))
-                    if ((r == 0 || _rows[r - 1] < m.Top) && (c == 0 || _cols[c - 1] < m.Left) && cells.Look(m.Top, m.Left) is { ShowsText: true } look)
-                    {
-                        var rect = RectOf(m);
-                        _texts.Add(new TextJob(look, rect, rect, true, true, AlignOf(look)));
-                    }
 
         void Outside(int column)
         {
@@ -511,6 +502,25 @@ internal sealed class BandPainter(ICellLooks cells, AxisMap rows, AxisMap column
             var i = Array.BinarySearch(_cols, column);
             if (i >= 0) _noRight[r, i] = true;
             else if (column == columns.Next(_cols[^1])) _noRight[r, nc] = true;
+        }
+    }
+
+    /// <summary>Merged blocks: each once per band it can be seen in, whatever stands beside it.</summary>
+    private void TextsOfMerges(CellRange[] merges)
+    {
+        foreach (var m in merges)
+            if (Reaches(_rows, m.Top, m.Bottom) && Reaches(_cols, m.Left, m.Right) && cells.Look(m.Top, m.Left) is { ShowsText: true } look)
+            {
+                var rect = RectOf(m);
+                _texts.Add(new TextJob(look, rect, rect, true, true, AlignOf(look)));
+            }
+
+        // one of the visible rows or columns of the band lies between the two
+        static bool Reaches(int[] visible, int first, int last)
+        {
+            var i = Array.BinarySearch(visible, first);
+            if (i < 0) i = ~i;
+            return i < visible.Length && visible[i] <= last;
         }
     }
 

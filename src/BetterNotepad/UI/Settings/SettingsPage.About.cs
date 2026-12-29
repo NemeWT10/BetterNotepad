@@ -19,6 +19,12 @@ public sealed partial class SettingsPage
     /// <summary>Changelog per version, newest first; each item is a localization key.</summary>
     private static readonly (string Version, string[] Items)[] WhatsNew =
     [
+        ("0.8.4",
+        [
+            "settings.about.news.084.mergedCells",
+            "settings.about.news.084.codeCopy",
+            "settings.about.news.084.selectionCopy",
+        ]),
         ("0.8.3",
         [
             "settings.about.news.083.formats",

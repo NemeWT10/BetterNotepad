@@ -64,7 +64,7 @@ public sealed partial class WorkbookEditor
         var old = s.Pivots[index];
         var before = old.State?.Value;
         CheckCalculatedItems(table, [.. ((IEnumerable<PivotCalculatedItem>)table.Cache.CalculatedItems).Select(c => c.Field).Distinct()]);
-        var result = PivotEngine.Compute(table);
+        var result = PivotEngine.Compute(table, PivotsToday);
         var grid = PivotGrid.Of(result);
         var lines = result.Lines;
         var oldTable = old.Range with { Top = old.Range.Top + old.PageRows };

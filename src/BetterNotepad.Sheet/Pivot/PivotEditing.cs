@@ -19,6 +19,9 @@ public sealed partial class WorkbookEditor
     /// </summary>
     public bool PivotsMayCover { get; set; }
 
+    /// <summary>The day filters like "this week" count from; null = today (tests compare with files Excel saved on another day).</summary>
+    internal DateTime? PivotsToday { get; set; }
+
     // ───────────── making and removing ─────────────
 
     /// <summary>What a new pivot table would read for a selection: the table it is in, else the range (one cell: the block around it).</summary>

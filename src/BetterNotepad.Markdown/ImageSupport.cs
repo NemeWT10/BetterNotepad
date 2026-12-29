@@ -43,6 +43,9 @@ internal sealed class ImageHost : Border
     private readonly double? _width;
     private readonly double? _height;
 
+    /// <summary>What the file says about the picture in words.</summary>
+    public string Alt => _alt;
+
     /// <summary>The inline container hosting this element; set by the builder.</summary>
     public System.Windows.Documents.InlineUIContainer? Container { get; set; }
 

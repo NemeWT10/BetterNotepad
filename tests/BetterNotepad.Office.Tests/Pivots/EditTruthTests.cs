@@ -298,6 +298,7 @@ public class EditTruthTests
         try
         {
             w.Editor.PivotsMayCover = true;
+            w.Editor.PivotsToday = File.GetLastWriteTime(file).Date;
             foreach (var (table, reason) in w.Editor.RefreshPivots()) findings.Add($"{table}: {reason}");
             Same(excel, w, findings, ref cells);
         }

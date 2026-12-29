@@ -4,8 +4,10 @@ using System.Text;
 using System.Windows.Documents;
 using System.Windows.Threading;
 using BetterNotepad.Core;
+using BetterNotepad.Core.Localization;
 using BetterNotepad.Documents;
 using BetterNotepad.Documents.Views;
+using BetterNotepad.Modules.Office;
 using BetterNotepad.UI.Windows;
 using TextDocument = BetterNotepad.Documents.TextDocument;
 
@@ -98,6 +100,8 @@ internal static class MarkdownSelfTest
         }
 
         if (pv is not null) await Tables(w, group, doc, pv, Check);
+        if (pv is not null) await CopyButtons(w, group, doc, pv, Check);
+        if (pv is not null) await CopySelections(w, group, doc, pv, Check);
 
         // fenced code is colored by the editor's definitions
         var runs = CodeHighlighter.Highlight("csharp", "var x = 1; // one")?.OfType<Run>().ToList() ?? [];
@@ -145,6 +149,188 @@ internal static class MarkdownSelfTest
         pv.Preview.Zoom = zoom;
         doc.Buffer.UndoStack.Undo();
         await Idle(w, 200);
+    }
+
+    /// <summary>The copy button of code blocks, clicked with the messages Windows sends for a real mouse: the page around it selects text with the same button.</summary>
+    private static async Task CopyButtons(MainWindow w, TabGroup group, TextDocument doc, MarkdownPreviewView pv, Action<bool, string> check)
+    {
+        group.Active = doc;
+        const string named = "all:\n\techo \"a  b\"\n\n\techo ąć", plain = "line one\nline two";
+        doc.Buffer.Text = $"Some words before.\n\n```make\n{named}\n```\n\nSome words between.\n\n```\n{plain}\n```\n\nSome words after.\n";
+        await Idle(w, 400);
+        pv.Preview.FlushPending();
+        await Idle(w, 200);
+
+        var buttons = Labels(pv.Preview, Loc.T("md.copy")).ToList();
+        check(buttons.Count == 2, $"copy buttons: {buttons.Count}");
+        var expected = new[] { named, plain };
+        OwnWindowInput.Focus(w); // without the keyboard the page would leave the mouse alone, unlike for a user
+        for (var i = 0; i < Math.Min(buttons.Count, 2); i++)
+        {
+            var label = buttons[i];
+            MarkdownPreviewView.LastTestCopy = null;
+            await OwnWindowInput.PressAsync(label);
+            check(System.Windows.Input.Keyboard.FocusedElement is not null, "the window does not have the keyboard");
+            var copied = CopiedText();
+            check(copied == expected[i].ReplaceLineEndings(), copied is null ? $"a click on copy button {i + 1} copies nothing" : $"copy button {i + 1} copied “{copied}”");
+            check(label.Text == Loc.T("md.copied"), $"copy button {i + 1} says “{label.Text}” after the click");
+            check(System.Windows.Input.Mouse.Captured is null, $"copy button {i + 1}: the mouse stays with {System.Windows.Input.Mouse.Captured}");
+
+            // pressed there but let go elsewhere: nothing
+            MarkdownPreviewView.LastTestCopy = null;
+            await OwnWindowInput.PressAsync(label, letGo: new System.Windows.Point(-160, 0));
+            check(MarkdownPreviewView.LastTestCopy is null, $"copy button {i + 1} copied although the mouse was let go beside it");
+            check(System.Windows.Input.Mouse.Captured is null, $"copy button {i + 1}, let go beside it: the mouse stays with {System.Windows.Input.Mouse.Captured}");
+        }
+
+        doc.Buffer.UndoStack.Undo();
+        await Idle(w, 200);
+    }
+
+    /// <summary>A color in the RTF that is neither gray nor that of links: a copy that was not finished has those of the theme.</summary>
+    private static string? ThemeColor(string rtf)
+    {
+        if (rtf.Length == 0) return "no RTF";
+        foreach (System.Text.RegularExpressions.Match c in System.Text.RegularExpressions.Regex.Matches(rtf, @"\\red(\d+)\\green(\d+)\\blue(\d+)"))
+            if (!(c.Groups[1].Value == c.Groups[2].Value && c.Groups[2].Value == c.Groups[3].Value) && c.Value is not (@"\red0\green0\blue255" or @"\red0\green102\blue204")) return c.Value;
+        return null;
+    }
+
+    private static string? CopiedText() => MarkdownPreviewView.LastTestCopy?.GetData(System.Windows.DataFormats.UnicodeText) as string;
+
+    /// <summary>Copying what is selected on the page takes along what WPF leaves out: code blocks, the state of tasks, pictures in words.</summary>
+    private static async Task CopySelections(MainWindow w, TabGroup group, TextDocument doc, MarkdownPreviewView pv, Action<bool, string> check)
+    {
+        group.Active = doc;
+        const string page = // no line may begin with "#": builds without DEBUG take it for a directive
+            """
+            Title
+            =====
+
+            Words **bold** `span` [link](a.md).
+
+            - one
+            - two
+
+              ```sh
+              ls -l
+
+              pwd
+              ```
+            - three
+
+            1. first
+            2. second
+
+            - [ ] open
+            - [x] done
+
+            | A | B |
+            |---|---|
+            | 1 | `2` |
+            | ![in a table](missing.png) | 4 |
+
+            > quoted
+            >
+            > ```
+            > in quote
+            > ```
+
+            Before ![words of a picture](missing.png) after.
+
+            > [!NOTE]
+            > a note
+
+            ```csharp
+            var x = 1;
+            \tif (x) y("ą");
+            ```
+
+            End.
+            """;
+        var expected = $"""
+            Title
+            Words bold span link.
+            •	one
+            •	two
+            ls -l
+
+            pwd
+            •	three
+            1.	first
+            2.	second
+            	☐ open
+            	☑ done
+            A	B
+            1	2
+            in a table	4
+            quoted
+            in quote
+            Before words of a picture after.
+            {Loc.T("md.alert.note")}
+            a note
+            var x = 1;
+            	if (x) y("ą");
+            End.
+
+            """.ReplaceLineEndings();
+        doc.Buffer.Text = page.ReplaceLineEndings("\n").Replace("\\t", "\t") + "\n";
+        await Idle(w, 400);
+        pv.Preview.FlushPending();
+        await Idle(w, 200);
+
+        var viewer = (System.Windows.Controls.FlowDocumentScrollViewer)pv.Preview.Content;
+        var copy = viewer.ContextMenu!.Items.OfType<System.Windows.Controls.MenuItem>().First();
+        var command = (System.Windows.Input.RoutedCommand)copy.Command;
+        viewer.Selection.Select(viewer.Document.ContentStart, viewer.Document.ContentEnd);
+        check(command.CanExecute(null, copy.CommandTarget), "Copy of the menu is off although text is selected");
+        MarkdownPreviewView.LastTestCopy = null;
+        command.Execute(null, copy.CommandTarget);
+        var text = CopiedText();
+        if (text != expected) Log.Info("md copied: " + text?.ReplaceLineEndings("⏎"));
+        check(text == expected, "the copied page is not what it says");
+
+        // the same in the RTF Word takes, black on white whatever the theme
+        var rtf = MarkdownPreviewView.LastTestCopy?.GetData(System.Windows.DataFormats.Rtf) as string ?? "";
+        var read = new FlowDocument();
+        var all = new TextRange(read.ContentStart, read.ContentEnd);
+        using (var ms = new MemoryStream(Encoding.ASCII.GetBytes(rtf))) all.Load(ms, System.Windows.DataFormats.Rtf);
+        foreach (var line in new[] { "ls -l", "pwd", "in quote", "if (x) y(\"ą\");", "☐ open", "☑ done", "words of a picture" }) check(all.Text.Contains(line), $"the RTF lacks “{line}”");
+        check(ThemeColor(rtf) is null, $"the RTF has a color of the theme: {ThemeColor(rtf)}");
+        File.WriteAllText(Path.Combine(AppEnv.LocalDir, "copied.rtf"), rtf, Encoding.ASCII);
+
+        // any part of it: elements with everything they say, text as it was
+        var random = new Random(84);
+        var length = viewer.Document.ContentStart.GetOffsetToPosition(viewer.Document.ContentEnd);
+        for (var i = 0; i < 400; i++)
+        {
+            int from = random.Next(length), to = from + 1 + random.Next(i % 2 == 0 ? 12 : length - from);
+            viewer.Selection.Select(viewer.Document.ContentStart.GetPositionAtOffset(from) ?? viewer.Document.ContentStart, viewer.Document.ContentStart.GetPositionAtOffset(Math.Min(to, length)) ?? viewer.Document.ContentEnd);
+            if (viewer.Selection.IsEmpty) continue;
+            var elements = 0;
+            for (var p = viewer.Selection.Start; p is not null && p.CompareTo(viewer.Selection.End) < 0; p = p.GetNextContextPosition(LogicalDirection.Forward))
+                if (viewer.Selection.Contains(p) && p.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.EmbeddedElement) elements++;
+            MarkdownPreviewView.LastTestCopy = null;
+            command.Execute(null, copy.CommandTarget);
+            var part = CopiedText();
+            var before = viewer.Selection.Text.Replace("\u202F", "");
+            var color = ThemeColor(MarkdownPreviewView.LastTestCopy?.GetData(System.Windows.DataFormats.Rtf) as string ?? "");
+            check(color is null, $"selection {from}…{to}: the RTF is not finished ({color})");
+            check(part is not null && !part.Contains('\u202F') && (elements > 0 ? part.Length >= before.Length - elements : part == before), $"selection {from}…{to} with {elements} elements: “{before.ReplaceLineEndings("⏎")}” copied as “{part?.ReplaceLineEndings("⏎")}”");
+        }
+        viewer.Selection.Select(viewer.Document.ContentStart, viewer.Document.ContentStart);
+        doc.Buffer.UndoStack.Undo();
+        await Idle(w, 200);
+    }
+
+    private static IEnumerable<System.Windows.Controls.TextBlock> Labels(System.Windows.DependencyObject root, string text)
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is System.Windows.Controls.TextBlock t && t.Text == text) yield return t;
+            foreach (var found in Labels(child, text)) yield return found;
+        }
     }
 
     private static System.Windows.Controls.ScrollViewer? FindScroller(System.Windows.DependencyObject root)
